@@ -49,18 +49,24 @@ export interface Database {
           created_at: string
           source: "claude" | "fallback"
           reason: string | null
+          duration_ms: number | null
+          track_count: number | null
         }
         Insert: {
           id?: string
           created_at?: string
           source: "claude" | "fallback"
           reason?: string | null
+          duration_ms?: number | null
+          track_count?: number | null
         }
         Update: {
           id?: string
           created_at?: string
           source?: "claude" | "fallback"
           reason?: string | null
+          duration_ms?: number | null
+          track_count?: number | null
         }
         Relationships: []
       }

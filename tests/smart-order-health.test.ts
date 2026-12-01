@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import { SmartOrderHealthPanel } from "@/app/(en)/backstage/SmartOrderHealthPanel"
 import {
   smartOrderHealth,
+  summarizeTiming,
   toSmartOrderRuns,
   type SmartOrderRun,
 } from "@/lib/backstage/smart-order-health"
@@ -127,10 +128,12 @@ describe("reading rows from the table", () => {
         { created_at: "2026-11-25T11:00:00Z", source: "claude", reason: null },
         { created_at: null, source: "claude", reason: null },
       ])
-    ).toEqual([
-      fallback("2026-11-25T10:00:00Z", "error"),
-      claude("2026-11-25T11:00:00Z"),
-    ])
+    ).toEqual(
+      [fallback("2026-11-25T10:00:00Z", "error"), claude("2026-11-25T11:00:00Z")].map(
+        // Rows from before migration 0036 carry no timing; read as null, not 0.
+        (run) => ({ ...run, durationMs: null, trackCount: null })
+      )
+    )
   })
 })
 
@@ -177,5 +180,55 @@ describe("what the panel says", () => {
     expect(markup).toContain("AI made 2 of 3")
     expect(markup).toContain("Timed out · 1")
     expect(markup).toContain("Last AI-made order: 2026-11-25 10:00 UTC")
+  })
+})
+
+describe("how long the AI takes", () => {
+  const timed = (createdAt: string, durationMs: number, trackCount: number) => ({
+    createdAt,
+    source: "claude" as const,
+    reason: null,
+    durationMs,
+    trackCount,
+  })
+
+  it("summarizes AI-made orders only, by set size", () => {
+    const timing = summarizeTiming([
+      timed("2026-12-01T10:00:00Z", 6_555, 21),
+      timed("2026-12-01T10:05:00Z", 114_524, 43),
+      timed("2026-12-01T10:10:00Z", 39_124, 80),
+      // A fallback's time is the deadline, not the model's: left out.
+      { createdAt: "2026-12-01T10:15:00Z", source: "fallback", reason: "timeout", durationMs: 120_000, trackCount: 43 },
+    ])!
+
+    expect(timing.measured).toBe(3)
+    expect(timing.medianMs).toBe(39_124)
+    expect(timing.slowest).toEqual({ durationMs: 114_524, trackCount: 43 })
+    expect(timing.bySize.map((row) => [row.label, row.count, row.maxMs])).toEqual([
+      ["up to 25", 1, 6_555],
+      ["26–50", 1, 114_524],
+      ["51 and up", 1, 39_124],
+    ])
+  })
+
+  it("says nothing is measured instead of showing zeros", () => {
+    expect(summarizeTiming([claude("2026-12-01T10:00:00Z")])).toBeNull()
+
+    const markup = html({ available: true, runs: [claude("2026-12-01T10:00:00Z")] })
+    expect(markup).toContain("No timings yet")
+  })
+
+  it("shows the typical and the slowest wait on the panel", () => {
+    const markup = html({
+      available: true,
+      runs: [
+        timed("2026-12-01T10:00:00Z", 6_555, 21),
+        timed("2026-12-01T10:05:00Z", 114_524, 43),
+        timed("2026-12-01T10:10:00Z", 39_124, 80),
+      ],
+    })
+
+    expect(markup).toContain("39 s typical")
+    expect(markup).toContain("115 s slowest (43 tracks)")
   })
 })

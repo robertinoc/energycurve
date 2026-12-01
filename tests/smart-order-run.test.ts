@@ -64,7 +64,7 @@ describe("runSmartOrder", () => {
   it("answers a successful call with the model's order", async () => {
     const events = await run({})
 
-    expect(events[0]).toEqual({ type: "start", total: 3 })
+    expect(events[0]).toEqual({ type: "start", total: 3, deadlineMs: 120_000 })
     expect(events.at(-1)).toEqual({
       type: "done",
       order: ORDER,

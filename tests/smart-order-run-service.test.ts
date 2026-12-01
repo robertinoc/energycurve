@@ -38,8 +38,18 @@ describe("recordSmartOrderRun", () => {
     await recordSmartOrderRun({ source: "fallback", reason: "unfunded" })
     await recordSmartOrderRun({ source: "claude", reason: null })
 
-    expect(insert).toHaveBeenNthCalledWith(1, { source: "fallback", reason: "unfunded" })
-    expect(insert).toHaveBeenNthCalledWith(2, { source: "claude", reason: null })
+    expect(insert).toHaveBeenNthCalledWith(1, {
+      source: "fallback",
+      reason: "unfunded",
+      duration_ms: null,
+      track_count: null,
+    })
+    expect(insert).toHaveBeenNthCalledWith(2, {
+      source: "claude",
+      reason: null,
+      duration_ms: null,
+      track_count: null,
+    })
   })
 
   it("logs a failed write instead of throwing it at the ordering", async () => {
@@ -50,6 +60,49 @@ describe("recordSmartOrderRun", () => {
     await expect(recordSmartOrderRun({ source: "claude", reason: null })).resolves.toBeUndefined()
 
     expect(logError).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe("recording how long it took", () => {
+  it("writes the duration and the set size", async () => {
+    insert.mockResolvedValue({ error: null })
+
+    await recordSmartOrderRun({
+      source: "claude",
+      reason: null,
+      durationMs: 39_124.6,
+      trackCount: 80,
+    })
+
+    expect(insert).toHaveBeenCalledWith({
+      source: "claude",
+      reason: null,
+      duration_ms: 39_125,
+      track_count: 80,
+    })
+  })
+
+  it("still records who made the order before migration 0036 runs", async () => {
+    // The alarm depends on source and reason; it must not wait on the newer
+    // columns.
+    insert
+      .mockResolvedValueOnce({
+        error: {
+          code: "PGRST204",
+          message: "Could not find the 'duration_ms' column of 'smart_order_runs'",
+        },
+      })
+      .mockResolvedValueOnce({ error: null })
+
+    await recordSmartOrderRun({
+      source: "fallback",
+      reason: "timeout",
+      durationMs: 120_000,
+      trackCount: 43,
+    })
+
+    expect(insert).toHaveBeenNthCalledWith(2, { source: "fallback", reason: "timeout" })
+    expect(logError).not.toHaveBeenCalled()
   })
 })
 

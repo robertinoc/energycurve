@@ -71,6 +71,10 @@ describe("recording who made the order", () => {
     expect(recordSmartOrderRun).toHaveBeenCalledWith({
       source: "fallback",
       reason: "not_configured",
+      // How long the DJ waited and for how many tracks: the data behind the
+      // deadline decision (migration 0036).
+      durationMs: expect.any(Number),
+      trackCount: 8,
     })
     expect(consumeQuota).not.toHaveBeenCalled()
   })
