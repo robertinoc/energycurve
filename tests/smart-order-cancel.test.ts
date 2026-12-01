@@ -82,6 +82,21 @@ describe("cancelling a smart ordering", () => {
     expect(afterResult).not.toHaveBeenCalled()
   })
 
+  it("never calls the model's result in when the DJ cancelled before it started", async () => {
+    const cancel = new AbortController()
+    cancel.abort()
+    const afterResult = vi.fn(async () => undefined)
+    const onCancel = vi.fn()
+
+    await runSmartOrder(
+      deps({ cancelSignal: cancel.signal, afterResult, onCancel, callClaude: () => new Promise(() => {}) }),
+      () => {}
+    )
+
+    expect(afterResult).not.toHaveBeenCalled()
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
   it("leaves a run nobody cancelled alone", async () => {
     const cancel = new AbortController()
     const afterResult = vi.fn(async () => undefined)

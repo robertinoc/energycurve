@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SmartOrderWait } from "@/components/analysis/smart-order-wait"
 import { ANALYSIS_UI } from "@/lib/content/analysis-copy"
+import { decodeSmartOrderEvents, isSmartOrderStage } from "@/lib/smart-order/stream"
 import {
   curveGeometry,
   formatElapsed,
@@ -67,6 +68,9 @@ describe("the words around the wait", () => {
     expect(formatLimit(120_000, "es")).toBe("2 minutos")
     expect(formatLimit(120_000, "en")).toBe("2 minutes")
     expect(formatLimit(90_000, "es")).toBe("90 segundos")
+    expect(formatLimit(90_000, "en")).toBe("90 seconds")
+    expect(formatLimit(60_000, "es")).toBe("1 minuto")
+    expect(formatLimit(60_000, "en")).toBe("1 minute")
   })
 
   it("has every line in both languages, in the house Spanish", () => {
@@ -100,6 +104,14 @@ describe("the curve it draws", () => {
     // The peak is the first 9, at index 4 of 10.
     expect(geometry.peak.x).toBeCloseTo((4 / 9) * 320, 0)
     expect(curveGeometry([5], 320, 64)).toBeNull()
+  })
+
+  it("draws a flat curve as a flat line instead of dividing by zero", () => {
+    const geometry = curveGeometry([6, 6, 6], 320, 64)!
+
+    expect(geometry.d).not.toContain("NaN")
+    expect(geometry.peak.x).toBe(0)
+    expect(geometry.peak.y).toBeCloseTo(52.5, 1)
   })
 })
 
@@ -156,5 +168,20 @@ describe("reduced motion", () => {
     expect(block).toMatch(/\.ec-wait-scan\s*{[^}]*animation:\s*none/)
     expect(block).toMatch(/\.ec-wait-scan\s*{[^}]*opacity:\s*0\.45/)
     expect(block).toMatch(/\.ec-wait-fill\s*{[^}]*transition:\s*none/)
+  })
+})
+
+describe("the stage events on the wire", () => {
+  it("accepts only the stages the server sends", () => {
+    expect(isSmartOrderStage("thinking")).toBe(true)
+    expect(isSmartOrderStage("writing")).toBe(true)
+    expect(isSmartOrderStage("placing")).toBe(false)
+    expect(isSmartOrderStage(null)).toBe(false)
+  })
+
+  it("decodes a stage between blank lines", () => {
+    expect(decodeSmartOrderEvents('\n{"type":"stage","stage":"thinking"}\n\n').events).toEqual([
+      { type: "stage", stage: "thinking" },
+    ])
   })
 })
