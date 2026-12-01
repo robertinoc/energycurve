@@ -146,6 +146,15 @@
   }
 }
 
+@keyframes ec-wait-scan {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes energy-float {
   0%,
   100% {
@@ -425,6 +434,33 @@
     .ec-curve-draw {
       animation: none;
       stroke-dashoffset: 0;
+    }
+  }
+
+  /*
+   * Smart-ordering wait (components/analysis/smart-order-wait.tsx). Use with
+   * pathLength={100}. The scan is a pulse running opening → closing while the
+   * AI reasons and there is no fraction to show; the fill is the real share
+   * of tracks placed.
+   */
+  .ec-wait-scan {
+    stroke-dasharray: 18 82;
+    animation: ec-wait-scan 2.4s linear infinite;
+  }
+
+  .ec-wait-fill {
+    transition: stroke-dashoffset 400ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ec-wait-scan {
+      animation: none;
+      stroke-dasharray: none;
+      opacity: 0.45;
+    }
+
+    .ec-wait-fill {
+      transition: none;
     }
   }
 
