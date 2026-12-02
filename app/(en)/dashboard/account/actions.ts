@@ -1,6 +1,8 @@
 "use server"
 
 import { withAuth } from "@workos-inc/authkit-nextjs"
+
+import type { AccountActionState } from "./action-state"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
@@ -45,12 +47,6 @@ import {
 
 const COPY = DASHBOARD_COPY.account
 
-export interface AccountActionState {
-  ok: boolean
-  message: string | null
-}
-
-export const IDLE_ACCOUNT_STATE: AccountActionState = { ok: false, message: null }
 
 /**
  * Six an hour. Generous for a field someone edits once, and low enough that the

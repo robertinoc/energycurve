@@ -4,10 +4,12 @@ import { useActionState } from "react"
 import { useFormStatus } from "react-dom"
 
 import {
-  cancelAccountDeletionAction,
   IDLE_ACCOUNT_STATE,
-  requestAccountDeletionAction,
   type AccountActionState,
+} from "@/app/(en)/dashboard/account/action-state"
+import {
+  cancelAccountDeletionAction,
+  requestAccountDeletionAction,
 } from "@/app/(en)/dashboard/account/actions"
 import { DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
