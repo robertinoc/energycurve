@@ -14,6 +14,7 @@ import { analyzePlaylist } from "@/lib/engine/analysis"
 import {
   resolveTrackEnergies,
 } from "@/lib/engine/energy-score"
+import type { AnalysisOptions } from "@/lib/engine/fixes"
 import {
   buildRecommendations,
   type Recommendation,
@@ -50,6 +51,13 @@ export type PlaylistAnalysisResult =
        * can't read its version history yet — then the page sells it.
        */
       scoreGain: { from: number; to: number; wall: boolean } | null
+      /**
+       * Everything besides the curve the score and the issues were computed
+       * against, after gating. The analysis screen re-analyzes other orders
+       * (an AI order, applied fixes, hand moves) with these, so its live score
+       * and fixes agree with the one computed here.
+       */
+      analysisOptions: AnalysisOptions
     }
   | {
       status: "not_analyzable"
@@ -231,6 +239,12 @@ export async function getPlaylistAnalysis(
     // different set lengths on the same screen.
     durationMinutes: analysis.timing.totalMinutes,
     scoreGain: gain ? { from: gain.from, to: gain.to, wall: gainWall } : null,
+    analysisOptions: {
+      durationsSeconds: playlist.tracks.map((track) => track.duration_seconds),
+      slot,
+      targetShape,
+      targetAnchors: template?.anchors ?? null,
+    },
   }
 }
 

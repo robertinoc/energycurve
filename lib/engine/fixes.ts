@@ -3,6 +3,8 @@ import type {
   DetectedIssue,
   IssueSeverity,
   IssueType,
+  PlaylistAnalysis,
+  PlaylistAnalysisInput,
   ResolvedTrackEnergy,
 } from "@/types/analysis"
 import type {
@@ -56,6 +58,23 @@ export interface SetFix {
   operations: FixOperation[]
 }
 
+/**
+ * What, besides the curve, the server scored the set against. The live score
+ * on the analysis screen has to use the same inputs, or a set with a declared
+ * shape or a saved template would show one score from the server and a
+ * different one the moment anything moved.
+ *
+ * Only `targetShape` and `targetAnchors` change the score; the slot and the
+ * track lengths only add issues. All optional: absent is the default target.
+ */
+export type ScoringOptions = Pick<PlaylistAnalysisInput, "targetShape" | "targetAnchors">
+
+export interface AnalysisOptions extends ScoringOptions {
+  slot?: PlaylistAnalysisInput["slot"]
+  /** Track lengths, index-aligned to the ORIGINAL order (reordered here). */
+  durationsSeconds?: (number | null)[]
+}
+
 export interface FixDerivationInput {
   /** Track ids in the ORIGINAL saved order. */
   trackIds: string[]
@@ -68,6 +87,8 @@ export interface FixDerivationInput {
   context: PlaylistContext
   /** Base score the engine already computed for the original order. */
   baseScore: number
+  /** Same target the base score used; see `ScoringOptions`. */
+  scoring?: ScoringOptions
 }
 
 function roundToOneDecimal(value: number) {
@@ -150,14 +171,33 @@ export function scoreOrder(
   originalIds: string[],
   energies: ResolvedTrackEnergy[],
   genre: SupportedGenre,
-  context: PlaylistContext
+  context: PlaylistContext,
+  scoring: ScoringOptions = {}
 ): number {
-  const byId = new Map(originalIds.map((id, index) => [id, energies[index]]))
-  const ordered = orderIds
-    .map((id) => byId.get(id))
-    .filter((entry): entry is ResolvedTrackEnergy => Boolean(entry))
+  return analyzeOrder(orderIds, originalIds, energies, genre, context, scoring)
+    .setScore
+}
 
-  const analysis = analyzePlaylist({
+/**
+ * The full engine analysis of an arbitrary order — issues included — with the
+ * same inputs the server used for the saved one. What the screen recomputes
+ * from once the order it shows is no longer the saved one (an AI order).
+ */
+export function analyzeOrder(
+  orderIds: string[],
+  originalIds: string[],
+  energies: ResolvedTrackEnergy[],
+  genre: SupportedGenre,
+  context: PlaylistContext,
+  options: AnalysisOptions = {}
+): PlaylistAnalysis {
+  const indexById = new Map(originalIds.map((id, index) => [id, index]))
+  const indexes = orderIds
+    .map((id) => indexById.get(id))
+    .filter((index): index is number => index !== undefined)
+  const ordered = indexes.map((index) => energies[index])
+
+  return analyzePlaylist({
     curve: ordered.map((entry) => entry.score),
     genre,
     context,
@@ -165,9 +205,115 @@ export function scoreOrder(
       source: entry.source,
       bpm: entry.bpm,
     })),
+    durationsSeconds: options.durationsSeconds
+      ? indexes.map((index) => options.durationsSeconds?.[index] ?? null)
+      : undefined,
+    slot: options.slot ?? null,
+    targetShape: options.targetShape ?? null,
+    targetAnchors: options.targetAnchors ?? null,
+  })
+}
+
+/**
+ * Fixes for an order other than the saved one, derived by the same engine
+ * from that order's own issues. Positions, operations and points all refer to
+ * `orderIds` — never to the saved order the server derived its fixes from.
+ */
+export function fixesForOrder(
+  orderIds: string[],
+  originalIds: string[],
+  energies: ResolvedTrackEnergy[],
+  genre: SupportedGenre,
+  context: PlaylistContext,
+  options: AnalysisOptions = {}
+): { analysis: PlaylistAnalysis; fixes: SetFix[] } {
+  const analysis = analyzeOrder(orderIds, originalIds, energies, genre, context, options)
+  const byId = new Map(originalIds.map((id, index) => [id, energies[index]]))
+
+  const fixes = deriveFixes({
+    trackIds: orderIds,
+    energies: orderIds.map((id) => byId.get(id)!),
+    issues: analysis.issues,
+    targetCurve: analysis.targetCurve,
+    genre,
+    context,
+    baseScore: analysis.setScore,
+    scoring: {
+      targetShape: options.targetShape ?? null,
+      targetAnchors: options.targetAnchors ?? null,
+    },
   })
 
-  return analysis.setScore
+  return { analysis, fixes }
+}
+
+/** Below this, a measured gain is rounding noise, not something to offer. */
+const MIN_REAL_GAIN = 0.05
+
+export interface MeasuredFixes {
+  /**
+   * Pending fixes that raise the real score of the order on screen, each with
+   * `points` re-measured on that order. A pending fix that doesn't (any more)
+   * is left out: offering it would promise points the score won't show.
+   */
+  improving: SetFix[]
+  /**
+   * The real score with every improving fix applied at once — what "apply all"
+   * would leave. Null when that is not above the current score, so the screen
+   * never shows a destination it can't reach.
+   */
+  reachable: number | null
+}
+
+/**
+ * Re-measures pending fixes against the order actually on screen.
+ *
+ * `points` from derivation are measured against the order the fix was derived
+ * from, one fix at a time. Once other fixes are applied, or tracks are moved
+ * by hand, those numbers stop being true, and their sum was never a score
+ * anyone could reach — fixes interact. This scores the real result instead.
+ */
+export function measurePendingFixes(input: {
+  baseIds: string[]
+  fixes: readonly SetFix[]
+  applied: ReadonlySet<string>
+  pending: readonly SetFix[]
+  manualOps: readonly FixOperation[]
+  currentScore: number
+  score: (orderIds: string[]) => number
+}): MeasuredFixes {
+  const orderWith = (appliedIds: ReadonlySet<string>) =>
+    applyOperations(
+      deriveOrder(input.baseIds, [...input.fixes], appliedIds),
+      input.manualOps
+    )
+
+  const improving: SetFix[] = []
+
+  for (const fix of input.pending) {
+    if (fix.operations.length === 0) {
+      continue
+    }
+
+    const gain = input.score(orderWith(new Set([...input.applied, fix.id]))) - input.currentScore
+
+    if (gain >= MIN_REAL_GAIN) {
+      improving.push({ ...fix, points: roundToOneDecimal(gain) })
+    }
+  }
+
+  if (improving.length === 0) {
+    return { improving, reachable: null }
+  }
+
+  const all = input.score(
+    orderWith(new Set([...input.applied, ...improving.map((fix) => fix.id)]))
+  )
+
+  return {
+    improving,
+    reachable: all - input.currentScore >= MIN_REAL_GAIN ? roundToOneDecimal(all) : null,
+  }
 }
 
 /** `potencial = base + Σ pts de los arreglos no descartados`, capped at 10. */
@@ -512,7 +658,8 @@ export function deriveFixes(input: FixDerivationInput): SetFix[] {
             input.trackIds,
             input.energies,
             input.genre,
-            input.context
+            input.context,
+            input.scoring
           ) - input.baseScore
         )
       )

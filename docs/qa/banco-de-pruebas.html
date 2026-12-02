@@ -492,7 +492,7 @@
       <p class="standfirst">Las pruebas manuales de EnergyCurve que no puede correr un test: las que necesitan una consola, un oído, o una tarjeta. Ordenadas por lo que desbloquean.</p>
     </div>
     <div class="stamp">
-      <strong id="tally-total">162</strong>
+      <strong id="tally-total">166</strong>
       pruebas · 5 proyectos
     </div>
   </header>
@@ -1652,6 +1652,38 @@
           steps: ["Repetí PLAZO.1 con un set de 80 temas o más (con más de 80, la ruta ordena los primeros 80)", "Anotá los segundos", "Si alguna vez sale el cartel de que tardó demasiado, mirá qué orden quedó en la lista"],
           expect: "Termina con «Reordenado con IA» en menos de dos minutos (medido sintético: ~25 s; el plazo corta a los 120 s). Si el plazo llegara a vencer, no aparece el cartel ámbar de error: llega igual un orden (el heurístico) con el cartel que explica que la IA tardó demasiado, y el botón dice «Ordenado sin IA».",
           ifNot: "Si vence el plazo con datos reales, anotá los segundos: el margen medido era de ~5× y algo lo comió. Si en vez del heurístico salió el cartel ámbar genérico o el de «se cortó antes de terminar», eso es el bug que esta sección existe para no repetir — captura y a revisar los logs de Vercel."
+        }
+      ]
+    },
+    {
+      code: "VIGENTE",
+      title: "Después de ordenar con IA, la pantalla habla del orden nuevo",
+      meta: "~20 min · necesita el deploy · cada ordenación con IA gasta unos centavos de dólar · un set real de ~40 temas",
+      why: "El 02/12, con el MINITEL (43 temas), después de ordenar con IA la pantalla decía «Podés llegar a 7.2», ofrecía «Aplicar los 10» y al lado contaba «0 de 3 decididos». Todo eso eran los arreglos del orden guardado: el 7.2 era el puntaje viejo más sus puntos, y los 10 movimientos estaban calculados para otro orden. Ahora los arreglos, la curva, el destino y los contadores se recalculan sobre el orden que está en pantalla, y el destino es el puntaje real de aplicar los arreglos. Los tests lo verifican con sets armados; esto lo mira con un set de verdad.",
+      tests: [
+        {
+          code: "VIGENTE.1", title: "Ordenar con IA y que los números coincidan", sub: "El caso del 02/12",
+          steps: ["Abrí el análisis del MINITEL (o un set de ~40 temas)", "Tocá «Ordenación inteligente» y esperá «Reordenado con IA»", "Anotá el «Podés llegar a» de arriba, si aparece", "Tocá «Aplicar los N» y mirá el score"],
+          expect: "El número de «Aplicar los N», el de «0 de N decididos» y el de «Arreglo 1 de N» del panel son el mismo N. Después de aplicar, el score queda exactamente en el «Podés llegar a» anotado, no en otro número. Los números de los temas que nombra el panel coinciden con las posiciones de la lista en vivo. Debajo del cartel cyan hay una línea que dice qué equilibra la IA además de la curva.",
+          ifNot: "Anotá los tres números y el score final. Si el score después de aplicar no coincide con el destino, captura de las dos cosas: el destino tiene que ser el puntaje real de aplicar todo."
+        },
+        {
+          code: "VIGENTE.2", title: "Cuando no queda nada que mejorar", sub: "Que lo diga, en vez de una flecha a un número",
+          steps: ["Repetí VIGENTE.1 y aplicá todos los arreglos hasta que no quede ninguno", "Si la IA dejó un orden sin arreglos, ya estás en este caso"],
+          expect: "Arriba: el score y «Este es el orden recomendado», con «Ordenado con IA. No queda ningún arreglo que suba el score.» No hay flecha ni «Podés llegar a», no hay «Aplicar los N» ni contador de decididos. Lo que siga en el panel dice «Observación» y no tiene botón de aplicar.",
+          ifNot: "Si aparece «Podés llegar a» con un número mayor y no hay nada para aplicar, captura: es el bug que esta sesión existe para no repetir."
+        },
+        {
+          code: "VIGENTE.3", title: "Volver al original, y mover temas a mano", sub: "Que el resto de la pantalla acompañe",
+          steps: ["Con el orden de la IA en pantalla, tocá «Volver al original»", "Mirá el score, el destino y el panel", "Arrastrá un tema a otra posición"],
+          expect: "Al volver, todo vuelve a ser lo del orden guardado: el score original, sus arreglos y sus números. Al arrastrar un tema, el score de arriba cambia en el momento (antes se quedaba quieto hasta aplicar un arreglo), y los arreglos que ya no suben el score dejan de ofrecer «Aplicar».",
+          ifNot: "Si el score no se mueve al arrastrar, anotá qué tema moviste y adónde."
+        },
+        {
+          code: "VIGENTE.4", title: "Un set con forma de curva elegida", sub: "PRO: el score en vivo usa la misma forma que el servidor",
+          steps: ["Con una cuenta PRO, elegí una forma de curva para un set (por ejemplo «Warm-up») y abrí el análisis", "Anotá el score", "Arrastrá un tema y volvé a dejarlo donde estaba"],
+          expect: "El score vuelve exactamente al anotado. Antes, el score que se recalculaba en la pantalla ignoraba la forma elegida y podía mostrar otro número apenas se movía algo.",
+          ifNot: "Anotá la forma, el score anotado y el que quedó."
         }
       ]
     },
