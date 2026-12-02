@@ -710,16 +710,17 @@ export const ANALYSIS_UI = {
     es: "Los {total} temas están ubicados — la IA está cerrando",
   },
   /**
-   * From measurement, not a guess: real sets took 7 s to 115 s, and the time
-   * did not follow set size, so no per-size number would be honest.
+   * From measurement, not a guess: with thinking off (02/12/2026), the
+   * 43-track MINITEL set took 7.9 s and 10.5 s. 80 tracks weren't measured in
+   * that configuration; the long-wait line covers a slower run.
    */
   smartWaitExpectation: {
-    en: "Usually under a minute; it can take up to {limit}.",
-    es: "Suele tardar menos de un minuto; puede llegar a {limit}.",
+    en: "Usually about 10 seconds; at most {limit}.",
+    es: "Suele tardar unos 10 segundos; como máximo, {limit}.",
   },
   smartWaitLong: {
-    en: "Some sets take longer — the AI is still on it. If it isn't done by {limit}, you get an order built without AI.",
-    es: "Algunos sets tardan más — la IA sigue trabajando. Si a los {limit} no terminó, te dejamos un orden armado sin IA.",
+    en: "This is taking longer than usual — the AI is still on it. If it isn't done by {limit}, you get an order built without AI.",
+    es: "Está tardando más de lo normal — la IA sigue trabajando. Si a los {limit} no terminó, te dejamos un orden armado sin IA.",
   },
   smartWaitElapsed: { en: "Elapsed", es: "Llevamos" },
   smartWaitCancel: {

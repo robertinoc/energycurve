@@ -4,7 +4,12 @@ import type { SmartOrderStage } from "@/lib/smart-order/stream"
  * What the waiting screen says and draws while smart ordering runs. Pure, so
  * every stage can be tested without rendering.
  *
- * Measured on 01/12/2026 with real sets (Robertino's Traktor collection, the
+ * Since 02/12/2026 the model runs with thinking off (lib/smart-order/thinking.ts),
+ * and the wait is ~8-10 s for the 43-track set that used to take up to 115 s.
+ * The `thinking` stage stays: a model configured through `SMART_ORDER_MODEL`
+ * that doesn't accept thinking off still reasons, and the screen should say so.
+ *
+ * What the screen was first built on, measured on 01/12/2026 with real sets (Robertino's Traktor collection, the
  * production configuration): 21 tracks took 7 s with no reasoning at all; 43
  * tracks reasoned for 108 s and finished at 115 s; 80 tracks reasoned for 30 s
  * and finished at 39 s. Two things follow, and the screen is built on them:
@@ -43,13 +48,12 @@ export function waitStage(input: {
 }
 
 /**
- * Past this, the screen adds a sentence that the wait is normal and says what
- * happens at the deadline. Half a minute: well past the 7 s a short set takes
- * when the model doesn't reason, and still before the measured 39 s of an
- * 80-track set — long enough that it isn't noise, early enough that nobody
- * has started wondering for long.
+ * Past this, the screen says the wait is longer than usual and what happens
+ * at the deadline. About twice the slowest run measured with thinking off
+ * (10.5 s, 43 tracks, 02/12/2026): past it, something is slow, not normal.
+ * Was 30 s while the model could reason for a minute and a half.
  */
-export const LONG_WAIT_MS = 30_000
+export const LONG_WAIT_MS = 20_000
 
 /** "0:07", "1:54". Minutes are not padded: the wait never reaches ten. */
 export function formatElapsed(ms: number): string {

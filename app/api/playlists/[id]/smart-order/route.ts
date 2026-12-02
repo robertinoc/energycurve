@@ -11,6 +11,7 @@ import { analyzePlaylist } from "@/lib/engine/analysis"
 import { resolveTrackEnergies } from "@/lib/engine/energy-score"
 import { optimizeOrder, REORDER_MAX_TRACKS } from "@/lib/engine/reorder"
 import { classifyFailure } from "@/lib/smart-order/classify-failure"
+import { smartOrderThinking } from "@/lib/smart-order/thinking"
 import {
   runSmartOrder,
   type ClaudeCallOutcome,
@@ -96,6 +97,9 @@ const CLAUDE_TIMEOUT_MS = 40_000
  * still leaves minutes to spare.
  */
 const SMART_ORDER_DEADLINE_MS = 120_000
+
+/** The model when `SMART_ORDER_MODEL` isn't set. Unchanged by the 02/12 decision. */
+const SMART_ORDER_DEFAULT_MODEL = "claude-opus-5"
 
 const cache = new Map<string, SmartOrderResult>()
 const CACHE_MAX_ENTRIES = 200
@@ -283,10 +287,12 @@ async function claudeOrder(
    * worse than using it.
    */
   const client = new Anthropic({ maxRetries: 0 })
+  const model = process.env.SMART_ORDER_MODEL || SMART_ORDER_DEFAULT_MODEL
 
   const stream = client.messages.stream(
     {
-      model: process.env.SMART_ORDER_MODEL || "claude-opus-5",
+      model,
+      ...smartOrderThinking(model),
       /**
        * Reasoning tokens are output tokens, so they draw from this budget too.
        * A ceiling that isn't reached costs nothing, and a truncated answer is
@@ -296,21 +302,16 @@ async function claudeOrder(
        */
       max_tokens: 64000,
       /**
-       * `effort` matters here. On Claude Opus 5 thinking is ON by default and
-       * the default effort is `high` (per the current effort docs) — this
-       * route was written against the previous generation, where omitting
-       * `thinking` meant no thinking at all.
+       * `effort: "low"`, and thinking off (see `smartOrderThinking`).
        *
-       * `medium` was the first step down, and production showed it was not
-       * enough: on 26/11/2026, the day the account had credit again, three
+       * On Claude Opus 5 thinking is on by default, at effort `high`. `medium`
+       * was the first step down and was not enough: on 26/11/2026 three
        * 21-track orderings ran past the then-60s ceiling without placing a
-       * single track. `low` is a measured choice, not a guess: with short
-       * aliases it ordered 80 tracks — REORDER_MAX_TRACKS — validly and
-       * comfortably inside the deadline, where `medium` with uuids took ~98s
-       * for the same set (26/11 measurements, table in the PR). At low effort
-       * the model still thinks on hard inputs, just less; the order is
-       * validated either way, and an invalid answer falls back to the
-       * heuristic.
+       * track. `low` came next, measured (26/11, PR table). With thinking
+       * still on at `low`, the model decides when to reason, and on 02/12 the
+       * same 43-track set took 8 s once and 93 s the next time. Turning it off
+       * is the 02/12 decision; effort stays `low`, which also sets how much
+       * the model writes.
        */
       output_config: {
         effort: "low",

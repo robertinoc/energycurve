@@ -124,7 +124,7 @@ describe("the waiting screen", () => {
     expect(markup).toContain(ANALYSIS_UI.smartWaitSending.es)
     expect(markup).toContain("0:05")
     expect(markup).not.toContain("aria-valuenow")
-    expect(markup).toContain("Suele tardar menos de un minuto; puede llegar a 2 minutos.")
+    expect(markup).toContain("Suele tardar unos 10 segundos; como máximo, 2 minutos.")
   })
 
   it("names the reasoning stage while the model thinks", () => {
@@ -144,10 +144,19 @@ describe("the waiting screen", () => {
     expect(markup).not.toContain("ec-wait-scan")
   })
 
-  it("reassures once the wait runs long, and says what happens at the deadline", () => {
-    const markup = render({ stage: "thinking", startedAt: NOW - LONG_WAIT_MS - 1_000 })
+  it("expects about ten seconds, and doesn't call 15 s long", () => {
+    // Thinking off since 02/12: the measured runs took 7.9 s and 10.5 s.
+    expect(LONG_WAIT_MS).toBe(20_000)
+    const markup = render({ stage: "writing", startedAt: NOW - 15_000 })
 
-    expect(markup).toContain("Algunos sets tardan más")
+    expect(markup).toContain("Suele tardar unos 10 segundos")
+    expect(markup).not.toContain("Está tardando más de lo normal")
+  })
+
+  it("reassures once the wait runs long, and says what happens at the deadline", () => {
+    const markup = render({ stage: "writing", startedAt: NOW - LONG_WAIT_MS - 1_000 })
+
+    expect(markup).toContain("Está tardando más de lo normal")
     expect(markup).toContain("Si a los 2 minutos no terminó")
   })
 
