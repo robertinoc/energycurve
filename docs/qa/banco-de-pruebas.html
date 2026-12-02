@@ -492,7 +492,7 @@
       <p class="standfirst">Las pruebas manuales de EnergyCurve que no puede correr un test: las que necesitan una consola, un oído, o una tarjeta. Ordenadas por lo que desbloquean.</p>
     </div>
     <div class="stamp">
-      <strong id="tally-total">166</strong>
+      <strong id="tally-total">167</strong>
       pruebas · 5 proyectos
     </div>
   </header>
@@ -1652,6 +1652,13 @@
           steps: ["Repetí PLAZO.1 con un set de 80 temas o más (con más de 80, la ruta ordena los primeros 80)", "Anotá los segundos", "Si alguna vez sale el cartel de que tardó demasiado, mirá qué orden quedó en la lista"],
           expect: "Termina con «Reordenado con IA» en menos de dos minutos (medido sintético: ~25 s; el plazo corta a los 120 s). Si el plazo llegara a vencer, no aparece el cartel ámbar de error: llega igual un orden (el heurístico) con el cartel que explica que la IA tardó demasiado, y el botón dice «Ordenado sin IA».",
           ifNot: "Si vence el plazo con datos reales, anotá los segundos: el margen medido era de ~5× y algo lo comió. Si en vez del heurístico salió el cartel ámbar genérico o el de «se cortó antes de terminar», eso es el bug que esta sección existe para no repetir — captura y a revisar los logs de Vercel."
+        },
+        {
+          code: "PLAZO.4", title: "El MINITEL sin pensamiento: menos de 20 s", sub: "Desde el 02/12 la IA ordena con el pensamiento apagado",
+          steps: ["Abrí el análisis del «MINITEL RBRTN – FULL SET» (43 temas)", "Tocá «Ordenación inteligente» y mirá el reloj de la tarjeta de espera", "Cuando termine, anotá los segundos y qué dice el botón"],
+          expect: "Termina en menos de 20 s (medido el 02/12 en esa configuración: 7,9 s y 10,5 s), con «Reordenado con IA». La tarjeta dice «Suele tardar unos 10 segundos» y no llega a mostrar «Está tardando más de lo normal». Antes, el mismo set tardaba a veces 93 s o más, porque la IA decidía pensar.",
+          ifNot: "Anotá los segundos. Si tarda como antes, el deploy viejo sigue vivo o `SMART_ORDER_MODEL` apunta en producción a un modelo al que no se le apaga el pensamiento (la ruta sólo lo apaga en los modelos que lo aceptan): mirá esa variable en Vercel."
+
         }
       ]
     },
@@ -1696,7 +1703,7 @@
         {
           code: "ESPERA.1", title: "La espera en escritorio, de punta a punta", sub: "Un set de ~43 temas, que es el que más tardó",
           steps: ["Abrí el análisis de un set de ~43 temas", "Tocá «Ordenación inteligente» y no toques nada hasta que termine", "Mirá la curva, la línea de texto y el reloj durante toda la espera"],
-          expect: "Desde el primer segundo hay movimiento: un pulso violeta→cyan recorre la curva de punta a punta, en loop. La línea dice «Mandando tu set a la IA» y enseguida «La IA está probando transiciones contra la curva de … y la tonalidad». El reloj avanza de a un segundo. Abajo: «Suele tardar menos de un minuto; puede llegar a 2 minutos». Pasados 30 s cambia a «Algunos sets tardan más…». Al final la curva se llena de izquierda a derecha con «Ubicando temas: N de 43», después «Los 43 temas están ubicados — la IA está cerrando», y termina en «Reordenado con IA». En ningún momento la pantalla queda quieta.",
+          expect: "Desde el primer segundo hay movimiento: un pulso violeta→cyan recorre la curva de punta a punta, en loop. La línea dice «Mandando tu set a la IA» y, en pocos segundos, «La IA empezó a escribir el orden». El reloj avanza de a un segundo. Abajo: «Suele tardar unos 10 segundos; como máximo, 2 minutos». Desde el 02/12 la IA ordena sin pensamiento, así que casi nunca se ve la etapa «La IA está probando transiciones…»: pasa de «Mandando tu set a la IA» a escribir el orden. Si pasaran 20 s, cambia a «Está tardando más de lo normal…». Al final la curva se llena de izquierda a derecha con «Ubicando temas: N de 43», después «Los 43 temas están ubicados — la IA está cerrando», y termina en «Reordenado con IA». En ningún momento la pantalla queda quieta.",
           ifNot: "Anotá en qué etapa se quedó quieta y cuántos segundos marcaba el reloj. Si la línea nunca pasa de «Mandando tu set a la IA», el servidor no está mandando las etapas: el deploy viejo sigue vivo."
         },
         {

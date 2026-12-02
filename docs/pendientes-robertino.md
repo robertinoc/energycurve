@@ -34,9 +34,8 @@ la estimación es floja, lo dice.
 
 | # | Qué | Qué destraba | Tu costo | Esperando desde | Detalle |
 |---|---|---|---|---|---|
-| 38 | **Decidir si se apaga el pensamiento de la IA** al ordenar | Que la ordenación inteligente tarde ~8-10 s siempre, en vez de 8 s a veces y 90-115 s otras. Medido el 02/12 con el MINITEL (43 temas), 4 llamadas: con el pensamiento como hoy, una corrida pensó 83 s y tardó 93 s, la otra no pensó y tardó 8 s; con el pensamiento apagado, 8 y 10,5 s. Score del orden: 7,8 y 7,6 hoy, 7,5 y 7,6 apagado; transiciones armónicas: 30 y 24 hoy, 26 y 27 apagado. La corrida larga costó ~6× (unos 17 centavos contra ~2,5). No se cambió nada: es tu decisión | La decisión | 02/12 | PR de la pantalla tras ordenar con IA, tabla completa |
 | 36 | **Aplicar la 0036 en dev y en producción**: pegar `supabase/migrations/0036_smart_order_run_duration.sql` en el SQL Editor de cada proyecto, y después correr la consulta de `node scripts/migration-status.mjs --sql`: la fila de la 0036 tiene que decir `applied` | Que cada ordenación guarde cuánto tardó y cuántos temas tenía, y que el panel Users del backstage muestre la espera típica y la más lenta por tamaño de set: los datos para decidir la fila 37. Sin la 0036 nada se rompe: la ruta sigue registrando quién hizo el orden, sin la duración | 5 min | 01/12 | La migración misma; banco ESPERA |
-| 37 | **Decidir si 120 s de espera máxima está bien** antes de caer al orden sin IA | Hoy el DJ puede esperar hasta 2 minutos. Medido el 01/12 con temas reales: 21 temas, 7 s; 43 temas, 115 s (la IA pensó 108 s, a 5 s del corte); 80 temas, 39 s. Con 60 s, la corrida de 43 habría caído al orden sin IA. Con la 0036 aplicada, el backstage junta los tiempos reales para decidir con más de tres corridas | La decisión | 01/12 | PR de la espera viva; `docs/conversion-plan.md`, sección 7 |
+| 37 | **Decidir si 120 s de espera máxima está bien** antes de caer al orden sin IA | Hoy el DJ puede esperar hasta 2 minutos. Medido el 01/12 con temas reales: 21 temas, 7 s; 43 temas, 115 s (la IA pensó 108 s, a 5 s del corte); 80 temas, 39 s. Con 60 s, la corrida de 43 habría caído al orden sin IA. Con la 0036 aplicada, el backstage junta los tiempos reales para decidir con más de tres corridas **Desde el 02/12 la IA ordena sin pensamiento** (fila 38, resuelta): revisar el plazo con los tiempos reales de esa configuración, no con los de arriba | La decisión | 01/12 | PR de la espera viva; `docs/conversion-plan.md`, sección 7 |
 | 34 | **Aplicar la 0032 en producción**: en el SQL Editor de `iwzkzybzadsmnwilcity`, `drop policy if exists feature_usage_own_rows on public.feature_usage;` y volver a correr la consulta de `node scripts/migration-status.mjs --sql`: la fila de la 0032 tiene que decir `applied` | Que el esquema de producción deje de mostrar un control de dueño que no existe (H-26). **No se perdió ningún dato**: la política no matchea nunca. Encontrado el 21/10 (lote 22): producción tiene 33 de 34 migraciones, la 0032 salteada | 2 min | 21/10 | `docs/qa/migraciones-revision-2026-10.md`; tanda 01 §H-26 |
 | 29 | **Aprobar la frase de la política** sobre el primer contacto. Propuesta, sin aplicar: «Si aceptás la analítica, guardamos además, con tu cuenta, de dónde llegó tu primera visita: el sitio o la campaña que te trajo (por ejemplo, Instagram o Google), la página pública por la que entraste y cuándo. Nunca la dirección completa de la que venías. Lo usamos sólo para contar, en conjunto, qué canales traen gente a EnergyCurve.» / «If you accept analytics, we also keep, with your account, where your first visit came from: the site or campaign that sent you (for example Instagram or Google), the public page you arrived on, and when. Never the full address you came from. We use it only to count, in aggregate, which channels bring people to EnergyCurve.» | Que la política diga lo que el producto guarda. **Desde el 21/10 corre en producción**: con la 0034 aplicada, cada registro que aceptó la analítica guarda su primer contacto, y la política todavía no lo menciona. El dato es nuevo; el consentimiento es el mismo de la analítica, y el banner no se tocó. **No es asesoramiento legal** | 10 min de lectura | 20/10 | `docs/seo/primer-contacto.md`; RoPA T5, fila «Primer contacto» |
 | 1 | **PostHog → Settings → Project → «Discard client IP data»**: confirmar que está prendido, y si no, prenderlo | Que el banner y la política digan algo verdadero hoy. El código ya no manda `$ip` en el evento (lote 16), pero la IP llega igual en la conexión, y si PostHog la guarda depende **sólo** de este ajuste | 2 min | 02/10 | `docs/qa/output-test-tanda-01.md` §H-17 |
@@ -70,6 +69,16 @@ la estimación es floja, lo dice.
 | 20 | **La palabra «AI»**: si el producto la quiere en su posicionamiento | Un hueco del mapa de keywords (`ai dj set planner free`) | La decisión | 27/09 | `docs/seo/keyword-map.md:251` |
 
 ## Resuelto
+
+**Resuelta el 02/12/2026, con la decisión de Robertino:**
+
+- **38 · apagar el pensamiento de la IA al ordenar.** Decidido: se apaga
+  (`thinking: { type: "disabled" }` en el modelo por defecto, mismo modelo,
+  mismo `effort: "low"`, mismo plazo). Se basa en 4 corridas sobre el
+  MINITEL: con el pensamiento como estaba, 8 s o 93 s para la misma entrada;
+  apagado, 7,9 s y 10,5 s, con puntaje y armonía parecidos. Es una muestra
+  chica: se revisa con `smart_order_runs.duration_ms` cuando haya corridas
+  reales (necesita la 0036, fila 36).
 
 **Resueltas el 26/11/2026, con lo que corrió Robertino:**
 
