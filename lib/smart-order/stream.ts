@@ -52,9 +52,33 @@ export function isFallbackReason(
   )
 }
 
+/**
+ * What the model is doing before the first track id lands. Both are read off
+ * the Anthropic stream itself (a content block of that kind opened), never
+ * guessed from elapsed time:
+ *
+ * - `thinking`: the model opened a reasoning block. At low effort this is most
+ *   of the wait, and it was the part with nothing on screen.
+ * - `writing`: the model started the answer. The first ids follow shortly.
+ *
+ * A model that skips reasoning goes straight to `writing`; the client shows
+ * whichever stage arrived last.
+ */
+export type SmartOrderStage = "thinking" | "writing"
+
+export function isSmartOrderStage(value: unknown): value is SmartOrderStage {
+  return value === "thinking" || value === "writing"
+}
+
 export type SmartOrderEvent =
-  /** Sent once, before the model call, so the client can size the bar. */
-  | { type: "start"; total: number }
+  /**
+   * Sent once, before the model call, so the client can size the bar.
+   * `deadlineMs` is the server's real budget for the model, so the client can
+   * say when it will stop waiting instead of hard-coding a number that drifts.
+   */
+  | { type: "start"; total: number; deadlineMs?: number }
+  /** A real stage change in the model's work. See `SmartOrderStage`. */
+  | { type: "stage"; stage: SmartOrderStage }
   /** `placed` track ids have been emitted so far. Monotonic. */
   | { type: "progress"; placed: number; total: number }
   /** Terminal. `source` mirrors the non-streaming response. */

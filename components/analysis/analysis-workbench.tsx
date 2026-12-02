@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { CircleCheck, History, Loader2, Sparkles } from "lucide-react"
+import { CircleCheck, History, Sparkles } from "lucide-react"
 
 import { reorderTracksAction } from "@/app/(en)/dashboard/playlists/actions"
 import { PlaylistExportButton } from "@/components/playlists/playlist-export-button"
@@ -19,6 +19,7 @@ import {
   type SmartOrderStatus,
 } from "@/components/analysis/live-tracklist"
 import { ScoreHeader } from "@/components/analysis/score-header"
+import { SmartOrderWait } from "@/components/analysis/smart-order-wait"
 import {
   ANALYSIS_UI,
   CONTEXT_DISPLAY_NAMES,
@@ -29,6 +30,8 @@ import type { SiteLocale } from "@/lib/content/site-copy"
 import {
   decodeSmartOrderEvents,
   isFallbackReason,
+  isSmartOrderStage,
+  type SmartOrderStage,
   type SmartOrderFallbackReason,
 } from "@/lib/smart-order/stream"
 import {
@@ -341,6 +344,14 @@ export function AnalysisWorkbench({
     placed: number
     total: number
   } | null>(null)
+  // The waiting screen: the model's last real stage, when the request went out,
+  // and the server's deadline (from the `start` event).
+  const [smartStage, setSmartStage] = useState<SmartOrderStage | null>(null)
+  const [smartStartedAt, setSmartStartedAt] = useState<number | null>(null)
+  const [smartDeadlineMs, setSmartDeadlineMs] = useState<number | null>(null)
+  // The DJ pressed Cancel: said once, in place of an error.
+  const [smartCancelled, setSmartCancelled] = useState(false)
+  const smartAbortRef = useRef<AbortController | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<
@@ -704,13 +715,23 @@ export function AnalysisWorkbench({
 
     setSmartError(false)
     setSmartQuotaHit(false)
+    setSmartCancelled(false)
     setSmartStatus("thinking")
     setSmartProgress(null)
+    setSmartStage(null)
+    setSmartDeadlineMs(null)
+    setSmartStartedAt(Date.now())
+
+    // Cancel aborts the fetch; the server sees the request go away and stops
+    // the model (lib/smart-order/run.ts), so a cancelled attempt is not
+    // charged against the monthly allowance.
+    const abort = new AbortController()
+    smartAbortRef.current = abort
 
     try {
       const response = await fetch(
         `/api/playlists/${playlistId}/smart-order`,
-        { method: "POST" }
+        { method: "POST", signal: abort.signal }
       )
 
       // 402 is the allowance, not a failure: the page already says when it is
@@ -749,6 +770,13 @@ export function AnalysisWorkbench({
             setSmartProgress({ placed: event.placed, total: event.total })
           } else if (event.type === "start") {
             setSmartProgress({ placed: 0, total: event.total })
+            setSmartDeadlineMs(
+              typeof event.deadlineMs === "number" ? event.deadlineMs : null
+            )
+          } else if (event.type === "stage") {
+            if (isSmartOrderStage(event.stage)) {
+              setSmartStage(event.stage)
+            }
           } else if (event.type === "done") {
             sawTerminal = true
             ids = event.order
@@ -791,13 +819,32 @@ export function AnalysisWorkbench({
       setSmartStatus(source === "fallback" ? "fallback" : "done")
     } catch (error) {
       setSmartStatus(smartOrder ? (smartSource === "fallback" ? "fallback" : "done") : "idle")
-      setSmartError(
-        error instanceof SmartOrderInterruptedError ? "interrupted" : "generic"
-      )
+      if (abort.signal.aborted) {
+        // The DJ's own Cancel: not an error, and the order on screen is the
+        // one they had.
+        setSmartCancelled(true)
+      } else {
+        setSmartError(
+          error instanceof SmartOrderInterruptedError ? "interrupted" : "generic"
+        )
+      }
     } finally {
+      if (smartAbortRef.current === abort) {
+        smartAbortRef.current = null
+      }
       setSmartProgress(null)
+      setSmartStage(null)
+      setSmartStartedAt(null)
     }
   }, [smartStatus, playlistId, originalIds.length, trackIdSet, smartOrder, smartSource])
+
+  const cancelSmartOrder = useCallback(() => {
+    smartAbortRef.current?.abort()
+  }, [])
+
+  // Leaving the page mid-wait is a cancel too: nobody is left to receive the
+  // order, so the model shouldn't keep working (and billing) for it.
+  useEffect(() => () => smartAbortRef.current?.abort(), [])
 
   // Final CTA: write the derived order into the real playlist. Reversible —
   // the pre-save order is kept so one click restores it server-side too.
@@ -1073,37 +1120,17 @@ export function AnalysisWorkbench({
 
       {/* Zone 4 banners: violet while Claude thinks, cyan with the result. */}
       {smartStatus === "thinking" ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-[#A24DE0]/35 bg-[#A24DE0]/[0.08] px-4 py-3 text-sm text-white/80">
-          <div className="flex items-center gap-3">
-            <Loader2 className="size-4 shrink-0 animate-spin text-[#c084fc]" />
-            {smartProgress && smartProgress.placed > 0
-              ? formatTemplate(ANALYSIS_UI.smartPlacingBanner[locale], {
-                  placed: String(smartProgress.placed),
-                  total: String(smartProgress.total),
-                })
-              : formatTemplate(ANALYSIS_UI.smartThinkingBanner[locale], {
-                  context: contextName,
-                })}
-          </div>
-          {smartProgress && smartProgress.placed > 0 ? (
-            <div
-              className="h-1 w-full overflow-hidden rounded-full bg-white/10"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={smartProgress.total}
-              aria-valuenow={smartProgress.placed}
-            >
-              <div
-                className="h-full rounded-full bg-[#c084fc] transition-[width] duration-300 ease-out"
-                style={{
-                  width: `${Math.round(
-                    (smartProgress.placed / smartProgress.total) * 100
-                  )}%`,
-                }}
-              />
-            </div>
-          ) : null}
-        </div>
+        <SmartOrderWait
+          locale={locale}
+          contextName={contextName}
+          targetCurve={targetCurve}
+          stage={smartStage}
+          placed={smartProgress?.placed ?? 0}
+          total={smartProgress?.total ?? originalIds.length}
+          startedAt={smartStartedAt ?? Date.now()}
+          deadlineMs={smartDeadlineMs}
+          onCancel={cancelSmartOrder}
+        />
       ) : smartError && smartQuotaHit && aiUpgrade ? (
         // The race (another tab, a stale page). The sentence first — someone
         // just pressed the button, and what they need to hear is that nothing
@@ -1122,6 +1149,13 @@ export function AnalysisWorkbench({
             : smartError === "interrupted"
               ? ANALYSIS_UI.smartOrderInterrupted[locale]
               : ANALYSIS_UI.smartOrderError[locale]}
+        </div>
+      ) : smartCancelled ? (
+        <div
+          role="status"
+          className="rounded-xl border border-ec-border-strong bg-ec-surface px-4 py-3 text-sm text-ec-text-muted"
+        >
+          {ANALYSIS_UI.smartOrderCancelled[locale]}
         </div>
       ) : smartStatus === "done" ? (
         <div className="flex items-center gap-3 rounded-xl border border-ec-cyan/35 bg-ec-cyan/[0.06] px-4 py-3 text-sm text-white/80">

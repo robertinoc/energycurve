@@ -31,6 +31,7 @@ import {
   countPlacedIds,
   encodeSmartOrderEvent,
   type SmartOrderEvent,
+  type SmartOrderStage,
 } from "@/lib/smart-order/stream"
 import { getOwnedPlaylistWithTracks } from "@/services/playlist-service"
 import { getProfileBilling } from "@/services/billing-service"
@@ -251,7 +252,13 @@ async function claudeOrder(
    * still validated in full below, so a run that reports 40/40 can still be
    * discarded and fall back to the heuristic.
    */
-  onPlaced?: (placed: number) => void
+  onPlaced?: (placed: number) => void,
+  /**
+   * Called when the model opens a reasoning block or starts writing the
+   * answer — the only things that happen before the first id, read off the
+   * stream rather than guessed from the clock. Fires each stage once.
+   */
+  onStage?: (stage: SmartOrderStage) => void
 ): Promise<ClaudeCallOutcome> {
   if (!process.env.ANTHROPIC_API_KEY) {
     return { ok: false, reason: "not_configured" }
@@ -340,6 +347,29 @@ async function claudeOrder(
     },
     { timeout: CLAUDE_TIMEOUT_MS, signal }
   )
+
+  if (onStage) {
+    const seen = new Set<SmartOrderStage>()
+
+    stream.on("streamEvent", (event) => {
+      if (event.type !== "content_block_start") {
+        return
+      }
+
+      const stage: SmartOrderStage | null =
+        event.content_block.type === "thinking" ||
+        event.content_block.type === "redacted_thinking"
+          ? "thinking"
+          : event.content_block.type === "text"
+            ? "writing"
+            : null
+
+      if (stage && !seen.has(stage)) {
+        seen.add(stage)
+        onStage(stage)
+      }
+    })
+  }
 
   if (onPlaced) {
     let accumulated = ""
@@ -439,7 +469,7 @@ async function claudeOrder(
 }
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
@@ -604,7 +634,16 @@ export async function POST(
   const encoder = new TextEncoder()
   const total = tracks.length
 
+  // The DJ's "Cancel": the client aborts its fetch. Depending on the runtime
+  // that surfaces as the request's signal, as the response stream being
+  // cancelled, or both — either one stops the run (see runSmartOrder).
+  const cancel = new AbortController()
+  request.signal?.addEventListener("abort", () => cancel.abort(), { once: true })
+
   const body = new ReadableStream<Uint8Array>({
+    cancel() {
+      cancel.abort()
+    },
     async start(controller) {
       let closed = false
       const send = (event: SmartOrderEvent) => {
@@ -619,18 +658,30 @@ export async function POST(
         {
           total,
           deadlineMs: SMART_ORDER_DEADLINE_MS,
-          callClaude: (signal, onPlaced) =>
+          callClaude: (signal, onPlaced, onStage) =>
             claudeOrder(
               tracks,
               genreName,
               contextName,
               analysis.targetCurve,
               signal,
-              onPlaced
+              onPlaced,
+              onStage
             ),
+          cancelSignal: cancel.signal,
+          onCancel: (elapsedMs) => {
+            // Not a run record: the table says who made an order, and a
+            // cancelled attempt made none. The log keeps the count.
+            logInfo("smart_order.cancelled", {
+              profileId: profile.id,
+              playlistId: playlist.id,
+              trackCount: total,
+              elapsedMs,
+            })
+          },
           heuristic: () => heuristicOrder(tracks, energies, genre, context, shape),
           classify: classifyFailure,
-          afterResult: async (result) => {
+          afterResult: async (result, { durationMs }) => {
             // Charged on the Claude path only. A fallback to the local
             // heuristic still returns a usable order, but it cost nothing and
             // shouldn't spend an allowance the user would rather keep for a
@@ -647,6 +698,8 @@ export async function POST(
             await recordSmartOrderRun({
               source: result.source,
               reason: result.reason ?? null,
+              durationMs,
+              trackCount: total,
             })
 
             logInfo("smart_order.completed", {
@@ -659,6 +712,7 @@ export async function POST(
               // until now.
               reason: result.reason ?? null,
               trackCount: total,
+              durationMs,
               quotaCharged: result.source === "claude",
             })
 

@@ -492,7 +492,7 @@
       <p class="standfirst">Las pruebas manuales de EnergyCurve que no puede correr un test: las que necesitan una consola, un oído, o una tarjeta. Ordenadas por lo que desbloquean.</p>
     </div>
     <div class="stamp">
-      <strong id="tally-total">158</strong>
+      <strong id="tally-total">162</strong>
       pruebas · 5 proyectos
     </div>
   </header>
@@ -1644,7 +1644,7 @@
         {
           code: "PLAZO.2", title: "Un set de 43 temas, cronometrado", sub: "El tamaño de las dos corridas que se midieron en el console de Anthropic",
           steps: ["Repetí PLAZO.1 con un set de ~43 temas", "Al terminar, anotá los segundos", "En el console de Anthropic (Usage), mirá cuánto costó la corrida"],
-          expect: "Termina con «Reordenado con IA» (medido sintético: ~14 s). El costo por corrida bajó de los ~13¢ que cobraba cada intento muerto a ~4¢ — si cuesta parecido a antes, la configuración nueva (esfuerzo bajo, ids cortos) no está corriendo.",
+          expect: "Termina con «Reordenado con IA» (medido sintético: ~14 s; con los 43 temas reales del «MINITEL RBRTN – FULL SET» tardó 115 s el 01/12 — la IA pensó 108 s —, así que si tarda, no es un error). El costo por corrida bajó de los ~13¢ que cobraba cada intento muerto a ~4¢ — si cuesta parecido a antes, la configuración nueva (esfuerzo bajo, ids cortos) no está corriendo.",
           ifNot: "Segundos y costo. Un costo de ~13¢ con resultado bueno no es urgente pero avisa: el prompt largo volvió."
         },
         {
@@ -1652,6 +1652,38 @@
           steps: ["Repetí PLAZO.1 con un set de 80 temas o más (con más de 80, la ruta ordena los primeros 80)", "Anotá los segundos", "Si alguna vez sale el cartel de que tardó demasiado, mirá qué orden quedó en la lista"],
           expect: "Termina con «Reordenado con IA» en menos de dos minutos (medido sintético: ~25 s; el plazo corta a los 120 s). Si el plazo llegara a vencer, no aparece el cartel ámbar de error: llega igual un orden (el heurístico) con el cartel que explica que la IA tardó demasiado, y el botón dice «Ordenado sin IA».",
           ifNot: "Si vence el plazo con datos reales, anotá los segundos: el margen medido era de ~5× y algo lo comió. Si en vez del heurístico salió el cartel ámbar genérico o el de «se cortó antes de terminar», eso es el bug que esta sección existe para no repetir — captura y a revisar los logs de Vercel."
+        }
+      ]
+    },
+    {
+      code: "ESPERA",
+      title: "Que la espera de la ordenación inteligente se vea viva",
+      meta: "~15 min · necesita el deploy · cada corrida con IA gasta unos centavos de dólar · un celular, y en algún dispositivo «Reducir movimiento» activado",
+      why: "Con temas reales, la IA tardó de 7 s a 115 s (01/12), y casi todo ese tiempo es la IA pensando: los temas se ubican en el último segundo. Antes, mientras pensaba, la pantalla mostraba una sola línea de texto y nada que se moviera — «no sé si la app anda o se colgó». Ahora la curva ideal del set se recorre con un pulso mientras piensa, se llena con la fracción real cuando llegan los temas, hay un reloj, una línea que dice en qué etapa está, un aviso pasados 30 s y un botón para cancelar. Los tests verifican cada estado por separado; lo que no pueden ver es cómo se siente esperar con la app de verdad.",
+      tests: [
+        {
+          code: "ESPERA.1", title: "La espera en escritorio, de punta a punta", sub: "Un set de ~43 temas, que es el que más tardó",
+          steps: ["Abrí el análisis de un set de ~43 temas", "Tocá «Ordenación inteligente» y no toques nada hasta que termine", "Mirá la curva, la línea de texto y el reloj durante toda la espera"],
+          expect: "Desde el primer segundo hay movimiento: un pulso violeta→cyan recorre la curva de punta a punta, en loop. La línea dice «Mandando tu set a la IA» y enseguida «La IA está probando transiciones contra la curva de … y la tonalidad». El reloj avanza de a un segundo. Abajo: «Suele tardar menos de un minuto; puede llegar a 2 minutos». Pasados 30 s cambia a «Algunos sets tardan más…». Al final la curva se llena de izquierda a derecha con «Ubicando temas: N de 43», después «Los 43 temas están ubicados — la IA está cerrando», y termina en «Reordenado con IA». En ningún momento la pantalla queda quieta.",
+          ifNot: "Anotá en qué etapa se quedó quieta y cuántos segundos marcaba el reloj. Si la línea nunca pasa de «Mandando tu set a la IA», el servidor no está mandando las etapas: el deploy viejo sigue vivo."
+        },
+        {
+          code: "ESPERA.2", title: "La espera en el celular, desde la app instalada", sub: "La PWA, en vertical",
+          steps: ["Abrí EnergyCurve desde el ícono instalado en el celular", "Abrí el análisis de un set y tocá «Ordenación inteligente»", "Mirá la tarjeta de espera sin hacer zoom ni mover la pantalla de costado"],
+          expect: "La curva ocupa todo el ancho de la tarjeta y el pulso sigue siendo uno solo (no tres trazos cortados). El texto baja de línea sin taparse con el reloj. El botón «Cancelar y dejar mi orden» ocupa todo el ancho y se toca fácil con el pulgar. No aparece scroll horizontal.",
+          ifNot: "Captura y el modelo de celular. Si el pulso aparece partido en varios trazos, la curva se está estirando en vez de dibujarse al ancho real."
+        },
+        {
+          code: "ESPERA.3", title: "Con «Reducir movimiento» activado", sub: "iOS: Accesibilidad → Movimiento · macOS: Accesibilidad → Pantalla · Android: Accesibilidad → Quitar animaciones",
+          steps: ["Activá «Reducir movimiento» en el sistema", "Abrí el análisis de un set y tocá «Ordenación inteligente»", "Mirá la tarjeta mientras espera"],
+          expect: "No hay pulso que se mueva: la curva se ve entera en el degradé, quieta y más tenue. El estado igual se entiende: la línea cambia de etapa, el reloj avanza, el aviso de los 30 s aparece, y cuando llegan los temas la curva se llena por la fracción real, sin transición animada.",
+          ifNot: "Si el pulso se sigue moviendo, la regla de movimiento reducido no está llegando: captura y qué sistema y navegador."
+        },
+        {
+          code: "ESPERA.4", title: "Cancelar a mitad de la espera", sub: "Que cancelar no rompa nada ni gaste el cupo",
+          steps: ["Con una cuenta PRO (cupo de 3 por mes), anotá cuántas ordenaciones con IA te quedan", "Tocá «Ordenación inteligente» y, mientras la IA piensa, tocá «Cancelar y dejar mi orden»", "Mirá la lista y volvé a mirar cuántas te quedan"],
+          expect: "La tarjeta de espera se va enseguida y aparece «Cancelaste la ordenación — tu orden quedó como estaba.» La lista es la misma que antes de tocar el botón. El cupo del mes no bajó. En el backstage (Users) no aparece una ordenación nueva por ese intento.",
+          ifNot: "Si el cupo bajó, el servidor no se enteró de la cancelación y la IA terminó igual: avisá con la hora exacta, para buscar `smart_order.cancelled` en los logs de Vercel."
         }
       ]
     },

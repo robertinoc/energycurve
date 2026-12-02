@@ -1,6 +1,7 @@
 import {
   type SmartOrderEvent,
   type SmartOrderFallbackReason,
+  type SmartOrderStage,
 } from "@/lib/smart-order/stream"
 
 /**
@@ -20,6 +21,11 @@ import {
  *    the generation. The deadline here races the whole call, aborts the
  *    upstream request the moment it expires (every second a doomed stream
  *    stays open is billed), and answers with the heuristic.
+ *
+ * The one exception to (1) is the DJ cancelling: the client is gone, so there
+ * is nobody to answer. A cancel aborts the upstream call (it would otherwise
+ * keep generating, and billing, for up to the whole deadline), and nothing
+ * after it runs — no quota, no run record, no cache. See `cancelSignal`.
  */
 
 export interface SmartOrderResult {
@@ -47,7 +53,8 @@ export interface SmartOrderRunDeps {
    */
   callClaude: (
     signal: AbortSignal,
-    onPlaced: (placed: number) => void
+    onPlaced: (placed: number) => void,
+    onStage: (stage: SmartOrderStage) => void
   ) => Promise<ClaudeCallOutcome>
   /** The local order used when the model doesn't answer. Must be fast. */
   heuristic: () => Pick<SmartOrderResult, "order" | "rationale" | "breathers">
@@ -57,7 +64,19 @@ export interface SmartOrderRunDeps {
    * is decided and before `done` goes out. A throw in here must never eat the
    * terminal event, so it runs guarded.
    */
-  afterResult?: (result: SmartOrderResult) => Promise<void>
+  afterResult?: (
+    result: SmartOrderResult,
+    timing: { durationMs: number }
+  ) => Promise<void>
+  /**
+   * Fires when the DJ cancels (the request was aborted, or the response stream
+   * was cancelled by the client going away). Once it fires, the run stops: the
+   * upstream call is aborted, and quota, record and cache are skipped.
+   */
+  cancelSignal?: AbortSignal
+  onCancel?: (elapsedMs: number) => void
+  /** Injectable for tests. */
+  now?: () => number
   onTimeout?: (deadlineMs: number) => void
   onFailure?: (error: unknown, reason: SmartOrderFallbackReason) => void
   /** A bug in our own plumbing (heuristic threw, say) — the one case that
@@ -67,6 +86,8 @@ export interface SmartOrderRunDeps {
 
 /** The deadline as a value, so the race can tell it apart from any outcome. */
 const DEADLINE = Symbol("smart-order-deadline")
+/** Same for a cancel. */
+const CANCELLED = Symbol("smart-order-cancelled")
 
 /**
  * Runs one smart ordering and emits its events. Settles only after the
@@ -77,27 +98,56 @@ export async function runSmartOrder(
   deps: SmartOrderRunDeps,
   emit: (event: SmartOrderEvent) => void
 ): Promise<void> {
+  const now = deps.now ?? Date.now
+  const startedAt = now()
+  const cancelSignal = deps.cancelSignal
+
   try {
-    emit({ type: "start", total: deps.total })
+    emit({ type: "start", total: deps.total, deadlineMs: deps.deadlineMs })
 
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
+    let stopListening: (() => void) | undefined
 
     const deadline = new Promise<typeof DEADLINE>((resolve) => {
       timer = setTimeout(() => resolve(DEADLINE), deps.deadlineMs)
     })
 
+    const cancelled = new Promise<typeof CANCELLED>((resolve) => {
+      if (!cancelSignal) {
+        return
+      }
+      if (cancelSignal.aborted) {
+        resolve(CANCELLED)
+        return
+      }
+      const onAbort = () => resolve(CANCELLED)
+      cancelSignal.addEventListener("abort", onAbort, { once: true })
+      stopListening = () => cancelSignal.removeEventListener("abort", onAbort)
+    })
+
     let result: SmartOrderResult
 
     try {
-      const claudePromise = deps.callClaude(controller.signal, (placed) =>
-        emit({ type: "progress", placed, total: deps.total })
+      const claudePromise = deps.callClaude(
+        controller.signal,
+        (placed) => emit({ type: "progress", placed, total: deps.total }),
+        (stage) => emit({ type: "stage", stage })
       )
       // A rejection that loses the race (or lands after it) must not become an
       // unhandled rejection: the deadline branch already answered for it.
       claudePromise.catch(() => {})
 
-      const outcome = await Promise.race([claudePromise, deadline])
+      const outcome = await Promise.race([claudePromise, deadline, cancelled])
+
+      if (outcome === CANCELLED) {
+        // The DJ left. Stop the generation so it stops billing, and end here:
+        // nobody is listening for `done`, and an order nobody received must
+        // not spend their monthly allowance.
+        controller.abort()
+        deps.onCancel?.(now() - startedAt)
+        return
+      }
 
       if (outcome === DEADLINE) {
         // Stop the upstream generation NOW: an abandoned stream keeps
@@ -127,11 +177,19 @@ export async function runSmartOrder(
       result = { ...deps.heuristic(), source: "fallback", reason }
     } finally {
       clearTimeout(timer)
+      stopListening?.()
+    }
+
+    // A cancel that landed while the heuristic ran, or in the same tick the
+    // model answered: the order never reaches anyone, so it is not charged.
+    if (cancelSignal?.aborted) {
+      deps.onCancel?.(now() - startedAt)
+      return
     }
 
     if (deps.afterResult) {
       try {
-        await deps.afterResult(result)
+        await deps.afterResult(result, { durationMs: now() - startedAt })
       } catch (error) {
         // Monitoring and quota writes must not cost the DJ the order that is
         // already in hand.

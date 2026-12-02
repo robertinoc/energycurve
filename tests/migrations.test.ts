@@ -394,8 +394,15 @@ describe("every migration can be checked against a live database", () => {
       { table: "playlists", trigger: "playlists_set_updated_at" },
     ])
 
+    // 0036 adds its two checks inside a `do` block (idempotent), and the
+    // probe still sees them — the status script can tell a half-applied 0036.
+    expect(byFile("0036").constraints).toEqual([
+      { table: "smart_order_runs", constraint: "smart_order_runs_duration_ms_nonnegative" },
+      { table: "smart_order_runs", constraint: "smart_order_runs_track_count_positive" },
+    ])
+
     const all = migrations.map((m) => deriveProbes(m.sql))
-    expect(all.flatMap((p) => p.constraints)).toHaveLength(10)
+    expect(all.flatMap((p) => p.constraints)).toHaveLength(12)
     expect(all.flatMap((p) => p.functions)).toHaveLength(3)
     expect(all.flatMap((p) => p.triggers)).toHaveLength(2)
   })

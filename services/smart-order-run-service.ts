@@ -23,18 +23,34 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server"
  * order is already decided when this runs, and a monitoring write that failed
  * must not turn into a failed ordering. A failure is logged instead — and the
  * panel can't see it, which is the one gap this leaves.
+ *
+ * `durationMs` and `trackCount` need migration 0036. Until it runs, the write
+ * is retried without them, so the record of who made the order — which the
+ * alarm depends on — never waits on the newer columns.
  */
 export async function recordSmartOrderRun(run: {
   source: "claude" | "fallback"
   reason: SmartOrderFallbackReason | null
+  durationMs?: number
+  trackCount?: number
 }): Promise<void> {
+  const base = {
+    source: run.source,
+    reason: run.source === "claude" ? null : (run.reason ?? "error"),
+  }
+
   try {
-    const { error } = await getSupabaseAdminClient()
-      .from("smart_order_runs")
-      .insert({
-        source: run.source,
-        reason: run.source === "claude" ? null : (run.reason ?? "error"),
-      })
+    const client = getSupabaseAdminClient()
+    let { error } = await client.from("smart_order_runs").insert({
+      ...base,
+      duration_ms:
+        run.durationMs === undefined ? null : Math.max(0, Math.round(run.durationMs)),
+      track_count: run.trackCount ?? null,
+    })
+
+    if (error && isMissingColumn(error)) {
+      ;({ error } = await client.from("smart_order_runs").insert(base))
+    }
 
     if (error) {
       logError("smart_order.run_record_failed", error, { source: run.source })
@@ -42,6 +58,18 @@ export async function recordSmartOrderRun(run: {
   } catch (error) {
     logError("smart_order.run_record_failed", error, { source: run.source })
   }
+}
+
+/**
+ * Postgres says 42703 for an unknown column; PostgREST says PGRST204 when the
+ * column isn't in its schema cache. Either way migration 0036 hasn't run here.
+ */
+function isMissingColumn(error: { code?: unknown; message?: unknown }): boolean {
+  return (
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    /(duration_ms|track_count)/.test(String(error.message ?? ""))
+  )
 }
 
 /**
@@ -65,14 +93,25 @@ export async function readRecentSmartOrderRuns(
   const since = new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000)
 
   try {
-    const { data, error } = await getSupabaseAdminClient()
-      .from("smart_order_runs")
-      .select("created_at, source, reason")
-      .gte("created_at", since.toISOString())
-      .order("created_at", { ascending: false })
-      // Far above any real week: one row per ordering, and orderings are
-      // rate-limited per person. Capped so a runaway can't load the panel.
-      .limit(5000)
+    const select = (columns: string) =>
+      getSupabaseAdminClient()
+        .from("smart_order_runs")
+        .select(columns)
+        .gte("created_at", since.toISOString())
+        .order("created_at", { ascending: false })
+        // Far above any real week: one row per ordering, and orderings are
+        // rate-limited per person. Capped so a runaway can't load the panel.
+        .limit(5000)
+
+    let { data, error } = await select(
+      "created_at, source, reason, duration_ms, track_count"
+    )
+
+    // Before migration 0036 the panel still answers whether smart ordering
+    // works; it just can't say how long it takes.
+    if (error && isMissingColumn(error) && !isMissingTable(error)) {
+      ;({ data, error } = await select("created_at, source, reason"))
+    }
 
     if (error) {
       const notMigrated = isMissingTable(error)
@@ -83,7 +122,12 @@ export async function readRecentSmartOrderRuns(
       return { available: false, cause: notMigrated ? "not_migrated" : "read_failed" }
     }
 
-    return { available: true, runs: toSmartOrderRuns(data ?? []) }
+    return {
+      available: true,
+      runs: toSmartOrderRuns(
+        (data ?? []) as unknown as Parameters<typeof toSmartOrderRuns>[0]
+      ),
+    }
   } catch (error) {
     logWarn("backstage.smart_order_runs_unavailable", {
       reason: error instanceof Error ? error.message : String(error),

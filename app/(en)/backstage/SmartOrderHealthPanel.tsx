@@ -95,11 +95,63 @@ function Breakdown({
           ))}
         </ul>
       ) : null}
+      <TimingLine summary={summary} />
       <p className="font-mono text-[11px] text-ec-text-dim">
         {summary.lastClaudeAt
           ? `Last AI-made order: ${formatWhen(summary.lastClaudeAt)}`
           : `No AI-made order in the last ${windowDays} days`}
       </p>
+    </div>
+  )
+}
+
+function seconds(ms: number): string {
+  return `${Math.round(ms / 1000)} s`
+}
+
+/**
+ * How long the AI takes, by set size — the data behind the deadline (120 s
+ * since #311), which is a product call. Says so when nothing is measured yet
+ * instead of showing zeros: rows from before migration 0036 carry no duration.
+ */
+function TimingLine({ summary }: { summary: SmartOrderSummary }) {
+  const timing = summary.timing
+
+  if (!timing) {
+    return summary.claude > 0 ? (
+      <p className="font-mono text-[11px] text-ec-text-dim">
+        No timings yet: AI-made orders carry a duration from migration 0036 on.
+      </p>
+    ) : null
+  }
+
+  return (
+    <div className="space-y-1.5" aria-label="How long AI-made orders took">
+      <p className="text-ec-text-muted">
+        Wait for an AI-made order:{" "}
+        <span className="font-semibold text-ec-text">
+          {seconds(timing.medianMs)} typical
+        </span>
+        {" · "}
+        {seconds(timing.slowest.durationMs)} slowest
+        {timing.slowest.trackCount !== null
+          ? ` (${timing.slowest.trackCount} tracks)`
+          : ""}
+        <span className="text-ec-text-dim"> · {timing.measured} measured</span>
+      </p>
+      {timing.bySize.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5" aria-label="Wait by set size">
+          {timing.bySize.map((row) => (
+            <li
+              key={row.label}
+              className="rounded-full border border-ec-border px-2.5 py-0.5 font-mono text-[11px] text-ec-text-muted"
+            >
+              {row.label} tracks · {seconds(row.medianMs)} typical ·{" "}
+              {seconds(row.maxMs)} max · {row.count}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }

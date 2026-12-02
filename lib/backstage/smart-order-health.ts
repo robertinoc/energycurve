@@ -50,6 +50,30 @@ export interface SmartOrderRun {
   source: "claude" | "fallback"
   /** Null when the AI made the order. */
   reason: SmartOrderFallbackReason | null
+  /** How long the DJ waited, in ms. Null before migration 0036. */
+  durationMs?: number | null
+  /** How many tracks were ordered. Null before migration 0036. */
+  trackCount?: number | null
+}
+
+/** Set sizes the panel groups timings by. 80 is REORDER_MAX_TRACKS. */
+export const SIZE_BUCKETS = [
+  { label: "up to 25", max: 25 },
+  { label: "26–50", max: 50 },
+  { label: "51 and up", max: Number.POSITIVE_INFINITY },
+] as const
+
+/**
+ * How long AI-made orders took. Only the AI's runs: a fallback's time is the
+ * deadline or an instant failure, and mixing them in would say nothing about
+ * how long the model takes — which is what deciding the deadline needs.
+ */
+export interface SmartOrderTiming {
+  /** AI-made orders that carry a duration. */
+  measured: number
+  medianMs: number
+  slowest: { durationMs: number; trackCount: number | null }
+  bySize: Array<{ label: string; count: number; medianMs: number; maxMs: number }>
 }
 
 export interface SmartOrderSummary {
@@ -60,6 +84,57 @@ export interface SmartOrderSummary {
   byReason: Array<{ reason: SmartOrderFallbackReason; count: number }>
   /** The latest order the AI made inside the window, or null if none. */
   lastClaudeAt: string | null
+  /** Null when no AI-made order in the window carries a duration. */
+  timing: SmartOrderTiming | null
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2
+    ? sorted[middle]
+    : Math.round((sorted[middle - 1] + sorted[middle]) / 2)
+}
+
+export function summarizeTiming(runs: SmartOrderRun[]): SmartOrderTiming | null {
+  const timed = runs.filter(
+    (run): run is SmartOrderRun & { durationMs: number } =>
+      run.source === "claude" && typeof run.durationMs === "number"
+  )
+
+  if (timed.length === 0) {
+    return null
+  }
+
+  const slowest = timed.reduce((a, b) => (b.durationMs > a.durationMs ? b : a))
+
+  const bySize = SIZE_BUCKETS.map((bucket, index) => {
+    const floor = index === 0 ? 0 : SIZE_BUCKETS[index - 1].max
+    const inBucket = timed
+      .filter(
+        (run) =>
+          typeof run.trackCount === "number" &&
+          run.trackCount > floor &&
+          run.trackCount <= bucket.max
+      )
+      .map((run) => run.durationMs)
+
+    return inBucket.length
+      ? {
+          label: bucket.label,
+          count: inBucket.length,
+          medianMs: median(inBucket),
+          maxMs: Math.max(...inBucket),
+        }
+      : null
+  }).filter((row) => row !== null)
+
+  return {
+    measured: timed.length,
+    medianMs: median(timed.map((run) => run.durationMs)),
+    slowest: { durationMs: slowest.durationMs, trackCount: slowest.trackCount ?? null },
+    bySize,
+  }
 }
 
 /**
@@ -93,19 +168,33 @@ export type SmartOrderRunsRead =
 
 /** Rows as they come from the table, defended against anything unexpected. */
 export function toSmartOrderRuns(
-  rows: Array<{ created_at: unknown; source: unknown; reason: unknown }>
+  rows: Array<{
+    created_at: unknown
+    source: unknown
+    reason: unknown
+    duration_ms?: unknown
+    track_count?: unknown
+  }>
 ): SmartOrderRun[] {
   const runs: SmartOrderRun[] = []
+  const count = (value: unknown) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null
 
   for (const row of rows) {
     if (typeof row.created_at !== "string") continue
 
+    const timing = {
+      durationMs: count(row.duration_ms),
+      trackCount: count(row.track_count),
+    }
+
     if (row.source === "claude") {
-      runs.push({ createdAt: row.created_at, source: "claude", reason: null })
+      runs.push({ createdAt: row.created_at, source: "claude", reason: null, ...timing })
     } else if (row.source === "fallback") {
       runs.push({
         createdAt: row.created_at,
         source: "fallback",
+        ...timing,
         // A reason this build doesn't know (a newer deploy wrote it) still
         // counts as a fallback; it just can't be named.
         reason: isFallbackReason(row.reason) ? row.reason : "error",
@@ -142,6 +231,7 @@ export function summarizeSmartOrderRuns(runs: SmartOrderRun[]): SmartOrderSummar
     fallback: runs.length - claude,
     byReason,
     lastClaudeAt,
+    timing: summarizeTiming(runs),
   }
 }
 

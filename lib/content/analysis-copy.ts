@@ -660,6 +660,49 @@ export const ANALYSIS_UI = {
     en: "Placing tracks: {placed} of {total}",
     es: "Ubicando temas: {placed} de {total}",
   },
+  /**
+   * The waiting screen, one line per real stage (lib/smart-order/wait.ts).
+   * Each one names something the stream actually reported; none is a step
+   * invented to fill time.
+   */
+  smartWaitLabel: { en: "Smart ordering", es: "Ordenación inteligente" },
+  smartWaitSending: {
+    en: "Sending your set to the AI",
+    es: "Mandando tu set a la IA",
+  },
+  smartWaitThinking: {
+    en: "The AI is testing transitions against the {context} curve and the keys",
+    es: "La IA está probando transiciones contra la curva de {context} y la tonalidad",
+  },
+  smartWaitWriting: {
+    en: "The AI started writing the order",
+    es: "La IA empezó a escribir el orden",
+  },
+  smartWaitFinishing: {
+    en: "All {total} tracks placed — the AI is wrapping up",
+    es: "Los {total} temas están ubicados — la IA está cerrando",
+  },
+  /**
+   * From measurement, not a guess: real sets took 7 s to 115 s, and the time
+   * did not follow set size, so no per-size number would be honest.
+   */
+  smartWaitExpectation: {
+    en: "Usually under a minute; it can take up to {limit}.",
+    es: "Suele tardar menos de un minuto; puede llegar a {limit}.",
+  },
+  smartWaitLong: {
+    en: "Some sets take longer — the AI is still on it. If it isn't done by {limit}, you get an order built without AI.",
+    es: "Algunos sets tardan más — la IA sigue trabajando. Si a los {limit} no terminó, te dejamos un orden armado sin IA.",
+  },
+  smartWaitElapsed: { en: "Elapsed", es: "Llevamos" },
+  smartWaitCancel: {
+    en: "Cancel and keep my order",
+    es: "Cancelar y dejar mi orden",
+  },
+  smartOrderCancelled: {
+    en: "Smart ordering cancelled — your order is as it was.",
+    es: "Cancelaste la ordenación — tu orden quedó como estaba.",
+  },
   smartDoneBanner: {
     en: "New order ready: score goes from {from} to {to}. The shape now follows the {context} curve — and you can keep editing by hand.",
     es: "Orden nuevo listo: el score pasa de {from} a {to}. La forma ahora sigue la curva de {context} — y podés seguir editando a mano.",
