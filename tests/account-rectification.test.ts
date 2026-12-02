@@ -51,8 +51,9 @@ vi.mock("@/lib/observability/logger", () => ({
 }))
 vi.mock("@/lib/server-locale", () => ({ getRequestLocale: async () => "en" }))
 
-const { updateNameAction, IDLE_ACCOUNT_STATE } = await import(
-  "@/app/(en)/dashboard/account/actions"
+const { updateNameAction } = await import("@/app/(en)/dashboard/account/actions")
+const { IDLE_ACCOUNT_STATE } = await import(
+  "@/app/(en)/dashboard/account/action-state"
 )
 
 function form(fields: Record<string, string>): FormData {
