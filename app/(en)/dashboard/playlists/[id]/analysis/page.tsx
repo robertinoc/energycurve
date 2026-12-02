@@ -146,6 +146,10 @@ export default async function PlaylistAnalysisPage({
     genre: analysis.genre,
     context: analysis.context,
     baseScore: analysis.setScore,
+    scoring: {
+      targetShape: result.analysisOptions.targetShape,
+      targetAnchors: result.analysisOptions.targetAnchors,
+    },
   })
 
   // Localized, already-interpolated engine copy, joined to fixes by their
@@ -227,6 +231,7 @@ export default async function PlaylistAnalysisPage({
           context={analysis.context}
           baseScore={analysis.setScore}
           targetCurve={analysis.targetCurve}
+          analysisOptions={result.analysisOptions}
           residencyRepeats={residency.repeats}
           aiQuota={{ remaining: aiQuota.remaining, limit: aiQuota.limit }}
           aiUpgrade={aiUpgrade}

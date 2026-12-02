@@ -485,6 +485,33 @@ export const ANALYSIS_UI = {
     en: "Order generated with AI",
     es: "Orden generado con IA",
   },
+  /**
+   * No fix left that would raise the score. Said plainly, so a score below 10
+   * doesn't read as a job left half done.
+   */
+  settledTitle: {
+    en: "This is the recommended order",
+    es: "Este es el orden recomendado",
+  },
+  settledNote: {
+    en: "No fix left would raise the score.",
+    es: "No queda ningún arreglo que suba el score.",
+  },
+  settledAiNote: {
+    en: "Ordered with AI. No fix left would raise the score.",
+    es: "Ordenado con IA. No queda ningún arreglo que suba el score.",
+  },
+  /**
+   * What the AI weighed, next to the result. The score measures the energy
+   * curve only; the model is also asked for key compatibility, breathers, a
+   * strong closer and no artist twice in a row — so it can trade a little
+   * curve for a better mix, and that is on purpose.
+   */
+  smartPrioritiesNote: {
+    en: "The AI balances the energy curve with keys that mix, one or two breathers, a strong closer and no artist twice in a row. The score measures only the curve, so it can land a little lower on purpose.",
+    es: "La IA equilibra la curva de energía con tonalidades que mezclen, uno o dos respiros, un cierre fuerte y que no se repita artista seguido. El score mide sólo la curva, así que puede quedar un poco más abajo a propósito.",
+  },
+  observationLabel: { en: "Observation", es: "Observación" },
   decidedCounter: {
     en: "{done} of {total} decided",
     es: "{done} de {total} decididos",

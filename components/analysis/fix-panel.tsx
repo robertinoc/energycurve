@@ -96,7 +96,12 @@ export function FixPanel({
         <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-ec-text-dim">
           {isPositive
             ? "—"
-            : formatTemplate(ANALYSIS_UI.fixCounter[locale], { index, total })}
+            : actionable && index > 0
+              ? formatTemplate(ANALYSIS_UI.fixCounter[locale], { index, total })
+              : // Not a move that raises the score on the order on screen:
+                // numbering it alongside the fixes is what made the panel
+                // say "1 of 10" next to a header that said 3.
+                ANALYSIS_UI.observationLabel[locale]}
         </p>
         <div className="flex items-center gap-1">
           <button

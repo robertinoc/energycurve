@@ -12,8 +12,11 @@ import {
 interface ScoreHeaderProps {
   /** Score recalculated by the engine over the CURRENT derived order. */
   currentScore: number
-  /** base + Σ points of non-discarded fixes, capped at 10 (never < current). */
-  potentialScore: number
+  /**
+   * The real score of applying every fix still on the table, or null when no
+   * fix would raise the score — then there is no destination to show.
+   */
+  potentialScore: number | null
   /** Engine-measured points already gained (current − base, ≥ 0). */
   gainedPoints: number
   /** Total points on the table (potential − base). */
@@ -95,7 +98,15 @@ export function ScoreHeader({
           })
       : null
 
-  const note = smartOrdered
+  // Nothing left that raises the score: say so, instead of an arrow to a
+  // number nobody can reach and a button that wouldn't help.
+  const settled = potentialScore === null
+
+  const note = settled
+    ? smartOrdered
+      ? ANALYSIS_UI.settledAiNote[locale]
+      : ANALYSIS_UI.settledNote[locale]
+    : smartOrdered
     ? ANALYSIS_UI.claudeOrderNote[locale]
     : remainingCount === 0
       ? null
@@ -160,25 +171,38 @@ export function ScoreHeader({
           </p>
         </div>
 
-        <ArrowRight
-          aria-hidden
-          className="mb-2 size-6 shrink-0 text-ec-text-dim"
-        />
+        {potentialScore === null ? (
+          <div className="mb-1 max-w-[340px]">
+            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-ec-cyan">
+              {ANALYSIS_UI.settledTitle[locale]}
+            </p>
+            {note ? (
+              <p className="mt-1 text-[12.5px] leading-5 text-ec-text-dim">{note}</p>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <ArrowRight
+              aria-hidden
+              className="mb-2 size-6 shrink-0 text-ec-text-dim"
+            />
 
-        <div>
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-ec-cyan">
-            {ANALYSIS_UI.canReach[locale]}
-          </p>
-          <p className="ec-gradient-text mt-1 font-mono text-[46px] font-bold leading-none">
-            {potentialScore.toFixed(1)}
-          </p>
-        </div>
+            <div>
+              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-ec-cyan">
+                {ANALYSIS_UI.canReach[locale]}
+              </p>
+              <p className="ec-gradient-text mt-1 font-mono text-[46px] font-bold leading-none">
+                {potentialScore.toFixed(1)}
+              </p>
+            </div>
 
-        {note ? (
-          <p className="mb-2 max-w-[220px] text-[12.5px] leading-5 text-ec-text-dim">
-            {note}
-          </p>
-        ) : null}
+            {note ? (
+              <p className="mb-2 max-w-[220px] text-[12.5px] leading-5 text-ec-text-dim">
+                {note}
+              </p>
+            ) : null}
+          </>
+        )}
       </div>
 
       {caveat ? (
@@ -187,6 +211,7 @@ export function ScoreHeader({
         </p>
       ) : null}
 
+      {decidableCount > 0 ? (
       <div className="mt-5 flex items-center gap-4">
         <div
           role="progressbar"
@@ -211,8 +236,9 @@ export function ScoreHeader({
           })}
         </span>
       </div>
+      ) : null}
 
-      {onApplyAll && pendingCount > 1 ? (
+      {onApplyAll && pendingCount > 1 && !settled ? (
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
           <button
             type="button"

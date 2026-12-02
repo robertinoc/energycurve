@@ -43,14 +43,15 @@ import {
   type ResidencyRepeat,
 } from "@/lib/playlists/residency"
 import {
-  applyOperations,
   deriveOrder,
-  potentialScore,
-  scoreOrder,
+  fixesForOrder,
+  fixIdForIssue,
+  type AnalysisOptions,
   type FixOperation,
   type SetFix,
-  partitionFixes,
 } from "@/lib/engine/fixes"
+import { deriveScreenState } from "@/lib/engine/screen-state"
+import { buildRecommendations } from "@/lib/engine/recommendations"
 import type {
   PlaylistContext,
   SupportedGenre,
@@ -91,7 +92,12 @@ interface StoredDecisions {
 
 function readStoredDecisions(
   playlistId: string,
-  validIds: ReadonlySet<string>,
+  /**
+   * The fix ids that exist for a given base order. A stored AI order has its
+   * own fixes (derived from that order), so decisions are checked against
+   * those, not against the saved order's.
+   */
+  validIdsFor: (smartOrder: string[] | null) => ReadonlySet<string>,
   trackIds: ReadonlySet<string>
 ): {
   applied: Set<string>
@@ -116,6 +122,7 @@ function readStoredDecisions(
     }
 
     const parsed = JSON.parse(raw) as Partial<StoredDecisions>
+    let validIds: ReadonlySet<string> = new Set()
     // Fix ids are stable (type + positions), but a re-analysis can change the
     // issue set — drop decisions whose fix no longer exists.
     const keep = (ids: unknown) =>
@@ -137,6 +144,7 @@ function readStoredDecisions(
       new Set(storedOrder).size === storedOrder.length
         ? storedOrder
         : null
+    validIds = validIdsFor(smartOrder)
 
     // A move that names a track the set no longer has is dropped rather than
     // applied to whatever now sits at that index — `applyOperation` would
@@ -253,8 +261,15 @@ export interface AnalysisWorkbenchProps {
   tracks: WorkbenchTrack[]
   /** Energies resolved for the original order (index-aligned). */
   energies: ResolvedTrackEnergy[]
+  /** Fixes the server derived for the SAVED order. */
   fixes: SetFix[]
   recommendations: FixRecommendationCopy[]
+  /**
+   * What else the server scored against (shape, template, slot, lengths).
+   * The screen re-analyzes other orders with the same inputs, so its live
+   * score and fixes match the server's. Optional: absent is the default target.
+   */
+  analysisOptions?: AnalysisOptions
   genre: SupportedGenre
   context: PlaylistContext
   /** Score the engine computed for the original order. */
@@ -277,8 +292,9 @@ export function AnalysisWorkbench({
   sourceHeader,
   tracks,
   energies,
-  fixes,
+  fixes: savedFixes,
   recommendations,
+  analysisOptions,
   genre,
   context,
   baseScore,
@@ -303,14 +319,10 @@ export function AnalysisWorkbench({
     () => new Map(originalIds.map((id, index) => [id, energies[index]])),
     [originalIds, energies]
   )
-  const recsById = useMemo(
-    () => new Map(recommendations.map((rec) => [rec.id, rec])),
-    [recommendations]
-  )
-
   const [applied, setApplied] = useState<Set<string>>(new Set())
   const [discarded, setDiscarded] = useState<Set<string>>(new Set())
   const [smartOrder, setSmartOrder] = useState<string[] | null>(null)
+
   /**
    * Hand moves, newest last.
    *
@@ -360,11 +372,21 @@ export function AnalysisWorkbench({
   const revertIdsRef = useRef<string[] | null>(null)
   const router = useRouter()
 
-  const fixIds = useMemo(() => new Set(fixes.map((fix) => fix.id)), [fixes])
   const trackIdSet = useMemo(() => new Set(originalIds), [originalIds])
+  const validIdsFor = useCallback(
+    (stored: string[] | null) =>
+      new Set(
+        (stored
+          ? fixesForOrder(stored, originalIds, energies, genre, context, analysisOptions)
+              .fixes
+          : savedFixes
+        ).map((fix) => fix.id)
+      ),
+    [savedFixes, originalIds, energies, genre, context, analysisOptions]
+  )
 
   useEffect(() => {
-    const stored = readStoredDecisions(playlistId, fixIds, trackIdSet)
+    const stored = readStoredDecisions(playlistId, validIdsFor, trackIdSet)
     setApplied(stored.applied)
     setDiscarded(stored.discarded)
     setManualOps(stored.manualOps)
@@ -378,7 +400,7 @@ export function AnalysisWorkbench({
         : "idle"
     )
     setHydrated(true)
-  }, [playlistId, fixIds, trackIdSet])
+  }, [playlistId, validIdsFor, trackIdSet])
 
   useEffect(() => {
     if (!hydrated) {
@@ -471,6 +493,10 @@ export function AnalysisWorkbench({
    * without touching discard decisions — those are opinions, not moves. */
   const resetOrder = useCallback(() => {
     setApplied(new Set())
+    // Discards belong to the fixes of the order they were made on. Coming
+    // back from an AI order, those fixes are gone, and a kept id could match
+    // an unrelated fix of the saved order (ids are type + positions).
+    setDiscarded(new Set())
     setManualOps([])
     setSmartOrder(null)
     setSmartSource(null)
@@ -481,12 +507,54 @@ export function AnalysisWorkbench({
   // Everything below is DERIVED — the tracklist is never mutated in place.
   // Smart ordering (zone 4) swaps the BASE order; fix operations still apply
   // on top of it, so "Back to original" reverts everything exactly.
-  const baseIds = smartOrder ?? originalIds
-
-  const order = useMemo(
-    () => applyOperations(deriveOrder(baseIds, fixes, applied), manualOps),
-    [baseIds, fixes, applied, manualOps]
+  // Everything the screen says about the order on it — fixes, score, the
+  // destination and the counts — comes from one derivation, so no two parts
+  // can describe different orders. See lib/engine/screen-state.ts.
+  const screen = useMemo(
+    () =>
+      deriveScreenState({
+        originalIds,
+        energies,
+        genre,
+        context,
+        options: analysisOptions,
+        savedFixes,
+        savedScore: baseScore,
+        smartOrder,
+        applied,
+        discarded,
+        manualOps,
+      }),
+    [
+      originalIds,
+      energies,
+      genre,
+      context,
+      analysisOptions,
+      savedFixes,
+      baseScore,
+      smartOrder,
+      applied,
+      discarded,
+      manualOps,
+    ]
   )
+  const { baseIds, fixes, order, currentScore, referenceScore, navigable, decided } =
+    screen
+
+  // Panel copy for the fixes on screen: the server's for the saved order, the
+  // engine's own (same tables, same locale) for an AI order.
+  const recsById = useMemo(() => {
+    const copy = screen.liveAnalysis
+      ? buildRecommendations(screen.liveAnalysis, locale).map((rec) => ({
+          id: fixIdForIssue(rec.issue),
+          title: rec.title,
+          action: rec.action,
+          body: rec.body,
+        }))
+      : recommendations
+    return new Map(copy.map((rec) => [rec.id, rec]))
+  }, [screen.liveAnalysis, recommendations, locale])
 
   /**
    * A hand move on the live tracklist.
@@ -534,52 +602,15 @@ export function AnalysisWorkbench({
     [order, energiesById]
   )
 
-  const currentScore = useMemo(
-    () =>
-      applied.size === 0 && !smartOrder
-        ? baseScore
-        : scoreOrder(order, originalIds, energies, genre, context),
-    [
-      applied.size,
-      smartOrder,
-      order,
-      originalIds,
-      energies,
-      genre,
-      context,
-      baseScore,
-    ]
-  )
-
-  const decidable = useMemo(
-    () => fixes.filter((fix) => fix.operations.length > 0),
-    [fixes]
-  )
-  const decidedCount = decidable.filter(
-    (fix) => applied.has(fix.id) || discarded.has(fix.id)
-  ).length
-  const remainingCount = decidable.length - decidedCount
-
-  const potential = Math.max(
-    potentialScore(baseScore, fixes, discarded),
-    currentScore
-  )
-  const gainedPoints = Math.max(0, currentScore - baseScore)
-  const totalPoints = Math.max(0, potential - baseScore)
-
-  /**
-   * The panel carousel: non-positive issues still awaiting a decision, in curve
-   * order. Applied and discarded fixes leave the list — a fix you already acted
-   * on is not an observation any more, and counting it kept "FIX 4 OF 6" frozen
-   * while the set actually improved underneath.
-   *
-   * Undo doesn't disappear with them: decided fixes move to their own strip
-   * below, which is where you go looking for something you want to reverse.
-   */
-  const { pending: navigable, decided } = useMemo(
-    () => partitionFixes(fixes, applied, discarded),
-    [fixes, applied, discarded]
-  )
+  // ONE count of fixes left, used everywhere on screen: the ones that would
+  // still raise the score. Decided ones count toward the total so progress
+  // reads "2 of 3 decided".
+  const remainingCount = screen.remainingCount
+  const decidedCount = screen.decidedCount
+  const decidableCount = remainingCount + decidedCount
+  const potential = screen.reachable
+  const gainedPoints = Math.max(0, currentScore - referenceScore)
+  const totalPoints = Math.max(0, (potential ?? currentScore) - referenceScore)
 
   /**
    * Only ever a pending fix. Holding a decided one here is what kept an applied
@@ -587,7 +618,12 @@ export function AnalysisWorkbench({
    * banked into the live score, offered a second time.
    */
   const selectedFix =
-    navigable.find((fix) => fix.id === selectedId) ?? navigable[0] ?? null
+    navigable.find((fix) => fix.id === selectedId) ??
+    // Open on something that raises the score when there is one: landing on
+    // an observation made the panel look like it had nothing to apply.
+    navigable.find((fix) => fix.operations.length > 0) ??
+    navigable[0] ??
+    null
 
   const navigate = useCallback(
     (direction: 1 | -1) => {
@@ -810,6 +846,9 @@ export function AnalysisWorkbench({
       }
 
       setApplied(new Set())
+      // The new order has its own fixes; decisions about the old ones don't
+      // carry over.
+      setDiscarded(new Set())
       // Hand moves were made against the previous order; replaying them
       // against a new one would move tracks the DJ never touched.
       setManualOps([])
@@ -983,8 +1022,10 @@ export function AnalysisWorkbench({
     }))
   }, [selectedFix, tracksById])
 
-  const navigableIndex = selectedFix
-    ? navigable.findIndex((fix) => fix.id === selectedFix.id)
+  // "Fix i of N" counts only fixes that raise the score, the same N the
+  // header uses; an observation gets no number (see FixPanel).
+  const improvingIndex = selectedFix
+    ? screen.improving.findIndex((fix) => fix.id === selectedFix.id)
     : -1
 
   const contextName = CONTEXT_DISPLAY_NAMES[context]?.[locale] ?? context
@@ -994,12 +1035,12 @@ export function AnalysisWorkbench({
       <ScoreHeader
         currentScore={currentScore}
         potentialScore={potential}
-        onApplyAll={() => applyAllFixes(navigable.map((fix) => fix.id))}
-        pendingCount={navigable.length}
+        onApplyAll={() => applyAllFixes(screen.improving.map((fix) => fix.id))}
+        pendingCount={remainingCount}
         gainedPoints={gainedPoints}
         totalPoints={totalPoints}
         remainingCount={remainingCount}
-        decidableCount={decidable.length}
+        decidableCount={decidableCount}
         decidedCount={decidedCount}
         smartOrdered={smartStatus === "done"}
         coverage={coverage}
@@ -1054,8 +1095,8 @@ export function AnalysisWorkbench({
               title={panelCopy.title}
               actionText={panelCopy.action}
               whyText={panelCopy.why}
-              index={navigableIndex + 1}
-              total={navigable.length}
+              index={improvingIndex + 1}
+              total={screen.improving.length}
               status={status}
               beforeWindow={beforeWindow}
               afterWindow={afterWindow}
@@ -1158,20 +1199,29 @@ export function AnalysisWorkbench({
           {ANALYSIS_UI.smartOrderCancelled[locale]}
         </div>
       ) : smartStatus === "done" ? (
-        <div className="flex items-center gap-3 rounded-xl border border-ec-cyan/35 bg-ec-cyan/[0.06] px-4 py-3 text-sm text-white/80">
-          <Sparkles className="size-4 shrink-0 text-ec-cyan" />
-          {/* The flat variant when the score isn't presentable: it says the order
-              was rewritten without quoting a before-and-after, which is the only
-              honest thing to say when both numbers grade a curve we drew. */}
-          {scorable && currentScore > baseScore
-            ? formatTemplate(ANALYSIS_UI.smartDoneBanner[locale], {
-                from: baseScore.toFixed(1),
-                to: currentScore.toFixed(1),
-                context: contextName,
-              })
-            : formatTemplate(ANALYSIS_UI.smartDoneBannerFlat[locale], {
-                context: contextName,
-              })}
+        <div className="flex items-start gap-3 rounded-xl border border-ec-cyan/35 bg-ec-cyan/[0.06] px-4 py-3 text-sm text-white/80">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-ec-cyan" />
+          <div className="flex flex-col gap-1.5">
+            <p>
+              {/* The flat variant when the score isn't presentable: it says the order
+                  was rewritten without quoting a before-and-after, which is the only
+                  honest thing to say when both numbers grade a curve we drew. */}
+              {scorable && currentScore > baseScore
+                ? formatTemplate(ANALYSIS_UI.smartDoneBanner[locale], {
+                    from: baseScore.toFixed(1),
+                    to: currentScore.toFixed(1),
+                    context: contextName,
+                  })
+                : formatTemplate(ANALYSIS_UI.smartDoneBannerFlat[locale], {
+                    context: contextName,
+                  })}
+            </p>
+            {/* What the AI weighed besides the curve, so a score under the
+                maximum doesn't read as an order left half done. */}
+            <p className="text-[12.5px] leading-5 text-ec-text-dim">
+              {ANALYSIS_UI.smartPrioritiesNote[locale]}
+            </p>
+          </div>
         </div>
       ) : smartStatus === "fallback" ? (
         <div className="rounded-xl border border-ec-cyan/35 bg-ec-cyan/[0.06] px-4 py-3 text-sm text-white/80">
