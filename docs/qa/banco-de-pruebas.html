@@ -1791,6 +1791,27 @@
           ifNot: "Si alguna muestra una fecha vieja, anotá la URL y el idioma: o el deploy no tiene este cambio, o esa página toma la fecha de otro lado."
         }
       ]
+    },
+    {
+      code: "TONO",
+      title: "Cinco tonalidades a oído: ¿Traktor o el detector?",
+      meta: "~30 min · sin deploy · sin cuenta · tu biblioteca (<code>MUSICA/</code>) y algo que dé notas: un teclado, un piano o una app",
+      why: "El 08/12 el detector de tonalidad pasó a <code>wide + temperley</code>, porque coincide con Traktor en el 35 % de 715 temas de tu colección, contra el 27 % del anterior (<code>docs/key-accuracy-2026-12-07.md</code>). Pero Traktor es otro detector y nadie lo verificó a oído: «coincide con Traktor» no es «acierta». Estos cinco temas son casos donde los dos no coinciden, uno por cada tipo de diferencia. Ninguna máquina del repo puede decidir quién tiene razón. La función sigue «Soon» en precios.",
+      tests: [
+        {
+          code: "TONO.1", title: "Quién acierta en los cinco desacuerdos", sub: "Traktor contra <code>wide + temperley</code>, con notación Camelot",
+          steps: [
+            "<strong>Agents Of Time, Ross Quinn — Friend Of Mine (Extended Mix)</strong> (<code>_afterlife</code>): Traktor dice sol menor (Gm, <strong>6A</strong>); el detector, sol mayor (G, <strong>9B</strong>). Misma tónica, otro modo: el error más común del detector",
+            "<strong>Depeche Mode — Enjoy the Silence</strong> (<code>_techno</code>): Traktor dice do menor (Cm, <strong>5A</strong>); el detector, mi bemol mayor (E♭, <strong>5B</strong>). Relativas",
+            "<strong>Cristoph — You (Original Mix)</strong> (<code>_progre</code>): Traktor dice la menor (Am, <strong>8A</strong>); el detector, mi menor (Em, <strong>9A</strong>). A una quinta",
+            "<strong>Amelie Lens — Underneath The Strobelights (Original Mix)</strong> (<code>_hard_techno</code>): Traktor dice si bemol mayor (B♭, <strong>6B</strong>); el detector, fa menor (Fm, <strong>4A</strong>). Ni vecinas ni mismo modo",
+            "<strong>Black Eyed Peas - BEAUZ — My Humps (BEAUZ Hard Techno Remix)</strong> (<code>2025 - ENJOY THE TRIP</code>): Traktor dice mi mayor (E, <strong>12B</strong>); el detector, mi menor (Em, <strong>9A</strong>). Misma tónica, al revés: acá el detector dice menor",
+            "En cada uno: buscá la nota sobre la que descansa el bajo o el riff, y fijate si la tercera suena menor o mayor. Anotá Traktor, detector, o ninguno (y cuál oís vos)"
+          ],
+          expect: "Una respuesta por tema: Traktor, detector o ninguno. No hay un resultado «correcto» esperado: lo que importa es el conteo. Si Traktor gana en los cinco, el 35 % es un techo honesto. Si el detector gana en varios, el número real es mejor de lo que dice el reporte.",
+          ifNot: "Si un tema no tiene una tonalidad clara (atonal, solo percusión, cambia de tonalidad), anotalo como «sin tonalidad»: es un dato tan útil como los otros. Si el tema 1 o el 5 resultan ambiguos entre mayor y menor, anotá cuál te inclina más: es el error que más pesa, y el reporte propone cómo atacarlo."
+        }
+      ]
     }
   ];
 

@@ -404,8 +404,9 @@ folder or a Traktor NML, with no browser and no transcription. Two runs, in
   right on 61 % of tracks, but answers major on half of them, against a
   reference that is 80 % minor.
 
-The report recommends `wide + temperley` as the new default. Defaults are
-unchanged until Robertino decides; `key_detection` is still `planned`.
+The report recommended `wide + temperley` as the new default, and Robertino
+adopted it on 8 Dec 2026: `DEFAULT_KEY_VARIANT` in `lib/audio/analysis-types.ts`.
+`key_detection` is still `planned`.
 
 ## Architecture as built
 

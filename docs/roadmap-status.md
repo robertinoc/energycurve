@@ -362,6 +362,19 @@ server needed**, with two corrections to the plan.
   HPSS and tuning correction are deliberately not done — the spike report explains
   why, and the order to work in. Still `status: "planned"`, still "Soon" on the
   pricing matrix, because no number justifies otherwise yet.
+- **Key detection, 8 Dec 2026: the default is now `wide + temperley`, and the
+  feature stays `planned`.** Measured on 7 Dec over 715 tracks of Robertino's
+  Traktor collection (`docs/key-accuracy-2026-12-07.md`): it agrees with
+  Traktor's key on 35 %, where `meyda + krumhansl` agreed on 27 % (paired sign
+  test p ≈ 0.0004; p ≈ 0.001 on the 662 tracks outside the first run). Robertino
+  adopted it on 8 Dec. It is set in one place, `DEFAULT_KEY_VARIANT` in
+  `lib/audio/analysis-types.ts`, which both the product and
+  `scripts/key-accuracy.mjs` read. Traktor is itself a detector, so 35 % is
+  agreement, not accuracy. Still "Soon" on pricing. What is left:
+  - an ear check of five disagreements (banco session TONO);
+  - the major/minor error: 44 % of tracks get a different mode from Traktor,
+    and the detector leans major. The report costs five ways to attack it;
+    none is built.
 - **Residency mode shipped 19 Aug 2026, and it reaches the reorder screen.** The
   playlist page warns about tracks played recently at the same venue; the analysis
   workbench additionally flags the ones the *current* order moves **earlier**, which

@@ -14,7 +14,11 @@ import { fileURLToPath } from "node:url"
 
 import { beforeAll, describe, expect, it } from "vitest"
 
-import type { WorkerRequest, WorkerResponse } from "@/lib/audio/analysis-types"
+import {
+  DEFAULT_CHROMA_METHOD,
+  type WorkerRequest,
+  type WorkerResponse,
+} from "@/lib/audio/analysis-types"
 
 import { deterministicSignal } from "./helpers/audio-signal"
 
@@ -89,6 +93,33 @@ function expectClose(actual: unknown, expected: unknown, path = "$"): void {
   expect(actual, path).toEqual(expected)
 }
 
+type Chroma = { chroma: number[]; chromaSegments: number[][] }
+type Baseline = Record<string, unknown> & {
+  features: Record<string, unknown> & Chroma
+  variants: Record<string, Chroma>
+}
+
+/**
+ * The fixture as the worker answers with today's default chroma.
+ *
+ * It was captured when the default was `meyda`, so its `features.chroma` is the
+ * meyda variant. Every variant is computed in the same pass whatever the default
+ * is, so changing the default (wide, 8 Dec 2026) moves no number: it only changes
+ * which variant is copied into `features`. Swapping that copy here keeps every
+ * other value pinned to the original capture.
+ */
+function withDefaultChroma(baseline: Baseline): Baseline {
+  const surfaced = baseline.variants[DEFAULT_CHROMA_METHOD]
+  return {
+    ...baseline,
+    features: {
+      ...baseline.features,
+      chroma: surfaced.chroma,
+      chromaSegments: surfaced.chromaSegments,
+    },
+  }
+}
+
 // Each run is a full Meyda pass over 40–100 s of audio: a few seconds, not ms.
 const SLOW = 30_000
 
@@ -101,14 +132,28 @@ describe("feature worker, default path", () => {
 
   it("returns exactly what it returned before the envelope existed", () => {
     const expected = JSON.parse(readFileSync(FIXTURE, "utf8")) as {
-      long: Record<string, unknown>
-      short: Record<string, unknown>
+      long: Baseline
+      short: Baseline
     }
 
-    expectClose(stable(run({ channels: long(), sampleRate: RATE })), expected.long)
+    expectClose(
+      stable(run({ channels: long(), sampleRate: RATE })),
+      withDefaultChroma(expected.long)
+    )
     expectClose(
       stable(run({ channels: short(), sampleRate: RATE })),
-      expected.short
+      withDefaultChroma(expected.short)
+    )
+  }, SLOW)
+
+  it("surfaces the default chroma variant as the track's chroma", () => {
+    const response = stable(run({ channels: long(), sampleRate: RATE })) as Baseline
+
+    expect(response.features.chroma).toEqual(
+      response.variants[DEFAULT_CHROMA_METHOD].chroma
+    )
+    expect(response.features.chromaSegments).toEqual(
+      response.variants[DEFAULT_CHROMA_METHOD].chromaSegments
     )
   }, SLOW)
 

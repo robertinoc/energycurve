@@ -11,6 +11,7 @@
 
 import {
   CHROMA_METHODS,
+  DEFAULT_KEY_VARIANT,
   type ChromaMethod,
   type ChromaVariant,
 } from "./analysis-types"
@@ -79,8 +80,11 @@ export const KEY_PROFILES = {
 
 export type KeyProfileSet = keyof typeof KEY_PROFILES
 
-/** What the detector uses when a caller doesn't choose — see KEY_PROFILES. */
-export const DEFAULT_KEY_PROFILES: KeyProfileSet = "krumhansl"
+/**
+ * What the detector uses when a caller doesn't choose: the profile half of
+ * DEFAULT_KEY_VARIANT, which is where the choice and its reason live.
+ */
+export const DEFAULT_KEY_PROFILES: KeyProfileSet = DEFAULT_KEY_VARIANT.keyProfiles
 
 export interface DetectedKey {
   /** Musical key in the notation `lib/music/camelot.ts` accepts, e.g. "Am", "F#". */
