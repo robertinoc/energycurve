@@ -1,7 +1,13 @@
 # Hechos de competidores verificados — 26/09/2026
 
 La base de evidencia de las páginas `/compare/*` (SEO-E23). **Una fila de una
-página de comparación no puede decir nada que no esté acá.**
+página de comparación no puede decir nada que no esté acá** o en una relectura
+posterior.
+
+> **Releído el 07/12/2026:** las seis páginas, las veinte fuentes. Lo que cambió
+> desde esta lectura (citas que ya no están, precios, requisitos) está en
+> [`competitor-facts-2026-12-07.md`](competitor-facts-2026-12-07.md), que manda
+> sobre esto donde difieren. La tabla de antigüedad de abajo es la del 21/10.
 
 ## Antigüedad de cada página, al 21/10/2026 (lote 21)
 

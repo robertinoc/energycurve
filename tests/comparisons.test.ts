@@ -246,7 +246,9 @@ describe("what makes these pages publishable", () => {
    * own price. The facts file had the qualifier; it got lost on the way here.
    * A price written right after a plan's name has to be that plan's own price,
    * as rekordbox.com/en/plan showed it on 20/10/2026 with yearly billing; a
-   * bundle price has to come after "+ Cloud Option".
+   * bundle price has to come after "+ Cloud Option". Read again on
+   * 07/12/2026: same figures, shown in euros (the page prices by region and
+   * has no currency switch), so the check takes either currency.
    */
   it("never quotes a Rekordbox Cloud Option bundle as the plan's price", () => {
     const OWN_PRICE: Record<string, string> = { Core: "10", Creative: "15" }
@@ -256,7 +258,7 @@ describe("what makes these pages publishable", () => {
       for (const locale of supportedLocales) {
         const text = visibleText(comparison, locale)
 
-        for (const match of text.matchAll(/\b(Core|Creative) (?:US\$|u\$s)(\d+)/g)) {
+        for (const match of text.matchAll(/\b(Core|Creative) (?:US\$|u\$s|€)(\d+)/g)) {
           quoted += 1
           expect(match[2], `${comparison.id} (${locale}): "${match[0]}"`).toBe(
             OWN_PRICE[match[1]]

@@ -42,7 +42,6 @@ la estimación es floja, lo dice.
 | 2 | **Aprobar la frase corregida** de la política, el banner, `privacy-by-design.md` y el export de datos | Publicar la corrección de H-17. Está escrita y **no aplicada**, a propósito: es copy legal. Depende de la fila 1 — si el ajuste está apagado, la frase es otra | 10 min de lectura | 02/10 | El resumen del lote 16 y §H-17. No es asesoramiento legal |
 | 30 | **Decidir qué pasa con el primer contacto ya guardado cuando alguien retira el consentimiento** | Hoy el retiro borra lo que espera en el navegador, y no lo que ya está en el perfil (que sí se va al borrar la cuenta y sale en el export de datos). Las dos salidas: borrarlo también del perfil cuando el retiro pasa con sesión iniciada (código chico), o dejarlo porque ya se procesó con consentimiento válido. Es una decisión de privacidad, no de código | La decisión | 20/10 | `docs/seo/primer-contacto.md`, «Consentimiento» |
 | 3 | **Correr las sesiones del banco después de cada deploy**: L16 (L16.2 a L16.6), L20 (las siete), L21 (L21.2 a L21.4 y L21.9–10) y L22 (dos) | Pasar de «implementado» a «verificado». **El 21/10 se pre-verificaron por máquina 9 de las 16 de L20 y L21, las 9 como se esperaba** (`docs/qa/prevalidacion-banco-l20-l21.md`): a L20.7, L21.1, L21.6 y L21.7 no les queda nada a ojo; a L20.1, L21.2, L21.3, L21.4 y L21.5, la parte humana que dice cada fila. L20.2 a L20.6 ya tienen la 0034 que necesitaban | ~40 min L16 + ~45 min L20 + ~20 min L21 + ~15 min L22, sin confirmar: estimaciones | 02/10 (L20: 20/10; L21 y L22: 21/10) | Banco; `docs/qa/prevalidacion-banco-l20-l21.md` |
-| 33 | **Releer las fuentes de las comparaciones que vencen**: mixed-in-key, setflow y dj-studio el 31/10, best-dj-software el 01/11 (con la página de Serato DJ Pro, que el lote 21 no pudo abrir). O pedírselo a un lote que tenga acceso a esos sitios | Que la fecha «revisado» de cada comparación sea verdadera. El umbral es 35 días (`tests/comparison-review-age.test.ts`, con `CHECK_REVIEW_AGE=1`); pasado eso, la página publica una revisión que nadie hizo. Corrige también la mitad que faltó de H-24 | ~1 h las cuatro | 21/10 | `docs/seo/competitor-facts-2026-09-26.md`, «Antigüedad de cada página»; banco L21.2 y L21.5 |
 | 3b | **Exportar tus datos en producción con una librería de más de ~7.000 temas** y contar los temas del archivo | Saber si el export pasa el tope de 4,5 MB de Vercel: sale en streaming desde el lote 17 y eso sólo se ve en producción. El resto de la sesión L17 se automatizó en el #279 (`e2e/large-library.auth.spec.ts`), contra dev; ésta es la parte que un test local no puede hacer | ~20 min, si hay una cuenta con esa librería | 06/10 | `docs/qa/carga-2026-10.md`, sección del lote 17 |
 | 6 | **Correr `scripts/verify-deletion.mjs`** contra una cuenta descartable | Saber que borrar una cuenta borra de verdad. Nunca corrió | ~15 min | 25/09 | `docs/handoff-2026-09-17.md` §17.6 punto 3 |
 | 31 | **`POSTHOG_PERSONAL_API_KEY` y `POSTHOG_PROJECT_ID` en producción** — confirmar que están, y si no, cargarlas | La columna «Used» del panel de herramientas (tarea 6) y las columnas Country/Source del backstage. Sin ellas, el panel dice que no tiene datos de uso en vez de mostrar ceros. Si están: **sin confirmar** — nadie lo miró desde este lote. La consulta de uso nunca corrió contra PostHog (no hay clave en esta Mac): banco L20.6 | 5 min | 20/10 | `lib/backstage/posthog-reporting.ts`, `fetchToolUsage` |
@@ -69,6 +68,29 @@ la estimación es floja, lo dice.
 | 20 | **La palabra «AI»**: si el producto la quiere en su posicionamiento | Un hueco del mapa de keywords (`ai dj set planner free`) | La decisión | 27/09 | `docs/seo/keyword-map.md:251` |
 
 ## Resuelto
+
+**Resuelta el 07/12/2026, sin trabajo tuyo:**
+
+- **33 · releer las fuentes de las comparaciones.** Se releyeron las 20
+  fuentes de las seis páginas `/compare/*`. Abrieron todas, `serato.com`
+  incluido, así que las seis pasan a `verifiedAt: 2026-12-07` y el chequeo de
+  antigüedad da 6 de 6 en verde (antes, 6 de 6 en rojo). Lo que cambió en las
+  fuentes:
+  - Mixed In Key rehízo su sitio y ninguna cita de la tienda sigue: se
+    reemplazaron por las de `/learn-more/`. Su edición Pro ahora sugiere el
+    tema siguiente («Dynamic Playlist»), y la página lo dice.
+  - El Weekend Pass de SetFlow subió de £2,99 a £3,99.
+  - Traktor pide macOS 15, 26 o 27, y djay Pro, macOS 12 y Windows 10 22H2.
+  - Serato reescribió DJ Lite y una frase de su FAQ.
+
+  **Mitad pendiente de H-24, cerrada:** la frase del hardware que desbloquea
+  DJ Pro sigue en `serato.com/dj/pro` y no en la página de precios; la
+  atribución del lote 21 era correcta.
+
+  **Lo que no se pudo leer en dólares:** Rekordbox y Lexicon muestran euros
+  desde España y no tienen selector de moneda. Se publican en euros, con esa
+  aclaración. Lexicon además cambia las cifras (9,49 € contra los US$10,49 de
+  antes). Registro completo en `docs/seo/competitor-facts-2026-12-07.md`.
 
 **Resuelta el 02/12/2026, con la decisión de Robertino:**
 

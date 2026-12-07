@@ -1777,6 +1777,20 @@
           ifNot: "Si la columna sigue toda vacía tras el deploy, mirá en Vercel → Logs si aparece backstage.person_facts_failed: ese error trae el mensaje de PostHog y dice qué cambiar en la consulta (lib/backstage/posthog-reporting.ts). Si un Source contradice su canal, anotá los dos valores."
         }
       ]
+    },
+    {
+      code: "FUENTES",
+      title: "Las comparaciones dicen la fecha de la lectura nueva",
+      meta: "~10 min · necesita el deploy · sin cuenta · doce páginas (seis en inglés y sus gemelas en español)",
+      why: "El 07/12 se releyeron las veinte fuentes de las seis comparaciones, que llevaban más de 35 días sin leerse. Cambiaron varias cosas: Mixed In Key rehízo su sitio, el Weekend Pass de SetFlow sube a £3,99, Traktor y djay Pro piden sistemas más nuevos, y Rekordbox y Lexicon sólo muestran euros desde España. Cada página publica la fecha de lectura («revisado»). Los tests verifican el dato en el código. Lo que no ven es que el sitio desplegado muestre la fecha nueva en las doce URLs. Esta sesión reemplaza la parte de la fecha de L21.2: la fuente de Serato ya se releyó.",
+      tests: [
+        {
+          code: "FUENTES.1", title: "Cada comparación muestra la fecha nueva", sub: "<code>/compare/*</code> y <code>/es/comparar/*</code>",
+          steps: ["Abrí <code>/compare/mixed-in-key</code>, <code>/compare/setflow</code>, <code>/compare/dj-studio</code>, <code>/compare/lexicon</code>, <code>/compare/rekordbox-vs-serato-vs-traktor</code> y <code>/compare/best-dj-software</code>", "En cada una, mirá la fecha de revisión al pie y el título de la tabla («Read from each product's own pages on…» o el encabezado de la tabla de precios)", "Repetí con las gemelas en español: <code>/es/comparar/mixed-in-key</code>, <code>setflow</code>, <code>dj-studio</code>, <code>lexicon</code>, <code>rekordbox-vs-serato-vs-traktor</code> y <code>mejor-software-para-dj</code>"],
+          expect: "Las doce dicen 7 de diciembre de 2026 (o 07/12/2026), al pie y en la tabla. Ninguna dice 26/09, 27/09, 02/10 ni 20/10. En SetFlow el Weekend Pass dice £3.99 / £3,99, y en la tabla de precios de Rekordbox los montos están en euros, con la aclaración de que la página cobra por región.",
+          ifNot: "Si alguna muestra una fecha vieja, anotá la URL y el idioma: o el deploy no tiene este cambio, o esa página toma la fecha de otro lado."
+        }
+      ]
     }
   ];
 

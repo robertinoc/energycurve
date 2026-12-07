@@ -14,14 +14,15 @@ import {
  * **Only a fact quotable from the competitor's own public page, with the URL
  * and the date it was read.** No memory, no inference, no third-party reviews,
  * no search-result summaries. Everything below traces to
- * `docs/seo/competitor-facts-2026-09-26.md`, which holds the quotes and the
+ * `docs/seo/competitor-facts-2026-09-26.md` and its re-reading,
+ * `docs/seo/competitor-facts-2026-12-07.md`, which hold the quotes and the
  * links; what could not be sourced that way is listed there, unpublished.
  *
  * Three consequences of the rule that look like omissions and are not:
  *
- * - **Mixed In Key has no price row.** Their shop declares "(Prices in ARS)"
- *   and returns Argentine pesos by geolocation. There is no single citable
- *   figure, and converting one would be inventing it.
+ * - **Mixed In Key has no price row.** Their shop prices by geolocation: it
+ *   returned Argentine pesos on 26/09/2026 and euros on 07/12/2026. There is
+ *   no single citable figure, and converting one would be inventing it.
  * - **Nobody's user counts appear.** Both DJ.Studio and SetFlow publish one.
  *   Self-reported and unverifiable is not a fact, it is a claim.
  * - **No accuracy comparison of key detection.** Nobody publishes a
@@ -69,10 +70,12 @@ const MIXED_IN_KEY: Comparison = {
   id: "mixed-in-key",
   competitor: "Mixed In Key",
   slug: { en: "mixed-in-key", es: "mixed-in-key" },
-  verifiedAt: "2026-09-26",
+  verifiedAt: "2026-12-07",
   sources: [
     { label: "mixedinkey.com", url: "https://mixedinkey.com/" },
-    { label: "shop.mixedinkey.com", url: "https://shop.mixedinkey.com/" },
+    { label: "mixedinkey.com/learn-more", url: "https://mixedinkey.com/learn-more/" },
+    { label: "mixedinkey.com/pro", url: "https://mixedinkey.com/pro/" },
+    { label: "mixedinkey.com/shop", url: "https://mixedinkey.com/shop/" },
   ],
   title: {
     en: "EnergyCurve vs Mixed In Key",
@@ -94,23 +97,27 @@ const MIXED_IN_KEY: Comparison = {
         {
           kind: "prose",
           markdown: {
-            en: `Mixed In Key describes itself, on its own shop page, as software that lets you "Analyze your tracks for Cue Points, Energy Level, and BPM" and "Organize your library with custom tags, playlists, and emoji labels", "Powered by the Camelot Wheel for clean harmonic mixing". Its homepage puts the unit plainly: "Unique Energy Level ratings show you how danceable **each track** is."
+            en: `Mixed In Key says on its own product page what it does to your music: "Find out energy levels, cue points, tempo, and other meta-data – all in a matter of seconds", and you can "customize your ID3 tagging to store Mixed In Key results inside your music files". The same page puts the unit plainly: "Unique Energy Level ratings show you how danceable **each track** is."
 
 That is a per-track measurement, and it is a good one — good enough that EnergyCurve reads it. If your files already carry Mixed In Key's energy tags, we use them instead of guessing.
 
-What we do with them is the different part. EnergyCurve takes the tracks in the order you put them in and asks what that *order* does across an hour: where it climbs, where it sags, which transition is fighting the one before it.`,
-            es: `Mixed In Key se describe, en su propia página de tienda, como software que te permite "Analyze your tracks for Cue Points, Energy Level, and BPM" y "Organize your library with custom tags, playlists, and emoji labels", "Powered by the Camelot Wheel for clean harmonic mixing". Su home lo dice sin vueltas: "Unique Energy Level ratings show you how danceable **each track** is."
+The Pro edition takes a step towards the set, and it is fair to say so. Its page says "Dynamic Playlist finds tracks that fit by key and energy" and offers to "Try transitions and save playlists in DJ Mix". That answers what goes next after the track that is playing.
+
+What we do with the tags is the different part. EnergyCurve takes the tracks in the order you put them in and asks what that *order* does across an hour: where it climbs, where it sags, which transition is fighting the one before it.`,
+            es: `Mixed In Key dice en su propia página de producto qué le hace a tu música: "Find out energy levels, cue points, tempo, and other meta-data – all in a matter of seconds", y podés "customize your ID3 tagging to store Mixed In Key results inside your music files". La misma página lo dice sin vueltas: "Unique Energy Level ratings show you how danceable **each track** is."
 
 Eso es una medición por tema, y es buena — tan buena que EnergyCurve la lee. Si tus archivos ya traen los tags de energía de Mixed In Key, los usamos en vez de estimar.
 
-Lo que hacemos con ellos es la parte distinta. EnergyCurve toma los temas en el orden que vos pusiste y se pregunta qué hace ese *orden* a lo largo de una hora: dónde sube, dónde se cae, qué transición pelea con la anterior.`,
+La edición Pro da un paso hacia el set, y corresponde decirlo. Su página dice "Dynamic Playlist finds tracks that fit by key and energy" y ofrece "Try transitions and save playlists in DJ Mix". Eso contesta qué va después del tema que está sonando.
+
+Lo que hacemos con los tags es la parte distinta. EnergyCurve toma los temas en el orden que vos pusiste y se pregunta qué hace ese *orden* a lo largo de una hora: dónde sube, dónde se cae, qué transición pelea con la anterior.`,
           },
         },
         {
           kind: "comparacion",
           caption: {
-            en: "Read from each product's own pages on 26 September 2026.",
-            es: "Leído de las páginas propias de cada producto el 26 de septiembre de 2026.",
+            en: "Read from each product's own pages on 7 December 2026.",
+            es: "Leído de las páginas propias de cada producto el 7 de diciembre de 2026.",
           },
           leftHeading: { en: "EnergyCurve", es: "EnergyCurve" },
           rightHeading: { en: "Mixed In Key", es: "Mixed In Key" },
@@ -123,7 +130,7 @@ Lo que hacemos con ellos es la parte distinta. EnergyCurve toma los temas en el 
             {
               label: { en: "Where it runs", es: "Dónde corre" },
               left: { en: "In the browser, nothing to install", es: "En el navegador, sin instalar nada" },
-              right: { en: "Desktop: bought per platform, \"Buy for MacOS\" or \"Buy for Windows\"", es: "Escritorio: se compra por plataforma, \"Buy for MacOS\" o \"Buy for Windows\"" },
+              right: { en: "Desktop: their shop offers \"Download for Windows\" and \"Download for Mac\"", es: "Escritorio: su tienda ofrece \"Download for Windows\" y \"Download for Mac\"" },
             },
             {
               label: { en: "Writes tags to your files", es: "Escribe tags en tus archivos" },
@@ -138,7 +145,7 @@ Lo que hacemos con ellos es la parte distinta. EnergyCurve toma los temas en el 
             {
               label: { en: "Price", es: "Precio" },
               left: { en: "Free tier, then US$9.99 and US$19.99 per month", es: "Plan gratuito, después u$s9,99 y u$s19,99 por mes" },
-              right: { en: "Not stated here: their shop prices by country and showed us Argentine pesos, so there is no single figure to quote", es: "No lo ponemos: su tienda cobra por país y a nosotros nos mostró pesos argentinos, así que no hay una cifra única para citar" },
+              right: { en: "Not stated here: their shop prices by country — it showed us Argentine pesos in September and euros in December — so there is no single figure to quote", es: "No lo ponemos: su tienda cobra por país — a nosotros nos mostró pesos argentinos en septiembre y euros en diciembre —, así que no hay una cifra única para citar" },
             },
           ],
         },
@@ -198,8 +205,8 @@ A mucha gente le conviene usar los dos, y no es una respuesta diplomática: etiq
                 es: "¿Por qué el precio de Mixed In Key no está en esta página?",
               },
               answer: {
-                en: "Because we could not read one we could stand behind. Their shop shows prices in the visitor's local currency — it showed us Argentine pesos on 26 September 2026 — so any single figure here would be either wrong for most readers or a conversion we made up. Their shop has the number for your country.",
-                es: "Porque no pudimos leer uno que pudiéramos sostener. Su tienda muestra precios en la moneda local del visitante — a nosotros nos mostró pesos argentinos el 26 de septiembre de 2026 — así que cualquier cifra única acá o estaría mal para la mayoría, o sería una conversión inventada por nosotros. El número para tu país está en su tienda.",
+                en: "Because we could not read one we could stand behind. Their shop shows prices in the visitor's local currency — it showed us Argentine pesos on 26 September 2026 and euros on 7 December 2026 — so any single figure here would be either wrong for most readers or a conversion we made up. Their shop has the number for your country.",
+                es: "Porque no pudimos leer uno que pudiéramos sostener. Su tienda muestra precios en la moneda local del visitante — a nosotros nos mostró pesos argentinos el 26 de septiembre de 2026 y euros el 7 de diciembre de 2026 — así que cualquier cifra única acá o estaría mal para la mayoría, o sería una conversión inventada por nosotros. El número para tu país está en su tienda.",
               },
             },
           ],
@@ -214,7 +221,7 @@ const DJ_STUDIO: Comparison = {
   id: "dj-studio",
   competitor: "DJ.Studio",
   slug: { en: "dj-studio", es: "dj-studio" },
-  verifiedAt: "2026-09-26",
+  verifiedAt: "2026-12-07",
   sources: [
     { label: "dj.studio", url: "https://dj.studio/" },
     { label: "dj.studio/pricing", url: "https://dj.studio/pricing" },
@@ -251,8 +258,8 @@ Donde se separan es en qué pasa después de que el orden existe. DJ.Studio lo l
         {
           kind: "comparacion",
           caption: {
-            en: "Read from each product's own pages on 26 September 2026.",
-            es: "Leído de las páginas propias de cada producto el 26 de septiembre de 2026.",
+            en: "Read from each product's own pages on 7 December 2026.",
+            es: "Leído de las páginas propias de cada producto el 7 de diciembre de 2026.",
           },
           leftHeading: { en: "EnergyCurve", es: "EnergyCurve" },
           rightHeading: { en: "DJ.Studio", es: "DJ.Studio" },
@@ -275,7 +282,7 @@ Donde se separan es en qué pasa después de que el orden existe. DJ.Studio lo l
             {
               label: { en: "Price", es: "Precio" },
               left: { en: "Free tier, then US$9.99 and US$19.99 per month", es: "Plan gratuito, después u$s9,99 y u$s19,99 por mes" },
-              right: { en: "One-time: Studio US$99, Pro US$129, a perpetual licence with 12 months of updates", es: "Pago único: Studio u$s99, Pro u$s129, licencia perpetua con 12 meses de actualizaciones" },
+              right: { en: "One-time: Studio US$99, Pro US$129, a perpetual licence with 12 months of updates. Or a subscription: \"Pro + Stems for $29 per month\"", es: "Pago único: Studio u$s99, Pro u$s129, licencia perpetua con 12 meses de actualizaciones. O una suscripción: \"Pro + Stems for $29 per month\"" },
             },
             {
               label: { en: "Try before paying", es: "Probar antes de pagar" },
@@ -356,7 +363,7 @@ const SETFLOW: Comparison = {
   id: "setflow",
   competitor: "SetFlow",
   slug: { en: "setflow", es: "setflow" },
-  verifiedAt: "2026-09-26",
+  verifiedAt: "2026-12-07",
   sources: [{ label: "setflow.app", url: "https://www.setflow.app/" }],
   title: { en: "EnergyCurve vs SetFlow", es: "EnergyCurve vs SetFlow" },
   description: {
@@ -387,20 +394,20 @@ const SETFLOW: Comparison = {
         {
           kind: "prose",
           markdown: {
-            en: `SetFlow describes itself as a way to "Import your Rekordbox, Serato or Traktor library and auto-build harmonically mixed DJ sets in seconds — Camelot matching, BPM sync and energy curves". Its homepage promises "A MIXED SET IN UNDER 3 SECONDS", built from a vibe you pick, with "Five archetypes plus a planning canvas. Draw the curve of the night — warm-up, peak, close."
+            en: `SetFlow describes itself as a way to "Import your Rekordbox, Serato or Traktor library and auto-build harmonically mixed DJ sets in seconds — Camelot matching, BPM sync and energy curves". Its homepage promises "A mixed set in seconds", built from a vibe you pick: "Genre, era, length, set type, BPM tolerance — or plan the whole night in chapters."
 
 Read that and then read our own landing page and you will find the same vocabulary. The difference is not the vocabulary, it is the direction of travel.
 
-**SetFlow starts from your library and generates a set.** You point it at a crate, choose a genre, a length and an energy archetype, and it returns an order.
+**SetFlow starts from your library and generates a set.** You point it at a crate, choose a genre, a length and a set type, and it returns an order, scored.
 
 **EnergyCurve starts from a set you already made and tells you what is wrong with it.** You import the playlist you built — the one you argued with yourself about for two hours — and it shows the curve that order actually makes, names the transitions that fight, and offers fixes you accept one at a time. The reordering is there, but it is the last resort rather than the front door.
 
 Which of those you want depends on whether the part you enjoy is choosing the tracks.`,
-            es: `SetFlow se describe como una forma de "Import your Rekordbox, Serato or Traktor library and auto-build harmonically mixed DJ sets in seconds — Camelot matching, BPM sync and energy curves". Su home promete "A MIXED SET IN UNDER 3 SECONDS", armado a partir de un vibe que elegís, con "Five archetypes plus a planning canvas. Draw the curve of the night — warm-up, peak, close."
+            es: `SetFlow se describe como una forma de "Import your Rekordbox, Serato or Traktor library and auto-build harmonically mixed DJ sets in seconds — Camelot matching, BPM sync and energy curves". Su home promete "A mixed set in seconds", armado a partir de un vibe que elegís: "Genre, era, length, set type, BPM tolerance — or plan the whole night in chapters."
 
 Leé eso y después leé nuestra propia landing y vas a encontrar el mismo vocabulario. La diferencia no es el vocabulario, es la dirección del recorrido.
 
-**SetFlow arranca de tu librería y genera un set.** Le apuntás a un crate, elegís género, duración y un arquetipo de energía, y te devuelve un orden.
+**SetFlow arranca de tu librería y genera un set.** Le apuntás a un crate, elegís género, duración y un tipo de set, y te devuelve un orden, con puntaje.
 
 **EnergyCurve arranca de un set que ya armaste y te dice qué tiene mal.** Importás la playlist que hiciste — esa con la que discutiste con vos mismo dos horas — y te muestra la curva que ese orden hace de verdad, nombra las transiciones que pelean, y te ofrece arreglos que aceptás de a uno. El reordenamiento está, pero es el último recurso y no la puerta de entrada.
 
@@ -410,8 +417,8 @@ Cuál de las dos querés depende de si la parte que disfrutás es elegir los tem
         {
           kind: "comparacion",
           caption: {
-            en: "Read from each product's own pages on 26 September 2026.",
-            es: "Leído de las páginas propias de cada producto el 26 de septiembre de 2026.",
+            en: "Read from each product's own pages on 7 December 2026.",
+            es: "Leído de las páginas propias de cada producto el 7 de diciembre de 2026.",
           },
           leftHeading: { en: "EnergyCurve", es: "EnergyCurve" },
           rightHeading: { en: "SetFlow", es: "SetFlow" },
@@ -424,7 +431,7 @@ Cuál de las dos querés depende de si la parte que disfrutás es elegir los tem
             {
               label: { en: "Energy curve of the set", es: "Curva de energía del set" },
               left: { en: "Yes", es: "Sí" },
-              right: { en: "Yes — \"Five archetypes plus a planning canvas\"", es: "Sí — \"Five archetypes plus a planning canvas\"" },
+              right: { en: "Yes — \"energy curves\", and \"plan the whole night in chapters\"", es: "Sí — \"energy curves\", y \"plan the whole night in chapters\"" },
             },
             {
               label: { en: "Exports back to your player", es: "Exporta de vuelta a tu reproductor" },
@@ -434,7 +441,7 @@ Cuál de las dos querés depende de si la parte que disfrutás es elegir los tem
             {
               label: { en: "Price", es: "Precio" },
               left: { en: "Free tier, then US$9.99 and US$19.99 per month", es: "Plan gratuito, después u$s9,99 y u$s19,99 por mes" },
-              right: { en: "£2.99 and £4.99 per month, or a £2.99 Weekend Pass for 72 hours", es: "£2,99 y £4,99 por mes, o un Weekend Pass de £2,99 por 72 horas" },
+              right: { en: "£2.99 and £4.99 per month (£1.49 and £2.49 a month billed annually), or a £3.99 Weekend Pass for 72 hours", es: "£2,99 y £4,99 por mes (£1,49 y £2,49 por mes con facturación anual), o un Weekend Pass de £3,99 por 72 horas" },
             },
             {
               label: { en: "Free option", es: "Opción gratis" },
@@ -452,14 +459,14 @@ Cuál de las dos querés depende de si la parte que disfrutás es elegir los tem
         {
           kind: "prose",
           markdown: {
-            en: `**SetFlow is the right call** on price, and we are not going to pretend otherwise: £2.99 and £4.99 a month are below what we charge, and a £2.99 Weekend Pass for a single gig is a shape we do not offer at all. If you have one wedding next month and no interest in a subscription, that is the better deal and the comparison ends there.
+            en: `**SetFlow is the right call** on price, and we are not going to pretend otherwise: £2.99 and £4.99 a month are below what we charge, and a £3.99 Weekend Pass for a single gig is a shape we do not offer at all. If you have one wedding next month and no interest in a subscription, that is the better deal and the comparison ends there.
 
-It is also the right call if you want the set built for you. "A mixed set in under 3 seconds" is their promise, not ours, and if the part you want to skip is picking the running order, skipping it is the product.
+It is also the right call if you want the set built for you. "A mixed set in seconds" is their promise, not ours, and if the part you want to skip is picking the running order, skipping it is the product.
 
 **EnergyCurve is the right call** if you already chose the tracks and the order, and what you want is a second opinion on it rather than a replacement for it. Everything the analysis says is attached to a track you picked, and every fix is one you accept or reject on its own. There is also a free tier rather than a trial, which matters if the pattern is one set every couple of months.`,
-            es: `**Conviene SetFlow** por precio, y no vamos a disimularlo: £2,99 y £4,99 por mes están por debajo de lo que cobramos, y un Weekend Pass de £2,99 para una sola fecha es una forma que nosotros directamente no ofrecemos. Si tenés un casamiento el mes que viene y ningún interés en suscribirte, ése es el trato que más te conviene y la comparación termina ahí.
+            es: `**Conviene SetFlow** por precio, y no vamos a disimularlo: £2,99 y £4,99 por mes están por debajo de lo que cobramos, y un Weekend Pass de £3,99 para una sola fecha es una forma que nosotros directamente no ofrecemos. Si tenés un casamiento el mes que viene y ningún interés en suscribirte, ése es el trato que más te conviene y la comparación termina ahí.
 
-También conviene si querés que te armen el set. "A mixed set in under 3 seconds" es la promesa de ellos, no la nuestra, y si la parte que querés saltear es elegir el running order, saltearla es el producto.
+También conviene si querés que te armen el set. "A mixed set in seconds" es la promesa de ellos, no la nuestra, y si la parte que querés saltear es elegir el running order, saltearla es el producto.
 
 **Conviene EnergyCurve** si ya elegiste los temas y el orden, y lo que querés es una segunda opinión sobre eso en vez de un reemplazo. Todo lo que dice el análisis está pegado a un tema que elegiste vos, y cada arreglo lo aceptás o lo rechazás por separado. Además hay un plan gratuito en vez de una prueba, que importa si tu ritmo es un set cada un par de meses.`,
           },
@@ -499,8 +506,8 @@ También conviene si querés que te armen el set. "A mixed set in under 3 second
                 es: "Los dos dicen \"curva de energía\". ¿Significan lo mismo?",
               },
               answer: {
-                en: "Close enough that the word is fair in both cases: the shape a set's intensity makes over time. What differs is when you see it — SetFlow draws the curve you want and builds towards it, we draw the curve your existing order already makes and compare it against the one you were aiming for.",
-                es: "Lo bastante parecido como para que la palabra sea justa en los dos casos: la forma que hace la intensidad de un set a lo largo del tiempo. Lo que cambia es cuándo la ves — SetFlow dibuja la curva que querés y construye hacia ella, nosotros dibujamos la curva que tu orden actual ya hace y la comparamos contra la que buscabas.",
+                en: "Close enough that the word is fair in both cases: the shape a set's intensity makes over time. What differs is when you see it — SetFlow plans the shape you want, in chapters, and builds towards it; we draw the curve your existing order already makes and compare it against the one you were aiming for.",
+                es: "Lo bastante parecido como para que la palabra sea justa en los dos casos: la forma que hace la intensidad de un set a lo largo del tiempo. Lo que cambia es cuándo la ves — SetFlow planifica la forma que querés, por capítulos, y construye hacia ella; nosotros dibujamos la curva que tu orden actual ya hace y la comparamos contra la que buscabas.",
               },
             },
           ],
@@ -515,7 +522,7 @@ const LEXICON: Comparison = {
   id: "lexicon",
   competitor: "Lexicon",
   slug: { en: "lexicon", es: "lexicon" },
-  verifiedAt: "2026-10-02",
+  verifiedAt: "2026-12-07",
   sources: [
     { label: "lexicondj.com", url: "https://www.lexicondj.com/" },
     { label: "lexicondj.com/pricing", url: "https://www.lexicondj.com/pricing" },
@@ -552,8 +559,8 @@ EnergyCurve nunca mira tu librería entera. Mira una playlist, en el orden que l
         {
           kind: "comparacion",
           caption: {
-            en: "Read from each product's own pages on 2 October 2026.",
-            es: "Leído de las páginas propias de cada producto el 2 de octubre de 2026.",
+            en: "Read from each product's own pages on 7 December 2026.",
+            es: "Leído de las páginas propias de cada producto el 7 de diciembre de 2026.",
           },
           leftHeading: { en: "EnergyCurve", es: "EnergyCurve" },
           rightHeading: { en: "Lexicon", es: "Lexicon" },
@@ -581,7 +588,7 @@ EnergyCurve nunca mira tu librería entera. Mira una playlist, en el orden que l
             {
               label: { en: "Price", es: "Precio" },
               left: { en: "Free tier, then US$9.99 and US$19.99 per month", es: "Plan gratuito, después u$s9,99 y u$s19,99 por mes" },
-              right: { en: "Free conversion; Essential US$10.49/month or US$249 lifetime, Ultimate US$20.99/month or US$499 lifetime", es: "Conversión gratis; Essential u$s10,49/mes o u$s249 de por vida, Ultimate u$s20,99/mes o u$s499 de por vida" },
+              right: { en: "Free conversion; Essential €9.49/month or €229 lifetime, Ultimate €18.99/month or €449 lifetime — the page prices by region and showed us euros", es: "Conversión gratis; Essential €9,49/mes o €229 de por vida, Ultimate €18,99/mes o €449 de por vida — la página cobra por región y a nosotros nos mostró euros" },
             },
           ],
         },
