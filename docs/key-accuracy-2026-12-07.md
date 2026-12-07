@@ -6,6 +6,16 @@ pasar por el navegador. Reemplaza, como número de referencia, al 21 % (3/14)
 del 18/08, que se midió sobre 14 archivos en
 [`spike-browser-audio-analysis.md`](spike-browser-audio-analysis.md).
 
+Son dos corridas:
+
+1. **Los 62 tracks de los sets MINITEL.** Muestra chica: sirvió para armar la
+   hipótesis.
+2. **La colección de Traktor que está en disco:** 1.147 archivos, de los cuales
+   715 son tracks de música con tonalidad de Traktor. Es la que decide: ahí la
+   ventaja de `wide + temperley` sobre el default es significativa
+   (p ≈ 0,0004), y lo sigue siendo sin los tracks de la primera corrida
+   (p ≈ 0,001 sobre 662).
+
 **Qué no cambió:** nada del producto. La variante por defecto sigue siendo
 `meyda` y el perfil `krumhansl`. La función sigue `planned` en
 [`roadmap-status.md`](roadmap-status.md). La sección «Recomendación» propone;
@@ -15,6 +25,7 @@ decide Robertino.
 
 ```bash
 node scripts/key-accuracy.mjs --nml "~/Desktop/MINITEL RBRTN - FULL SET OPENING.nml" --nml "~/Desktop/MINITEL RBRTN - FULL SET.nml"
+node scripts/key-accuracy.mjs --nml ~/Desktop/collection.backup.nml --json filas.json
 ```
 
 - **El mismo código que el producto.** El script carga el worker
@@ -52,15 +63,23 @@ node scripts/key-accuracy.mjs --nml "~/Desktop/MINITEL RBRTN - FULL SET OPENING.
    Key («8m», «11d»), la notación de Traktor. Lo razonable es que Traktor haya
    escrito esas etiquetas. La segunda tabla no es una segunda opinión: es la
    misma, sobre menos archivos.
-3. **n = 62, un solo género** (hard techno / hard dance, como el set). Un
-   intervalo de confianza del 95 % sobre 20/62 va del 22 % al 45 %. Diferencias
-   de 3 o 4 tracks entre variantes son ruido.
+3. **Un solo tipo de música.** En la primera corrida, n = 62 y un solo género
+   (hard techno / hard dance, como el set): un intervalo de confianza del 95 %
+   sobre 20/62 va del 22 % al 45 %, y diferencias de 3 o 4 tracks son ruido. La
+   colección suma volumen (715 tracks), pero sigue siendo electrónica de pista
+   de un solo DJ: hard techno, techno, progressive, tech house, Afterlife, y 80 %
+   en tonalidad menor según Traktor. Ningún número de acá vale para pop, rock o
+   jazz.
 4. **Una etiqueta no se pudo leer.** Un archivo trae la clave de Mixed In Key
    codificada en base64 (`{"key":"6A","source":"mixedinkey",…}`). El lector no la
    interpreta y ese archivo cuenta como «sin etiqueta» en la segunda tabla.
    Decodificada dice 6A, lo mismo que Traktor (11m = Gm = 6A).
 5. **Sin etiqueta:** ninguno contra Traktor (los 62 tienen `MUSICAL_KEY`) y 28
    contra la etiqueta del archivo.
+6. **La colección no se midió entera.** El NML (`collection.backup.nml`, del
+   08/09) lista 4.334 entradas. 1.870 apuntan a archivos que hoy no están en
+   disco (otro volumen o borrados) y no se analizaron. Se midieron los 1.147
+   que sí están.
 
 ## Resultado — 62 tracks de los sets MINITEL
 
@@ -121,27 +140,113 @@ La referencia usa 20 claves distintas. La más repetida es 1A, en 9 de 62. El
   (14 entonces, 62 ahora) y otra referencia, así que la diferencia no se puede
   atribuir ni al código ni a la muestra.
 
+Con estos 62, la regla quedó escrita antes de la segunda corrida: volver a
+medir sobre una muestra más grande, y adoptar `wide + temperley` solo si la
+ventaja se sostiene con p < 0,05.
+
+## Resultado — la colección de Traktor en disco (1.147 archivos)
+
+Corrida del 07/12, 4.429 s (3,9 s por archivo), 0 fallos.
+
+**Qué hay en los 1.147:**
+
+- 790 tienen `MUSICAL_KEY` en el NML. Los otros 357 cuentan como «sin
+  etiqueta».
+- De los 790, 32 son **Factory Sounds** de Traktor (loops y muestras que
+  instala el programa) y 43 son **acapellas** (`MUSICA/Acapellas`). Ninguno de
+  los dos es un track para mezclar, así que van aparte.
+- Quedan **715 tracks de música**: la tabla de abajo.
+- 54 de esos 715 también estaban en la corrida de los 62. Sin ellos quedan 662
+  tracks que la hipótesis no vio. Esos 662 son la prueba fuera de muestra.
+- **La etiqueta del archivo vuelve a ser Traktor.** Coincide en 609 de los 618
+  archivos con las dos. La tabla contra la etiqueta ordena las variantes igual
+  y no se repite acá; está en la salida del script.
+
+### Contra la tonalidad de Traktor, 715 tracks de música
+
+«Contra el default» compara track por track con `meyda + krumhansl`: cuántos
+acierta la variante que el default falla (+), cuántos falla que el default
+acierta (−), y la p de la prueba de signos exacta a dos colas.
+
+| Variante | Exacta (IC 95 %) | Relativa | Quinta | Paralela | Otra | Tónica (exacta + paralela) | Contra el default |
+|---|---|---|---|---|---|---|---|
+| wide + temperley | **253 (35 %, 32–39)** | 25 | 88 | 182 | 167 | 61 % | +160 / −102, p = 0,0004 |
+| wide + krumhansl | **233 (33 %, 29–36)** | 12 | 79 | 203 | 188 | 61 % | +142 / −104, p = 0,018 |
+| meyda + temperley | **218 (30 %, 27–34)** | 28 | 126 | 68 | 275 | 40 % | +97 / −74, p = 0,09 |
+| **meyda + krumhansl** (por defecto) | **195 (27 %, 24–31)** | 18 | 84 | 122 | 296 | 44 % | — |
+| banded + krumhansl | **181 (25 %, 22–29)** | 30 | 89 | 89 | 326 | 38 % | +86 / −100, p = 0,34 |
+| hpss + krumhansl | **179 (25 %, 22–28)** | 16 | 108 | 110 | 302 | 40 % | +78 / −94, p = 0,25 |
+| banded-tuned + temperley | **176 (25 %, 22–28)** | 43 | 92 | 95 | 309 | 38 % | +98 / −117, p = 0,22 |
+| hpss + temperley | **172 (24 %, 21–27)** | 39 | 114 | 95 | 295 | 37 % | +87 / −110, p = 0,12 |
+| banded-tuned + krumhansl | **157 (22 %, 19–25)** | 31 | 107 | 98 | 322 | 36 % | +96 / −134, p = 0,015 |
+| banded + temperley | **133 (19 %, 16–22)** | 46 | 96 | 86 | 354 | 31 % | +58 / −120, p < 0,0001 |
+
+**Fuera de muestra (662 tracks, sin los 62 de la primera corrida):**
+
+- `wide + temperley` da 35 % contra 27 % del default: +147 / −95, p ≈ 0,001.
+- `wide + krumhansl` da 33 %: +131 / −94, p ≈ 0,016.
+- `meyda + temperley` da 30 %: p ≈ 0,11, no alcanza.
+
+**Con los 790 etiquetados (Factory Sounds y acapellas incluidos):** el orden
+es el mismo, 34 % contra 27 %, p ≈ 0,0007. En las acapellas y los Factory
+Sounds no gana ninguna variante con margen (n = 43 y 32).
+
+### Lo que dice la colección
+
+- **La regla se cumple.** `wide + temperley` le gana al default con p < 0,05 en
+  la muestra grande, y también en los 662 tracks que la hipótesis no vio. Es la
+  mejor en las tres mediciones: los 62, los 715 y la etiqueta.
+- **Lo que decide es la chroma `wide`, no el perfil.**
+  - Las dos `wide` le ganan al default.
+  - Entre ellas, temperley acierta 116 que krumhansl falla, y falla 94 que
+    krumhansl acierta: p ≈ 0,15 sobre los 790, no demostrado.
+  - `wide + temperley` contra `meyda + temperley`: p ≈ 0,13.
+- **El modo sigue siendo el error grande.**
+  - Con `wide`, el 61 % de los tracks tiene la tónica de Traktor, contra el 44 %
+    del default. Pero 182 de los errores de `wide + temperley` son paralelos.
+  - Traktor dice menor en el 80 % de los tracks. `wide + temperley` contesta
+    menor en la mitad.
+  - El caso más claro: contesta 9B (sol mayor) en 110 de los 790. Traktor dice
+    9B en 18 de esos, y 6A (sol menor, la paralela) en 54.
+- **Cota, no propuesta:** si a la respuesta de `wide` se le forzara siempre el
+  modo menor, la coincidencia exacta subiría al 49–51 %. No es una regla para
+  producción: funciona porque esta biblioteca es 80 % menor, y en otra
+  biblioteca rompería los mayores. Lo que sí muestra es dónde está el margen.
+- **Lo que no conviene:**
+  - `banded + temperley` es la peor, y peor que el default con p < 0,0001.
+  - `banded-tuned + krumhansl` es peor que el default (p ≈ 0,015) y contesta 1A
+    en 241 de los 1.147 archivos: dejó de discriminar.
+  - `hpss` no mejora en ninguna combinación.
+
 ## Recomendación (decide Robertino)
 
-1. **No cambiar todavía la variante ni el perfil por defecto.** La mejor
-   candidata es `wide + temperley`, pero su ventaja sobre el default no
-   sobrevive al tamaño de la muestra (p ≈ 0,25).
-2. **Si se cambia, que sea a `wide + temperley`, y con esta regla:** volver a
-   correr el script sobre una muestra más grande y adoptarla si la ventaja se
-   sostiene con p < 0,05.
-3. **Lo siguiente que más promete es el modo.** Con `wide`, dos de cada tres
-   tracks ya tienen la tónica que dice Traktor, y la mayor parte de lo que falta
-   son errores paralelos. Una decisión de modo que pese el género (en techno el
-   menor es casi universal) es una hipótesis concreta y barata de probar con
-   este mismo script. No está hecha ni medida.
-4. **Retirar `banded-tuned`** de la grilla del harness: es la peor en las dos
-   referencias y la que más se concentra en una sola clave.
-5. **Sigue pendiente la verificación a oído** que pedía el documento del spike:
+1. **Cambiar la chroma por defecto a `wide`, con el perfil `temperley`.**
+   - Cumple la regla fijada antes de la segunda corrida: 35 % contra 27 % sobre
+     715 tracks (p ≈ 0,0004), y fuera de muestra sobre 662 (p ≈ 0,001).
+   - El perfil `temperley` es el mejor en las tres mediciones, pero su ventaja
+     sobre `wide + krumhansl` no está demostrada (p ≈ 0,15). Si se prefiere
+     tocar una sola cosa, `wide + krumhansl` también le gana al default
+     (p ≈ 0,018).
+   - **No lo cambié.** `DEFAULT_CHROMA_METHOD` sigue en `meyda` y
+     `DEFAULT_KEY_PROFILES` en `krumhansl`.
+2. **Lo siguiente que más promete es el modo.** Con `wide`, 6 de cada 10 tracks
+   ya tienen la tónica de Traktor, y la mayor parte de lo que falta son errores
+   paralelos.
+   - La cota del 49–51 % (forzar menor) dice cuánto hay en juego en esta
+     biblioteca, no cómo resolverlo.
+   - La hipótesis a probar con este mismo script es una decisión de modo más
+     conservadora: por ejemplo, contestar mayor solo cuando su correlación le
+     gane a la menor por un margen. No está hecha ni medida.
+3. **Retirar de la grilla del harness** `banded-tuned` y `banded + temperley`:
+   son peores que el default, y `banded-tuned + krumhansl` colapsa en una sola
+   clave. `hpss` tampoco aporta.
+4. **Sigue pendiente la verificación a oído** que pedía el documento del spike:
    5 tracks donde Traktor y `wide + temperley` difieren, nombrados por un DJ. Es
    lo único que convierte «coincidencia con Traktor» en «precisión».
 
-`key_detection` sigue `planned`. Con 32–44 % de coincidencia exacta con
-Traktor, ningún número de esta medición justifica cambiarlo.
+`key_detection` sigue `planned`. Aun con la mejor variante, coincide con
+Traktor en un 35 %: alcanza para elegir el default, no para publicar la
+función.
 
 ## Para repetirlo
 
@@ -155,4 +260,5 @@ node scripts/key-accuracy.mjs CARPETA_CON_AUDIO
 - `--json` guarda la respuesta de cada variante por archivo, para volver a
   clasificar sin decodificar de nuevo. Guardalo fuera del repo: lleva rutas de
   la biblioteca.
-- Tarda unos 5,6 s por track en esta Mac (62 tracks, 349 s).
+- Tarda entre 4 y 6 s por archivo en esta Mac: 62 tracks en 349 s, 1.147
+  archivos en 4.429 s.

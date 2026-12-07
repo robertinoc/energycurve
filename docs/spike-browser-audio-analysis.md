@@ -387,19 +387,25 @@ Useful side-effect: the tags in this library are **Open Key** notation
 (`7m`, `4d`), and the existing `toCamelot()` already converts them — so the
 accuracy comparison works against a real corpus with no new parsing.
 
-### Measured on 62 real tracks from the command line — 7 Dec 2026
+### Measured on real tracks from the command line — 7 Dec 2026
 
 `scripts/key-accuracy.mjs` now runs the product's worker and key detector over a
-folder or a Traktor NML, with no browser and no transcription. The first run, over
-the 62 tracks of the MINITEL sets, is in
+folder or a Traktor NML, with no browser and no transcription. Two runs, in
 [`key-accuracy-2026-12-07.md`](key-accuracy-2026-12-07.md):
 
-- Against Traktor's own key, the default (`meyda + krumhansl`) agrees on 32 %.
-- The best variant, `wide + temperley`, agrees on 44 % — not a significant
-  difference on n = 62 (p ≈ 0.25).
-- Most of `wide`'s misses are the mode, not the tonic.
+- **The 62 tracks of the MINITEL sets.** Against Traktor's own key, the
+  default (`meyda + krumhansl`) agrees on 32 % and `wide + temperley` on 44 %.
+  That gap is not significant at n = 62 (p ≈ 0.25).
+- **715 music tracks from the Traktor collection.** The default gets 27 % and
+  `wide + temperley` 35 %.
+  - That gap is significant on a paired sign test: p ≈ 0.0004.
+  - It still holds on the 662 tracks outside the first run: p ≈ 0.001.
+- **Most of `wide`'s misses are the mode, not the tonic.** It gets the tonic
+  right on 61 % of tracks, but answers major on half of them, against a
+  reference that is 80 % minor.
 
-Defaults unchanged; `key_detection` still `planned`.
+The report recommends `wide + temperley` as the new default. Defaults are
+unchanged until Robertino decides; `key_detection` is still `planned`.
 
 ## Architecture as built
 
