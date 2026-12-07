@@ -9,6 +9,12 @@
  * on MIT-only dependencies. See docs/spike-browser-audio-analysis.md.
  */
 
+import {
+  CHROMA_METHODS,
+  type ChromaMethod,
+  type ChromaVariant,
+} from "./analysis-types"
+
 /** Pitch-class names, index 0 = C, matching Meyda's chroma bin order. */
 const PITCH_CLASSES = [
   "C",
@@ -246,4 +252,36 @@ export function detectKeyByVote(
     agreement: winner.length / votes.length,
     segmentsCounted: votes.length,
   }
+}
+
+/**
+ * Every (chroma method × key profile set) answer for one track, keyed
+ * "method|profiles" — the matrix the harness reports.
+ *
+ * Lives here, rather than inline in analyze-track.ts, so the browser import and
+ * the command-line measurement (scripts/key-accuracy.mjs) run the same lines: a
+ * measurement taken through a copy of this loop would measure the copy.
+ *
+ * A variant with no per-window profiles votes with its whole-track profile alone,
+ * which is what a short track analysed whole produces.
+ */
+export function detectKeysByVariant(
+  variants: Record<ChromaMethod, ChromaVariant>
+): Record<string, string | null> {
+  const keys: Record<string, string | null> = {}
+
+  for (const method of CHROMA_METHODS) {
+    const variant = variants[method]
+    const segments =
+      variant.chromaSegments.length > 0
+        ? variant.chromaSegments
+        : [variant.chroma]
+
+    for (const profiles of Object.keys(KEY_PROFILES) as KeyProfileSet[]) {
+      keys[`${method}|${profiles}`] =
+        detectKeyByVote(segments, profiles)?.key ?? null
+    }
+  }
+
+  return keys
 }

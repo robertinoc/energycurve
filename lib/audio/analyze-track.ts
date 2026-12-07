@@ -14,11 +14,11 @@
 
 import {
   detectKeyByVote,
+  detectKeysByVariant,
   DEFAULT_KEY_PROFILES,
-  KEY_PROFILES,
   type KeyProfileSet,
 } from "./key-detection"
-import { CHROMA_METHODS, DEFAULT_CHROMA_METHOD } from "./analysis-types"
+import { DEFAULT_CHROMA_METHOD } from "./analysis-types"
 import type {
   AudioFeatures,
   BeatGuess,
@@ -280,18 +280,7 @@ export async function analyzeAudioFile(
     // chroma cost microseconds next to the FFT that produced them, and having them
     // all is what lets a single run answer "which variant is best" — instead of one
     // run per variant, with a human transcribing the results in between.
-    for (const method of CHROMA_METHODS) {
-      const variant = variants[method]
-      const segments =
-        variant.chromaSegments.length > 0
-          ? variant.chromaSegments
-          : [variant.chroma]
-
-      for (const profiles of Object.keys(KEY_PROFILES) as KeyProfileSet[]) {
-        base.keyByVariant[`${method}|${profiles}`] =
-          detectKeyByVote(segments, profiles)?.key ?? null
-      }
-    }
+    base.keyByVariant = detectKeysByVariant(variants)
 
     const key = detectKeyByVote(
       features.chromaSegments.length > 0

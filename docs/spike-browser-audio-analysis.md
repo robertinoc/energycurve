@@ -387,6 +387,20 @@ Useful side-effect: the tags in this library are **Open Key** notation
 (`7m`, `4d`), and the existing `toCamelot()` already converts them — so the
 accuracy comparison works against a real corpus with no new parsing.
 
+### Measured on 62 real tracks from the command line — 7 Dec 2026
+
+`scripts/key-accuracy.mjs` now runs the product's worker and key detector over a
+folder or a Traktor NML, with no browser and no transcription. The first run, over
+the 62 tracks of the MINITEL sets, is in
+[`key-accuracy-2026-12-07.md`](key-accuracy-2026-12-07.md):
+
+- Against Traktor's own key, the default (`meyda + krumhansl`) agrees on 32 %.
+- The best variant, `wide + temperley`, agrees on 44 % — not a significant
+  difference on n = 62 (p ≈ 0.25).
+- Most of `wide`'s misses are the mode, not the tonic.
+
+Defaults unchanged; `key_detection` still `planned`.
+
 ## Architecture as built
 
 ```
