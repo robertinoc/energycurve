@@ -14,8 +14,9 @@ import type { ContentNode } from "@/lib/content/content-nodes"
  * nowhere else.
  *
  * Same rule of evidence as the first four: every fact traces to
- * `docs/seo/competitor-facts-2026-09-26.md` (second batch, 27/09/2026), read
- * from the vendor's own page on that date. "Best" is a claim no vendor page
+ * `docs/seo/competitor-facts-2026-09-26.md` (second batch, 27/09/2026) and
+ * its re-reading, `docs/seo/competitor-facts-2026-12-07.md`, read from the
+ * vendor's own page on that date. "Best" is a claim no vendor page
  * supports and this site does not make; the pages answer the query by laying
  * the facts side by side and naming the case each program is right for.
  *
@@ -37,6 +38,10 @@ const SOURCES = [
     url: "https://www.native-instruments.com/products/traktor-pro",
   },
   { label: "virtualdj.com/buy", url: "https://virtualdj.com/buy/" },
+  {
+    label: "virtualdj.com/products/virtualdj/price.html",
+    url: "https://virtualdj.com/products/virtualdj/price.html",
+  },
   { label: "virtualdj.com/download", url: "https://virtualdj.com/download/" },
   { label: "algoriddim.com/djay-pro-mac", url: "https://www.algoriddim.com/djay-pro-mac" },
   {
@@ -49,19 +54,19 @@ const SUBJECTS = ["Rekordbox", "Serato", "Traktor", "VirtualDJ", "djay Pro"]
 
 /** The five programs, one table row each, in the vendors' own words. */
 const PRICE_TABLE = {
-  en: `| Program | What its own site says about price, 20 October 2026 |
+  en: `| Program | What its own site says about price, 7 December 2026 |
 |---|---|
-| Rekordbox | Four plans: Free (US$0), Core, Creative, Professional. With the plan page set to yearly billing: Core US$10, Creative US$15, Professional US$30 per month, quoted as the monthly conversion of US$120, US$180 and US$360 a year. Free, Core and Creative can each add a Cloud Option, priced as a separate bundle: Free + Cloud Option US$9, Core + Cloud Option US$19, Creative + Cloud Option US$23 a month on the same basis. Professional includes its cloud storage. |
+| Rekordbox | Four plans: Free (€0), Core, Creative, Professional. With the plan page set to yearly billing: Core €10, Creative €15, Professional €30 per month, quoted as the monthly conversion of €120, €180 and €360 a year. Free, Core and Creative can each add a Cloud Option, priced as a separate bundle: Free + Cloud Option €9, Core + Cloud Option €19, Creative + Cloud Option €23 a month on the same basis. Professional includes its cloud storage. The page prices by region, has no currency switch, and showed us euros. |
 | Serato | Serato DJ Lite is free. Serato DJ Pro is US$11.99 a month, or US$299 to buy; Serato DJ Suite is US$14.99 a month, or US$499 to buy. Hardware that unlocks Serato DJ Pro removes the need for a licence. |
 | Traktor | Traktor Pro 4 is US$149, one payment, download available immediately. The page's own FAQ carries the heading "Why has Traktor Pro Plus been canceled?" — the subscription tier is gone. |
-| VirtualDJ | Free for home use. VirtualDJ Home is US$4 a month for home use and "cannot be used at paid gigs"; VDJ Pro is US$19 a month and "can be used in public or paid gigs"; a Business plan is US$99 a month. Prices in US dollars, before taxes. |
+| VirtualDJ | Free for home use. VirtualDJ Home is US$4 a month for home use and "cannot be used at paid gigs"; VDJ Pro is US$19 a month and "can be used in public or paid gigs"; a Business plan is US$99 a month. Dollar prices from its licensing page; the buy page prices by region. |
 | djay Pro | Not published on algoriddim.com: the product pages show no figure and there is no pricing page. The price lives in the app stores, so there is no number here to quote. |`,
-  es: `| Programa | Qué dice su propio sitio sobre el precio, 20 de octubre de 2026 |
+  es: `| Programa | Qué dice su propio sitio sobre el precio, 7 de diciembre de 2026 |
 |---|---|
-| Rekordbox | Cuatro planes: Free (u$s0), Core, Creative, Professional. Con la página de planes en facturación anual: Core u$s10, Creative u$s15, Professional u$s30 por mes, citados como la conversión mensual de u$s120, u$s180 y u$s360 al año. Free, Core y Creative pueden sumar un Cloud Option, con precio de paquete aparte: Free + Cloud Option u$s9, Core + Cloud Option u$s19, Creative + Cloud Option u$s23 por mes sobre la misma base. Professional ya incluye su almacenamiento en la nube. |
+| Rekordbox | Cuatro planes: Free (€0), Core, Creative, Professional. Con la página de planes en facturación anual: Core €10, Creative €15, Professional €30 por mes, citados como la conversión mensual de €120, €180 y €360 al año. Free, Core y Creative pueden sumar un Cloud Option, con precio de paquete aparte: Free + Cloud Option €9, Core + Cloud Option €19, Creative + Cloud Option €23 por mes sobre la misma base. Professional ya incluye su almacenamiento en la nube. La página cobra por región, no tiene selector de moneda y a nosotros nos mostró euros. |
 | Serato | Serato DJ Lite es gratis. Serato DJ Pro cuesta u$s11,99 por mes, o u$s299 para comprarlo; Serato DJ Suite, u$s14,99 por mes o u$s499. Un hardware que desbloquea Serato DJ Pro hace innecesaria la licencia. |
 | Traktor | Traktor Pro 4 cuesta u$s149, un solo pago, descarga inmediata. La FAQ de la propia página lleva el título «Why has Traktor Pro Plus been canceled?»: el nivel por suscripción ya no existe. |
-| VirtualDJ | Gratis para uso hogareño. VirtualDJ Home cuesta u$s4 por mes para uso en casa y «cannot be used at paid gigs»; VDJ Pro, u$s19 por mes, y «can be used in public or paid gigs»; hay un plan Business de u$s99 por mes. Precios en dólares, antes de impuestos. |
+| VirtualDJ | Gratis para uso hogareño. VirtualDJ Home cuesta u$s4 por mes para uso en casa y «cannot be used at paid gigs»; VDJ Pro, u$s19 por mes, y «can be used in public or paid gigs»; hay un plan Business de u$s99 por mes. Los precios en dólares son de su página de licencias; la de compra cobra por región. |
 | djay Pro | No está publicado en algoriddim.com: las páginas de producto no muestran cifra y no hay página de precios. El precio vive en las tiendas de apps, así que acá no hay número que citar. |`,
 }
 
@@ -70,22 +75,22 @@ const PLATFORM_TABLE = {
 |---|---|---|
 | Rekordbox | Windows 11, Windows 10, macOS (Tahoe 26 and earlier) | "Beatport/Beatsource/TIDAL/SoundCloud and other music streaming services", with the note that some are not available in some countries |
 | Serato | Mac and PC | Apple Music, Beatport, SoundCloud, Spotify, Tidal — and recording is not available while playing from a streaming service |
-| Traktor | macOS 13, 14, 15; Windows 11 | Beatport and Beatsource |
+| Traktor | macOS 15, 26, 27; Windows 11 | Beatport and Beatsource |
 | VirtualDJ | Windows 10 or later, macOS 10.15 or later | Not read on the pages we consulted — left unverified rather than inferred |
-| djay Pro | macOS 10.15 or later, Windows 10 (21H1) or later, plus djay for iOS and Android | Spotify, Apple Music, TIDAL, SoundCloud, Beatport |`,
+| djay Pro | macOS 12 or later, Windows 10 (22H2) or later, plus djay for iOS and Android | Spotify, Apple Music, TIDAL, SoundCloud, Beatport |`,
   es: `| Programa | Corre en | Servicios de streaming que nombra su sitio |
 |---|---|---|
 | Rekordbox | Windows 11, Windows 10, macOS (Tahoe 26 y anteriores) | «Beatport/Beatsource/TIDAL/SoundCloud and other music streaming services», con la nota de que algunos no están disponibles en algunos países |
 | Serato | Mac y PC | Apple Music, Beatport, SoundCloud, Spotify, Tidal; y no se puede grabar mientras se toca desde un servicio de streaming |
-| Traktor | macOS 13, 14, 15; Windows 11 | Beatport y Beatsource |
+| Traktor | macOS 15, 26, 27; Windows 11 | Beatport y Beatsource |
 | VirtualDJ | Windows 10 o posterior, macOS 10.15 o posterior | No se leyó en las páginas consultadas; queda sin verificar en vez de inferido |
-| djay Pro | macOS 10.15 o posterior, Windows 10 (21H1) o posterior, más djay para iOS y Android | Spotify, Apple Music, TIDAL, SoundCloud, Beatport |`,
+| djay Pro | macOS 12 o posterior, Windows 10 (22H2) o posterior, más djay para iOS y Android | Spotify, Apple Music, TIDAL, SoundCloud, Beatport |`,
 }
 
 const WHEN_EACH = {
   en: `**Rekordbox is the right call** if you play on Pioneer DJ and AlphaTheta equipment in clubs: it is the program that prepares the USB stick those players read, and its cloud tiers exist for exactly that library. It is also the one with a free plan that stays usable for managing music.
 
-**Serato is the right call** if your controller unlocks it — then there is nothing to buy — or if you want to learn on a free program (Serato DJ Lite) that grows into the paid one without changing habits. Its own FAQ lists Spotify among its streaming services, which the others' pages do not.
+**Serato is the right call** if your controller unlocks it — then there is nothing to buy — or if you want to learn on a free program (Serato DJ Lite) that grows into the paid one without changing habits. Its own FAQ lists Spotify among its streaming services; of the other four, only djay Pro's pages name it too.
 
 **Traktor is the right call** if you want one payment and no subscription: the page shows a single price, and its FAQ is explicit that the subscription tier was cancelled. It is the one whose export format, NML, carries the most metadata fields, which matters for a tagged library.
 
@@ -94,7 +99,7 @@ const WHEN_EACH = {
 **djay Pro is the right call** if you play from a phone or tablet as well as a computer, or if Spotify and Apple Music inside the DJ app is the feature you are choosing on: its pages lead with both. Its price is not on its site, so compare it in the app store you use.`,
   es: `**Conviene Rekordbox** si tocás en equipos Pioneer DJ y AlphaTheta en clubes: es el programa que prepara el pendrive que leen esos reproductores, y sus planes en la nube existen para esa librería. También es el que tiene un plan gratuito que sigue sirviendo para gestionar música.
 
-**Conviene Serato** si tu controlador lo desbloquea —entonces no hay nada que comprar— o si querés aprender con un programa gratis (Serato DJ Lite) que crece hacia el pago sin cambiar de hábitos. Su propia FAQ lista Spotify entre sus servicios de streaming, cosa que las páginas de los otros no hacen.
+**Conviene Serato** si tu controlador lo desbloquea —entonces no hay nada que comprar— o si querés aprender con un programa gratis (Serato DJ Lite) que crece hacia el pago sin cambiar de hábitos. Su propia FAQ lista Spotify entre sus servicios de streaming; de los otros cuatro, sólo las páginas de djay Pro lo nombran también.
 
 **Conviene Traktor** si querés un solo pago y ninguna suscripción: la página muestra un precio único, y su FAQ es explícita en que el nivel por suscripción se canceló. Es el que tiene el formato de export, NML, con más campos de metadata, y eso importa con una librería etiquetada.
 
@@ -121,15 +126,15 @@ export const REKORDBOX_VS: Comparison = {
     en: "rekordbox-vs-serato-vs-traktor",
     es: "rekordbox-vs-serato-vs-traktor",
   },
-  verifiedAt: "2026-10-20",
+  verifiedAt: "2026-12-07",
   sources: SOURCES,
   title: {
     en: "Rekordbox vs Serato vs Traktor (and VirtualDJ, djay Pro): what each DJ program says it is",
     es: "Rekordbox vs Serato vs Traktor (y VirtualDJ, djay Pro): qué dice cada programa de DJ que es",
   },
   description: {
-    en: "Five DJ programs compared on what their own sites say: price and licence, platforms, streaming, and the case each one is right for. Read 20 Oct 2026.",
-    es: "Cinco programas de DJ comparados por lo que dicen sus sitios: precio, plataformas, streaming y para qué caso conviene cada uno. Leído el 20/10/2026.",
+    en: "Five DJ programs compared on what their own sites say: price and licence, platforms, streaming, and the case each one is right for. Read 7 Dec 2026.",
+    es: "Cinco programas de DJ comparados por lo que dicen sus sitios: precio, plataformas, streaming y para qué caso conviene cada uno. Leído el 07/12/2026.",
   },
   summary: {
     en: "The question behind \"rekordbox vs serato\" is rarely which is good. It is which one fits the gear you own, the money you want to spend and where your music lives. Each row below is what the maker's own page said on the date shown, and nothing else.",
@@ -201,8 +206,8 @@ El streaming es donde las páginas más difieren, y conviene leerlas al pie de l
                 es: "¿Rekordbox es gratis?",
               },
               answer: {
-                en: "Its plan page lists a Free plan, described as basic music management and DJ experience, at US$0. The paid tiers — Core, Creative, Professional — add cloud storage, syncing and analysis features; a Free + Cloud Option is also listed as a paid add-on.",
-                es: "Su página de planes lista un plan Free, descrito como gestión básica de música y experiencia de DJ, a u$s0. Los niveles pagos —Core, Creative, Professional— agregan almacenamiento en la nube, sincronización y análisis; también aparece un «Free + Cloud Option» pago.",
+                en: "Its plan page lists a Free plan, described as basic music management and DJ experience, at no cost (it showed us €0 a month). The paid tiers — Core, Creative, Professional — add cloud storage, syncing and analysis features; a Free + Cloud Option is also listed as a paid add-on.",
+                es: "Su página de planes lista un plan Free, descrito como gestión básica de música y experiencia de DJ, sin costo (a nosotros nos mostró €0 por mes). Los niveles pagos —Core, Creative, Professional— agregan almacenamiento en la nube, sincronización y análisis; también aparece un «Free + Cloud Option» pago.",
               },
             },
             {
@@ -211,8 +216,8 @@ El streaming es donde las páginas más difieren, y conviene leerlas al pie de l
                 es: "¿Qué software de DJ funciona con Spotify?",
               },
               answer: {
-                en: "On the pages read on 20 October 2026, Serato DJ Pro's FAQ lists Spotify among its streaming services, and djay Pro's pages say you can connect a Spotify account. Rekordbox's plan page names Beatport, Beatsource, TIDAL and SoundCloud \"and other\" services; Traktor's names Beatport and Beatsource. We did not read a streaming list on VirtualDJ's pages.",
-                es: "En las páginas leídas el 20 de octubre de 2026, la FAQ de Serato DJ Pro lista a Spotify entre sus servicios de streaming, y las páginas de djay Pro dicen que podés conectar una cuenta de Spotify. La página de planes de Rekordbox nombra Beatport, Beatsource, TIDAL y SoundCloud «and other»; la de Traktor nombra Beatport y Beatsource. No leímos una lista de streaming en las páginas de VirtualDJ.",
+                en: "On the pages read on 7 December 2026, Serato DJ Pro's FAQ lists Spotify among its streaming services, and djay Pro's pages say you can mix from Spotify's catalogue inside the app. Rekordbox's plan page names Beatport, Beatsource, TIDAL and SoundCloud \"and other\" services; Traktor's names Beatport and Beatsource. We did not read a streaming list on VirtualDJ's pages.",
+                es: "En las páginas leídas el 7 de diciembre de 2026, la FAQ de Serato DJ Pro lista a Spotify entre sus servicios de streaming, y las páginas de djay Pro dicen que podés mezclar desde el catálogo de Spotify adentro de la app. La página de planes de Rekordbox nombra Beatport, Beatsource, TIDAL y SoundCloud «and other»; la de Traktor nombra Beatport y Beatsource. No leímos una lista de streaming en las páginas de VirtualDJ.",
               },
             },
             {
@@ -246,7 +251,7 @@ export const CHOOSING_DJ_SOFTWARE: Comparison = {
     en: "best-dj-software",
     es: "mejor-software-para-dj",
   },
-  verifiedAt: "2026-09-27",
+  verifiedAt: "2026-12-07",
   sources: SOURCES,
   title: {
     en: "Best DJ software for beginners, Mac, Windows or Spotify: how to choose, from what each maker says",
@@ -271,8 +276,8 @@ export const CHOOSING_DJ_SOFTWARE: Comparison = {
         {
           kind: "prose",
           markdown: {
-            en: `Every maker on this page says something like it about itself — Serato calls itself "the most popular DJ software globally", VirtualDJ prints a download counter, Traktor says "hundreds of thousands of DJs". None of that is checkable, so none of it is here. What is checkable is what each site says its program costs, runs on and streams from, and that is enough to choose with. Each fact below was read from the maker's page on 27 September 2026; where a page did not say something, the table says so instead of guessing. The same five programs, compared head to head on price, platforms and streaming, are on [Rekordbox vs Serato vs Traktor](/compare/rekordbox-vs-serato-vs-traktor).`,
-            es: `Cada fabricante de esta página dice algo parecido de sí mismo: Serato se llama «the most popular DJ software globally», VirtualDJ imprime un contador de descargas, Traktor dice «hundreds of thousands of DJs». Nada de eso se puede verificar, así que nada de eso está acá. Lo que sí se puede verificar es qué dice cada sitio sobre cuánto cuesta su programa, en qué corre y desde dónde hace streaming, y con eso alcanza para elegir. Cada dato de abajo se leyó de la página del fabricante el 27 de septiembre de 2026; donde una página no decía algo, la tabla lo dice en vez de adivinar. Los mismos cinco programas, cara a cara por precio, plataformas y streaming, están en [Rekordbox vs Serato vs Traktor](/es/comparar/rekordbox-vs-serato-vs-traktor).`,
+            en: `Every maker on this page says something like it about itself — Serato calls DJ Pro "the most popular professional DJ software globally", VirtualDJ prints a download counter, Traktor says "hundreds of thousands of DJs". None of that is checkable, so none of it is here. What is checkable is what each site says its program costs, runs on and streams from, and that is enough to choose with. Each fact below was read from the maker's page on 7 December 2026; where a page did not say something, the table says so instead of guessing. The same five programs, compared head to head on price, platforms and streaming, are on [Rekordbox vs Serato vs Traktor](/compare/rekordbox-vs-serato-vs-traktor).`,
+            es: `Cada fabricante de esta página dice algo parecido de sí mismo: Serato llama a DJ Pro «the most popular professional DJ software globally», VirtualDJ imprime un contador de descargas, Traktor dice «hundreds of thousands of DJs». Nada de eso se puede verificar, así que nada de eso está acá. Lo que sí se puede verificar es qué dice cada sitio sobre cuánto cuesta su programa, en qué corre y desde dónde hace streaming, y con eso alcanza para elegir. Cada dato de abajo se leyó de la página del fabricante el 7 de diciembre de 2026; donde una página no decía algo, la tabla lo dice en vez de adivinar. Los mismos cinco programas, cara a cara por precio, plataformas y streaming, están en [Rekordbox vs Serato vs Traktor](/es/comparar/rekordbox-vs-serato-vs-traktor).`,
           },
         },
       ],
@@ -291,7 +296,7 @@ export const CHOOSING_DJ_SOFTWARE: Comparison = {
 
 | Program | The free way in, in its own words |
 |---|---|
-| Serato | Serato DJ Lite is "free to download" and "keeps things simple while you learn to DJ"; its Practice Mode works "without any DJ hardware". Serato DJ Pro also has a free Practice Mode, described as "a free, basic version". |
+| Serato | Serato DJ Lite is "free DJ software, no license or subscription required"; you can "Start mixing on your laptop with Practice Mode, no controller needed." Serato DJ Pro also has a free Practice Mode, described as "a free, basic version". |
 | VirtualDJ | "Free for home use" — the download page says so outright. The paid tiers begin where home use ends: the US$4 Home plan "cannot be used at paid gigs", and VDJ Pro at US$19 a month "can". |
 | Rekordbox | A Free plan with "basic music management features and DJ experience"; the cloud, sync and analysis features are what the paid tiers add. |
 | Traktor | The product page shows one price, US$149, and no free tier. |
@@ -302,7 +307,7 @@ For somebody starting out, the honest reading is: Serato DJ Lite and VirtualDJ l
 
 | Programa | La entrada gratis, en sus propias palabras |
 |---|---|
-| Serato | Serato DJ Lite es «free to download» y «keeps things simple while you learn to DJ»; su Practice Mode funciona «without any DJ hardware». Serato DJ Pro también tiene un Practice Mode gratis, descrito como «a free, basic version». |
+| Serato | Serato DJ Lite es «free DJ software, no license or subscription required»; podés «Start mixing on your laptop with Practice Mode, no controller needed». Serato DJ Pro también tiene un Practice Mode gratis, descrito como «a free, basic version». |
 | VirtualDJ | «Free for home use»: la página de descarga lo dice sin vueltas. Los niveles pagos empiezan donde termina el uso hogareño: el plan Home de u$s4 «cannot be used at paid gigs», y VDJ Pro, a u$s19 por mes, «can». |
 | Rekordbox | Un plan Free con «basic music management features and DJ experience»; la nube, la sincronización y el análisis son lo que agregan los niveles pagos. |
 | Traktor | La página de producto muestra un precio, u$s149, y ningún nivel gratis. |
@@ -324,12 +329,12 @@ Para alguien que empieza, la lectura honesta es: Serato DJ Lite y VirtualDJ te d
 
 ${PLATFORM_TABLE.en}
 
-If your laptop is older, the stated minimums decide: VirtualDJ and djay Pro name macOS 10.15 and Windows 10, Traktor names macOS 13 and Windows 11. If you want to play from an iPad or a phone, djay is the one whose maker lists iOS and Android apps on the same footer as its desktop versions.`,
+If your laptop is older, the stated minimums decide: VirtualDJ names macOS 10.15 and Windows 10, djay Pro names macOS 12 and Windows 10 (22H2), and Traktor names macOS 15 and Windows 11. If you want to play from an iPad or a phone, djay is the one whose maker lists iOS and Android apps on the same footer as its desktop versions.`,
             es: `Ésta es corta: los cinco corren en los dos. Las diferencias son qué versiones, y si hay app para el teléfono.
 
 ${PLATFORM_TABLE.es}
 
-Si tu laptop es vieja, deciden los mínimos declarados: VirtualDJ y djay Pro nombran macOS 10.15 y Windows 10; Traktor nombra macOS 13 y Windows 11. Si querés tocar desde un iPad o un teléfono, djay es el que tiene apps para iOS y Android listadas en el mismo pie que sus versiones de escritorio.`,
+Si tu laptop es vieja, deciden los mínimos declarados: VirtualDJ nombra macOS 10.15 y Windows 10; djay Pro, macOS 12 y Windows 10 (22H2); Traktor, macOS 15 y Windows 11. Si querés tocar desde un iPad o un teléfono, djay es el que tiene apps para iOS y Android listadas en el mismo pie que sus versiones de escritorio.`,
           },
         },
       ],
@@ -341,10 +346,10 @@ Si tu laptop es vieja, deciden los mínimos declarados: VirtualDJ y djay Pro nom
         {
           kind: "prose",
           markdown: {
-            en: `"Best DJ software for Spotify" has a factual answer on the pages read for this article, and it is narrower than the search suggests. Two makers name Spotify: Serato, in the FAQ on its DJ Pro page, and Algoriddim, on both djay Pro pages, which say you can connect a Spotify or Apple Music account. Rekordbox names Beatport, Beatsource, TIDAL and SoundCloud "and other music streaming services", with a note that some are not available in some countries. Traktor names Beatport and Beatsource. We did not read a streaming list on VirtualDJ's pages, so it is not claimed either way.
+            en: `"Best DJ software for Spotify" has a factual answer on the pages read for this article, and it is narrower than the search suggests. Two makers name Spotify: Serato, in the FAQ on its DJ Pro page, and Algoriddim, on both djay Pro pages, which say you can play from Spotify and Apple Music inside the app. Rekordbox names Beatport, Beatsource, TIDAL and SoundCloud "and other music streaming services", with a note that some are not available in some countries. Traktor names Beatport and Beatsource. We did not read a streaming list on VirtualDJ's pages, so it is not claimed either way.
 
 One condition worth knowing before choosing on this: Serato's own FAQ says recording is not available while playing from a streaming service. Streaming is for playing, not for making a mix file.`,
-            es: `«Mejor software para DJ con Spotify» tiene una respuesta fáctica en las páginas leídas para este artículo, y es más angosta de lo que sugiere la búsqueda. Dos fabricantes nombran a Spotify: Serato, en la FAQ de su página de DJ Pro, y Algoriddim, en las dos páginas de djay Pro, que dicen que podés conectar una cuenta de Spotify o de Apple Music. Rekordbox nombra Beatport, Beatsource, TIDAL y SoundCloud «and other music streaming services», con la nota de que algunos no están disponibles en algunos países. Traktor nombra Beatport y Beatsource. No leímos una lista de streaming en las páginas de VirtualDJ, así que no se afirma nada en ningún sentido.
+            es: `«Mejor software para DJ con Spotify» tiene una respuesta fáctica en las páginas leídas para este artículo, y es más angosta de lo que sugiere la búsqueda. Dos fabricantes nombran a Spotify: Serato, en la FAQ de su página de DJ Pro, y Algoriddim, en las dos páginas de djay Pro, que dicen que podés tocar desde Spotify y Apple Music adentro de la app. Rekordbox nombra Beatport, Beatsource, TIDAL y SoundCloud «and other music streaming services», con la nota de que algunos no están disponibles en algunos países. Traktor nombra Beatport y Beatsource. No leímos una lista de streaming en las páginas de VirtualDJ, así que no se afirma nada en ningún sentido.
 
 Una condición que conviene saber antes de elegir por esto: la propia FAQ de Serato dice que no se puede grabar mientras se toca desde un servicio de streaming. El streaming es para tocar, no para armar un archivo de mezcla.`,
           },
@@ -395,8 +400,8 @@ Una condición que conviene saber antes de elegir por esto: la propia FAQ de Ser
                 es: "¿Con qué software de DJ es más fácil empezar?",
               },
               answer: {
-                en: "That is a judgement this page does not make. What the pages say: Serato DJ Lite is positioned as the version for learning, VirtualDJ says it is free for home use and works without hardware, and djay Pro's pages address beginners and experienced DJs alike. Try the free ones on the laptop you have before buying a controller, because the controller may decide the program.",
-                es: "Es un juicio que esta página no hace. Lo que dicen las páginas: Serato DJ Lite se presenta como la versión para aprender, VirtualDJ dice que es gratis para uso hogareño y funciona sin hardware, y las páginas de djay Pro hablan tanto a principiantes como a DJs con experiencia. Probá los gratis en la laptop que tenés antes de comprar un controlador, porque el controlador puede decidir el programa.",
+                en: "That is a judgement this page does not make. What the pages say: Serato DJ Lite is positioned as the version for learning, VirtualDJ says it is free for home use and works without hardware, and djay Pro's Mac page describes a Starter Mode \"so new DJs can start mixing right away\". Try the free ones on the laptop you have before buying a controller, because the controller may decide the program.",
+                es: "Es un juicio que esta página no hace. Lo que dicen las páginas: Serato DJ Lite se presenta como la versión para aprender, VirtualDJ dice que es gratis para uso hogareño y funciona sin hardware, y la página de djay Pro para Mac describe un Starter Mode «so new DJs can start mixing right away». Probá los gratis en la laptop que tenés antes de comprar un controlador, porque el controlador puede decidir el programa.",
               },
             },
             {
