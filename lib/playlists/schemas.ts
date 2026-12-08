@@ -30,6 +30,17 @@ function sanitizeText(value: string) {
     .trim()
 }
 
+/**
+ * A key as every import stores it: sanitized, trimmed, and null when empty or
+ * longer than 12 characters, because nothing that long is a key and a
+ * truncated fragment would be worse than none. Notation is kept as written
+ * ("8A", "Am", "Bbm"); display converts it.
+ */
+export function normalizeTrackKey(value: string): string | null {
+  const clean = sanitizeText(value)
+  return clean && clean.length <= 12 ? clean : null
+}
+
 function getPlaylistValidationMessages(locale: SiteLocale) {
   return locale === "es"
     ? {
@@ -155,9 +166,7 @@ export function createTrackInputSchema(locale: SiteLocale) {
     ),
     // Rich tag fields, all optional (V3: editable so untagged wav/flac files
     // can be completed by hand). Lenient — sanitized/nulled, never erroring.
-    musicalKey: lenientText(TRACK_FIELD_MAX_LENGTH).transform((value) =>
-      value && value.length <= 12 ? value : null
-    ),
+    musicalKey: lenientText(TRACK_FIELD_MAX_LENGTH).transform(normalizeTrackKey),
     genre: lenientText(TRACK_FIELD_MAX_LENGTH).transform(
       (value) => value || null
     ),
@@ -322,9 +331,7 @@ export function createAudioImportSchema(locale: SiteLocale) {
     }),
     // A musical/Camelot key longer than 12 chars is not a key at all —
     // null it rather than persist a truncated fragment.
-    key: lenientText(TRACK_FIELD_MAX_LENGTH).transform((value) =>
-      value && value.length <= 12 ? value : null
-    ),
+    key: lenientText(TRACK_FIELD_MAX_LENGTH).transform(normalizeTrackKey),
     genre: lenientText(TRACK_FIELD_MAX_LENGTH).transform(
       (value) => value || null
     ),
@@ -419,7 +426,13 @@ export function createMeasuredAudioSchema() {
           // Bounded to what a track can plausibly be, so a detector that returns
           // 0 or 4,000 writes nothing rather than a curve-wrecking number.
           bpm: z.number().min(40).max(220).nullable(),
-          musicalKey: z.string().max(8).nullable(),
+          // Both keys, rather than the one the browser preferred: the order
+          // (tag first, then detection) is decided on the server, against
+          // values normalized here the way an import normalizes them.
+          detectedKey: lenientText(TRACK_FIELD_MAX_LENGTH)
+            .transform(normalizeTrackKey),
+          taggedKey: lenientText(TRACK_FIELD_MAX_LENGTH)
+            .transform(normalizeTrackKey),
           features: z.unknown().nullable(),
         })
       )

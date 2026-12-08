@@ -76,9 +76,33 @@ export interface Statement {
 
 type Filter = [
   column: string,
-  op: "eq" | "in" | "neq" | "is" | "gte" | "lte" | "lt" | "gt" | "not-is",
+  op: "eq" | "in" | "neq" | "is" | "gte" | "lte" | "lt" | "gt" | "not-is" | "or",
   value: unknown,
 ]
+
+/**
+ * `.or("musical_key.is.null,musical_key_source.eq.detected")`, read the way
+ * PostgREST reads it: comma-separated `column.operator.value` terms, any of
+ * which may match. Only `is.null` and `eq` are implemented, because those are
+ * the forms the services use; anything else throws rather than matching
+ * everything. `is.null` matches an absent column too, as SQL's NULL would.
+ */
+function parseOr(expression: string): Array<(row: Row) => boolean> {
+  return expression.split(",").map((term) => {
+    const [column, operator, ...rest] = term.split(".")
+    const value = rest.join(".")
+
+    if (operator === "is" && value === "null") {
+      return (row: Row) => row[column] === null || row[column] === undefined
+    }
+
+    if (operator === "eq") {
+      return (row: Row) => row[column] === value
+    }
+
+    throw new Error(`supabase-fake: .or() term "${term}" is not implemented`)
+  })
+}
 
 function matches(row: Row, filters: Filter[]): boolean {
   return filters.every(([column, op, value]) => {
@@ -94,6 +118,9 @@ function matches(row: Row, filters: Filter[]): boolean {
     if (op === "lt") return (actual as number) < (value as number)
     if (op === "gt") return (actual as number) > (value as number)
     if (op === "not-is") return actual !== value
+    if (op === "or") {
+      return (value as Array<(row: Row) => boolean>).some((test) => test(row))
+    }
     return false
   })
 }
@@ -120,8 +147,40 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
     private readonly table: string,
     private readonly db: Tables,
     private readonly log: Statement[],
-    private readonly failures: Map<string, string>
+    private readonly failures: Map<string, string>,
+    private readonly missingColumns: Record<string, readonly string[]> = {}
   ) {}
+
+  /**
+   * A column this table doesn't have yet — a migration not run. PostgREST
+   * answers PGRST204 when a write names it, and 42703 when a filter does.
+   */
+  private missingColumnError(): { code: string; message: string } | null {
+    const missing = this.missingColumns[this.table] ?? []
+    const payloads = Array.isArray(this.payload)
+      ? this.payload
+      : this.payload
+        ? [this.payload]
+        : []
+
+    for (const column of missing) {
+      if (payloads.some((row) => column in row)) {
+        return {
+          code: "PGRST204",
+          message: `Could not find the '${column}' column of '${this.table}' in the schema cache`,
+        }
+      }
+
+      if (this.filters.some(([name]) => name.includes(column))) {
+        return {
+          code: "42703",
+          message: `column ${this.table}.${column} does not exist`,
+        }
+      }
+    }
+
+    return null
+  }
 
   private get rows(): Row[] {
     this.db[this.table] ??= []
@@ -201,6 +260,11 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
    * payload" — so that is the only one implemented, and anything else throws
    * rather than silently matching everything.
    */
+  or(expression: string) {
+    this.filters.push([expression, "or", parseOr(expression)])
+    return this
+  }
+
   not(column: string, operator: string, value: unknown) {
     if (operator !== "is") {
       throw new Error(`supabase-fake: .not(…, "${operator}", …) is not implemented`)
@@ -268,6 +332,12 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
       this.failures.delete(this.table)
       this.record(0)
       return { data: null, error: { message: forced, code: "FORCED" } }
+    }
+
+    const missingColumn = this.missingColumnError()
+    if (missingColumn) {
+      this.record(0)
+      return { data: null, error: missingColumn }
     }
 
     const tooLong = this.filters.find(
@@ -456,13 +526,17 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
   }
 }
 
-export function createFakeSupabase(seed: Tables = {}): FakeSupabase {
+export function createFakeSupabase(
+  seed: Tables = {},
+  options: { missingColumns?: Record<string, readonly string[]> } = {}
+): FakeSupabase {
   const db: Tables = structuredClone(seed)
   const log: Statement[] = []
   const failures = new Map<string, string>()
 
   return {
-    from: (table: string) => new Builder(table, db, log, failures),
+    from: (table: string) =>
+      new Builder(table, db, log, failures, options.missingColumns),
     rpc: async (_name, args) => {
       const failure = failures.get("rate_limit_buckets")
 

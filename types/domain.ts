@@ -1,5 +1,6 @@
 import type { Database } from "@/types/database"
 import type { TrackAudioFeatures } from "@/lib/audio/track-features"
+import type { MusicalKeySource } from "@/lib/playlists/key-source"
 import type {
   PlaylistContext,
   SupportedGenre,
@@ -60,6 +61,11 @@ export interface TrackWriteInput {
   sourceUri?: string | null
   /** Musical key as written by the DJ software (e.g. "8A", "Am", "Bbm"). */
   musicalKey?: string | null
+  /**
+   * Where `musicalKey` came from (lib/playlists/key-source.ts). Stored only
+   * next to a key; a write with no key stores no source.
+   */
+  musicalKeySource?: MusicalKeySource | null
   /** Genre tag from the imported track, verbatim. */
   genre?: string | null
   /** Free-text comment/grouping tag from the source track. */

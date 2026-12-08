@@ -78,6 +78,8 @@ const NOT_PERSONAL_DATA = new Set([
   "name",
   "bpm",
   "musical_key",
+  // How the key was obtained (import, file tag, detection…), not who.
+  "musical_key_source",
   "energy_score",
   "duration_seconds",
   "perceived_db",

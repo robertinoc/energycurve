@@ -401,8 +401,13 @@ describe("every migration can be checked against a live database", () => {
       { table: "smart_order_runs", constraint: "smart_order_runs_track_count_positive" },
     ])
 
+    // 0037 does the same with one check on `tracks.musical_key_source`.
+    expect(byFile("0037").constraints).toEqual([
+      { table: "tracks", constraint: "tracks_musical_key_source_valid" },
+    ])
+
     const all = migrations.map((m) => deriveProbes(m.sql))
-    expect(all.flatMap((p) => p.constraints)).toHaveLength(12)
+    expect(all.flatMap((p) => p.constraints)).toHaveLength(13)
     expect(all.flatMap((p) => p.functions)).toHaveLength(3)
     expect(all.flatMap((p) => p.triggers)).toHaveLength(2)
   })

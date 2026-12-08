@@ -1551,9 +1551,13 @@ export const DASHBOARD_COPY = {
 
   audioEnrich: {
     title: { en: "Measure the audio", es: "Medir el audio" },
+    // Only what the write does (applyMeasuredAudio). The key is filled in, not
+    // measured over: tag first, then our estimate, which agreed with Traktor on
+    // 35 % of 715 tracks (docs/key-accuracy-2026-12-07.md). "One in three" is
+    // that number, and it has to change if the number does.
     intro: {
-      en: "Point at the folder with these tracks and we read real BPM, key and energy from the files. The audio never leaves your machine — only the numbers are saved. You review which file goes with which track before anything is written.",
-      es: "Apuntá a la carpeta con estos temas y leemos BPM, tonalidad y energía reales de los archivos. El audio nunca sale de tu máquina — sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
+      en: "Point at the folder with these tracks and we measure BPM and energy from the files. The key is only filled in where a track has none: from the file's own tag, or else our estimate, which agrees with Traktor on about one track in three. Keys you already had stay as they are; only one we estimated before gets redone. The audio never leaves your machine — only the numbers are saved. You review which file goes with which track before anything is written.",
+      es: "Apuntá a la carpeta con estos temas y medimos BPM y energía de los archivos. La tonalidad sólo se completa en los temas que no la tienen: con la etiqueta del archivo o, si no hay, con nuestra estimación, que coincide con Traktor en más o menos uno de cada tres temas. Las tonalidades que ya tenías quedan como están; sólo se rehace una que hayamos estimado nosotros. El audio nunca sale de tu máquina — sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
     },
     pickFolder: { en: "Choose folder", es: "Elegir carpeta" },
     reading: { en: "Reading tags", es: "Leyendo tags" },
@@ -1578,6 +1582,10 @@ export const DASHBOARD_COPY = {
     doneCount: {
       en: "{count} tracks updated",
       es: "{count} temas actualizados",
+    },
+    doneKeys: {
+      en: "· key added to {keys}",
+      es: "· tonalidad agregada en {keys}",
     },
     noAudioFiles: {
       en: "That folder has no audio files we can read.",
