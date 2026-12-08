@@ -5,6 +5,11 @@ import { fetchAllRows } from "@/lib/supabase/paginate"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
 import { logError, logInfo, logWarn } from "@/lib/observability/logger"
 import { finalPositions, isValidReorder } from "@/lib/tracklist/reorder"
+import {
+  replaceableKeySources,
+  sourceForKey,
+  type MusicalKeySource,
+} from "@/lib/playlists/key-source"
 import { captureVersion } from "@/services/version-service"
 import type { CurveShape } from "@/lib/product/strategy"
 import type { Json } from "@/types/database"
@@ -35,6 +40,34 @@ const MOVE_TEMP_POSITION_OFFSET = 100000
  * writes go out in waves and none of them is the one that drops.
  */
 const REORDER_WRITE_CONCURRENCY = 32
+
+/**
+ * True when PostgREST refused a write because `tracks.musical_key_source` does
+ * not exist yet, which is the state of any project where migration 0037 has
+ * not been run.
+ *
+ * Every write that names the column retries without it on this error. Shipping
+ * code that depends on a migration nobody has applied is how analyses stopped
+ * persisting for 76 days (H-12); without the fallback, an unapplied 0037 would
+ * fail every import.
+ */
+function isMissingKeySourceColumn(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false
+  const { code, message } = error as { code?: unknown; message?: unknown }
+  return (
+    (code === "PGRST204" || code === "42703") &&
+    typeof message === "string" &&
+    message.includes("musical_key_source")
+  )
+}
+
+function withoutKeySource<T extends { musical_key_source?: unknown }>(
+  row: T
+): Omit<T, "musical_key_source"> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { musical_key_source, ...rest } = row
+  return rest
+}
 
 /**
  * Every track of one set, in order, past PostgREST's 1,000-row ceiling.
@@ -524,31 +557,42 @@ export async function addTrack(
   const nextPosition =
     tracks.length > 0 ? tracks[tracks.length - 1].position + 1 : 1
 
-  const { data, error } = await supabase
+  const row = {
+    playlist_id: playlistId,
+    position: nextPosition,
+    artist: input.artist,
+    name: input.name,
+    bpm: input.bpm,
+    energy_score: input.energyScore,
+    source_uri: input.sourceUri ?? null,
+    musical_key: input.musicalKey ?? null,
+    musical_key_source: sourceForKey(input.musicalKey, input.musicalKeySource),
+    genre: input.genre ?? null,
+    comment: input.comment ?? null,
+    duration_seconds: input.durationSeconds ?? null,
+    perceived_db: input.perceivedDb ?? null,
+    source_payload: input.sourcePayload ?? null,
+    source_payload_format: input.sourcePayloadFormat ?? null,
+    energy_source: input.energySource ?? null,
+    // Cast at the jsonb boundary, same as `anchors` in curve-template-service:
+    // a structured interface has no index signature, so it isn't `Json` by
+    // assignment. It was validated by parseTrackAudioFeatures on the way in.
+    audio_features: (input.audioFeatures ?? null) as unknown as Json,
+  }
+
+  let { data, error } = await supabase
     .from("tracks")
-    .insert({
-      playlist_id: playlistId,
-      position: nextPosition,
-      artist: input.artist,
-      name: input.name,
-      bpm: input.bpm,
-      energy_score: input.energyScore,
-      source_uri: input.sourceUri ?? null,
-      musical_key: input.musicalKey ?? null,
-      genre: input.genre ?? null,
-      comment: input.comment ?? null,
-      duration_seconds: input.durationSeconds ?? null,
-      perceived_db: input.perceivedDb ?? null,
-      source_payload: input.sourcePayload ?? null,
-      source_payload_format: input.sourcePayloadFormat ?? null,
-      energy_source: input.energySource ?? null,
-      // Cast at the jsonb boundary, same as `anchors` in curve-template-service:
-      // a structured interface has no index signature, so it isn't `Json` by
-      // assignment. It was validated by parseTrackAudioFeatures on the way in.
-      audio_features: (input.audioFeatures ?? null) as unknown as Json,
-    })
+    .insert(row)
     .select()
     .single()
+
+  if (isMissingKeySourceColumn(error)) {
+    ;({ data, error } = await supabase
+      .from("tracks")
+      .insert(withoutKeySource(row))
+      .select()
+      .single())
+  }
 
   if (error || !data) {
     logError("track.add_failed", error, { profileId, playlistId })
@@ -573,6 +617,55 @@ export async function updateTrack(
 
   const supabase = getSupabaseAdminClient()
 
+  // The key first, and only where it changed. The form sends every field back,
+  // so writing the key unconditionally would stamp "manual" on a key the DJ
+  // never touched while fixing a title, and a detected key would stop being
+  // replaceable by measuring again. The condition is in each write, not in a
+  // read before it: stored null, or stored and different.
+  const musicalKey = input.musicalKey ?? null
+  const keySource = sourceForKey(musicalKey, input.musicalKeySource ?? "manual")
+  type KeyRow = { musical_key: string | null; musical_key_source?: string | null }
+  const keyWrites = musicalKey
+    ? [
+        (row: KeyRow) =>
+          supabase
+            .from("tracks")
+            .update(row)
+            .eq("id", trackId)
+            .eq("playlist_id", playlistId)
+            .is("musical_key", null),
+        (row: KeyRow) =>
+          supabase
+            .from("tracks")
+            .update(row)
+            .eq("id", trackId)
+            .eq("playlist_id", playlistId)
+            .neq("musical_key", musicalKey),
+      ]
+    : [
+        (row: KeyRow) =>
+          supabase
+            .from("tracks")
+            .update(row)
+            .eq("id", trackId)
+            .eq("playlist_id", playlistId)
+            .not("musical_key", "is", null),
+      ]
+
+  for (const write of keyWrites) {
+    const keyRow: KeyRow = { musical_key: musicalKey, musical_key_source: keySource }
+    let { error: keyError } = await write(keyRow)
+
+    if (isMissingKeySourceColumn(keyError)) {
+      ;({ error: keyError } = await write(withoutKeySource(keyRow)))
+    }
+
+    if (keyError) {
+      logError("track.update_failed", keyError, { profileId, playlistId, trackId })
+      throw new Error("Unable to update the track.")
+    }
+  }
+
   const { data, error } = await supabase
     .from("tracks")
     .update({
@@ -580,7 +673,6 @@ export async function updateTrack(
       name: input.name,
       bpm: input.bpm,
       energy_score: input.energyScore,
-      musical_key: input.musicalKey ?? null,
       genre: input.genre ?? null,
       comment: input.comment ?? null,
     })
@@ -605,10 +697,25 @@ export async function updateTrack(
 /** One track's measured audio, as the enrichment flow produces it. */
 export interface TrackAudioUpdate {
   trackId: string
+  /** Null keeps the stored BPM: a failed measurement never blanks one. */
   bpm: number | null
+  /** Null means nothing to offer, and the stored key stays as it is. */
   musicalKey: string | null
-  /** The persisted feature shape, already validated by the caller. */
+  /** Where `musicalKey` came from. Decides which stored keys it may replace. */
+  musicalKeySource: MusicalKeySource | null
+  /**
+   * The persisted feature shape, already validated by the caller. Null keeps
+   * the stored features: a lookup never heard the audio, and a file the worker
+   * couldn't analyse says nothing about the features measured last time.
+   */
   audioFeatures: Json | null
+}
+
+export interface MeasuredAudioOutcome {
+  /** Tracks where something was stored. */
+  written: number
+  /** Of those, the tracks whose key was filled in or replaced. */
+  keysWritten: number
 }
 
 /**
@@ -620,6 +727,17 @@ export interface TrackAudioUpdate {
  * produced, so an enrichment run can never blank a title the DJ typed by
  * omitting it from a payload.
  *
+ * Two rules, for every caller ("Measure the audio" and the title lookup):
+ *
+ * 1. **Nothing stored becomes null.** A null BPM, key or feature set in an
+ *    update means "nothing measured", and the column is left out of the write.
+ * 2. **A key is written only where the stored one is empty, or is of a source
+ *    this write may replace** (`replaceableKeySources`: a detected key, by
+ *    measuring again). Keys from the DJ's software, their tags, the form, a
+ *    lookup, and every row from before migration 0037 are protected. The
+ *    condition is part of the UPDATE, so a key written between a read and a
+ *    write can't be overwritten by a decision made on the old value.
+ *
  * Ownership is checked once for the playlist rather than per track, and every
  * update is scoped by `playlist_id`, so a track id from someone else's set can't
  * ride along in the array.
@@ -628,9 +746,9 @@ export async function applyMeasuredAudio(
   profileId: string,
   playlistId: string,
   updates: readonly TrackAudioUpdate[]
-): Promise<number> {
+): Promise<MeasuredAudioOutcome> {
   if (updates.length === 0) {
-    return 0
+    return { written: 0, keysWritten: 0 }
   }
 
   const playlist = await getOwnedPlaylist(profileId, playlistId)
@@ -641,36 +759,101 @@ export async function applyMeasuredAudio(
 
   const supabase = getSupabaseAdminClient()
   let written = 0
+  let keysWritten = 0
 
   for (const update of updates) {
-    const { error } = await supabase
-      .from("tracks")
-      .update({
-        bpm: update.bpm,
-        musical_key: update.musicalKey,
-        audio_features: update.audioFeatures,
-      })
-      .eq("id", update.trackId)
-      .eq("playlist_id", playlistId)
+    const measured: { bpm?: number; audio_features?: Json } = {}
+    if (update.bpm !== null) measured.bpm = update.bpm
+    if (update.audioFeatures !== null) measured.audio_features = update.audioFeatures
 
-    if (error) {
-      // One bad row doesn't abandon the rest: the DJ picked a folder and waited
-      // through the analysis, and losing twenty good measurements to one failure
-      // would be the worst possible use of that.
-      logError("track.audio_apply_failed", error, {
-        profileId,
-        playlistId,
-        trackId: update.trackId,
-      })
-      continue
+    let landed = false
+
+    if (Object.keys(measured).length > 0) {
+      const { data, error } = await supabase
+        .from("tracks")
+        .update(measured)
+        .eq("id", update.trackId)
+        .eq("playlist_id", playlistId)
+        .select("id")
+
+      if (error) {
+        // One bad row doesn't abandon the rest: the DJ picked a folder and waited
+        // through the analysis, and losing twenty good measurements to one failure
+        // would be the worst possible use of that.
+        logError("track.audio_apply_failed", error, {
+          profileId,
+          playlistId,
+          trackId: update.trackId,
+        })
+        continue
+      }
+
+      landed = (data?.length ?? 0) > 0
     }
 
-    written += 1
+    if (update.musicalKey && update.musicalKeySource) {
+      const key = await writeKeyIfReplaceable(supabase, playlistId, {
+        trackId: update.trackId,
+        musicalKey: update.musicalKey,
+        source: update.musicalKeySource,
+      })
+
+      if (key.error) {
+        logError("track.audio_apply_failed", key.error, {
+          profileId,
+          playlistId,
+          trackId: update.trackId,
+        })
+      } else if (key.landed) {
+        keysWritten += 1
+        landed = true
+      }
+    }
+
+    if (landed) written += 1
   }
 
-  logInfo("track.audio_applied", { profileId, playlistId, written })
+  logInfo("track.audio_applied", { profileId, playlistId, written, keysWritten })
 
-  return written
+  return { written, keysWritten }
+}
+
+/**
+ * One conditional UPDATE: the key lands only where the stored key is null or
+ * of a replaceable source. Before migration 0037 there is no source to read,
+ * so the write falls back to filling empty keys only, which protects strictly
+ * more than the rule does.
+ */
+async function writeKeyIfReplaceable(
+  supabase: ReturnType<typeof getSupabaseAdminClient>,
+  playlistId: string,
+  input: { trackId: string; musicalKey: string; source: MusicalKeySource }
+): Promise<{ landed: boolean; error: unknown }> {
+  const replaceable = replaceableKeySources(input.source)
+  const condition = [
+    "musical_key.is.null",
+    ...replaceable.map((source) => `musical_key_source.eq.${source}`),
+  ].join(",")
+
+  let { data, error } = await supabase
+    .from("tracks")
+    .update({ musical_key: input.musicalKey, musical_key_source: input.source })
+    .eq("id", input.trackId)
+    .eq("playlist_id", playlistId)
+    .or(condition)
+    .select("id")
+
+  if (isMissingKeySourceColumn(error)) {
+    ;({ data, error } = await supabase
+      .from("tracks")
+      .update({ musical_key: input.musicalKey })
+      .eq("id", input.trackId)
+      .eq("playlist_id", playlistId)
+      .is("musical_key", null)
+      .select("id"))
+  }
+
+  return { landed: !error && (data?.length ?? 0) > 0, error }
 }
 
 export async function removeTrack(
@@ -823,26 +1006,35 @@ export async function replaceTracks(
     return 0
   }
 
-  const { error: insertError } = await supabase.from("tracks").insert(
-    tracks.map((track, index) => ({
-      playlist_id: playlistId,
-      position: index + 1,
-      artist: track.artist,
-      name: track.name,
-      bpm: track.bpm,
-      energy_score: track.energyScore,
-      source_uri: track.sourceUri ?? null,
-      musical_key: track.musicalKey ?? null,
-      genre: track.genre ?? null,
-      comment: track.comment ?? null,
-      duration_seconds: track.durationSeconds ?? null,
-      perceived_db: track.perceivedDb ?? null,
-      source_payload: track.sourcePayload ?? null,
-      source_payload_format: track.sourcePayloadFormat ?? null,
-      energy_source: track.energySource ?? null,
-      audio_features: (track.audioFeatures ?? null) as unknown as Json,
-    }))
-  )
+  const rows = tracks.map((track, index) => ({
+    playlist_id: playlistId,
+    position: index + 1,
+    artist: track.artist,
+    name: track.name,
+    bpm: track.bpm,
+    energy_score: track.energyScore,
+    source_uri: track.sourceUri ?? null,
+    musical_key: track.musicalKey ?? null,
+    musical_key_source: sourceForKey(track.musicalKey, track.musicalKeySource),
+    genre: track.genre ?? null,
+    comment: track.comment ?? null,
+    duration_seconds: track.durationSeconds ?? null,
+    perceived_db: track.perceivedDb ?? null,
+    source_payload: track.sourcePayload ?? null,
+    source_payload_format: track.sourcePayloadFormat ?? null,
+    energy_source: track.energySource ?? null,
+    audio_features: (track.audioFeatures ?? null) as unknown as Json,
+  }))
+
+  let { error: insertError } = await supabase.from("tracks").insert(rows)
+
+  // Before migration 0037 the column isn't there; the import still lands,
+  // without the source (isMissingKeySourceColumn).
+  if (isMissingKeySourceColumn(insertError)) {
+    ;({ error: insertError } = await supabase
+      .from("tracks")
+      .insert(rows.map(withoutKeySource)))
+  }
 
   if (insertError) {
     logError("track.replace_insert_failed", insertError, {

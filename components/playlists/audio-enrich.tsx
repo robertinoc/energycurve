@@ -43,6 +43,8 @@ interface Pair {
   label: string
   fileName: string
   file: File
+  /** The file's own key tag, read in the "Reading tags" phase. */
+  taggedKey: string | null
   reason: MatchResult["matched"][number]["reason"]
   included: boolean
 }
@@ -78,6 +80,7 @@ export function AudioEnrich({
   const [pairs, setPairs] = useState<Pair[]>([])
   const [result, setResult] = useState<MatchResult | null>(null)
   const [written, setWritten] = useState(0)
+  const [keysWritten, setKeysWritten] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   const pick = async (files: FileList | null) => {
@@ -101,6 +104,7 @@ export function AudioEnrich({
 
     const { parseBlob } = await loadMusicMetadata()
     const byKey = new Map<string, File>()
+    const tagKeyByKey = new Map<string, string | null>()
     const candidates = []
 
     for (const [index, file] of kept.entries()) {
@@ -124,6 +128,7 @@ export function AudioEnrich({
       const key = `${index}-${file.name}`
 
       byKey.set(key, file)
+      tagKeyByKey.set(key, parsedTrack.key)
       candidates.push({
         key,
         artist: parsedTrack.artist,
@@ -146,6 +151,7 @@ export function AudioEnrich({
         label: `${match.target.artist} — ${match.target.name}`,
         fileName: byKey.get(match.candidate.key)?.name ?? "",
         file: byKey.get(match.candidate.key)!,
+        taggedKey: tagKeyByKey.get(match.candidate.key) ?? null,
         reason: match.reason,
         // Title-only matches start unchecked: they're the weaker key, and the
         // whole point of this screen is that the DJ decides on those.
@@ -183,12 +189,14 @@ export function AudioEnrich({
     type MeasuredUpdate = {
       trackId: string
       bpm: number | null
-      musicalKey: string | null
+      detectedKey: string | null
+      taggedKey: string | null
       features: ReturnType<typeof toTrackAudioFeatures> | null
     }
 
     let pending: MeasuredUpdate[] = []
     let saved = 0
+    let keysSaved = 0
     let flushFailed = false
 
     const flush = async () => {
@@ -201,6 +209,7 @@ export function AudioEnrich({
       })
       if (applied.ok) {
         saved += applied.written ?? 0
+        keysSaved += applied.keysWritten ?? 0
       } else {
         // Remembered rather than thrown: the remaining tracks can still be
         // measured and stored, and the count at the end is what the DJ reads.
@@ -215,7 +224,11 @@ export function AudioEnrich({
         pending.push({
           trackId: pair.trackId,
           bpm: measured.bpm,
-          musicalKey: measured.detectedKey,
+          // Both go up; the server prefers the tag and decides whether either
+          // may replace the key the track already has (it only fills empty
+          // keys, or replaces one we detected before).
+          detectedKey: measured.detectedKey,
+          taggedKey: pair.taggedKey,
           // Null when the worker produced no feature pass; the BPM and key are
           // still worth writing on their own.
           features: measured.features
@@ -245,6 +258,7 @@ export function AudioEnrich({
     if (flushFailed) setError(COPY.partiallySaved[locale])
 
     setWritten(saved)
+    setKeysWritten(keysSaved)
     setPhase("done")
   }
 
@@ -279,6 +293,9 @@ export function AudioEnrich({
             <span className="inline-flex items-center gap-1.5 text-[13px] text-ec-cyan">
               <Check className="size-3.5" />
               {formatTemplate(COPY.doneCount[locale], { count: written })}
+              <span className="text-white/50">
+                {formatTemplate(COPY.doneKeys[locale], { keys: keysWritten })}
+              </span>
             </span>
           ) : null}
         </div>

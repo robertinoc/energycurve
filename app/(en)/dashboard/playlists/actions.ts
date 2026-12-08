@@ -58,6 +58,7 @@ import {
 } from "@/services/title-lookup-service"
 import type { Json } from "@/types/database"
 import { applyMeasuredAudio } from "@/services/playlist-service"
+import { chooseMeasuredKey } from "@/lib/playlists/key-source"
 import { getProfileBilling } from "@/services/billing-service"
 import { mayWrite } from "@/lib/playlists/edit-lock"
 import {
@@ -536,7 +537,11 @@ export async function addTrackAction(
   }
 
   try {
-    await addTrack(profile.id, playlistId, parsed.data)
+    // Typed in the form, so the DJ's own: protected from measuring.
+    await addTrack(profile.id, playlistId, {
+      ...parsed.data,
+      musicalKeySource: "manual",
+    })
   } catch (error) {
     logError("track.add_action_failed", error, {
       profileId: profile.id,
@@ -580,7 +585,10 @@ export async function updateTrackAction(
   }
 
   try {
-    await updateTrack(profile.id, playlistId, trackId, parsed.data)
+    await updateTrack(profile.id, playlistId, trackId, {
+      ...parsed.data,
+      musicalKeySource: "manual",
+    })
   } catch (error) {
     logError("track.update_action_failed", error, {
       profileId: profile.id,
@@ -834,6 +842,8 @@ function importedTrackWrite(track: ImportedTrack) {
     energyScore: track.energy,
     sourceUri: track.sourceUri,
     musicalKey: track.key,
+    // From the DJ software's export (Rekordbox, Traktor, CSV): theirs.
+    musicalKeySource: "import" as const,
     genre: track.genre,
     comment: track.comment,
     durationSeconds: track.durationSeconds,
@@ -1089,6 +1099,9 @@ export async function importAudioFilesAction(
         energyScore: track.energy,
         sourceUri: track.sourceUri,
         musicalKey: track.key,
+        // Read from each file's key tag in the browser; this path never
+        // stores a detected key (components/playlists/audio-files-import.tsx).
+        musicalKeySource: "file_tag" as const,
         genre: track.genre,
         comment: track.comment,
         durationSeconds: track.durationSeconds,
@@ -1563,11 +1576,17 @@ export async function resolveSuggestionAction(
 export interface EnrichAudioResult {
   ok: boolean
   written?: number
+  /** Of `written`, the tracks whose key was filled in or replaced. */
+  keysWritten?: number
   message?: string
 }
 
 /**
  * Writes measured BPM, key and spectral features onto tracks that already exist.
+ *
+ * Measured values never blank stored ones, and the key is filled in rather
+ * than measured over: the file's tag first, then the detection, and only where
+ * the track has no key or one we detected before (applyMeasuredAudio).
  *
  * The matching happened in the browser, where the files are, and the DJ already
  * reviewed it — this only persists what they confirmed. Features are re-validated
@@ -1602,25 +1621,33 @@ export async function applyMeasuredAudioAction(
   }
 
   try {
-    const written = await applyMeasuredAudio(
+    const { written, keysWritten } = await applyMeasuredAudio(
       profile.id,
       parsed.data.playlistId,
-      parsed.data.updates.map((update) => ({
-        trackId: update.trackId,
-        bpm: update.bpm,
-        musicalKey: update.musicalKey,
-        // Null rather than a rejection when the shape is wrong: the BPM and key
-        // are the part the DJ came for, and losing them because one feature field
-        // arrived malformed would be the wrong trade.
-        audioFeatures:
-          (parseTrackAudioFeatures(update.features) as unknown as Json) ?? null,
-      }))
+      parsed.data.updates.map((update) => {
+        // The file's own tag first, then the detection. Whether either may
+        // land on the stored key is decided in the write (applyMeasuredAudio).
+        const key = chooseMeasuredKey(update)
+
+        return {
+          trackId: update.trackId,
+          bpm: update.bpm,
+          musicalKey: key?.musicalKey ?? null,
+          musicalKeySource: key?.source ?? null,
+          // Null rather than a rejection when the shape is wrong: the BPM and key
+          // are the part the DJ came for, and losing them because one feature field
+          // arrived malformed would be the wrong trade. Null keeps whatever
+          // features were stored before.
+          audioFeatures:
+            (parseTrackAudioFeatures(update.features) as unknown as Json) ?? null,
+        }
+      })
     )
 
     revalidatePath(`/dashboard/playlists/${parsed.data.playlistId}`)
     revalidatePath(`/dashboard/playlists/${parsed.data.playlistId}/analysis`)
 
-    return { ok: true, written }
+    return { ok: true, written, keysWritten }
   } catch (error) {
     logError("playlist.audio_enrich_failed", error, {
       profileId: profile.id,
@@ -1821,13 +1848,17 @@ export async function lookupTitlesAction(
         trackId: outcome.trackId,
         bpm: outcome.result!.bpm,
         musicalKey: outcome.result!.musicalKey,
+        // Fills an empty key only: a crowd-sourced key never replaces one the
+        // track already has (replaceableKeySources).
+        musicalKeySource: "lookup" as const,
         // No spectral features from a lookup: those describe the audio, and we
-        // never heard it. Leaving the column null keeps "never analysed"
-        // distinguishable from "analysed", which the energy scorer depends on.
+        // never heard it. Null leaves the column as it is, so features measured
+        // earlier survive, and a track never analysed stays distinguishable
+        // from one that was, which the energy scorer depends on.
         audioFeatures: null,
       }))
 
-    const written = await applyMeasuredAudio(profile.id, playlistId, updates)
+    const { written } = await applyMeasuredAudio(profile.id, playlistId, updates)
 
     revalidatePath(`/dashboard/playlists/${playlistId}`)
     revalidatePath(`/dashboard/playlists/${playlistId}/analysis`)

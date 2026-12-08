@@ -509,6 +509,7 @@ export interface Database {
           energy_score: number | null
           source_uri: string | null
           musical_key: string | null
+          musical_key_source: string | null
           genre: string | null
           comment: string | null
           duration_seconds: number | null
@@ -529,6 +530,7 @@ export interface Database {
           energy_score?: number | null
           source_uri?: string | null
           musical_key?: string | null
+          musical_key_source?: string | null
           genre?: string | null
           comment?: string | null
           duration_seconds?: number | null
@@ -549,6 +551,7 @@ export interface Database {
           energy_score?: number | null
           source_uri?: string | null
           musical_key?: string | null
+          musical_key_source?: string | null
           genre?: string | null
           comment?: string | null
           duration_seconds?: number | null
