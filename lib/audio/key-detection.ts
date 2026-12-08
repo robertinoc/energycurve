@@ -12,6 +12,7 @@
 import {
   CHROMA_METHODS,
   DEFAULT_KEY_VARIANT,
+  DEFAULT_MAJOR_MARGIN,
   type ChromaMethod,
   type ChromaVariant,
 } from "./analysis-types"
@@ -132,15 +133,30 @@ function pearson(a: readonly number[], b: readonly number[]): number {
 }
 
 /**
- * Picks the best-matching key for an averaged chroma vector.
- *
- * `chroma` must hold 12 non-negative energies, index 0 = C. Returns null when
- * the vector carries no usable information (all zeros, wrong length, or NaN).
+ * A usable major margin: finite and not negative. Anything else is a caller's
+ * mistake, and quietly treating it as 0 would make a measurement of the margin
+ * measure no margin at all.
  */
-export function detectKeyFromChroma(
+function checkedMajorMargin(majorMargin: number): number {
+  if (!Number.isFinite(majorMargin) || majorMargin < 0) {
+    throw new RangeError(`majorMargin must be a finite number ≥ 0, got ${majorMargin}`)
+  }
+  return majorMargin
+}
+
+/**
+ * All 24 keys with their Pearson correlation against `chroma`, C major first,
+ * then C minor, C# major… (`margin` is 0 on each). Null when the vector
+ * carries no usable information (all zeros, wrong length, or NaN).
+ *
+ * Exported so the calibration of the major margin
+ * (lib/audio/key-margin-calibration.ts) reads the same correlations the
+ * detector ranks, rather than a copy of them.
+ */
+export function keyCandidates(
   chroma: readonly number[] | Float32Array,
   profiles: KeyProfileSet = DEFAULT_KEY_PROFILES
-): DetectedKey | null {
+): DetectedKey[] | null {
   if (chroma.length !== 12) {
     return null
   }
@@ -171,12 +187,47 @@ export function detectKeyFromChroma(
     }
   }
 
-  candidates.sort((left, right) => right.confidence - left.confidence)
+  return candidates
+}
+
+/**
+ * Picks the best-matching key for an averaged chroma vector.
+ *
+ * `chroma` must hold 12 non-negative energies, index 0 = C. Returns null when
+ * the vector carries no usable information (all zeros, wrong length, or NaN).
+ *
+ * `majorMargin` handicaps the 12 major candidates by that much correlation, so
+ * a major key wins only when it fits more than `majorMargin` better than the
+ * best minor key. It exists because the detector's dominant error on dance
+ * music is calling a minor track major (169 of the 182 same-tonic mode errors
+ * on 715 tracks, docs/key-accuracy-2026-12-07.md). 0 reproduces plain K-S
+ * exactly; ties keep the order of the plain answer. `confidence` stays the
+ * raw correlation; `margin` is measured after the handicap, between the two
+ * candidates that actually competed.
+ */
+export function detectKeyFromChroma(
+  chroma: readonly number[] | Float32Array,
+  profiles: KeyProfileSet = DEFAULT_KEY_PROFILES,
+  majorMargin: number = DEFAULT_MAJOR_MARGIN
+): DetectedKey | null {
+  const handicap = checkedMajorMargin(majorMargin)
+  const candidates = keyCandidates(chroma, profiles)
+
+  if (!candidates) {
+    return null
+  }
+
+  const score = (candidate: DetectedKey) =>
+    candidate.confidence - (candidate.scale === "major" ? handicap : 0)
+
+  // Array.prototype.sort is stable, so equal scores keep the push order above:
+  // with no handicap this is exactly the ranking it always was.
+  candidates.sort((left, right) => score(right) - score(left))
 
   const [best, runnerUp] = candidates
   return {
     ...best,
-    margin: best.confidence - (runnerUp?.confidence ?? 0),
+    margin: score(best) - (runnerUp ? score(runnerUp) : 0),
   }
 }
 
@@ -214,10 +265,11 @@ export interface VotedKey extends DetectedKey {
  */
 export function detectKeyByVote(
   segments: readonly (readonly number[] | Float32Array)[],
-  profiles: KeyProfileSet = DEFAULT_KEY_PROFILES
+  profiles: KeyProfileSet = DEFAULT_KEY_PROFILES,
+  majorMargin: number = DEFAULT_MAJOR_MARGIN
 ): VotedKey | null {
   const votes = segments
-    .map((chroma) => detectKeyFromChroma(chroma, profiles))
+    .map((chroma) => detectKeyFromChroma(chroma, profiles, majorMargin))
     .filter((vote): vote is DetectedKey => vote !== null)
 
   if (votes.length === 0) {
@@ -260,7 +312,8 @@ export function detectKeyByVote(
 
 /**
  * Every (chroma method × key profile set) answer for one track, keyed
- * "method|profiles" — the matrix the harness reports.
+ * "method|profiles" — the matrix the harness reports. The major margin applies
+ * to every cell, so the default's cell is the answer the product gives.
  *
  * Lives here, rather than inline in analyze-track.ts, so the browser import and
  * the command-line measurement (scripts/key-accuracy.mjs) run the same lines: a
@@ -270,7 +323,8 @@ export function detectKeyByVote(
  * which is what a short track analysed whole produces.
  */
 export function detectKeysByVariant(
-  variants: Record<ChromaMethod, ChromaVariant>
+  variants: Record<ChromaMethod, ChromaVariant>,
+  majorMargin: number = DEFAULT_MAJOR_MARGIN
 ): Record<string, string | null> {
   const keys: Record<string, string | null> = {}
 
@@ -283,7 +337,7 @@ export function detectKeysByVariant(
 
     for (const profiles of Object.keys(KEY_PROFILES) as KeyProfileSet[]) {
       keys[`${method}|${profiles}`] =
-        detectKeyByVote(segments, profiles)?.key ?? null
+        detectKeyByVote(segments, profiles, majorMargin)?.key ?? null
     }
   }
 

@@ -49,7 +49,7 @@ function usage(message) {
     console.error(`key-accuracy: ${message}\n`)
   }
   console.error(
-    "Usage: node scripts/key-accuracy.mjs [--nml FILE]... [--rate HZ] [--limit N] [--json OUT] [FILE|DIR]..."
+    "Usage: node scripts/key-accuracy.mjs [--nml FILE]... [--rate HZ] [--limit N] [--json OUT [--chroma]] [FILE|DIR]..."
   )
   process.exit(2)
 }
@@ -59,7 +59,7 @@ function expandHome(value) {
 }
 
 export function parseArgs(argv) {
-  const options = { nml: [], inputs: [], rate: 48_000, limit: Infinity, json: null }
+  const options = { nml: [], inputs: [], rate: 48_000, limit: Infinity, json: null, chroma: false }
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
@@ -80,6 +80,10 @@ export function parseArgs(argv) {
       options.limit = Number.parseInt(value(), 10)
     } else if (arg === "--json") {
       options.json = expandHome(value())
+    } else if (arg === "--chroma") {
+      // Adds each method's per-window chroma to the --json rows, so a detector
+      // setting can be measured later without decoding the library again.
+      options.chroma = true
     } else if (arg === "--help" || arg === "-h") {
       usage()
     } else if (arg.startsWith("--")) {
@@ -91,6 +95,9 @@ export function parseArgs(argv) {
 
   if (!Number.isFinite(options.rate) || options.rate < 8_000) {
     usage("--rate must be a sample rate in Hz")
+  }
+  if (options.chroma && !options.json) {
+    usage("--chroma only makes sense with --json")
   }
   if (options.nml.length === 0 && options.inputs.length === 0) {
     usage("give at least one --nml file or one audio file or folder")
@@ -141,7 +148,8 @@ async function main() {
     await import("../lib/audio/key-accuracy.ts")
   const { DEFAULT_KEY_VARIANT } = await import("../lib/audio/analysis-types.ts")
   const { decodeWav } = await import("../lib/audio/wav.ts")
-  const { detectKeysOffline } = await import("../lib/audio/offline-keys.ts")
+  const { chromaVariantsOffline } = await import("../lib/audio/offline-keys.ts")
+  const { detectKeysByVariant } = await import("../lib/audio/key-detection.ts")
 
   /** Absolute path → Traktor key. */
   const traktorByPath = new Map()
@@ -202,7 +210,21 @@ async function main() {
 
       try {
         const { channels, sampleRate } = decodeWav(await decode(file, options.rate, scratch))
-        row.keyByVariant = await detectKeysOffline(channels, sampleRate)
+        const variants = await chromaVariantsOffline(channels, sampleRate)
+        row.keyByVariant = detectKeysByVariant(variants)
+        if (options.chroma) {
+          row.chromaByMethod = Object.fromEntries(
+            Object.entries(variants).map(([method, variant]) => [
+              method,
+              {
+                chroma: variant.chroma.map((value) => Number(value.toFixed(5))),
+                segments: variant.chromaSegments.map((segment) =>
+                  segment.map((value) => Number(value.toFixed(5)))
+                ),
+              },
+            ])
+          )
+        }
       } catch (error) {
         row.error = error instanceof Error ? error.message : String(error)
       }
@@ -222,7 +244,7 @@ async function main() {
       (copies > 0 ? `; ${copies} duplicate copies skipped` : "") +
       (missing > 0 ? `; ${missing} NML entries not found on disk` : ""),
     `Decoded at ${options.rate} Hz by afconvert; ${Math.round((Date.now() - startedAt) / 1000)} s.`,
-    `Product default: ${DEFAULT_KEY_VARIANT.chromaMethod} + ${DEFAULT_KEY_VARIANT.keyProfiles} (lib/audio/analysis-types.ts).`,
+    `Product default: ${DEFAULT_KEY_VARIANT.chromaMethod} + ${DEFAULT_KEY_VARIANT.keyProfiles}, major margin ${DEFAULT_KEY_VARIANT.majorMargin} (lib/audio/analysis-types.ts; the margin applies to every row).`,
   ]
 
   const agreement = compareReferences(rows)

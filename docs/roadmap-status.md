@@ -373,8 +373,13 @@ server needed**, with two corrections to the plan.
   agreement, not accuracy. Still "Soon" on pricing. What is left:
   - an ear check of five disagreements (banco session TONO);
   - the major/minor error: 44 % of tracks get a different mode from Traktor,
-    and the detector leans major. The report costs five ways to attack it;
-    none is built.
+    and the detector leans major. The report costs five ways to attack it.
+    Option B, a margin before answering major, was built and measured on
+    8 Dec (`docs/key-accuracy-mode-2026-12-08.md`) and is **off**: tuned on
+    half the tracks, on the other half it matched "detected tonic, always
+    minor" (48 % vs 50 %, p ≈ 0.70) and kept 4 of 71 major keys. The
+    parameter (`majorMargin` in `DEFAULT_KEY_VARIANT`) stays at 0. Option C,
+    profiles derived from electronic music, is next if this is pursued.
 - **Residency mode shipped 19 Aug 2026, and it reaches the reorder screen.** The
   playlist page warns about tracks played recently at the same venue; the analysis
   workbench additionally flags the ones the *current* order moves **earlier**, which

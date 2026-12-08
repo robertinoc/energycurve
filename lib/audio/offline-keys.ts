@@ -8,7 +8,12 @@
  * the browser is only the decoder in front of it — see scripts/key-accuracy.mjs.
  */
 
-import type { WorkerRequest, WorkerResponse } from "./analysis-types"
+import type {
+  ChromaMethod,
+  ChromaVariant,
+  WorkerRequest,
+  WorkerResponse,
+} from "./analysis-types"
 import { detectKeysByVariant } from "./key-detection"
 
 type Handler = (event: { data: WorkerRequest }) => void
@@ -55,6 +60,19 @@ export async function detectKeysOffline(
   channels: Float32Array[],
   sampleRate: number
 ): Promise<Record<string, string | null>> {
+  return detectKeysByVariant(await chromaVariantsOffline(channels, sampleRate))
+}
+
+/**
+ * The worker's chroma for one decoded track, per method: the whole-track
+ * profile and one per analysed window. Saved by `scripts/key-accuracy.mjs
+ * --chroma` so a detector setting (a profile, the major margin) can be
+ * measured over a whole library without decoding it again.
+ */
+export async function chromaVariantsOffline(
+  channels: Float32Array[],
+  sampleRate: number
+): Promise<Record<ChromaMethod, ChromaVariant>> {
   const { handler, posted } = await loadWorker()
   posted.length = 0
   handler({ data: { id: "offline", channels, sampleRate } })
@@ -67,5 +85,5 @@ export async function detectKeysOffline(
     throw new Error(response.error)
   }
 
-  return detectKeysByVariant(response.variants)
+  return response.variants
 }
