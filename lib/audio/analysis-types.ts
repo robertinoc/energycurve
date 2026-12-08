@@ -130,10 +130,19 @@ export type ChromaMethod = (typeof CHROMA_METHODS)[number]
 export const DEFAULT_KEY_VARIANT: {
   readonly chromaMethod: ChromaMethod
   readonly keyProfiles: KeyProfileSet
-} = { chromaMethod: "wide", keyProfiles: "temperley" }
+  /**
+   * How much better, in Pearson correlation, a major candidate has to fit a
+   * window than the best minor one to win it. 0 is the plain K-S answer.
+   * See `detectKeyFromChroma` and docs/key-accuracy-mode-2026-12-08.md.
+   */
+  readonly majorMargin: number
+} = { chromaMethod: "wide", keyProfiles: "temperley", majorMargin: 0 }
 
 /** `method|profiles`, the shape `keyByVariant` is keyed by. */
 export const DEFAULT_KEY_VARIANT_ID = `${DEFAULT_KEY_VARIANT.chromaMethod}|${DEFAULT_KEY_VARIANT.keyProfiles}`
+
+/** The major margin of DEFAULT_KEY_VARIANT; 0 means off. */
+export const DEFAULT_MAJOR_MARGIN: number = DEFAULT_KEY_VARIANT.majorMargin
 
 /** The chroma half of DEFAULT_KEY_VARIANT. */
 export const DEFAULT_CHROMA_METHOD: ChromaMethod = DEFAULT_KEY_VARIANT.chromaMethod

@@ -5,9 +5,12 @@ tabla ordenada por **lo que destraba**, no por antigüedad ni por número. El
 número de cada fila es su nombre, no su puesto: no se renumera, para no romper
 las referencias de otros documentos («fila 10», «fila 16», «fila 20»).
 
-**08/12/2026, más tarde:** entra la **40**, aplicar la 0037 en dev y en
-producción. Es la columna que dice de dónde salió cada tonalidad; «Medir el
-audio» ya no pisa la que el tema tenía.
+**08/12/2026, al final del día:** entra la **41**, decidir si el margen para
+contestar mayor sigue apagado. Se midió y sale igual que apostar siempre a
+menor.
+
+**08/12/2026, más tarde:** la **40** (aplicar la 0037) entró y salió el
+mismo día: está en dev y en producción (ver «Resuelto»).
 
 **08/12/2026:** entra la **39**, la prueba a oído de la detección de
 tonalidad. El default pasó a `wide + temperley` por decisión tuya del 08/12;
@@ -50,7 +53,7 @@ la estimación es floja, lo dice.
 |---|---|---|---|---|---|
 | 36 | **Aplicar la 0036 en dev** (en producción ya está, ver abajo): pegar `supabase/migrations/0036_smart_order_run_duration.sql` en el SQL Editor del proyecto de dev, y después correr la consulta de `node scripts/migration-status.mjs --sql`: la fila de la 0036 tiene que decir `applied`. **Producción: aplicada el 02/12/2026** por Robertino, que confirmó las columnas `duration_ms` y `track_count` | En producción, cada ordenación ya guarda cuánto tardó y cuántos temas tenía, y el panel Users del backstage puede mostrar la espera típica y la más lenta por tamaño de set: los datos para decidir la fila 37. En dev, sin la 0036 nada se rompe: la ruta sigue registrando quién hizo el orden, sin la duración | 5 min | 01/12 | La migración misma; banco ESPERA |
 | 37 | **Decidir si 120 s de espera máxima está bien** antes de caer al orden sin IA | Hoy el DJ puede esperar hasta 2 minutos. Medido el 01/12 con temas reales: 21 temas, 7 s; 43 temas, 115 s (la IA pensó 108 s, a 5 s del corte); 80 temas, 39 s. Con 60 s, la corrida de 43 habría caído al orden sin IA. Con la 0036 aplicada, el backstage junta los tiempos reales para decidir con más de tres corridas **Desde el 02/12 la IA ordena sin pensamiento** (fila 38, resuelta): revisar el plazo con los tiempos reales de esa configuración, no con los de arriba | La decisión | 01/12 | PR de la espera viva; `docs/conversion-plan.md`, sección 7 |
-| 40 | **Aplicar la 0037 en dev y en producción**: pegar `supabase/migrations/0037_track_key_source.sql` en el SQL Editor de cada proyecto (dev primero) y correr la consulta de `node scripts/migration-status.mjs --sql`: la fila de la 0037 tiene que decir `applied` en los dos | Que cada tonalidad guarde de dónde salió (importación, etiqueta, detección, búsqueda, a mano) y que volver a medir pueda rehacer una tonalidad detectada. **Sin la 0037 no se rompe nada**: las importaciones y «Medir el audio» siguen andando sin la columna, y la tonalidad sólo se completa donde falta. Las filas viejas quedan sin origen y protegidas; no hay que migrar nada | 5 min | 08/12 | La migración misma; PR de «Medir audio» |
+| 41 | **Decidir si el margen para contestar mayor sigue apagado** (recomendado: sí) y si se prueba la opción C, perfiles de electrónica | Se midió el 08/12: el margen elegido en la mitad de los temas sale, en la otra mitad, igual que «tónica detectada, siempre menor» (48 % contra 50 %, p ≈ 0,70), y deja bien 4 de 71 mayores (antes 44). El código quedó con el parámetro en 0. Prenderlo es cambiar un número; probar C cuesta ~½ día y no necesita otra corrida de la colección | La decisión | 08/12 | `docs/key-accuracy-mode-2026-12-08.md` |
 | 39 | **Escuchar cinco temas y decir quién acierta la tonalidad: Traktor o el detector.** Son cinco desacuerdos entre Traktor y `wide + temperley`, uno por tipo de diferencia, todos de tu `MUSICA/`. **Decidido el 08/12/2026:** el default de la detección es `wide + temperley`, que coincide con Traktor en el 35 % de 715 temas (contra 27 % del anterior) | Saber si el 35 % es precisión o solo coincidencia con otro detector. Sin esto no hay número honesto para decidir si `key_detection` sale de `planned`. Tampoco hay forma de saber si el error de modo (44 % de los temas) es del detector o de Traktor | ~30 min | 08/12 | Banco TONO.1; `docs/key-accuracy-2026-12-07.md`, «Prueba a oído» |
 | 34 | **Aplicar la 0032 en producción**: en el SQL Editor de `iwzkzybzadsmnwilcity`, `drop policy if exists feature_usage_own_rows on public.feature_usage;` y volver a correr la consulta de `node scripts/migration-status.mjs --sql`: la fila de la 0032 tiene que decir `applied` | Que el esquema de producción deje de mostrar un control de dueño que no existe (H-26). **No se perdió ningún dato**: la política no matchea nunca. Encontrado el 21/10 (lote 22): producción tiene 33 de 34 migraciones, la 0032 salteada | 2 min | 21/10 | `docs/qa/migraciones-revision-2026-10.md`; tanda 01 §H-26 |
 | 29 | **Aprobar la frase de la política** sobre el primer contacto. Propuesta, sin aplicar: «Si aceptás la analítica, guardamos además, con tu cuenta, de dónde llegó tu primera visita: el sitio o la campaña que te trajo (por ejemplo, Instagram o Google), la página pública por la que entraste y cuándo. Nunca la dirección completa de la que venías. Lo usamos sólo para contar, en conjunto, qué canales traen gente a EnergyCurve.» / «If you accept analytics, we also keep, with your account, where your first visit came from: the site or campaign that sent you (for example Instagram or Google), the public page you arrived on, and when. Never the full address you came from. We use it only to count, in aggregate, which channels bring people to EnergyCurve.» | Que la política diga lo que el producto guarda. **Desde el 21/10 corre en producción**: con la 0034 aplicada, cada registro que aceptó la analítica guarda su primer contacto, y la política todavía no lo menciona. El dato es nuevo; el consentimiento es el mismo de la analítica, y el banner no se tocó. **No es asesoramiento legal** | 10 min de lectura | 20/10 | `docs/seo/primer-contacto.md`; RoPA T5, fila «Primer contacto» |
@@ -83,6 +86,13 @@ la estimación es floja, lo dice.
 | 20 | **La palabra «AI»**: si el producto la quiere en su posicionamiento | Un hueco del mapa de keywords (`ai dj set planner free`) | La decisión | 27/09 | `docs/seo/keyword-map.md:251` |
 
 ## Resuelto
+
+**Resuelta el 08/12/2026, con lo que hizo Robertino:**
+
+- **40 · la migración 0037** (`tracks.musical_key_source`, PR #326). Aplicada
+  en producción por Robertino el 08/12/2026. En dev la columna ya estaba: una
+  consulta de sólo lectura la encontró ese día. Desde ahí cada tonalidad
+  guarda de dónde salió, y volver a medir puede rehacer una detectada.
 
 **Resueltas el 07/12/2026, con lo que hizo Robertino:**
 

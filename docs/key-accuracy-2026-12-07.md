@@ -22,7 +22,9 @@ pasó a `wide + temperley`, en un solo lugar (`DEFAULT_KEY_VARIANT`, en
 sigue `planned` en [`roadmap-status.md`](roadmap-status.md) y «Soon» en
 precios: 35 % de coincidencia con Traktor no alcanza para venderla. Lo que
 queda es [la prueba a oído](#prueba-a-oído-lista-para-robertino) y
-[el error de modo](#el-error-que-queda-mayor-o-menor-0812).
+[el error de modo](#el-error-que-queda-mayor-o-menor-0812). El margen para
+contestar mayor (opción B) se midió el 08/12 y no se adoptó:
+[`key-accuracy-mode-2026-12-08.md`](key-accuracy-mode-2026-12-08.md).
 
 Las secciones de abajo, hasta «Recomendación», son la medición del 07/12 tal
 como se hizo: donde dicen «el default», hablan de `meyda + krumhansl`.
@@ -297,6 +299,13 @@ optimistas por construcción. Ninguna se validó en otra biblioteca.
 **Orden sugerido, si se ataca:** primero B, la única que deja elegir cuántos
 mayores se sacrifican con un número a la vista. A sirve como línea de base
 barata para comparar. C puede ir en la misma corrida que B. D y E, después.
+
+**B se midió el 08/12** ([`key-accuracy-mode-2026-12-08.md`](key-accuracy-mode-2026-12-08.md)):
+el margen elegido en una mitad de los temas sale, en la otra, igual que
+«tónica detectada, siempre menor» (48 % contra 50 %, p ≈ 0,70) y deja 4 de 71
+mayores bien. El default no cambió: el margen quedó en el código, en 0. El
+problema es la señal (AUC 0,63 para separar modos), no el umbral; lo que
+sigue, si se ataca, es C.
 
 ## Prueba a oído (lista para Robertino)
 

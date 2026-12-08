@@ -259,6 +259,7 @@ describe("the default key variant", () => {
     expect(DEFAULT_KEY_VARIANT).toEqual({
       chromaMethod: "wide",
       keyProfiles: "temperley",
+      majorMargin: 0,
     })
     expect(DEFAULT_KEY_VARIANT_ID).toBe("wide|temperley")
   })
