@@ -622,8 +622,8 @@
         {
           code: "J.5", title: "El punto de la curva", sub: "El arreglo fue de visibilidad",
           steps: ["Abrí la página de la playlist", "Pasá el mouse por las filas"],
-          expect: "Un disco relleno con el color de energía del track, y una línea vertical punteada que lo conecta con el eje.",
-          ifNot: "Sacá captura. El arreglo fue justamente de visibilidad, así que lo que importa es qué se ve."
+          expect: "El punto que tocás se marca con un disco <strong>blanco sobre un halo oscuro</strong> (para que se lea sobre el relleno), con un puntito del color de energía en el centro, y una línea vertical punteada blanca que lo conecta con el eje. Ya no es un disco liso del color de energía: se había reportado «poco visible y me costó verlo», y el arreglo fue justamente de visibilidad.",
+          ifNot: "Sacá captura. Si el punto en hover vuelve a ser un disco chico del color de energía sin el blanco ni el halo, estás viendo el deploy viejo."
         },
         {
           code: "J.6", title: "El orden de respaldo ahora respeta armonía", sub: "Sólo si la mitad del set tiene tonalidad",
@@ -952,7 +952,7 @@
         {
           code: "SEO2.7", title: "/llms.txt leído por un modelo", sub: "Para qué existe el archivo",
           steps: ["Abrí <code>https://energycurve.app/llms.txt</code> y leelo entero una vez", "Pegáselo a ChatGPT o Claude y preguntá «¿qué es EnergyCurve y en qué se diferencia de Mixed In Key?»", "Preguntá también «¿en qué idioma están los artículos?»"],
-          expect: "La respuesta sale del archivo, nombra el contraste del set contra el tema, y dice que los artículos están en español.",
+          expect: "La respuesta sale del archivo, nombra el contraste del set contra el tema, y dice que los artículos están <strong>en inglés y en español</strong>, cada idioma bajo su propia sección («Articles (English)» y «Articles (Spanish)»). El archivo en sí está escrito en inglés. Si contesta «sólo en español», estás viendo el deploy viejo.",
           ifNot: "El archivo se genera de las mismas fuentes que el sitio, así que si dice algo raro, lo raro está en la fuente. Anotá la frase exacta y de qué sección salió."
         },
         {
@@ -1677,7 +1677,7 @@
         {
           code: "VIGENTE.2", title: "Cuando no queda nada que mejorar", sub: "Que lo diga, en vez de una flecha a un número",
           steps: ["Repetí VIGENTE.1 y aplicá todos los arreglos hasta que no quede ninguno", "Si la IA dejó un orden sin arreglos, ya estás en este caso"],
-          expect: "Arriba: el score y «Este es el orden recomendado», con «Ordenado con IA. No queda ningún arreglo que suba el score.» No hay flecha ni «Podés llegar a», no hay «Aplicar los N» ni contador de decididos. Lo que siga en el panel dice «Observación» y no tiene botón de aplicar.",
+          expect: "Arriba: el score y «Este es el orden recomendado», con «Ordenado con IA. No queda ningún arreglo que suba el score.» No hay flecha ni «Podés llegar a», ni botón «Aplicar los N». El contador de decididos <strong>sigue estando y queda lleno</strong>: muestra «N de N decididos» (por ejemplo «5 de 5 decididos») con la barra de progreso al 100%. Lo que siga en el panel dice «Observación» y no tiene botón de aplicar.",
           ifNot: "Si aparece «Podés llegar a» con un número mayor y no hay nada para aplicar, captura: es el bug que esta sesión existe para no repetir."
         },
         {
@@ -1723,6 +1723,50 @@
           steps: ["Con una cuenta PRO (cupo de 3 por mes), anotá cuántas ordenaciones con IA te quedan", "Tocá «Ordenación inteligente» y, mientras la IA piensa, tocá «Cancelar y dejar mi orden»", "Mirá la lista y volvé a mirar cuántas te quedan"],
           expect: "La tarjeta de espera se va enseguida y aparece «Cancelaste la ordenación — tu orden quedó como estaba.» La lista es la misma que antes de tocar el botón. El cupo del mes no bajó. En el backstage (Users) no aparece una ordenación nueva por ese intento.",
           ifNot: "Si el cupo bajó, el servidor no se enteró de la cancelación y la IA terminó igual: avisá con la hora exacta, para buscar `smart_order.cancelled` en los logs de Vercel."
+        }
+      ]
+    },
+    {
+      code: "BANCO0212",
+      title: "Arreglos de la corrida del banco del 02/12",
+      meta: "~25 min · necesita el deploy · una cuenta PRO para B0212.1 · gasta unos centavos de dólar en B0212.1",
+      why: "La corrida del 02/12 dejó hallazgos que no tenían fila propia y que se arreglaron después (PRs de la sesión de arreglos). Estas filas son las que todavía no estaban en ningún lado: el contador de cupo que no bajaba en pantalla, el ida y vuelta de CSV que redondeaba las energías estimadas, un puñado de detalles de accesibilidad y copy, y tres arreglos de contenido/SEO. Cada uno tiene un test que falla antes y pasa después; esto lo mira contra producción.",
+      tests: [
+        {
+          code: "B0212.1", title: "El contador de cupo baja solo al ordenar con IA", sub: "A2 · sin recargar la página",
+          steps: ["Con una cuenta PRO, abrí el análisis de un set y anotá cuántas ordenaciones con IA te quedan en el mes", "Tocá «Ordenación inteligente» y esperá «Reordenado con IA»", "Mirá el contador de cupo sin recargar", "Tocá «Ordenación inteligente» una segunda vez sobre el mismo set (sale de caché) y mirá el contador otra vez"],
+          expect: "Después de la primera ordenación real, el contador baja en uno en el momento, sin recargar. La segunda vez, si el orden sale de caché (o si cae al orden de respaldo), el contador <strong>no</strong> baja: sólo cuenta una corrida fresca de la IA, igual que lo que cobra el servidor.",
+          ifNot: "Si el número sólo baja al recargar, o si baja con un cache hit o con el orden de respaldo, anotá los dos números y si viste «Reordenado con IA» o el cartel de respaldo."
+        },
+        {
+          code: "B0212.2", title: "El ida y vuelta de CSV no toca las energías estimadas", sub: "A4 · exportar e importar el mismo archivo",
+          steps: ["Tomá un set donde algunos temas tengan energía puesta por vos (medida/editada) y otros sólo la estimación del orden", "Exportalo como CSV y abrilo en un editor de texto", "Mirá la columna de energía: la de los temas estimados tiene que estar <strong>vacía</strong>, no un número redondo", "Volvé a subir ese CSV y mirá las energías"],
+          expect: "Las energías que vos pusiste vuelven idénticas. Las que eran sólo estimación entran vacías y siguen estimándose, no quedan clavadas como si las hubieras puesto vos. Antes, exportar escribía la estimación (redondeada) en la columna y al reimportar se convertía en energía «de autor».",
+          ifNot: "Pegame el encabezado y un par de filas del CSV: si un tema estimado salió con un número en la columna de energía, ése es el bug."
+        },
+        {
+          code: "B0212.3", title: "Detalles de accesibilidad y copy", sub: "A6 · plural, etiquetas ocultas, logo, idioma",
+          steps: ["En el panel de arreglos del análisis, buscá el caso de un solo arreglo de rango y leé el texto (no tiene que decir «1 temas»)", "En la pantalla de dividir un set, con un lector de pantalla recorré las tarjetas: cada una tiene que anunciar «Temas» y «Duración» aunque no se vean", "Pasá el lector por el logo de arriba: tiene que decir «EnergyCurve, inicio» (o «EnergyCurve home» en inglés), no sólo «link»", "Confirmá que el <code>&lt;html lang&gt;</code> coincide con el idioma de la página"],
+          expect: "El singular dice «1 tema» / «1 track». Las tarjetas de dividir anuncian las etiquetas aunque estén ocultas a la vista. El logo tiene nombre. El atributo <code>lang</code> es el del idioma servido.",
+          ifNot: "Sacá captura o anotá qué leyó el lector. Son detalles, pero cada uno tiene su test."
+        },
+        {
+          code: "B0212.4", title: "La tabla de BPM de la guía dice que es genérica", sub: "C2 · y que el género ancla la escala",
+          steps: ["Abrí la guía de la curva de energía y bajá hasta la sección del número / la tabla de BPM", "Leé el párrafo que acompaña la tabla, en español y en inglés"],
+          expect: "Dice que la tabla de BPM es <strong>genérica</strong> y que el género es el que ancla la escala — por ejemplo que el hard techno vive entre 138 y 158. Antes la tabla se leía como si valiera igual para cualquier género.",
+          ifNot: "Si no está el párrafo, estás viendo el deploy viejo. Anotá qué versión de la guía ves (la fecha de actualización abajo)."
+        },
+        {
+          code: "B0212.5", title: "La respuesta de «anda sin conexión» en la landing, sin contradecirse", sub: "C3 · FAQ de la portada",
+          steps: ["Abrí la landing y bajá hasta la FAQ", "Buscá la pregunta sobre usar la app sin conexión y leé la respuesta entera"],
+          expect: "La respuesta es coherente: sólo el Gig Mode (PRO+) anda sin conexión, el resto de la app necesita señal. No empieza diciendo «sí» a secas y después desdiciéndose. En español: «Sólo el Gig Mode (PRO+)… necesita conexión».",
+          ifNot: "Pegame la respuesta tal cual: el bug del 02/12 era que la misma respuesta afirmaba y negaba lo offline."
+        },
+        {
+          code: "B0212.6", title: "Los datos estructurados de las páginas de referencia", sub: "C4 · autor, fecha y <code>inLanguage</code>",
+          steps: ["Pasá <code>/energy-tags</code>, <code>/import-formats</code> y <code>/harmonic-mixing-cheat-sheet</code> por el Rich Results Test de Google (o leé el JSON-LD en el HTML)", "Mirá el bloque <code>TechArticle</code>: tiene que tener <code>author</code> y <code>datePublished</code>", "En el glosario, mirá un término: el <code>DefinedTerm</code> ya no lleva <code>inLanguage</code> (sí lo lleva el <code>DefinedTermSet</code> que lo contiene)"],
+          expect: "El <code>TechArticle</code> de cada página de referencia declara autor (la organización) y fecha de publicación. Los <code>DefinedTerm</code> del glosario no llevan <code>inLanguage</code> (es inválido en un Intangible); el <code>DefinedTermSet</code> sí. Sin errores en el validador.",
+          ifNot: "Anotá qué página y qué campo falta o sobra. Esto también lo afirman <code>tests/reference-seo.test.ts</code> y <code>tests/content-seo.test.ts</code>."
         }
       ]
     },
