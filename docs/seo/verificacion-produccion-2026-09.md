@@ -276,6 +276,47 @@ live» se puede cerrar.
 
 ---
 
+# Fases 4 y 5 contra producción — 08/12/2026 (banco 02/12, D2): **27 de 27 verdes**
+
+**Quién y desde dónde.** Esta vez la corrió **Claude**, desde el contenedor de
+la sesión del banco, contra el dominio público. A diferencia de octubre, la
+request **sí** llegó a producción (todas las URLs dieron 200, no `403` del
+proxy), así que la salida de abajo es de una corrida real contra
+`https://energycurve.app`, no un pegado de Robertino. Read-only, sin
+credenciales.
+
+```bash
+node scripts/verify-seo-phases.mjs https://energycurve.app
+```
+
+| Fase | Ítems | Resultado en producción |
+|---|---|---|
+| 4 · E23 | 12 URLs de comparación: 200, `WebPage` + `BreadcrumbList` + `FAQPage` parseados, 0 sin parsear, en el sitemap; el pie de `/` y de `/es` enlaza las 6 | **14 de 14 verdes** |
+| 4 · E24 | `/llms.txt`: 200, `text/plain; charset=utf-8`, 17.522 caracteres; 6 enlaces a `/compare/`; «## Articles (English)»; US$9.99 y StageLink LLC | **4 de 4 verdes** |
+| 4 · E22 | `alternateName` = EnergyCurve DJ; `WebSite.name` = EnergyCurve; `sameAs` con **1** perfil (`instagram.com/energycurve.app`) | **3 de 3 verdes** (el ítem de `sameAs` pide ≥ 1; la tarea externa pide 6) |
+| 5 · E28 | El CTA a la herramienta en `/energy-tags`, `/import-formats`, sus gemelas en español (2 anclas cada una), `/blog/how-to-structure-a-dj-set` (3) y `/es/blog/esta-bien-el-orden-de-mi-set` (2) | **6 de 6 verdes** |
+| | | **27 de 27 verdes, 0 rojos** |
+
+Salida completa:
+
+```
+27 ítems contra https://energycurve.app: 27 verdes, 0 rojos.
+Ninguna fase queda verificada con esto. Fuera del código, siguen abiertas:
+  4 · E22  cinco perfiles de entidad y sus URLs en ENTITY_PROFILES (Robertino)
+  4 · E25  el programa de menciones (Robertino)
+  4 · E26  el enlace y el post en stagelink.art (Robertino)
+  4 · E27  la revisión mensual con el tracker de IA (Robertino)
+  5 · E28  key events y embudo en PostHog (Robertino, con su cuenta)
+  5 · E31  el secret PAGESPEED_API_KEY y la primera fila del log (Robertino)
+  5 · E29/E30  se verifican en CI, no en el dominio
+```
+
+**Ninguna de las dos fases queda verificada con esto** — es sólo la mitad de
+código, igual que en octubre. Lo que falta sigue siendo todo de Robertino (los
+ítems de la lista de arriba).
+
+---
+
 # Fases 4 y 5 contra producción — 21/10/2026 (lote 22): **27 de 27 verdes**
 
 **Quién y desde dónde.** El comando lo corrió **Robertino, desde su Mac**, el
