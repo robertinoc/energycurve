@@ -87,6 +87,9 @@ export const SPLIT_COPY = {
   resultCriterion: { en: "Shared out by: {criterion}", es: "Repartidos por: {criterion}" },
   setLabel: { en: "Set {number} of {total}", es: "Set {number} de {total}" },
   tracks: { en: "{count} tracks", es: "{count} temas" },
+  // Screen-reader labels for the two stats under each set card.
+  tracksLabel: { en: "Tracks", es: "Temas" },
+  durationLabel: { en: "Duration", es: "Duración" },
   open: { en: "Open set", es: "Abrir el set" },
   durationMeasured: { en: "about {time}, measured", es: "unos {time}, medido" },
   durationRough: { en: "about {time}, rough estimate", es: "unos {time}, estimación gruesa" },

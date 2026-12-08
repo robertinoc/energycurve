@@ -144,13 +144,13 @@ export default async function SplitResultPage({
 
             <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
               <div className="flex gap-1.5">
-                <dt className="sr-only">Tracks</dt>
+                <dt className="sr-only">{SPLIT_COPY.tracksLabel[locale]}</dt>
                 <dd className="font-mono text-ec-text">
                   {formatTemplate(SPLIT_COPY.tracks[locale], { count: playlist.tracks.length })}
                 </dd>
               </div>
               <div className="flex gap-1.5">
-                <dt className="sr-only">Duration</dt>
+                <dt className="sr-only">{SPLIT_COPY.durationLabel[locale]}</dt>
                 <dd
                   className={cn(
                     "font-mono",

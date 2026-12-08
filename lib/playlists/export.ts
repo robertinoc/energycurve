@@ -45,6 +45,21 @@ export interface ExportTrack {
    * comment tag" on such a set silently wrote nothing at all.
    */
   energyScore: number | null
+  /**
+   * The energy actually authored for this track — a tag we read, or a value the
+   * DJ typed — and null when the number on screen is only an estimate.
+   *
+   * The CSV's Energy column uses this, not `energyScore`: `energyScore` is the
+   * resolved value (an estimate for untagged tracks), and writing an estimate
+   * into a tag-shaped column made a round-trip lie. On re-import the estimate
+   * came back rounded (6.6 → 7) and, worse, as if it had been read from the file
+   * — "39 of 43 have energy" became "43 of 43" (J.2). Left blank, an estimated
+   * track is simply re-estimated on import, so the round-trip is faithful.
+   *
+   * Optional: a builder that doesn't set it (one already passing the authored
+   * value as `energyScore`) keeps the previous behaviour via the fallback below.
+   */
+  authoredEnergy?: number | null
   sourceUri: string | null
   musicalKey: string | null
   genre: string | null
@@ -288,7 +303,11 @@ function toCsv(playlist: ExportPlaylist): string {
       track.bpm ?? "",
       csvCell(track.musicalKey ?? ""),
       csvCell(track.genre ?? ""),
-      track.energyScore ?? "",
+      // Authored energy only — an estimate is left blank so it round-trips as an
+      // estimate, not as a read value. Falls back to the resolved score for a
+      // builder that never set `authoredEnergy` (it was already passing the
+      // authored value there).
+      (track.authoredEnergy !== undefined ? track.authoredEnergy : track.energyScore) ?? "",
       durationClock(track.durationSeconds),
       csvCell(track.sourceUri ?? ""),
     ].join(",")

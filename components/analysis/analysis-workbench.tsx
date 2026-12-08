@@ -24,6 +24,7 @@ import {
   ANALYSIS_UI,
   CONTEXT_DISPLAY_NAMES,
   FIX_COPY,
+  fixActionTemplate,
   formatTemplate,
 } from "@/lib/content/analysis-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
@@ -34,6 +35,10 @@ import {
   type SmartOrderStage,
   type SmartOrderFallbackReason,
 } from "@/lib/smart-order/stream"
+import {
+  orderSpentQuota,
+  quotaAfterOrder,
+} from "@/lib/smart-order/quota-countdown"
 import {
   scoreIsMeaningful,
   type EnergyCoverage,
@@ -322,6 +327,14 @@ export function AnalysisWorkbench({
   const [applied, setApplied] = useState<Set<string>>(new Set())
   const [discarded, setDiscarded] = useState<Set<string>>(new Set())
   const [smartOrder, setSmartOrder] = useState<string[] | null>(null)
+  // The month's AI-ordering allowance, kept live between reloads. The prop is
+  // the value at page load; a charged ordering spends one, which the counter
+  // used to miss until a reload (A2). Synced back whenever the server value
+  // changes (a navigation re-reads it).
+  const [liveQuota, setLiveQuota] = useState(aiQuota)
+  useEffect(() => {
+    setLiveQuota(aiQuota)
+  }, [aiQuota?.remaining, aiQuota?.limit])
 
   /**
    * Hand moves, newest last.
@@ -718,6 +731,9 @@ export function AnalysisWorkbench({
           // not the raw imported tag, which is null for any library that never
           // had one. Writing that back was writing nothing.
           energyScore: energiesById.get(track.id)?.score ?? track.energyScore,
+          // The raw authored tag, for the CSV's Energy column: an estimate must
+          // not round-trip as if it had been read (J.2). See ExportTrack.
+          authoredEnergy: track.energyScore,
           sourceUri: track.sourceUri,
           musicalKey: track.musicalKey,
           genre: track.genre,
@@ -789,6 +805,10 @@ export function AnalysisWorkbench({
       let source: "claude" | "fallback" = "claude"
       let reason: SmartOrderFallbackReason | null = null
       let sawTerminal = false
+      // A `start` event means the server ran the full pipeline (and charged on
+      // the Claude path). A cache hit sends only `done`, so this stays false and
+      // the counter below is left alone. See lib/smart-order/quota-countdown.ts.
+      let sawStart = false
 
       for (;;) {
         const { done, value } = await reader.read()
@@ -805,6 +825,7 @@ export function AnalysisWorkbench({
           if (event.type === "progress") {
             setSmartProgress({ placed: event.placed, total: event.total })
           } else if (event.type === "start") {
+            sawStart = true
             setSmartProgress({ placed: 0, total: event.total })
             setSmartDeadlineMs(
               typeof event.deadlineMs === "number" ? event.deadlineMs : null
@@ -856,6 +877,11 @@ export function AnalysisWorkbench({
       setSmartSource(source)
       setSmartReason(source === "fallback" ? reason : null)
       setSmartStatus(source === "fallback" ? "fallback" : "done")
+      // Spend one from the live counter when the server charged — a fresh Claude
+      // order — so the button and "N left this month" are right without a reload.
+      if (orderSpentQuota(source, sawStart)) {
+        setLiveQuota((quota) => quotaAfterOrder(quota, true))
+      }
     } catch (error) {
       setSmartStatus(smartOrder ? (smartSource === "fallback" ? "fallback" : "done") : "idle")
       if (abort.signal.aborted) {
@@ -1006,7 +1032,10 @@ export function AnalysisWorkbench({
 
     return {
       title: rec?.title ?? selectedFix.issueType,
-      action: formatTemplate(short.action[locale], params),
+      action: formatTemplate(
+        fixActionTemplate(short, params.count, locale),
+        params
+      ),
       why: formatTemplate(short.why[locale], params),
     }
   }, [selectedFix, recsById, tracksById, locale])
@@ -1276,7 +1305,7 @@ export function AnalysisWorkbench({
         dirty={orderDirty}
         smartStatus={smartStatus}
         onSmartOrder={smartOrderRequest}
-        aiQuota={aiQuota}
+        aiQuota={liveQuota}
         aiUpgrade={aiUpgrade}
         onReset={resetOrder}
         exportSlot={
