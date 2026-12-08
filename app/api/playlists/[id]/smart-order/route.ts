@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"
+import { createHash, randomUUID } from "node:crypto"
 
 import Anthropic from "@anthropic-ai/sdk"
 import { withAuth } from "@workos-inc/authkit-nextjs"
@@ -37,6 +37,7 @@ import {
 import { getOwnedPlaylistWithTracks } from "@/services/playlist-service"
 import { getProfileBilling } from "@/services/billing-service"
 import { consumeQuota, readQuota } from "@/services/usage-service"
+import { consumeSmartOrderCancellation } from "@/services/smart-order-cancel-service"
 import { recordSmartOrderRun } from "@/services/smart-order-run-service"
 import { syncProfileFromWorkOSUser } from "@/services/profile-service"
 import type { ResolvedTrackEnergy } from "@/types/analysis"
@@ -635,6 +636,12 @@ export async function POST(
   const encoder = new TextEncoder()
   const total = tracks.length
 
+  // Names this run so the DJ's Cancel can reach it. Sent to the client in the
+  // `start` event; on cancel the client POSTs it to the cancel route, which is
+  // what stops a cancelled run from being charged when the fetch abort never
+  // reaches this function (Vercel). See `afterResult` below.
+  const orderId = randomUUID()
+
   // The DJ's "Cancel": the client aborts its fetch. Depending on the runtime
   // that surfaces as the request's signal, as the response stream being
   // cancelled, or both — either one stops the run (see runSmartOrder).
@@ -658,6 +665,7 @@ export async function POST(
       await runSmartOrder(
         {
           total,
+          orderId,
           deadlineMs: SMART_ORDER_DEADLINE_MS,
           callClaude: (signal, onPlaced, onStage) =>
             claudeOrder(
@@ -683,6 +691,25 @@ export async function POST(
           heuristic: () => heuristicOrder(tracks, energies, genre, context, shape),
           classify: classifyFailure,
           afterResult: async (result, { durationMs }) => {
+            // The Vercel case the in-process cancel can't catch. When the DJ
+            // cancels, the fetch abort often never reaches this function, so
+            // runSmartOrder's cancelSignal never fires and we land here with a
+            // finished order nobody received. The client also POSTed the cancel
+            // route, which left a marker; reading it (and deleting it) here is
+            // how a cancelled run is kept from spending the allowance or being
+            // recorded as a real AI order. Fail-safe: a DB error reads as "not
+            // cancelled", i.e. the pre-fix behaviour, never a thrown order.
+            if (await consumeSmartOrderCancellation(orderId)) {
+              logInfo("smart_order.cancelled", {
+                profileId: profile.id,
+                playlistId: playlist.id,
+                trackCount: total,
+                durationMs,
+                via: "server_marker",
+              })
+              return
+            }
+
             // Charged on the Claude path only. A fallback to the local
             // heuristic still returns a usable order, but it cost nothing and
             // shouldn't spend an allowance the user would rather keep for a
