@@ -261,7 +261,7 @@ Glossary terms are linked with a component of their own, which also shows the sh
 const GUIA_CURVA_DE_ENERGIA: Guide = {
   id: "curva-de-energia",
   slug: { es: "curva-de-energia-en-un-set-de-dj", en: "energy-curve-in-a-dj-set" },
-  updatedAt: "2026-09-26",
+  updatedAt: "2026-12-08",
   title: {
     es: "La curva de energía en un set de DJ: qué es, cómo se lee y cómo se arregla",
     en: "The energy curve in a DJ set: what it is, how to read it, how to fix it",
@@ -308,12 +308,16 @@ This is the commonest shape for a long set: one long climb with a breather in th
 
 Las tres cosas no valen lo mismo. Una etiqueta que pusiste vos escuchando el tema es la mejor; una estimación por BPM es la peor, y la app te dice cuál de las dos está usando en vez de mezclarlas. Lo que importa para esta guía es que **el número existe** y que la escala es siempre la misma, así que dos temas se pueden comparar.
 
-La tabla de abajo es esa escala. Las bandas y sus rangos de BPM se leen de las constantes del motor de análisis — no están escritos acá a mano — y las palabras que describen cada banda son sólo eso, palabras.`,
+La tabla de abajo es esa escala **genérica**: la que usa el motor cuando no reconoce el género del set. Las bandas y sus rangos de BPM se leen de las constantes del motor de análisis — no están escritos acá a mano — y las palabras que describen cada banda son sólo eso, palabras.
+
+Cuando el motor sí reconoce el género, no usa esta tabla: ancla la escala al rango de BPM de ese género. En hard techno, por ejemplo, ese rango va de 138 a 158 BPM, así que un tema a 150 no cae en la banda más alta como caería acá — queda en el medio de *su* género, y un 160 recién se acerca al tope. Por eso el mismo BPM puede leerse como una energía distinta según lo que toques; esta tabla es el punto de partida, no la última palabra.`,
             en: `Every track has an energy on a scale from 1 to 10. That number can come from three places: a tag already in your file (Mixed In Key, Lexicon and others write one; [here is where each program keeps it](/energy-tags)), a value you typed by hand, or an estimate EnergyCurve makes from the [BPM](/glossary/bpm) and whatever else the file carries when there is no tag.
 
 The three are not worth the same. A tag you set while listening to the track is the best; an estimate from BPM is the worst, and the app tells you which of the two it is using rather than blending them. What matters for this guide is that **the number exists** and that the scale is always the same, so two tracks can be compared.
 
-The table below is that scale. The bands and their BPM ranges are read from the analysis engine's own constants — they are not written here by hand — and the words describing each band are only that, words.`,
+The table below is that **generic** scale: the one the engine uses when it doesn't recognise the set's genre. The bands and their BPM ranges are read from the analysis engine's own constants — they are not written here by hand — and the words describing each band are only that, words.
+
+When the engine does recognise the genre, it doesn't use this table: it anchors the scale to that genre's BPM range. In hard techno, say, that range runs from 138 to 158 BPM, so a track at 150 doesn't land in the top band as it would here — it sits in the middle of *its* genre, and only a 160 approaches the ceiling. That's why the same BPM can read as a different energy depending on what you play; this table is the starting point, not the last word.`,
           },
         },
         { kind: "escala" },

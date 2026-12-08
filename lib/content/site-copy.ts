@@ -708,8 +708,8 @@ const siteCopy: SiteCopySchema = {
           es: "¿Puedo usar EnergyCurve en la cabina sin internet?",
         },
         a: {
-          en: "Yes, EnergyCurve works in the booth with no internet. Gig Mode (PRO+) is a performance view built for it: big tracklist, the energy curve, and your per-track notes. Install EnergyCurve as an app, open the set before you leave, and it keeps working with no signal.",
-          es: "Sí, EnergyCurve funciona en la cabina sin internet. El Gig Mode (PRO+) es una vista de performance pensada para eso: tracklist grande, la curva de energía y tus notas por tema. Instalá EnergyCurve como app, abrí el set antes de salir, y sigue funcionando sin señal.",
+          en: "Only Gig Mode (PRO+) does, and that's the part built for the booth: big tracklist, the energy curve, and your per-track notes. Install EnergyCurve as an app, open the set before you leave, and that view keeps working with no signal. The rest of the app — importing, analysing, your library — needs a connection, and we'd rather say so than have you find out during a set.",
+          es: "Sólo el Gig Mode (PRO+), y es la parte pensada para la cabina: tracklist grande, la curva de energía y tus notas por tema. Instalá EnergyCurve como app, abrí el set antes de salir, y esa vista sigue funcionando sin señal. El resto de la app — importar, analizar, tu librería — necesita conexión, y preferimos decirlo antes que lo descubras en pleno set.",
         },
       },
       {

@@ -62,6 +62,14 @@ describe("the reference pages' structured data", () => {
       expect(article.description).toBe(PAGE_METADATA[path].description[locale])
       // A content date, not a build clock — see SEO-E09.
       expect(article.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      // Author and datePublished: Google's Article guidance asks for both, and
+      // the Rich Results Test warned when they were absent (TOOL / CONT review).
+      expect(article.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(
+        Date.parse(article.datePublished as string),
+        "published on or before last modified"
+      ).toBeLessThanOrEqual(Date.parse(article.dateModified as string))
+      expect((article.author as Node)?.["@type"]).toBe("Organization")
 
       expect(nodeOfType(graph, "BreadcrumbList").itemListElement).toHaveLength(2)
     }
@@ -164,6 +172,41 @@ describe("the install page's structured data", () => {
 
     expect(answer).toContain("gig mode")
     expect(answer).toContain("needs a connection")
+  })
+})
+
+/**
+ * The landing FAQ's offline answer must agree with /install.
+ *
+ * /install says only Gig Mode works offline (pinned by the test above). The
+ * landing FAQ used to open with "Yes, EnergyCurve works in the booth with no
+ * internet", which read as the whole app and contradicted /install (CONT review,
+ * C3). It now leads with Gig Mode and says the rest needs a connection.
+ */
+describe("the landing's offline FAQ answer", () => {
+  function boothAnswer(locale: "en" | "es"): string {
+    const items = getSiteCopy(locale).faq.items
+    const item = items.find((entry) =>
+      /without internet|sin internet/i.test(entry.question)
+    )
+    expect(item, "a booth-without-internet question").toBeDefined()
+    return (item as { answer: string }).answer.toLowerCase()
+  }
+
+  it("names Gig Mode and does not promise the whole app offline (en)", () => {
+    const answer = boothAnswer("en")
+
+    expect(answer).toContain("gig mode")
+    expect(answer).toContain("needs a connection")
+    expect(answer).not.toMatch(/^yes, energycurve works in the booth with no internet/)
+  })
+
+  it("names Gig Mode and does not promise the whole app offline (es)", () => {
+    const answer = boothAnswer("es")
+
+    expect(answer).toContain("gig mode")
+    expect(answer).toContain("necesita conexión")
+    expect(answer).not.toMatch(/^sí, energycurve funciona en la cabina sin internet/)
   })
 })
 

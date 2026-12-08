@@ -32,7 +32,7 @@ export const EXAMPLE_SET: ImportedTrack[] = [
   ["Kessa Lune", "Ceiling", 136, "9A", 9],
   ["Orrin Malkov", "Breather", 126, "4A", 4],
   ["Ysolde Trace", "Undertow", 130, "9A", 6],
-  ["Brannock", "Back Up", 134, "10A", 7],
+  ["Tolvesk", "Back Up", 134, "10A", 7],
   ["Anouk Veldt", "Hold It", 138, "10A", 8],
   ["Lior Haskane", "Second Wind", 140, "2A", 8],
   ["Juna Rielle", "Long Way Down", 134, "11A", 7],

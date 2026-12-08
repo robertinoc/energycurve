@@ -147,6 +147,23 @@ describe("the new content pages", () => {
       ])
     })
 
+    it("keeps inLanguage on the DefinedTermSet but not on a DefinedTerm", () => {
+      // DefinedTerm is an Intangible, not a CreativeWork, so inLanguage is not a
+      // valid property there — schema.org's validator flagged it (CONT C4). The
+      // DefinedTermSet is a CreativeWork, so it keeps the language.
+      const term = parseGraph(
+        buildGlossaryTermStructuredData(GLOSSARY_TERMS[0], locale)
+      )["@graph"][0] as Record<string, unknown>
+      expect(term["@type"]).toBe("DefinedTerm")
+      expect(term.inLanguage).toBeUndefined()
+
+      const set = parseGraph(buildGlossaryIndexStructuredData(locale))[
+        "@graph"
+      ][0] as Record<string, unknown>
+      expect(set["@type"]).toBe("DefinedTermSet")
+      expect(set.inLanguage).toBe(locale)
+    })
+
     it("lists every entry in the index's DefinedTermSet", () => {
       const graph = parseGraph(buildGlossaryIndexStructuredData(locale))
       const set = graph["@graph"][0] as unknown as {
@@ -169,6 +186,26 @@ describe("the new content pages", () => {
         expect(emitted.slice(0, 2)).toEqual(["TechArticle", "BreadcrumbList"])
       }
     )
+
+    it("the energy-curve guide says its BPM table is generic and genre anchors the scale", () => {
+      // CONT C2: the published BPM→score table is the generic profile; the
+      // engine anchors to the genre's own BPM range when it recognises one. The
+      // guide must say so rather than presenting the table as the whole rule.
+      const guide = GUIDES.find((g) => g.id === "curva-de-energia")
+      expect(guide, "the curva-de-energia guide").toBeDefined()
+
+      const prose = guide!.sections
+        .flatMap((section) => section.nodes)
+        .filter((node) => node.kind === "prose")
+        .map((node) => (node as { markdown: { en: string; es: string } }).markdown[locale])
+        .join("\n")
+        .toLowerCase()
+
+      expect(prose).toContain(locale === "es" ? "genérica" : "generic")
+      // Names the genre-anchoring behaviour with a concrete range.
+      expect(prose).toContain("138")
+      expect(prose).toContain("158")
+    })
 
     it("builds the guide FAQ schema from the questions the page renders", () => {
       const guide = GUIDES[0]
