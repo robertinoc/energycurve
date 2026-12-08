@@ -5,6 +5,8 @@ import {
   CONTEXT_DISPLAY_NAMES,
   CONTEXT_LABELS,
   ISSUE_COPY,
+  FIX_COPY,
+  fixActionTemplate,
   SEVERITY_LABELS,
   SUBSCORE_LABELS,
 } from "@/lib/content/analysis-copy"
@@ -67,5 +69,27 @@ describe("analysis-copy", () => {
     for (const { path, label } of allLeaves()) {
       expect(slotsOf(label.es), `${path} slots`).toEqual(slotsOf(label.en))
     }
+  })
+})
+
+describe("fixActionTemplate (singular wording)", () => {
+  it("uses the singular form for one track and the plural otherwise (A6)", () => {
+    const copy = FIX_COPY.context_range
+    expect(copy.actionOne, "context_range needs a singular form").toBeDefined()
+
+    // One track: no "{count}" slot, so no "these 1 tracks".
+    expect(fixActionTemplate(copy, 1, "en")).not.toContain("{count}")
+    expect(fixActionTemplate(copy, 1, "es")).not.toContain("{count}")
+    expect(fixActionTemplate(copy, 1, "es")).toContain("este tema")
+
+    // More than one: the plural template, with its {count} slot intact.
+    expect(fixActionTemplate(copy, 3, "en")).toContain("{count}")
+    expect(fixActionTemplate(copy, 3, "es")).toContain("{count}")
+  })
+
+  it("falls back to the plural action when there is no singular form", () => {
+    const copy = FIX_COPY.abrupt_drop
+    expect(copy.actionOne).toBeUndefined()
+    expect(fixActionTemplate(copy, 1, "en")).toBe(copy.action.en)
   })
 })

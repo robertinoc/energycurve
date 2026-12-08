@@ -933,6 +933,8 @@ export const MARKER_LABELS: Record<string, LocalizedLabel> = {
 
 interface FixActionCopy {
   action: LocalizedLabel
+  /** Singular form, used when {count} resolves to 1 ("these 1 tracks"). */
+  actionOne?: LocalizedLabel
   why: LocalizedLabel
 }
 
@@ -942,6 +944,19 @@ interface FixActionCopy {
  * positions, {delta} = energy delta, {count} = involved tracks. Advice-only
  * types are not listed — the panel falls back to ISSUE_COPY.recommendation.
  */
+/**
+ * The action template for a fix, picking the singular wording when exactly one
+ * track is involved so the panel never reads "these 1 tracks" (A6). Returns the
+ * template; the caller still interpolates {count} and the rest.
+ */
+export function fixActionTemplate(
+  copy: FixActionCopy,
+  count: number,
+  locale: SiteLocale
+): string {
+  return (count === 1 && copy.actionOne ? copy.actionOne : copy.action)[locale]
+}
+
 export const FIX_COPY: Record<string, FixActionCopy> = {
   abrupt_drop: {
     action: {
@@ -1017,6 +1032,10 @@ export const FIX_COPY: Record<string, FixActionCopy> = {
     action: {
       en: "Reseat these {count} tracks where the curve asks for their energy.",
       es: "Reacomodá estos {count} temas donde la curva pide su energía.",
+    },
+    actionOne: {
+      en: "Reseat this track where the curve asks for its energy.",
+      es: "Reacomodá este tema donde la curva pide su energía.",
     },
     why: {
       en: "Where they sit now, they fall outside the context's range.",

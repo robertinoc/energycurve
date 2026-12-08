@@ -22,6 +22,10 @@ import {
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { initialPlaylistActionState } from "@/lib/playlists/action-state"
 import {
+  isOverImportLimit,
+  tooManyTracksMessage,
+} from "@/lib/playlists/import-limit"
+import {
   parseTracklist,
   TRACKLIST_FORMATS,
   type TracklistFormat,
@@ -90,6 +94,10 @@ export function ManualCreatePanel({
   }))
 
   const trackCount = preview?.tracks.length ?? 0
+  // Same ceiling the file import warns about before submit (A3). Manual paste
+  // used to let an 85-line list through with the button enabled, and the only
+  // "no" came from the server; now the panel says so first and holds the button.
+  const overLimit = isOverImportLimit(trackCount)
 
   return (
     <form action={formAction} className="space-y-4">
@@ -261,8 +269,15 @@ export function ManualCreatePanel({
         ) : null}
       </div>
 
+      {overLimit ? (
+        <p className="flex items-start gap-2 text-sm text-ec-amber">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          {tooManyTracksMessage(trackCount, locale)}
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" disabled={isPending || overLimit}>
           {isPending
             ? COPY.creating[locale]
             : trackCount > 0

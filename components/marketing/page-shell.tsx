@@ -60,7 +60,10 @@ export function PageShell({
           }`}
         >
           <div className="flex items-center justify-between gap-4">
-            <Link href={localizedPath("/", locale)} aria-label="EnergyCurve home">
+            <Link
+              href={localizedPath("/", locale)}
+              aria-label={locale === "es" ? "EnergyCurve, inicio" : "EnergyCurve home"}
+            >
               <EnergyCurveLogo tone="light" size="sm" kind="horizontal" />
             </Link>
             <div className="flex items-center gap-3">

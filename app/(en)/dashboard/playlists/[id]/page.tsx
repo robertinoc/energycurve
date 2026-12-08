@@ -272,6 +272,9 @@ export default async function PlaylistDetailPage({
       name: track.name,
       bpm: track.bpm,
       energyScore: resolvedEnergies[index]?.score ?? track.energy_score,
+      // Raw authored tag for the CSV Energy column — an estimate stays blank so
+      // the round-trip doesn't turn it into a read value (J.2). See ExportTrack.
+      authoredEnergy: track.energy_score,
       sourceUri: track.source_uri,
       musicalKey: track.musical_key,
       genre: track.genre,

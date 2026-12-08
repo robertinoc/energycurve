@@ -12,6 +12,7 @@ import {
   type ExportPlaylist,
   type ExportTrack,
 } from "@/lib/playlists/export"
+import { parseCsv } from "@/lib/playlists/parse-csv"
 import { parseM3u8 } from "@/lib/playlists/parse-m3u8"
 import { parseRekordbox } from "@/lib/playlists/parse-rekordbox"
 import { parseRekordboxTxt } from "@/lib/playlists/parse-rekordbox-txt"
@@ -177,6 +178,52 @@ describe("CSV export", () => {
       })
     )
     expect(csv.trimEnd().split("\r\n")[1]).toBe('1,"A","B",,"","",,,""')
+  })
+
+  /**
+   * J.2: the Energy column carries the authored value, never a resolved
+   * estimate. An estimate written there round-tripped rounded (6.6 → 7) and,
+   * worse, as if it had been read from the file. Left blank, it is re-estimated
+   * on import instead of frozen as a read value.
+   */
+  it("writes authored energy only, so estimates round-trip as estimates", () => {
+    const csv = serializePlaylist(
+      "csv",
+      samplePlaylist({
+        tracks: [
+          makeTrack({
+            position: 1,
+            artist: "A",
+            name: "Authored",
+            bpm: 150,
+            energyScore: 8,
+            authoredEnergy: 8,
+            musicalKey: "7A",
+            genre: "Hard Techno",
+          }),
+          makeTrack({
+            position: 2,
+            artist: "B",
+            name: "Estimated",
+            bpm: 150,
+            energyScore: 6.6,
+            authoredEnergy: null,
+            musicalKey: "7A",
+            genre: "Hard Techno",
+          }),
+        ],
+      })
+    )
+
+    const rows = csv.trimEnd().split("\r\n")
+    // Energy is the 7th column (index 6). The resolved 6.6 is not written.
+    expect(rows[1].split(",")[6]).toBe("8")
+    expect(rows[2].split(",")[6]).toBe("")
+
+    const parsed = parseCsv(csv)
+    expect(parsed.tracks[0].energy).toBe(8)
+    // Blank, not 7: the estimate is not frozen (and not rounded) into the file.
+    expect(parsed.tracks[1].energy).toBeNull()
   })
 })
 
