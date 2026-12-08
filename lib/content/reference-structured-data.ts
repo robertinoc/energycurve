@@ -45,6 +45,18 @@ const FAQS: Record<ReferencePath, FaqEntry[]> = {
 
 const HOME_CRUMB: Record<SiteLocale, string> = { en: "Home", es: "Inicio" }
 
+/**
+ * First-publish date per reference page, from the copy file's first commit.
+ * `datePublished` is a different claim from `dateModified` — when the page went
+ * up, not when it was last edited — and Google's Article guidance asks for both.
+ * Fixed dates, not the build clock, for the same reason as `dateModified`.
+ */
+const PUBLISHED: Record<ReferencePath, string> = {
+  "/energy-tags": "2026-09-07",
+  "/import-formats": "2026-09-11",
+  "/harmonic-mixing-cheat-sheet": "2026-09-27",
+}
+
 export function buildReferenceStructuredData(
   path: ReferencePath,
   locale: SiteLocale
@@ -62,7 +74,11 @@ export function buildReferenceStructuredData(
         description,
         url,
         inLanguage: locale,
+        datePublished: PUBLISHED[path],
         dateModified: PAGE_LAST_MODIFIED[path],
+        // A spec page is still written by someone; the organization is the
+        // honest author here, and naming it clears Google's "author" warning.
+        author: buildOrganization(locale),
         publisher: buildOrganization(locale),
         image: SOCIAL_IMAGE_URL,
         mainEntityOfPage: { "@type": "WebPage", "@id": url },

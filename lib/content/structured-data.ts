@@ -91,7 +91,9 @@ export function buildGlossaryTermStructuredData(
         // what the tooltip shows elsewhere. One sentence, one source.
         description: term.short[locale],
         url,
-        inLanguage: locale,
+        // No `inLanguage`: DefinedTerm is an Intangible, not a CreativeWork, so
+        // schema.org's validator flags the property as invalid here. The
+        // language lives on the DefinedTermSet (a CreativeWork), which keeps it.
         inDefinedTermSet: {
           "@type": "DefinedTermSet",
           "@id": definedTermSetId(locale),
