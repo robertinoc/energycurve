@@ -16,10 +16,16 @@ Son dos corridas:
    (p ≈ 0,0004), y lo sigue siendo sin los tracks de la primera corrida
    (p ≈ 0,001 sobre 662).
 
-**Qué no cambió:** nada del producto. La variante por defecto sigue siendo
-`meyda` y el perfil `krumhansl`. La función sigue `planned` en
-[`roadmap-status.md`](roadmap-status.md). La sección «Recomendación» propone;
-decide Robertino.
+**Decisión del 08/12/2026:** Robertino adoptó la recomendación 1. El default
+pasó a `wide + temperley`, en un solo lugar (`DEFAULT_KEY_VARIANT`, en
+`lib/audio/analysis-types.ts`), que leen el producto y el script. La función
+sigue `planned` en [`roadmap-status.md`](roadmap-status.md) y «Soon» en
+precios: 35 % de coincidencia con Traktor no alcanza para venderla. Lo que
+queda es [la prueba a oído](#prueba-a-oído-lista-para-robertino) y
+[el error de modo](#el-error-que-queda-mayor-o-menor-0812).
+
+Las secciones de abajo, hasta «Recomendación», son la medición del 07/12 tal
+como se hizo: donde dicen «el default», hablan de `meyda + krumhansl`.
 
 ## Cómo se midió
 
@@ -227,8 +233,8 @@ Sounds no gana ninguna variante con margen (n = 43 y 32).
      sobre `wide + krumhansl` no está demostrada (p ≈ 0,15). Si se prefiere
      tocar una sola cosa, `wide + krumhansl` también le gana al default
      (p ≈ 0,018).
-   - **No lo cambié.** `DEFAULT_CHROMA_METHOD` sigue en `meyda` y
-     `DEFAULT_KEY_PROFILES` en `krumhansl`.
+   - El 07/12 no se cambió. **Adoptada el 08/12:** `DEFAULT_KEY_VARIANT` es
+     `wide + temperley`.
 2. **Lo siguiente que más promete es el modo.** Con `wide`, 6 de cada 10 tracks
    ya tienen la tónica de Traktor, y la mayor parte de lo que falta son errores
    paralelos.
@@ -247,6 +253,69 @@ Sounds no gana ninguna variante con margen (n = 43 y 32).
 `key_detection` sigue `planned`. Aun con la mejor variante, coincide con
 Traktor en un 35 %: alcanza para elegir el default, no para publicar la
 función.
+
+## El error que queda: mayor o menor (08/12)
+
+Calculado con las filas ya guardadas de la corrida del 07/12 (los 715 tracks
+de música), sin volver a analizar audio. Todo es análisis: nada de esto está
+implementado.
+
+### Cuántos temas afecta
+
+| Sobre 715 tracks | Cantidad |
+|---|---|
+| Modo distinto del de Traktor, con cualquier tónica | **318 (44 %)** |
+| Misma tónica, otro modo (error «paralela») | 182 (25 %) |
+| … de esos, el detector dice mayor y Traktor menor | 169 |
+| … de esos, el detector dice menor y Traktor mayor | 13 |
+| Relativa (misma armadura, otro modo) | 25 |
+| «Otra» con cambio de modo | 111 |
+| Traktor dice menor | 572 (80 %) |
+| `wide + temperley` dice menor | 356 (50 %) |
+
+El error tiene dirección: el detector **se inclina a mayor**. De cada 13
+errores paralelos, 12 son «dice mayor donde Traktor dice menor». El caso más
+repetido es sol menor (6A) leído como sol mayor (9B).
+
+La cota del 07/12 sigue en pie: forzar siempre el modo menor llevaría la
+coincidencia exacta al 49 %. Pero rompe los 70 mayores que hoy salen bien,
+así que no es una opción para producción.
+
+### Qué opciones hay, y cuánto cuestan
+
+Las cifras de A salen de estos mismos datos y se eligieron mirándolos: son
+optimistas por construcción. Ninguna se validó en otra biblioteca.
+
+| Opción | Qué hace | Lo que se sabe | Costo estimado |
+|---|---|---|---|
+| **A. Modo por mayoría de variantes** | Tónica de `wide + temperley`; el modo lo decide la mayoría de las 10 variantes, que el worker ya calcula (cero cómputo extra). | En estos datos: 39 % (+88/−62, p ≈ 0,04 sobre 715; 40 %, p ≈ 0,008 fuera de muestra). Pero los mayores bien detectados bajan de 70 a 37: gana corriéndose a menor, como esta biblioteca. | ~½ día de código y tests, más una corrida de la colección (~75 min). |
+| **B. Margen para contestar mayor** | Contestar mayor solo si su correlación le gana a la menor por un margen δ. | Sin medir. El techo está entre 35 % y 49 %, y δ fija cuántos mayores se pierden, que es lo que A no controla. Hoy el JSON guarda la clave y no las dos correlaciones: hay que exponerlas y volver a correr. | ~1 día: exponer correlaciones, una corrida (~75 min), calibrar δ en la mitad de los tracks y validar en la otra mitad. |
+| **C. Perfiles de electrónica** | Un tercer set de perfiles, derivado de música electrónica (la literatura tiene propuestas; por ejemplo Faraldo et al., 2016). El harness ya compara sets de perfiles. | Sin medir. | ~½ día más una corrida. Los valores se toman de la publicación, verificados en la fuente: el código que los implementa en Essentia es AGPL y el repo no admite AGPL ni GPL. |
+| **D. Sesgo por género** | Si la etiqueta de género del archivo dice techno, house, etc., inclinar a menor. | Sin medir. No se contó cuántos archivos traen género, ni qué tan bueno es. Mete una opinión de género en el producto. | ~½ día de código; el costo real es la cobertura de la etiqueta, que no se conoce. |
+| **E. No decir el modo cuando es dudoso** | Mostrar la tónica y marcar el modo como incierto. | No sube la precisión: baja lo que se afirma. Y la mezcla armónica (Camelot) necesita el modo, así que deja esos temas fuera de la ordenación armónica. | Bajo en código; toca la interfaz y el modelo de la ordenación, que esta tarea no toca. |
+
+**Orden sugerido, si se ataca:** primero B, la única que deja elegir cuántos
+mayores se sacrifican con un número a la vista. A sirve como línea de base
+barata para comparar. C puede ir en la misma corrida que B. D y E, después.
+
+## Prueba a oído (lista para Robertino)
+
+Cinco temas de la colección donde Traktor y `wide + temperley` no coinciden.
+Hay uno por cada tipo de diferencia, de cinco carpetas distintas. Lo que se
+decide de oído es quién tiene razón: Traktor, el detector o ninguno. Es lo
+único que convierte «coincide con Traktor» en «acierta». La misma lista está
+en el banco de pruebas, sesión **TONO**.
+
+| # | Artista — título | Carpeta | Traktor | `wide + temperley` | Tipo de diferencia |
+|---|---|---|---|---|---|
+| 1 | Agents Of Time, Ross Quinn — Friend Of Mine (Extended Mix) | `_afterlife` | sol menor (Gm) · **6A** | sol mayor (G) · **9B** | Paralela, el detector dice mayor: el error más común (169 casos) |
+| 2 | Depeche Mode — Enjoy the Silence | `_techno` | do menor (Cm) · **5A** | mi bemol mayor (D#/E♭) · **5B** | Relativa: misma armadura, otro modo |
+| 3 | Cristoph — You (Original Mix) | `_progre` | la menor (Am) · **8A** | mi menor (Em) · **9A** | Quinta: vecinas en la rueda |
+| 4 | Amelie Lens — Underneath The Strobelights (Original Mix) | `_hard_techno` | si bemol mayor (B♭) · **6B** | fa menor (Fm) · **4A** | Otra, con cambio de modo |
+| 5 | Black Eyed Peas - BEAUZ — My Humps (BEAUZ Hard Techno Remix) | `2025 - ENJOY THE TRIP` | mi mayor (E) · **12B** | mi menor (Em) · **9A** | Paralela al revés: el detector dice menor (13 casos) |
+
+Artista y título son los del NML de Traktor. La carpeta es la de primer nivel
+dentro de `MUSICA/`.
 
 ## Para repetirlo
 

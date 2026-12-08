@@ -1,6 +1,7 @@
 /** Shared types for the browser audio-analysis spike. */
 
 import type { EnergyEnvelope } from "./energy-envelope"
+import type { KeyProfileSet } from "./key-detection"
 
 /** Frame size Meyda runs on. Must be a power of two. */
 export const FRAME_SIZE = 2048
@@ -114,11 +115,28 @@ export const CHROMA_METHODS = [
 export type ChromaMethod = (typeof CHROMA_METHODS)[number]
 
 /**
- * Unchanged on purpose, so the next harness run stays comparable with the 21%
- * baseline. The last change that sounded obviously right — Temperley's profiles —
- * made the numbers worse, so this one waits for a measurement too.
+ * The key detector's default: which chroma it reads and which pair of key
+ * profiles it correlates against. The one place both are chosen — the product
+ * (`analyze-track.ts`, the worker) and `scripts/key-accuracy.mjs` read it from
+ * here, so the variant a report calls "the default" is the one users get.
+ *
+ * `wide + temperley` since 8 Dec 2026, decided on
+ * docs/key-accuracy-2026-12-07.md: against Traktor's key on 715 tracks it agrees
+ * on 35 % where `meyda + krumhansl` agreed on 27 % (paired sign test p ≈ 0.0004,
+ * and p ≈ 0.001 on the 662 tracks outside the first run). Traktor is another
+ * detector, not an ear-checked answer — and 35 % is why `key_detection` stays
+ * `planned`.
  */
-export const DEFAULT_CHROMA_METHOD: ChromaMethod = "meyda"
+export const DEFAULT_KEY_VARIANT: {
+  readonly chromaMethod: ChromaMethod
+  readonly keyProfiles: KeyProfileSet
+} = { chromaMethod: "wide", keyProfiles: "temperley" }
+
+/** `method|profiles`, the shape `keyByVariant` is keyed by. */
+export const DEFAULT_KEY_VARIANT_ID = `${DEFAULT_KEY_VARIANT.chromaMethod}|${DEFAULT_KEY_VARIANT.keyProfiles}`
+
+/** The chroma half of DEFAULT_KEY_VARIANT. */
+export const DEFAULT_CHROMA_METHOD: ChromaMethod = DEFAULT_KEY_VARIANT.chromaMethod
 
 /**
  * One chroma method's output for a track: the whole-track profile and the

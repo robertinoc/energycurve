@@ -25,6 +25,7 @@ import {
   toCamelot,
 } from "@/lib/music/camelot"
 import { inspectXmlDocument } from "@/lib/playlists/xml-guard"
+import { DEFAULT_KEY_VARIANT_ID } from "./analysis-types"
 
 /**
  * How a detected key relates to the reference.
@@ -337,7 +338,11 @@ function percent(part: number, whole: number): string {
   return whole > 0 ? `${Math.round((part / whole) * 100)}%` : "n/a"
 }
 
-/** A summary as a Markdown table, pasteable into a report as-is. */
+/**
+ * A summary as a Markdown table, pasteable into a report as-is. The product's
+ * default variant is marked, read from DEFAULT_KEY_VARIANT rather than written
+ * here, so a report can't call the wrong row "the default".
+ */
 export function formatKeyAccuracyTable(summaries: VariantSummary[]): string {
   const header = [
     "| Variant | Exact | Relative | Fifth | Parallel | Other | No answer | Unlabelled | Distinct keys (top) |",
@@ -351,7 +356,9 @@ export function formatKeyAccuracyTable(summaries: VariantSummary[]): string {
       ? `${summary.distinctKeys} (${summary.topKey.key} ×${summary.topKey.count})`
       : "0"
 
-    return `| ${summary.chroma} + ${summary.profiles} | **${summary.counts.exact}/${summary.comparable} (${percent(summary.counts.exact, summary.comparable)})** | ${cell("relative")} | ${cell("fifth")} | ${cell("parallel")} | ${cell("other")} | ${summary.noAnswer} | ${summary.unlabelled} | ${top} |`
+    const name = `${summary.chroma} + ${summary.profiles}${summary.variant === DEFAULT_KEY_VARIANT_ID ? " (default)" : ""}`
+
+    return `| ${name} | **${summary.counts.exact}/${summary.comparable} (${percent(summary.counts.exact, summary.comparable)})** | ${cell("relative")} | ${cell("fifth")} | ${cell("parallel")} | ${cell("other")} | ${summary.noAnswer} | ${summary.unlabelled} | ${top} |`
   })
 
   return [...header, ...lines].join("\n")

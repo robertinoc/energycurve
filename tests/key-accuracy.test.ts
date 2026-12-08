@@ -19,7 +19,14 @@ import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
-import { CHROMA_METHODS } from "@/lib/audio/analysis-types"
+import {
+  CHROMA_METHODS,
+  DEFAULT_CHROMA_METHOD,
+  DEFAULT_KEY_VARIANT,
+  DEFAULT_KEY_VARIANT_ID,
+  type ChromaMethod,
+  type ChromaVariant,
+} from "@/lib/audio/analysis-types"
 import {
   KEY_RELATIONS,
   classifyKeyRelation,
@@ -31,7 +38,12 @@ import {
   type KeyAccuracyRow,
   type KeyRelation,
 } from "@/lib/audio/key-accuracy"
-import { KEY_PROFILES } from "@/lib/audio/key-detection"
+import {
+  DEFAULT_KEY_PROFILES,
+  KEY_PROFILES,
+  detectKeyByVote,
+  detectKeysByVariant,
+} from "@/lib/audio/key-detection"
 import { detectKeysOffline } from "@/lib/audio/offline-keys"
 import { decodeWav, encodeWav16 } from "@/lib/audio/wav"
 
@@ -219,6 +231,69 @@ describe("summarizeKeyAccuracy", () => {
     expect(lines).toHaveLength(4)
     expect(table).toContain("| meyda + krumhansl | **1/3 (33%)** |")
   })
+
+  it("marks the product's default variant, and only that one", () => {
+    const table = formatKeyAccuracyTable(
+      summarizeKeyAccuracy(
+        [
+          row({
+            traktorKey: "1m",
+            keyByVariant: { "wide|temperley": "Am", "meyda|krumhansl": "C" },
+          }),
+        ],
+        "traktor"
+      )
+    )
+
+    expect(table).toContain("| wide + temperley (default) | **1/1 (100%)** |")
+    expect(table).toContain("| meyda + krumhansl | **0/1 (0%)** |")
+    expect(table.match(/\(default\)/g)).toHaveLength(1)
+  })
+})
+
+describe("the default key variant", () => {
+  // Decided by Robertino on 8 Dec 2026, on docs/key-accuracy-2026-12-07.md:
+  // 35 % against Traktor on 715 tracks, where meyda + krumhansl got 27 %.
+  // Moving it again needs a new measurement and a new decision, not an edit.
+  it("is wide + temperley", () => {
+    expect(DEFAULT_KEY_VARIANT).toEqual({
+      chromaMethod: "wide",
+      keyProfiles: "temperley",
+    })
+    expect(DEFAULT_KEY_VARIANT_ID).toBe("wide|temperley")
+  })
+
+  it("is the one place both halves come from", () => {
+    expect(DEFAULT_CHROMA_METHOD).toBe(DEFAULT_KEY_VARIANT.chromaMethod)
+    expect(DEFAULT_KEY_PROFILES).toBe(DEFAULT_KEY_VARIANT.keyProfiles)
+  })
+
+  it("gives users the key the report's default row measures", () => {
+    // Each chroma method reads as a different triad, so a wiring slip — the
+    // product reading another method or profile than the report marks — shows
+    // up as a different key rather than a coincidence.
+    const triads: Record<ChromaMethod, number[]> = {
+      meyda: [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0], // C
+      banded: [0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0], // D
+      "banded-tuned": [0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1], // E
+      wide: [1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0], // Am
+      hpss: [0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0], // Dm
+    }
+    const variants = Object.fromEntries(
+      CHROMA_METHODS.map((method) => [
+        method,
+        { chroma: triads[method], chromaSegments: [triads[method]] },
+      ])
+    ) as unknown as Record<ChromaMethod, ChromaVariant>
+
+    // What analyze-track.ts does: the worker copies the default method's chroma
+    // into `features`, and the vote runs with the default profiles.
+    const surfaced = variants[DEFAULT_CHROMA_METHOD]
+    const userKey = detectKeyByVote(surfaced.chromaSegments)?.key
+
+    expect(userKey).toBe("Am")
+    expect(detectKeysByVariant(variants)[DEFAULT_KEY_VARIANT_ID]).toBe(userKey)
+  })
 })
 
 describe("compareReferences", () => {
@@ -361,7 +436,9 @@ describe("scripts/key-accuracy.mjs", () => {
           "Files: 1 analysed (1 ok, 0 failed); 1 duplicate copies skipped"
         )
         expect(output).toContain("## Against Traktor's key (NML MUSICAL_KEY)")
-        expect(output.match(/^\| \S+ \+ \S+ \|/gm)).toHaveLength(10)
+        expect(output.match(/^\| \S+ \+ \S+(?: \(default\))? \|/gm)).toHaveLength(10)
+        expect(output).toContain("Product default: wide + temperley")
+        expect(output.match(/^\| wide \+ temperley \(default\) \|/gm)).toHaveLength(1)
 
         const written = JSON.parse(readFileSync(json, "utf8")) as {
           rows: KeyAccuracyRow[]

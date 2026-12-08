@@ -139,6 +139,7 @@ async function main() {
 
   const { readNmlReferences, summarizeKeyAccuracy, compareReferences, formatKeyAccuracyTable, KEY_RELATIONS } =
     await import("../lib/audio/key-accuracy.ts")
+  const { DEFAULT_KEY_VARIANT } = await import("../lib/audio/analysis-types.ts")
   const { decodeWav } = await import("../lib/audio/wav.ts")
   const { detectKeysOffline } = await import("../lib/audio/offline-keys.ts")
 
@@ -221,6 +222,7 @@ async function main() {
       (copies > 0 ? `; ${copies} duplicate copies skipped` : "") +
       (missing > 0 ? `; ${missing} NML entries not found on disk` : ""),
     `Decoded at ${options.rate} Hz by afconvert; ${Math.round((Date.now() - startedAt) / 1000)} s.`,
+    `Product default: ${DEFAULT_KEY_VARIANT.chromaMethod} + ${DEFAULT_KEY_VARIANT.keyProfiles} (lib/audio/analysis-types.ts).`,
   ]
 
   const agreement = compareReferences(rows)

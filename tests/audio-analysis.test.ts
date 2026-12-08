@@ -325,12 +325,12 @@ describe("key profile sets", () => {
     }
   })
 
-  it("defaults to the set the 21% baseline was measured with", () => {
-    // Changing the default silently would make the next harness run
-    // incomparable with the number in the spike report.
-    expect(DEFAULT_KEY_PROFILES).toBe("krumhansl")
+  it("defaults to temperley, the profile half of the measured default", () => {
+    // Decided 8 Dec 2026 on docs/key-accuracy-2026-12-07.md. Changing it again
+    // silently would make the next accuracy run disagree with that report.
+    expect(DEFAULT_KEY_PROFILES).toBe("temperley")
     expect(detectKeyFromChroma(chromaFor(C_MAJOR))).toEqual(
-      detectKeyFromChroma(chromaFor(C_MAJOR), "krumhansl")
+      detectKeyFromChroma(chromaFor(C_MAJOR), "temperley")
     )
   })
 })
