@@ -46,6 +46,13 @@ export interface SmartOrderRunDeps {
   /** Wall-clock budget for the whole Claude call, stream included. */
   deadlineMs: number
   /**
+   * Correlates this run with a later cancel. Emitted in the `start` event so
+   * the client can name the run when it POSTs the cancel route — the path that
+   * stops a cancelled run from being charged when the fetch abort never reaches
+   * the server (Vercel). Optional: tests and the non-HTTP callers omit it.
+   */
+  orderId?: string
+  /**
    * The Claude call. Must observe `signal` (passed to the SDK) so an expired
    * deadline stops the upstream generation — but the deadline does NOT depend
    * on it: the race below answers on time even against a promise that never
@@ -103,7 +110,12 @@ export async function runSmartOrder(
   const cancelSignal = deps.cancelSignal
 
   try {
-    emit({ type: "start", total: deps.total, deadlineMs: deps.deadlineMs })
+    emit({
+      type: "start",
+      total: deps.total,
+      deadlineMs: deps.deadlineMs,
+      orderId: deps.orderId,
+    })
 
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined

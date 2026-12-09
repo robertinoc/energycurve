@@ -377,6 +377,10 @@ export function AnalysisWorkbench({
   // The DJ pressed Cancel: said once, in place of an error.
   const [smartCancelled, setSmartCancelled] = useState(false)
   const smartAbortRef = useRef<AbortController | null>(null)
+  // The current run's id, from the `start` event. Cancel needs it to tell the
+  // server which run to drop — the fetch abort alone doesn't reach the route on
+  // Vercel, so a cancelled run would otherwise still be charged.
+  const smartOrderIdRef = useRef<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<
@@ -779,6 +783,7 @@ export function AnalysisWorkbench({
     // charged against the monthly allowance.
     const abort = new AbortController()
     smartAbortRef.current = abort
+    smartOrderIdRef.current = null
 
     try {
       const response = await fetch(
@@ -826,6 +831,9 @@ export function AnalysisWorkbench({
             setSmartProgress({ placed: event.placed, total: event.total })
           } else if (event.type === "start") {
             sawStart = true
+            if (typeof event.orderId === "string") {
+              smartOrderIdRef.current = event.orderId
+            }
             setSmartProgress({ placed: 0, total: event.total })
             setSmartDeadlineMs(
               typeof event.deadlineMs === "number" ? event.deadlineMs : null
@@ -896,6 +904,7 @@ export function AnalysisWorkbench({
     } finally {
       if (smartAbortRef.current === abort) {
         smartAbortRef.current = null
+        smartOrderIdRef.current = null
       }
       setSmartProgress(null)
       setSmartStage(null)
@@ -903,13 +912,39 @@ export function AnalysisWorkbench({
     }
   }, [smartStatus, playlistId, originalIds.length, trackIdSet, smartOrder, smartSource])
 
+  // Tell the server this run was cancelled. The fetch abort below is enough on
+  // runtimes that deliver it to the route; on Vercel it often isn't, so we also
+  // POST the run id to the cancel route, which is what keeps a cancelled run
+  // from spending the monthly allowance. Fire-and-forget, and `keepalive` so it
+  // still goes out when the page is navigating away.
+  const notifyServerCancel = useCallback(() => {
+    const orderId = smartOrderIdRef.current
+    if (!orderId) {
+      return
+    }
+
+    void fetch(`/api/playlists/${playlistId}/smart-order/cancel`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ orderId }),
+      keepalive: true,
+    }).catch(() => {})
+  }, [playlistId])
+
   const cancelSmartOrder = useCallback(() => {
     smartAbortRef.current?.abort()
-  }, [])
+    notifyServerCancel()
+  }, [notifyServerCancel])
 
   // Leaving the page mid-wait is a cancel too: nobody is left to receive the
   // order, so the model shouldn't keep working (and billing) for it.
-  useEffect(() => () => smartAbortRef.current?.abort(), [])
+  useEffect(
+    () => () => {
+      smartAbortRef.current?.abort()
+      notifyServerCancel()
+    },
+    [notifyServerCancel]
+  )
 
   // Final CTA: write the derived order into the real playlist. Reversible —
   // the pre-save order is kept so one click restores it server-side too.

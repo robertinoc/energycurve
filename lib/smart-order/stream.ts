@@ -75,8 +75,12 @@ export type SmartOrderEvent =
    * Sent once, before the model call, so the client can size the bar.
    * `deadlineMs` is the server's real budget for the model, so the client can
    * say when it will stop waiting instead of hard-coding a number that drifts.
+   * `orderId` lets the client name this run when it cancels: the fetch abort
+   * does not reliably reach the route on Vercel, so Cancel also POSTs this id
+   * to the cancel route, which is what stops a cancelled run from being charged
+   * (see the smart-order cancel route and service).
    */
-  | { type: "start"; total: number; deadlineMs?: number }
+  | { type: "start"; total: number; deadlineMs?: number; orderId?: string }
   /** A real stage change in the model's work. See `SmartOrderStage`. */
   | { type: "stage"; stage: SmartOrderStage }
   /** `placed` track ids have been emitted so far. Monotonic. */

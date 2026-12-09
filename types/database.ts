@@ -70,6 +70,23 @@ export interface Database {
         }
         Relationships: []
       }
+      // Migration 0038: short-lived markers for a cancelled smart ordering, so
+      // the in-flight request knows not to charge it. No personal data.
+      smart_order_cancellations: {
+        Row: {
+          order_id: string
+          created_at: string
+        }
+        Insert: {
+          order_id: string
+          created_at?: string
+        }
+        Update: {
+          order_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           id: string
