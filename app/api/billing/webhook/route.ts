@@ -7,15 +7,17 @@ import {
 } from "@/lib/analytics/billing-events"
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
 import { getBillingConfig } from "@/lib/billing/config"
+import { listCustomerSubscriptions } from "@/lib/billing/customer-subscriptions"
 import {
-  cancelAtOf,
   canceledSubscription,
   cancellationFeedbackOf,
   customerIdOf,
   isHandledEvent,
-  periodEndOf,
-  priceIdsOf,
   resolveSubscription,
+  selectCurrentSubscription,
+  toCustomerSubscription,
+  type CustomerSubscription,
+  type ResolvedSubscription,
 } from "@/lib/billing/subscription-state"
 import { logError, logInfo, logWarn } from "@/lib/observability/logger"
 import { isPlan } from "@/lib/product/plans"
@@ -57,6 +59,28 @@ async function resolveProfileId(
   }
 
   return customerId ? findProfileIdByStripeCustomer(customerId) : null
+}
+
+/**
+ * The listing, with the event's own subscription folded in.
+ *
+ * The list is normally fresher than the event, so it wins — with one exception:
+ * a `deleted` event is final, and a list read a moment too early may still show
+ * that subscription active. Trusting the list there would resurrect it.
+ */
+function mergeEventIntoListing(
+  listed: readonly CustomerSubscription[],
+  fromEvent: CustomerSubscription,
+  eventType: string
+): CustomerSubscription[] {
+  const others = listed.filter((item) => item.id !== fromEvent.id)
+  const listedVersion = listed.find((item) => item.id === fromEvent.id)
+
+  if (eventType === "customer.subscription.deleted") {
+    return [...others, { ...(listedVersion ?? fromEvent), status: "canceled" }]
+  }
+
+  return [...others, listedVersion ?? fromEvent]
 }
 
 export async function POST(request: Request) {
@@ -216,7 +240,50 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, duplicate: true })
     }
 
-    if (event.type === "customer.subscription.deleted") {
+    // The profile reflects the customer's *current* subscription, chosen from
+    // everything Stripe holds for them — not the subscription this event
+    // happens to be about. With two live subscriptions on one customer (the
+    // 13/12/2026 incident), applying the event directly meant that cancelling
+    // the duplicate sent a customer who was still paying to FREE, and that any
+    // `updated` from the non-current one overwrote the current one.
+    //
+    // A failure to list throws into the 500 below, and Stripe retries: better
+    // a delayed write than one decided from half the picture.
+    const eventSubscription = toCustomerSubscription(subscription)
+    const listed = customerId
+      ? await listCustomerSubscriptions(config.stripe, customerId)
+      : []
+    const holdings = mergeEventIntoListing(listed, eventSubscription, event.type)
+    const selection = selectCurrentSubscription(holdings, config.prices)
+
+    if (selection.liveIds.length > 1) {
+      // Its own name, so it can be alerted on and counted. Ids only: the
+      // runbook (docs/runbooks/suscripciones-duplicadas.md) starts from these.
+      logWarn("billing.duplicate_active_subscriptions", {
+        profileId,
+        customerId,
+        liveSubscriptionIds: selection.liveIds,
+        currentSubscriptionId: selection.current?.stripeSubscriptionId ?? null,
+        eventSubscriptionId: subscription.id,
+        eventType: event.type,
+        eventId: event.id,
+      })
+    }
+
+    if (
+      selection.current &&
+      selection.current.stripeSubscriptionId !== subscription.id
+    ) {
+      logInfo("billing.webhook.non_current_subscription_event", {
+        profileId,
+        eventType: event.type,
+        eventSubscriptionId: subscription.id,
+        currentSubscriptionId: selection.current.stripeSubscriptionId,
+      })
+    }
+
+    if (!selection.current && event.type === "customer.subscription.deleted") {
+      // Nothing live is left: this deletion really is the end of the plan.
       const current = await getProfileBilling(profileId)
       const purchased = isPlan(current.plan) ? current.plan : "free"
       const feedback =
@@ -229,7 +296,7 @@ export async function POST(request: Request) {
         reason: feedback,
       })
       // Carry the reason across: the deleted event may not repeat it, and it's
-      // the only churn signal we ever get.
+      // the only churn signal we get.
       await applySubscription(
         profileId,
         canceledSubscription(purchased, feedback)
@@ -238,17 +305,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true })
     }
 
-    const resolved = resolveSubscription(
-      {
-        id: subscription.id,
-        status: subscription.status,
-        priceIds: priceIdsOf(subscription),
-        currentPeriodEnd: periodEndOf(subscription),
-        cancelAt: cancelAtOf(subscription),
-        cancellationFeedback: cancellationFeedbackOf(subscription),
-      },
-      config.prices
-    )
+    // With nothing live (an `updated` to unpaid/incomplete/canceled and no
+    // other subscription), the event's own subscription is the truth, exactly
+    // as before this change.
+    const resolved: ResolvedSubscription =
+      selection.current ?? resolveSubscription(eventSubscription, config.prices)
 
     // Read before the write: after applySubscription the previous plan is gone,
     // and without it "they're on PRO" can't be told apart from "they just bought

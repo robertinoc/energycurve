@@ -2,9 +2,12 @@ import { withAuth } from "@workos-inc/authkit-nextjs"
 import { NextResponse } from "next/server"
 
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
+import { decideCheckout, higherPlan } from "@/lib/billing/checkout-guard"
 import { getBillingConfig, priceIdFor } from "@/lib/billing/config"
-import { logError, logInfo } from "@/lib/observability/logger"
-import { isPlan, type BillingInterval } from "@/lib/product/plans"
+import { listCustomerSubscriptions } from "@/lib/billing/customer-subscriptions"
+import { selectCurrentSubscription } from "@/lib/billing/subscription-state"
+import { logError, logInfo, logWarn } from "@/lib/observability/logger"
+import { effectivePlan, isPlan, type BillingInterval, type Plan } from "@/lib/product/plans"
 import { consumeRateLimit } from "@/services/rate-limit-service"
 import {
   attachStripeCustomer,
@@ -89,6 +92,46 @@ export async function POST(request: Request) {
       email: user.email,
     })
     const billing = await getProfileBilling(profile.id)
+
+    // One customer, one live subscription. Checked here, on the server, because
+    // the pricing page hiding a button is presentation: a stale tab, a second
+    // click or a replayed request must meet the same wall. Both sources are
+    // read because either can be behind — the profile until the first webhook
+    // lands, Stripe never. If Stripe can't be asked, this throws into the 502
+    // below: refusing a checkout is cheaper than a duplicate charge.
+    let heldPlan: Plan = effectivePlan(billing.plan, billing.status)
+    if (billing.stripeCustomerId) {
+      const held = selectCurrentSubscription(
+        await listCustomerSubscriptions(config.stripe, billing.stripeCustomerId),
+        config.prices
+      )
+      if (held.current) {
+        heldPlan = higherPlan(heldPlan, held.current.plan)
+      }
+    }
+
+    const decision = decideCheckout(heldPlan, plan)
+    if (decision.kind !== "allow") {
+      logWarn("billing.checkout.blocked_existing_subscription", {
+        profileId: profile.id,
+        requestedPlan: plan,
+        interval,
+        currentPlan: decision.currentPlan,
+        reason: decision.kind,
+      })
+
+      return NextResponse.json(
+        {
+          error:
+            decision.kind === "already_subscribed"
+              ? "You already have this plan."
+              : "Change plan from your billing portal.",
+          code: decision.kind,
+          currentPlan: decision.currentPlan,
+        },
+        { status: 409 }
+      )
+    }
 
     const origin = new URL(request.url).origin
 

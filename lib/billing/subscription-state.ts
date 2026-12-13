@@ -115,6 +115,89 @@ export function resolveSubscription(
   }
 }
 
+/**
+ * Stripe statuses during which a subscription is still **live**: it bills, and
+ * buying another one would double-charge the customer. `past_due` is in here on
+ * purpose — Stripe is retrying, and the customer is entitled meanwhile (see
+ * `ENTITLED_STATUSES` in lib/product/plans.ts).
+ */
+const LIVE_STRIPE_STATUSES: readonly string[] = ["active", "trialing", "past_due"]
+
+export function isLiveStripeStatus(status: string | null | undefined): boolean {
+  return typeof status === "string" && LIVE_STRIPE_STATUSES.includes(status)
+}
+
+/** One of the customer's subscriptions, as listed from Stripe. */
+export interface CustomerSubscription extends SubscriptionInput {
+  id: string
+  /** Unix seconds; Stripe's `created`. */
+  created: number
+}
+
+export interface SubscriptionSelection {
+  /**
+   * The subscription the profile should reflect, or null when the customer has
+   * no live EnergyCurve subscription at all.
+   */
+  current: ResolvedSubscription | null
+  /** Every live EnergyCurve subscription. More than one is a duplicate. */
+  liveIds: string[]
+}
+
+const PLAN_RANK: Record<Plan, number> = { free: 0, pro: 1, pro_plus: 2 }
+
+/**
+ * Chooses the customer's **current** subscription from everything Stripe holds
+ * for them.
+ *
+ * The profile used to reflect whichever subscription event arrived last. With
+ * two live subscriptions on one customer (the 13/12/2026 incident: PRO bought
+ * twice), that meant cancelling the duplicate wrote "canceled" over a plan the
+ * customer was still paying for. The rule now:
+ *
+ * 1. Only **live** subscriptions (active, trialing, past_due) whose price is one
+ *    of ours compete. A price we don't recognise — the Stripe account is shared
+ *    with StageLink — never becomes an EnergyCurve plan.
+ * 2. The **highest plan** wins: the customer is paying for it.
+ * 3. At equal plan, one **not scheduled to end** beats one with `cancel_at` —
+ *    otherwise cancelling the duplicate at period end would show "your PRO ends
+ *    on …" while the other keeps renewing.
+ * 4. Then the **oldest** (`created`), then the id, so the choice is stable no
+ *    matter what order Stripe lists them in.
+ */
+export function selectCurrentSubscription(
+  subscriptions: readonly CustomerSubscription[],
+  prices: Record<string, { plan: Plan }>
+): SubscriptionSelection {
+  const live = subscriptions
+    .filter((subscription) => isLiveStripeStatus(subscription.status))
+    .map((subscription) => ({
+      subscription,
+      resolved: resolveSubscription(subscription, prices),
+    }))
+    .filter(({ resolved }) => resolved.plan !== "free")
+
+  live.sort((a, b) => {
+    const byPlan = PLAN_RANK[b.resolved.plan] - PLAN_RANK[a.resolved.plan]
+    if (byPlan !== 0) return byPlan
+
+    const aEnding = a.resolved.cancelAt ? 1 : 0
+    const bEnding = b.resolved.cancelAt ? 1 : 0
+    if (aEnding !== bEnding) return aEnding - bEnding
+
+    if (a.subscription.created !== b.subscription.created) {
+      return a.subscription.created - b.subscription.created
+    }
+
+    return a.subscription.id < b.subscription.id ? -1 : 1
+  })
+
+  return {
+    current: live[0]?.resolved ?? null,
+    liveIds: live.map(({ subscription }) => subscription.id),
+  }
+}
+
 /** The state to persist when a subscription is deleted outright. */
 export function canceledSubscription(
   plan: Plan,
@@ -141,6 +224,9 @@ export function canceledSubscription(
  * than importing Stripe's type so this module stays SDK-free and testable.
  */
 interface SubscriptionLike {
+  id?: string | null
+  status?: string | null
+  created?: number | null
   items?: {
     data?: readonly {
       price?: { id?: string | null } | null
@@ -208,6 +294,25 @@ export function cancellationFeedbackOf(
 ): string | null {
   const feedback = subscription.cancellation_details?.feedback
   return typeof feedback === "string" && feedback.length > 0 ? feedback : null
+}
+
+/**
+ * A Stripe subscription object, reduced to what `selectCurrentSubscription`
+ * reads. Works for both the event payload and the objects `subscriptions.list`
+ * returns, across the two API versions this account receives.
+ */
+export function toCustomerSubscription(
+  subscription: SubscriptionLike
+): CustomerSubscription {
+  return {
+    id: subscription.id ?? "",
+    status: subscription.status ?? null,
+    created: typeof subscription.created === "number" ? subscription.created : 0,
+    priceIds: priceIdsOf(subscription),
+    currentPeriodEnd: periodEndOf(subscription),
+    cancelAt: cancelAtOf(subscription),
+    cancellationFeedback: cancellationFeedbackOf(subscription),
+  }
 }
 
 /** Stripe fields hold either an id or an expanded object. Normalises to the id. */
