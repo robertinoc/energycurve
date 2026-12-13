@@ -232,6 +232,58 @@ and a subscription carrying a price id that isn't in the environment resolves to
 free — granting the top tier on a value we don't understand would be worse than
 granting nothing.
 
+## One live subscription per customer (added 2026-12-13)
+
+The incident: a PRO customer spent the month's three AI orderings, read the
+wall, and paid PRO again believing it added three more. Checkout created a
+second subscription on the same Stripe customer, and the webhook applied
+whichever subscription event arrived last — so cancelling the duplicate would
+have written `canceled` over a plan the customer was still paying for. Manual
+fix for an affected customer: `docs/runbooks/suscripciones-duplicadas.md`.
+
+**Checkout refuses a second subscription.** `/api/billing/checkout` reads the
+plan the customer already holds — the higher of the profile's entitled plan and
+what Stripe lists for the customer (`subscriptions.list`, status `all`), because
+either can be the one behind — and answers **409** instead of creating a
+session:
+
+- same plan (either interval): `code: "already_subscribed"`
+- the other paid plan: `code: "change_plan_in_portal"`. A plan change is a change
+  to the existing subscription, which the Customer Portal does with proration
+  (EnergyCurve's portal configuration offers both products as switch targets).
+  `checkout-button` opens `/api/billing/portal` on this code.
+
+If Stripe can't be asked, checkout answers 502: a refused checkout is cheaper
+than a duplicate charge. "Live" means `active`, `trialing` or `past_due` (the
+grace window). `incomplete` and `unpaid` don't block.
+
+**The webhook follows the customer's current subscription, not the event.**
+Every `customer.subscription.*` event lists the customer's subscriptions and
+writes the one `selectCurrentSubscription` (`lib/billing/subscription-state.ts`)
+picks:
+
+1. only live subscriptions with one of our prices compete (the account is shared
+   with StageLink);
+2. the highest plan wins;
+3. at equal plan, one not scheduled to end beats one with `cancel_at`;
+4. then the oldest (`created`), then the id.
+
+A `deleted` event only ends the plan when nothing live is left. A `deleted` is
+final even if the list, read a moment too early, still shows that subscription
+active. With nothing live, an `updated` is applied as before. A failure to list
+is a 500, so Stripe retries. Idempotency is unchanged (`claimBillingEvent` runs
+first).
+
+Logs: `billing.duplicate_active_subscriptions` (warn, ids only) every time a
+customer has more than one live subscription;
+`billing.webhook.non_current_subscription_event` when an event is about a
+subscription that isn't the current one; `billing.checkout.blocked_existing_subscription`
+on a refused checkout.
+
+The pricing page asks `/api/billing/status` after hydration (it stays static for
+crawlers) and shows "Your current plan" instead of a buy button. That is
+presentation; the 409 is the rule.
+
 ## Setup
 
 ### 1. Stripe dashboard (test mode first)
