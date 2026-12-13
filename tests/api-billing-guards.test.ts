@@ -20,6 +20,14 @@ let sessionUser: { id: string; email: string } | null = null
 const createSession = vi.fn<(params: unknown) => Promise<{ id: string; url: string }>>(
   async () => ({ id: "cs_1", url: "https://checkout.stripe.test/1" })
 )
+const listSubscriptions = vi.fn<(params: unknown) => Promise<{ data: unknown[]; has_more: boolean }>>(
+  async () => ({ data: [], has_more: false })
+)
+let profileBilling: { plan: string; status: string | null; stripeCustomerId: string | null } = {
+  plan: "free",
+  status: null,
+  stripeCustomerId: null,
+}
 const createPortalSession = vi.fn<(params: unknown) => Promise<{ url: string }>>(
   async () => ({ url: "https://portal.stripe.test/1" })
 )
@@ -44,14 +52,15 @@ vi.mock("@/lib/billing/config", () => ({
       ? {
           stripe: {
             checkout: { sessions: { create: createSession } },
+            subscriptions: { list: listSubscriptions },
             billingPortal: { sessions: { create: createPortalSession } },
           },
           webhookSecret: "whsec_x",
           prices: {
-            pro_monthly: "price_pro_m",
-            pro_yearly: "price_pro_y",
-            pro_plus_monthly: "price_plus_m",
-            pro_plus_yearly: "price_plus_y",
+            price_pro_m: { plan: "pro", interval: "monthly" },
+            price_pro_y: { plan: "pro", interval: "yearly" },
+            price_plus_m: { plan: "pro_plus", interval: "monthly" },
+            price_plus_y: { plan: "pro_plus", interval: "yearly" },
           },
           portalConfigurationId: "bpc_1",
         }
@@ -61,11 +70,7 @@ vi.mock("@/services/profile-service", () => ({
   syncProfileFromWorkOSUser: async () => ({ id: "profile-1", email: "dj@example.com" }),
 }))
 vi.mock("@/services/billing-service", () => ({
-  getProfileBilling: async () => ({
-    plan: "pro",
-    status: "active",
-    stripeCustomerId: "cus_1",
-  }),
+  getProfileBilling: async () => profileBilling,
   attachStripeCustomer: vi.fn(async () => undefined),
 }))
 vi.mock("@/lib/observability/logger", () => ({
@@ -91,6 +96,8 @@ function post(route: { POST: (r: Request) => Promise<Response> }, body: unknown)
 beforeEach(() => {
   vi.clearAllMocks()
   billingConfigured = true
+  profileBilling = { plan: "free", status: null, stripeCustomerId: null }
+  listSubscriptions.mockImplementation(async () => ({ data: [], has_more: false }))
   // A distinct id per test keeps the module-level rate-limit buckets, which
   // have no reset, from leaking between them.
   sessionUser = { id: `user-${Math.random().toString(36).slice(2)}`, email: "dj@example.com" }
@@ -188,5 +195,103 @@ describe("what checkout will and will not sell", () => {
     const sent = JSON.stringify(createSession.mock.calls[0]?.[0] ?? {})
     expect(sent).toContain("profile-1")
     expect(sent).toContain("price_plus_y")
+  })
+})
+
+/**
+ * The incident of 13/12/2026: a PRO customer paid PRO again believing it added
+ * three AI orderings, and ended up with two live subscriptions. Checkout must
+ * refuse on the server — hiding the button is presentation, a stale tab or a
+ * replayed request has to meet the same wall.
+ */
+describe("a customer who already has a live subscription", () => {
+  function liveSub(price: string, status = "active") {
+    return {
+      id: `sub_${price}`,
+      status,
+      created: 1_796_000_000,
+      items: { data: [{ price: { id: price }, current_period_end: 1_798_000_000 }] },
+    }
+  }
+
+  it("cannot open a second checkout for the plan they already have", async () => {
+    profileBilling = { plan: "pro", status: "active", stripeCustomerId: "cus_1" }
+    listSubscriptions.mockImplementation(async () => ({
+      data: [liveSub("price_pro_m")],
+      has_more: false,
+    }))
+
+    const response = await post(checkout, { plan: "pro", interval: "monthly" })
+
+    expect(response.status).toBe(409)
+    await expect(response.json()).resolves.toMatchObject({
+      code: "already_subscribed",
+      currentPlan: "pro",
+    })
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("cannot buy the same plan again on the other interval either", async () => {
+    profileBilling = { plan: "pro", status: "active", stripeCustomerId: "cus_1" }
+
+    const response = await post(checkout, { plan: "pro", interval: "yearly" })
+
+    expect(response.status).toBe(409)
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("is refused during the past_due grace window too", async () => {
+    profileBilling = { plan: "pro", status: "past_due", stripeCustomerId: "cus_1" }
+
+    expect((await post(checkout, { plan: "pro", interval: "monthly" })).status).toBe(409)
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("is refused even when the profile has not caught up with Stripe yet", async () => {
+    // The webhook for the first purchase has not landed (or failed), so the
+    // profile still reads FREE — but Stripe already holds a live subscription.
+    profileBilling = { plan: "free", status: null, stripeCustomerId: "cus_1" }
+    listSubscriptions.mockImplementation(async () => ({
+      data: [liveSub("price_pro_m")],
+      has_more: false,
+    }))
+
+    expect((await post(checkout, { plan: "pro", interval: "monthly" })).status).toBe(409)
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("is sent to the plan-change path, not a new subscription, for PRO+", async () => {
+    profileBilling = { plan: "pro", status: "active", stripeCustomerId: "cus_1" }
+
+    const response = await post(checkout, { plan: "pro_plus", interval: "monthly" })
+
+    expect(response.status).toBe(409)
+    await expect(response.json()).resolves.toMatchObject({
+      code: "change_plan_in_portal",
+      currentPlan: "pro",
+    })
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("does not reach Stripe's checkout when Stripe cannot say what the customer holds", async () => {
+    // Fail closed: a duplicate charge is worse than a retry.
+    profileBilling = { plan: "free", status: null, stripeCustomerId: "cus_1" }
+    listSubscriptions.mockImplementation(async () => {
+      throw new Error("stripe down")
+    })
+
+    expect((await post(checkout, { plan: "pro", interval: "monthly" })).status).toBe(502)
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("can still buy after the old subscription has ended", async () => {
+    profileBilling = { plan: "pro", status: "canceled", stripeCustomerId: "cus_1" }
+    listSubscriptions.mockImplementation(async () => ({
+      data: [liveSub("price_pro_m", "canceled")],
+      has_more: false,
+    }))
+
+    expect((await post(checkout, { plan: "pro", interval: "monthly" })).status).toBe(200)
+    expect(createSession).toHaveBeenCalledOnce()
   })
 })
