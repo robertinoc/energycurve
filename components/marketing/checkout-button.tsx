@@ -3,7 +3,28 @@
 import { useState } from "react"
 
 import { buildReturnToHref } from "@/lib/auth/return-to"
+import { BILLING_COPY } from "@/lib/content/billing-copy"
+import type { SiteLocale } from "@/lib/content/site-copy"
 import { cn } from "@/lib/utils"
+
+type PaidPlan = "pro" | "pro_plus"
+type KnownPlan = "free" | PaidPlan
+
+function isPaidPlan(value: unknown): value is PaidPlan {
+  return value === "pro" || value === "pro_plus"
+}
+
+/** Opens the billing portal; resolves to its URL, or null when it can't. */
+async function portalUrl(): Promise<string | null> {
+  try {
+    const response = await fetch("/api/billing/portal", { method: "POST" })
+    const data: unknown = await response.json()
+    const url = data && typeof data === "object" && "url" in data ? data.url : null
+    return response.ok && typeof url === "string" ? url : null
+  } catch {
+    return null
+  }
+}
 
 /**
  * Starts a Stripe Checkout session for a plan.
@@ -16,6 +37,13 @@ import { cn } from "@/lib/utils"
  * `/pricing` is a public page, so most people clicking this aren't signed in yet.
  * A 401 is therefore the expected path, not an error: it sends them to sign up and
  * back here, rather than showing a failure for something they did right.
+ *
+ * Someone who already pays never buys a second subscription from here (the
+ * 12/2026 incident: PRO bought twice). On their own plan the button is replaced
+ * by "your current plan"; on the other paid plan it opens the billing portal,
+ * which changes the existing subscription. The server enforces the same rule
+ * (409 from /api/billing/checkout), and a stale page that meets it is handled
+ * the same way.
  */
 export function CheckoutButton({
   plan,
@@ -24,21 +52,51 @@ export function CheckoutButton({
   startingLabel,
   errorLabel,
   emphasis,
+  currentPlan = null,
+  locale,
 }: {
   /** API-side plan key, which is not the same as the copy's plan id. */
-  plan: "pro" | "pro_plus"
+  plan: PaidPlan
   interval: "monthly" | "yearly"
   label: string
   startingLabel: string
   errorLabel: string
   emphasis: boolean
+  /** The signed-in visitor's plan, or null when not signed in / not known yet. */
+  currentPlan?: KnownPlan | null
+  locale: SiteLocale
 }) {
   const [pending, setPending] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // Starts from what the page knows; a 409 from the server corrects it.
+  const [heldPlan, setHeldPlan] = useState<KnownPlan | null>(currentPlan)
+  const [lastProp, setLastProp] = useState(currentPlan)
+  if (lastProp !== currentPlan) {
+    setLastProp(currentPlan)
+    setHeldPlan(currentPlan)
+  }
+
+  const isCurrent = heldPlan === plan
+  const isChange = isPaidPlan(heldPlan) && heldPlan !== plan
+
+  async function openPortal() {
+    const url = await portalUrl()
+    if (url) {
+      window.location.href = url
+      return
+    }
+    setError(BILLING_COPY.portalError[locale])
+    setPending(false)
+  }
 
   async function start() {
     setPending(true)
-    setFailed(false)
+    setError(null)
+
+    if (isChange) {
+      await openPortal()
+      return
+    }
 
     try {
       const response = await fetch("/api/billing/checkout", {
@@ -53,11 +111,27 @@ export function CheckoutButton({
       }
 
       const data: unknown = await response.json()
+
+      if (response.status === 409 && data && typeof data === "object") {
+        const code = "code" in data ? data.code : null
+        const held = "currentPlan" in data ? data.currentPlan : null
+        if (isPaidPlan(held)) {
+          setHeldPlan(held)
+        }
+        if (code === "change_plan_in_portal") {
+          await openPortal()
+          return
+        }
+        setError(BILLING_COPY.alreadySubscribedError[locale])
+        setPending(false)
+        return
+      }
+
       const url =
         data && typeof data === "object" && "url" in data ? data.url : null
 
       if (!response.ok || typeof url !== "string") {
-        setFailed(true)
+        setError(errorLabel)
         setPending(false)
         return
       }
@@ -66,9 +140,29 @@ export function CheckoutButton({
       // first invites a second click that mints a second session.
       window.location.href = url
     } catch {
-      setFailed(true)
+      setError(errorLabel)
       setPending(false)
     }
+  }
+
+  if (isCurrent) {
+    // Not a disabled button: there is nothing to press, and a greyed-out
+    // "Buy" reads as "temporarily unavailable".
+    return (
+      <div className="mt-6 flex flex-col gap-2" data-current-plan={plan}>
+        <span className="rounded-full border border-[#5EE9B5]/40 bg-[#5EE9B5]/10 px-6 py-3 text-center text-sm font-semibold text-[#9FF3D2]">
+          {BILLING_COPY.currentPlanBadge[locale]}
+        </span>
+        <span className="text-center text-xs leading-5 text-white/56">
+          {BILLING_COPY.currentPlanNote[locale]}
+        </span>
+        {error ? (
+          <span role="alert" className="text-center text-xs text-ec-error">
+            {error}
+          </span>
+        ) : null}
+      </div>
+    )
   }
 
   return (
@@ -84,11 +178,22 @@ export function CheckoutButton({
             : "border border-white/20 text-white/82 hover:border-white/40 hover:text-white"
         )}
       >
-        {pending ? startingLabel : label}
+        {pending
+          ? isChange
+            ? BILLING_COPY.openingPortal[locale]
+            : startingLabel
+          : isChange
+            ? BILLING_COPY.changePlanCta[locale]
+            : label}
       </button>
-      {failed ? (
+      {isChange ? (
+        <span className="text-center text-xs leading-5 text-white/56">
+          {BILLING_COPY.changePlanNote[locale]}
+        </span>
+      ) : null}
+      {error ? (
         <span role="alert" className="text-center text-xs text-ec-error">
-          {errorLabel}
+          {error}
         </span>
       ) : null}
     </div>

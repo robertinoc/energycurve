@@ -34,6 +34,19 @@ export const SALES_WALL_COPY = {
     en: "PRO+ has no monthly limit on AI ordering.",
     es: "PRO+ no tiene límite mensual de ordenamientos con IA.",
   } satisfies Copy,
+  /**
+   * PRO, with all of this month's spent. Three facts, none of them implied:
+   * the limit is monthly, the day it resets, and that buying PRO again adds
+   * nothing. The last one exists because a customer did exactly that on
+   * 12/2026 — paid PRO a second time believing it bought three more orderings,
+   * and ended up with two subscriptions and a locked button.
+   */
+  aiProSpentBody: {
+    en: "Your {limit} AI orderings are a monthly limit, and they come back on {date}. Paying for PRO again doesn't add any — it's the plan you already have, so you'd only be charged twice. Whatever you've ordered stays as it is, and the fixes and moving tracks by hand work exactly the same.",
+    es: "Tus {limit} ordenamientos con IA son un tope mensual y vuelven el {date}. Pagar PRO otra vez no suma ninguno: es el plan que ya tenés, así que solo te cobraríamos dos veces. Lo que ya ordenaste queda como está, y los arreglos y mover temas a mano funcionan igual.",
+  } satisfies Copy,
+  /** The PRO wall's button: PRO+ is the only way out, so it says so. */
+  ctaProPlus: { en: "See PRO+", es: "Ver PRO+" } satisfies Copy,
   aiMoreOnProBody: {
     en: "And PRO+ has no limit at all. Whatever you've ordered stays as it is, and the fixes and moving tracks by hand work exactly the same.",
     es: "Y PRO+ no tiene límite. Lo que ya ordenaste queda como está, y los arreglos y mover temas a mano funcionan igual.",

@@ -23,6 +23,28 @@ export function currentPeriodStart(now: Date = new Date()): string {
   return `${year}-${month}-01`
 }
 
+/**
+ * The moment the current month's allowance resets: the first day of the next
+ * UTC month. Same clock as `currentPeriodStart`, so what a wall promises is the
+ * instant the counter actually starts over.
+ */
+export function nextPeriodStart(now: Date = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+}
+
+/**
+ * `nextPeriodStart` as a day a person reads ("January 1", "1 de enero").
+ * Formatted in UTC on purpose: in a western zone the local rendering of
+ * midnight UTC is the evening before, and the wall would name the wrong day.
+ */
+export function formatPeriodReset(reset: Date, locale: "en" | "es"): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(reset)
+}
+
 export interface QuotaState {
   /** Whether one more use is allowed. */
   allowed: boolean

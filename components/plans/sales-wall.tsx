@@ -29,6 +29,7 @@ export function SalesWall({
   body,
   locale,
   weight = "wall",
+  ctaLabel,
   className,
 }: {
   wall: SalesWallId
@@ -37,6 +38,8 @@ export function SalesWall({
   body: string
   locale: SiteLocale
   weight?: "wall" | "strip"
+  /** Overrides "See plans" when the wall has only one plan to offer. */
+  ctaLabel?: string
   className?: string
 }) {
   return (
@@ -69,7 +72,7 @@ export function SalesWall({
           "w-fit shrink-0"
         )}
       >
-        {SALES_WALL_COPY.cta[locale]}
+        {ctaLabel ?? SALES_WALL_COPY.cta[locale]}
       </a>
     </section>
   )

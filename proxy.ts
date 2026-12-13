@@ -131,6 +131,9 @@ export const config = {
     // authenticates by signature instead.
     "/api/billing/checkout",
     "/api/billing/portal",
+    // Which plan the signed-in visitor is on, so /pricing can show "your
+    // current plan" instead of a second purchase (2026-12-13 incident).
+    "/api/billing/status",
     // "Download my data" reads the signed-in user's whole account, so it needs
     // the session the same way the billing routes do.
     "/api/account/:path*",
