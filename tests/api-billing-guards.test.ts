@@ -82,6 +82,7 @@ vi.mock("@/lib/analytics/posthog-server", () => ({ captureServerEvent: vi.fn() }
 
 const checkout = await import("@/app/api/billing/checkout/route")
 const portal = await import("@/app/api/billing/portal/route")
+const status = await import("@/app/api/billing/status/route")
 
 function post(route: { POST: (r: Request) => Promise<Response> }, body: unknown) {
   return route.POST(
@@ -293,5 +294,29 @@ describe("a customer who already has a live subscription", () => {
 
     expect((await post(checkout, { plan: "pro", interval: "monthly" })).status).toBe(200)
     expect(createSession).toHaveBeenCalledOnce()
+  })
+})
+
+describe("the plan the pricing page is told about", () => {
+  async function read() {
+    return (await status.GET()).json()
+  }
+
+  it("says nothing about a visitor without a session", async () => {
+    sessionUser = null
+    await expect(read()).resolves.toEqual({ signedIn: false })
+  })
+
+  it("reports the plan in force, grace window included", async () => {
+    profileBilling = { plan: "pro", status: "active", stripeCustomerId: "cus_1" }
+    await expect(read()).resolves.toEqual({ signedIn: true, plan: "pro" })
+
+    profileBilling = { plan: "pro", status: "past_due", stripeCustomerId: "cus_1" }
+    await expect(read()).resolves.toEqual({ signedIn: true, plan: "pro" })
+  })
+
+  it("reads an ended subscription as FREE, so PRO can be bought again", async () => {
+    profileBilling = { plan: "pro", status: "canceled", stripeCustomerId: "cus_1" }
+    await expect(read()).resolves.toEqual({ signedIn: true, plan: "free" })
   })
 })
