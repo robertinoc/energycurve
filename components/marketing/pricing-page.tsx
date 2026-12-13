@@ -11,7 +11,7 @@ import {
   type ResolvedPlanCell,
   type SiteLocale,
 } from "@/lib/content/site-copy"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
 import { localizedPath } from "@/lib/content/locale-routing"
@@ -69,6 +69,34 @@ function PlanCellValue({
   return <span className="text-white/78">{cell.text}</span>
 }
 
+/**
+ * The signed-in visitor's plan, asked after hydration so the page itself stays
+ * static for crawlers. Null while unknown or when not signed in — the ordinary
+ * buttons then show, and the checkout route still refuses a duplicate.
+ */
+function useCurrentPlan(): "free" | "pro" | "pro_plus" | null {
+  const [plan, setPlan] = useState<"free" | "pro" | "pro_plus" | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch("/api/billing/status", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: unknown) => {
+        if (cancelled || !data || typeof data !== "object") return
+        const value = "plan" in data ? data.plan : null
+        if (value === "free" || value === "pro" || value === "pro_plus") {
+          setPlan(value)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return plan
+}
+
 export function PricingPage({ locale }: { locale: SiteLocale }) {
   // The locale arrives from the route (/pricing vs /es/pricing) rather than from
   // localStorage after hydration, so the HTML a crawler receives is already in
@@ -76,6 +104,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
   const changeLocale = useSiteLocale("/pricing", locale)
 
   const [interval, setInterval] = useState<BillingInterval>("monthly")
+  const currentPlan = useCurrentPlan()
 
   const copy = getSiteCopy(locale).pricing
   const cellLabels = {
@@ -240,6 +269,8 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
                   startingLabel={copy.checkoutStarting}
                   errorLabel={copy.checkoutError}
                   emphasis={plan.recommended}
+                  currentPlan={currentPlan}
+                  locale={locale}
                 />
               ) : (
                 <Link
