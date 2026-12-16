@@ -1,14 +1,18 @@
 /**
- * The social kit (docs/social/kit-social-6-semanas.md) quotes the engine. This
- * holds it to the engine: the committed JSON and SVGs must be what
- * scripts/social-curves.mjs would write today, every row of the doc's number
+ * Documents that quote the engine's read of the example set — the social kit
+ * (docs/social/) and the YouTube scripts (docs/youtube/) — are held to the
+ * engine here: the committed JSON and SVGs must be what
+ * scripts/social-curves.mjs would write today, every row of a doc's number
  * table must match a fresh run, every engine sentence it quotes must still be
  * one the engine produces, and every product claim's capability and price must
  * still be what the registry says.
  *
+ * A doc opts in by carrying the `cifras-del-motor` block. The other blocks
+ * (`motor-textual`, `capacidades`, `precios`) are checked when present.
+ *
  * When this goes red after an engine or example-set change: run
- * `node scripts/social-curves.mjs`, then reread the weeks' prose — the test
- * covers the tables and the quotes, not the sentences written around them.
+ * `node scripts/social-curves.mjs`, then reread the prose — the test covers the
+ * tables and the quotes, not the sentences written around them.
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
@@ -34,16 +38,32 @@ import {
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
 const SOCIAL_DIR = path.join(ROOT, "docs", "social")
-const DOC = readFileSync(path.join(SOCIAL_DIR, "kit-social-6-semanas.md"), "utf8")
+
+/** Every markdown file under docs/social and docs/youtube that quotes the engine. */
+const QUOTING_DOCS = ["social", "youtube"]
+  .map((dir) => path.join(ROOT, "docs", dir))
+  .filter((dir) => existsSync(dir))
+  .flatMap((dir) =>
+    readdirSync(dir)
+      .filter((name) => name.endsWith(".md"))
+      .map((name) => path.join(dir, name))
+  )
+  .map((file) => ({
+    name: path.relative(ROOT, file),
+    text: readFileSync(file, "utf8"),
+  }))
+  .filter((doc) => doc.text.includes("<!-- cifras-del-motor:inicio -->"))
 
 const facts = computeSocialFacts()
 
-function block(name: string): string {
-  const start = DOC.indexOf(`<!-- ${name}:inicio -->`)
-  const end = DOC.indexOf(`<!-- ${name}:fin -->`)
-  expect(start, `marker ${name}:inicio`).toBeGreaterThan(-1)
+function block(doc: string, name: string): string | null {
+  const start = doc.indexOf(`<!-- ${name}:inicio -->`)
+  const end = doc.indexOf(`<!-- ${name}:fin -->`)
+  if (start === -1) {
+    return null
+  }
   expect(end, `marker ${name}:fin`).toBeGreaterThan(start)
-  return DOC.slice(start, end)
+  return doc.slice(start, end)
 }
 
 /** Table rows whose cells are all present, header and separator skipped. */
@@ -138,10 +158,14 @@ describe("the committed files", () => {
   })
 })
 
-describe("the kit document", () => {
+it("finds at least one document that quotes the engine", () => {
+  expect(QUOTING_DOCS.length).toBeGreaterThan(0)
+})
+
+describe.each(QUOTING_DOCS)("$name", ({ text }) => {
   it("quotes every engine figure as the engine computes it", () => {
-    const rows = tableRows(block("cifras-del-motor"))
-    expect(rows.length).toBeGreaterThan(20)
+    const rows = tableRows(block(text, "cifras-del-motor") ?? "")
+    expect(rows.length).toBeGreaterThan(5)
 
     for (const [label, pathCell, valueCell] of rows) {
       const factPath = unquote(pathCell)
@@ -151,7 +175,11 @@ describe("the kit document", () => {
   })
 
   it("quotes only sentences the engine actually writes", () => {
-    const quotes = block("motor-textual")
+    const section = block(text, "motor-textual")
+    if (section === null) {
+      return
+    }
+    const quotes = section
       .split("\n")
       .filter((line) => line.startsWith("> "))
       .map((line) => line.slice(2))
@@ -164,7 +192,11 @@ describe("the kit document", () => {
   })
 
   it("names capabilities at the plan and status the registry gives them", () => {
-    const rows = tableRows(block("capacidades"))
+    const section = block(text, "capacidades")
+    if (section === null) {
+      return
+    }
+    const rows = tableRows(section)
     expect(rows.length).toBeGreaterThan(0)
 
     for (const [keyCell, plan, status] of rows) {
@@ -176,7 +208,11 @@ describe("the kit document", () => {
   })
 
   it("quotes the prices PLAN_PRICING holds", () => {
-    const rows = tableRows(block("precios"))
+    const section = block(text, "precios")
+    if (section === null) {
+      return
+    }
+    const rows = tableRows(section)
     expect(rows).toHaveLength(3)
 
     for (const [planCell, monthly, yearly] of rows) {
@@ -187,12 +223,11 @@ describe("the kit document", () => {
   })
 
   it("links only to clean energycurve.app pages that exist", () => {
-    const links = DOC.match(/(?:https:\/\/)?energycurve\.app[^\s)`|,]*/g) ?? []
-    expect(links.length).toBeGreaterThan(0)
+    const links = text.match(/(?:https:\/\/)?energycurve\.app[^\s)`|,»"]*/g) ?? []
 
     for (const raw of links) {
       const link = raw.replace(/[.:]$/, "")
-      expect(link, "no UTM in the kit").not.toMatch(/utm_|\?/)
+      expect(link, "no UTM").not.toMatch(/utm_|\?/)
 
       const pagePath = link.replace(/^(https:\/\/)?energycurve\.app/, "")
       if (pagePath === "" || pagePath === "/") {
@@ -208,6 +243,6 @@ describe("the kit document", () => {
 
   it("says the example set is real only while the code says so", () => {
     expect(facts.set.isPlaceholder).toBe(false)
-    expect(DOC).toContain("**El set es real, no ficticio.**")
+    expect(text).toContain("**El set es real, no ficticio.**")
   })
 })
