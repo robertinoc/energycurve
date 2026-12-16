@@ -41,6 +41,14 @@ export interface Guide {
   summary: Bilingual
   /** ISO date. Rendered as "updated on", and fed to `Article.dateModified`. */
   updatedAt: string
+  /**
+   * ISO date the guide first went public, fed to `Article.datePublished`.
+   * A different claim from `updatedAt`, and Google's Article guidance asks for
+   * both (the reference pages already send both). From the commit that
+   * published the guide, not the build clock. Required on every guide that is
+   * not a draft; a test holds that.
+   */
+  publishedAt?: string
   /** Not indexable, not in the sitemap, not in the index. See the note above. */
   draft?: boolean
   sections: GuideSection[]
@@ -261,6 +269,8 @@ Glossary terms are linked with a component of their own, which also shows the sh
 const GUIA_CURVA_DE_ENERGIA: Guide = {
   id: "curva-de-energia",
   slug: { es: "curva-de-energia-en-un-set-de-dj", en: "energy-curve-in-a-dj-set" },
+  // 866ad63, «The first real guide…», 26/09/2026.
+  publishedAt: "2026-09-26",
   updatedAt: "2026-12-08",
   title: {
     es: "La curva de energía en un set de DJ: qué es, cómo se lee y cómo se arregla",

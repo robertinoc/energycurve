@@ -187,6 +187,21 @@ describe("the new content pages", () => {
       }
     )
 
+    it.each(publishedGuides().map((guide) => [guide.id, guide] as const))(
+      "gives the published guide %s both Article dates, published before modified",
+      (_id, guide) => {
+        // Found missing in the December SEO review: the guide sent only
+        // `dateModified`, while the reference pages already sent both.
+        const article = parseGraph(buildGuideStructuredData(guide, locale))["@graph"].find(
+          (node) => node["@type"] === "TechArticle"
+        ) as { datePublished?: string; dateModified?: string }
+
+        expect(article.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        expect(article.dateModified).toBe(guide.updatedAt)
+        expect(article.datePublished! <= article.dateModified!).toBe(true)
+      }
+    )
+
     it("the energy-curve guide says its BPM table is generic and genre anchors the scale", () => {
       // CONT C2: the published BPM→score table is the generic profile; the
       // engine anchors to the genre's own BPM range when it recognises one. The

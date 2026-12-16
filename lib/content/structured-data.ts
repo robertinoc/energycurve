@@ -171,6 +171,7 @@ export function buildGuideStructuredData(guide: Guide, locale: SiteLocale) {
       description: guide.description[locale],
       url,
       inLanguage: locale,
+      ...(guide.publishedAt ? { datePublished: guide.publishedAt } : {}),
       dateModified: guide.updatedAt,
       author: { "@type": "Person", name: "ROBERTINOC" },
       publisher: buildOrganization(locale),
