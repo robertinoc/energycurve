@@ -209,10 +209,11 @@
 
   /* ---------- gate notice ---------- */
 
+  /* Block, not flex: the gate grew from a tag and one paragraph to a tag, six
+     paragraphs and a list, and as a flex row each became a narrow column that
+     pushed the page sideways (16/12: ~1080 px wide at a 390 px viewport). */
   .gate {
-    display: flex;
-    gap: 13px;
-    align-items: flex-start;
+    display: block;
     margin-top: 18px;
     padding: 14px 16px;
     border-left: 3px solid var(--amber);
@@ -229,7 +230,8 @@
     color: var(--amber);
     text-transform: uppercase;
     white-space: nowrap;
-    padding-top: 2px;
+    display: block;
+    margin-bottom: 6px;
   }
 
   /* ---------- session ---------- */
@@ -328,12 +330,42 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .row-title { font-weight: 600; font-size: 15px; }
+  .row-title { display: block; font-weight: 600; font-size: 15px; }
 
   .row-sub {
+    display: block;
     font-size: 13px;
     color: var(--text-dim);
     margin-top: 1px;
+  }
+
+  /* What a machine already checked, apart from the status. It never sets the
+     status: that stays the person's. Quiet on purpose — a hint, not a pill. */
+  .machine-tag {
+    display: block;
+    margin-top: 3px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--text-faint);
+  }
+  .machine-tag.m-maquina { color: var(--teal); }
+  .machine-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 8px 12px;
+    border-left: 2px solid var(--border);
+    border-radius: 0 6px 6px 0;
+  }
+  .machine-note.m-maquina { border-left-color: var(--teal); background: var(--teal-soft); }
+  .machine-note code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    background: var(--sunken);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
   }
 
   .pill {
@@ -502,6 +534,7 @@
   <div class="gate">
     <span class="tag">Antes&nbsp;de&nbsp;empezar</span>
     <p><strong>Esta página es, desde el 06/10, sólo lo que necesita una persona.</strong> La sesión de automatización sacó 30 filas: 18 pasaron a ser tests de Playwright y 12 ya los tenían sin que el banco lo dijera. Quedan 116 —el lote 19 sumó cuatro, la sesión L19, y el 10/10 salieron SEO3.1, SEO4.2 y TOOL.3, que ahora corre <code>e2e/banco-public.spec.ts</code>—, y cada una necesita un oído, un teléfono en la mano, un lector de pantalla, una consola tuya o un juicio. Qué test reemplazó a cada fila, y por qué cada una de las que quedan no se puede automatizar, está en <code>docs/qa/automatizacion-banco-2026-10.md</code>.</p>
+    <p style="margin:9px 0 0"><strong>Marcas de máquina (16/12).</strong> Las filas de ESPERA, VIGENTE, PLAZO, FUENTES, DUP, TONO, MUROS, MUESTRA, ANALIZAR, L20 y L22 traen, debajo del título, «pre-verificada por máquina» o «solo a mano», y adentro la evidencia: el test o la request, qué devolvió y la fecha. <strong>No cambian el estado</strong>: «Pasa» lo marcás vos. «Pre-verificada» quiere decir que lo fáctico de «Qué tenés que ver» ya lo afirmó una máquina ese día, y que te queda lo que dice la nota (el teléfono, un juicio); «solo a mano», que algo de la fila necesita un pago, una llamada a la IA que cuesta, una consola tuya, el dispositivo o el oído. El detalle, en <code>docs/qa/prevalidacion-banco-2026-12-16.md</code>. La sesión DUP entró al banco ese día, desde <code>docs/qa/pendiente-banco-suscripciones-duplicadas.md</code>.</p>
     <p style="margin:9px 0 0"><strong>Lo que antes eran filas de validación es ahora una sola pregunta:</strong> ¿qué commit sirve producción? Los arreglos de los lotes 16 y 17 los prueba la suite contra un build de ese commit. Si Vercel sirve el merge y la suite está en cero, están validados; ya no hace falta contarlos a mano.</p>
     <p style="margin:9px 0 0"><strong>La suite E2E:</strong> al 06/10 (sesión de automatización del banco) <strong>1336 pasan / 67 saltean / 0 fallan, tres corridas seguidas iguales</strong>, de 6,1 a 6,3 minutos cada una, sin reintentos. Los saltos son deliberados y dicen por qué: los 46 de siempre (el arco de pagos sin <code>stripe listen</code>, el sitemap sólo en Chromium, el importador una vez sobre FREE, el plan free en PRO y PRO+, el request de PostHog sólo en Chromium) y 21 de los specs nuevos, que corren en un solo proyecto o en escritorio. Un solo comando: <code>npm run test:e2e</code> corre los cinco shards en paralelo y devuelve un resumen. Los tests de volumen siembran dev con <code>scripts/seed-scale.mjs</code>, borran sólo lo suyo y terminan afirmando que las cuentas quedaron como estaban.</p>
     <p style="margin:9px 0 0"><strong>Ruta recomendada para la jornada</strong> — de lo que desbloquea a lo que no:</p>
@@ -1401,42 +1434,49 @@
       tests: [
         {
           code: "L20.1", initial: "validar", title: "La comparación cita el precio de cada plan de Rekordbox, no el del paquete", sub: "H-14 · <code>/compare/rekordbox-vs-serato-vs-traktor</code>",
+          machine: {"status":"maquina","evidence":"GET a producción; producción sirve <code>3e2ea18</code> (API de deployments de GitHub, deploy exitoso el 16/12 22:01 UTC), el mismo código que <code>654b952</code> más tres archivos de <code>docs/</code>. Las dos páginas dicen Core €10 y Creative €15 por mes (€120 y €180 al año), y €19 y €23 sólo como «Core + Cloud Option» y «Creative + Cloud Option». GET a <code>rekordbox.com/en/plan/</code>: los mismos números (10/120, 15/180, 19, 23), servidos en USD. <strong>La fila quedó vieja</strong>: espera US$ y «20 October 2026», y desde la relectura del 07/12 (FUENTES) la página dice «7 December 2026» y euros, con la aclaración de que Rekordbox cobra por región. Te queda, si querés, mirar rekordbox.com desde tu navegador.","date":"16/12/2026"},
           steps: ["Abrí <code>/compare/rekordbox-vs-serato-vs-traktor</code> y <code>/es/comparar/rekordbox-vs-serato-vs-traktor</code>", "Leé la fila de Rekordbox de la tabla de precios", "Abrí <code>rekordbox.com/en/plan</code> con el selector en Yearly y compará"],
           expect: "Core US$10 y Creative US$15 por mes (US$120 y US$180 al año); US$19 y US$23 aparecen sólo como «Core + Cloud Option» y «Creative + Cloud Option». La página dice «20 October 2026» / «20 de octubre de 2026» como fecha de lectura.",
           ifNot: "Si Rekordbox cambió sus precios después del 20/10, no es un bug de la página: anotá los números nuevos y la fecha, y la página se relee entera (cambiar la fecha es afirmar que se leyeron las cinco)."
         },
         {
           code: "L20.2", initial: "pending", title: "Un registro con la analítica aceptada deja su primer contacto", sub: "Tarea 2 · necesita la migración 0034 en producción",
+          machine: {"status":"mano","evidence":"Registrarse de verdad en producción y leer la fila en Supabase de producción: la máquina no crea cuentas ni lee esa base. Lo que sí corrió: <code>tests/first-touch.test.ts</code> (normalización, sin query string, se guarda una sola vez, la ruta exige sesión), verde.","date":"16/12/2026"},
           steps: ["Aplicá <code>supabase/migrations/0034_profile_first_touch.sql</code> en producción (y en dev, si no lo hiciste)", "En una ventana privada, abrí <code>https://energycurve.app/es/herramientas/curva-de-energia?utm_source=instagram&utm_medium=social&utm_campaign=prueba-banco</code>", "Aceptá la analítica en el banner", "Navegá a otra página, después a <code>/signup</code>, y registrate con una cuenta descartable", "En el backstage, buscá esa cuenta"],
           expect: "En Supabase, la fila de <code>profiles</code> de esa cuenta tiene <code>first_touch_source = instagram</code>, <code>first_touch_medium = social</code>, <code>first_touch_campaign = prueba-banco</code>, <code>first_touch_landing = /es/herramientas/curva-de-energia</code> y <code>first_touch_recorded_at</code> con la hora del registro. Nada de la query string completa en ninguna columna.",
           ifNot: "Si <code>first_touch_recorded_at</code> quedó vacío, mirá los logs de Vercel: <code>attribution.first_touch</code> con <code>not_recorded</code> (el perfil no era nuevo), o un 503 en <code>/api/attribution/first-touch</code> (falta la migración). Borrá la cuenta descartable al terminar."
         },
         {
           code: "L20.3", initial: "pending", title: "Un registro sin aceptar no deja nada", sub: "Tarea 2 · el camino sin consentimiento",
+          machine: {"status":"mano","evidence":"Lo mismo que L20.2, rechazando el banner. <code>tests/first-touch.test.ts</code> afirma «stores nothing when the visitor said no» y «sends nothing without consent», verde; que en producción no quede nada lo dice sólo la base.","date":"16/12/2026"},
           steps: ["En otra ventana privada, abrí el mismo enlace con <code>utm_campaign=prueba-rechazo</code>", "Rechazá la analítica", "Registrate con otra cuenta descartable", "En DevTools → Application → Local Storage, buscá <code>ec.first-touch.v1</code>"],
           expect: "En el navegador no existe <code>ec.first-touch.v1</code>. En Supabase, todas las columnas <code>first_touch_*</code> de esa cuenta están vacías, y en el backstage cuenta como «Unknown · signed up after, with no first touch».",
           ifNot: "Si aparece cualquier dato de origen para esta cuenta, es el defecto más grave de la tarea: frená y avisá. Es justo lo que la regla de consentimiento prohíbe. Borrá la cuenta descartable al terminar."
         },
         {
           code: "L20.4", initial: "validar", title: "El tablero de adquisición dice sobre qué cuenta cada número", sub: "Tareas 4, 5 y 8 · backstage → Users, debajo de «Where they are»",
+          machine: {"status":"mano","evidence":"Necesita la sesión de admin del backstage y Supabase de producción para comparar. <code>tests/backstage-acquisition.test.ts</code> (Unknown primero y contado, semanas desde el lunes, «X of N», umbral de 20) verde.","date":"16/12/2026"},
           steps: ["Abrí el backstage y bajá a «Where they come from, and what they do next»", "Leé la línea de arriba: desde cuándo se mide y cuántos registros tienen primer contacto", "En la tabla semanal, compará la columna «Signups» de la semana actual con los perfiles creados esa semana en Supabase", "Mirá «Signup → first analysis» y «Time to first analysis»"],
           expect: "«Unknown» es la primera columna y la primera fila, nunca un cero escondido, y abajo dice por qué (antes de la medición, o sin primer contacto). Cada número dice «X of N». Una fuente con menos de 20 registros dice «too few for a rate (needs 20)» en vez de un porcentaje. En «Time to first analysis», los que nunca llegaron se parten en el «Never used» de la tarjeta de arriba (el mismo número), los que importaron y pararon, y los suspendidos.",
           ifNot: "Si la línea de arriba dice «Not measured in this environment», la migración 0034 no está aplicada en producción. Si una semana no coincide con Supabase, anotá la semana y los dos números."
         },
         {
           code: "L20.5", initial: "validar", title: "Free → Pro, contra Stripe", sub: "Tarea 7",
+          machine: {"status":"mano","evidence":"Necesita la consola de Stripe de producción. El cálculo lo cubre <code>tests/backstage-acquisition.test.ts</code>, verde; la coincidencia con Stripe, nadie.","date":"16/12/2026"},
           steps: ["En el panel «Free → Pro», anotá cuántos tienen un checkout completado y la mediana de días", "En Stripe → Payments (o Customers), contá los clientes con una suscripción que empezó por checkout", "Si hay cuentas PRO dadas a mano, fijate que aparezcan en la línea «on a paid plan with no checkout on record»"],
           expect: "El número del panel coincide con Stripe. Con menos de 5 conversiones la mediana dice «too few to say»; con menos de 20 conversiones con fuente conocida, no se parte por fuente y lo dice.",
           ifNot: "Una diferencia con Stripe suele ser un checkout cuyo webhook no llegó (<code>billing.webhook.unattributable</code> en los logs). Anotá el cliente de Stripe, sin datos de tarjeta."
         },
         {
           code: "L20.6", initial: "pending", title: "La columna «Used» de las herramientas, con PostHog conectado", sub: "Tarea 6 · la única consulta que no se probó contra PostHog real",
+          machine: {"status":"mano","evidence":"Necesita PostHog y las variables de Vercel. <code>tests/backstage-tool-usage.test.ts</code> verde, pero la consulta HogQL sigue sin correr contra PostHog real.","date":"16/12/2026"},
           steps: ["Confirmá que <code>POSTHOG_PERSONAL_API_KEY</code> y <code>POSTHOG_PROJECT_ID</code> están en las variables de producción de Vercel (si no, el backstage lo avisa arriba)", "Abrí el panel «The free tools as a bridge»", "En PostHog → SQL, corré la consulta de <code>fetchToolUsage</code> en <code>lib/backstage/posthog-reporting.ts</code> y compará"],
           expect: "Las columnas «Used» y «Signed up after» tienen números y coinciden con la consulta. Si están vacías, el panel dice que PostHog no está configurado o que la consulta falló — nunca muestra ceros.",
           ifNot: "Si la consulta da error en PostHog, pegá el mensaje: es HogQL escrito sin poder correrlo, y el error dice qué cambiar. Recordá que estos números sólo cuentan a quien aceptó la analítica."
         },
         {
           code: "L20.7", initial: "validar", title: "Los enlaces que salen del sitio llevan la etiqueta, y los propios no", sub: "Tarea 3 · <code>docs/seo/utm-convention.md</code>",
+          machine: {"status":"maquina","evidence":"GET a producción. Portada y <code>/es</code>: 4 enlaces a StageLink (menú, bloque de la familia, pie ×2), los 4 con <code>utm_source=energycurve&amp;utm_medium=crosspromo</code>; ningún enlace propio con utm. <code>/compare/rekordbox-vs-serato-vs-traktor</code> y su gemela: 13 externos, los 13 con <code>utm_source=energycurve</code> (las fuentes con <code>utm_medium=referral&amp;utm_campaign=compare-sources</code>); ningún propio con utm. <code>llms.txt</code>: 74 URLs, una sola con <code>utm_</code>, la de StageLink. <code>tests/utm-convention.test.ts</code> verde. No le queda nada mecánico: pasar el mouse es lo mismo que esto.","date":"16/12/2026"},
           steps: ["En la portada, pasá el mouse por los enlaces a StageLink (bloque de la familia, pie y menú) y mirá la URL", "En <code>/compare/rekordbox-vs-serato-vs-traktor</code>, mirá los enlaces de «Sources»", "Abrí <code>https://energycurve.app/llms.txt</code> y buscá <code>stagelink</code> y <code>utm_</code>"],
           expect: "Los enlaces a StageLink y a los fabricantes terminan en <code>utm_source=energycurve</code> con su <code>utm_medium</code> y <code>utm_campaign</code>. En <code>llms.txt</code>, la única URL con <code>utm_</code> es la de StageLink; ninguna página propia lleva etiqueta.",
           ifNot: "Un enlace propio con UTM es un error de la convención (regla 3): anotá dónde. Un enlace a StageLink sin etiqueta, también."
@@ -1513,12 +1553,14 @@
       tests: [
         {
           code: "L22.1", title: "Los dos gráficos, leídos como DJ y en el teléfono", sub: "Tarea 4 · <code>/es/blog/esta-bien-el-orden-de-mi-set</code> y <code>/es/blog/cuanto-es-mucho-salto-de-energia</code>",
+          machine: {"status":"mano","evidence":"El teléfono, VoiceOver y el juicio de DJ. Por máquina (GET a producción): los dos gráficos están en el HTML con <code>role=\"img\"</code> y un <code>aria-label</code> con los números («Antes: energía 4, 5, 5, 8, 4, 6, 7, 9, 8. … +3 entre los temas 3 y 4, −4 entre los temas 4 y 5»; «Después: … ninguno»; el de géneros, cada uno con su subida y su bajada), y la frase de arriba dice que la bajada cómoda es «igual o más grande» que la subida. <code>tests/blog-figures.test.ts</code> verde. Qué lee VoiceOver con eso no lo escuchó nadie.","date":"16/12/2026"},
           steps: ["En el teléfono, abrí los dos artículos y bajá hasta el gráfico", "En el primero, compará las dos curvas con la secuencia del texto («4, 5, 5, 8, 4, 6, 7, 9, 8» y la de después)", "En el segundo, leé las barras de tu género", "Con VoiceOver, pasá por cada gráfico y escuchá qué dice"],
           expect: "Se lee sin hacer zoom. En el primero, «Antes» marca +3 y −4 y «Después» no marca ninguno, igual que la tabla del texto. En el segundo, la frase de arriba ya no dice que hacia abajo el margen es más chico. VoiceOver lee los números (la secuencia y los saltos, o cada género con su subida y su bajada), no «gráfico».",
           ifNot: "Si un gráfico confunde más de lo que aclara, anotá qué esperabas ver: un gráfico que no suma se saca. Si VoiceOver dice sólo «imagen», anotá en cuál."
         },
         {
           code: "L22.2", initial: "validar", title: "H-25: un plan activo sin fecha ya no dice «Se renueva el .»", sub: "Lote 22 · Account y dashboard, con la cuenta PRO+ de cortesía",
+          machine: {"status":"maquina","evidence":"<code>tests/plan-card-no-date.test.ts</code> (5 tests, verde): un plan activo sin fecha muestra «Sin fecha de renovación registrada.» / «No renewal date on record.» y nunca la frase con fecha, en los dos idiomas. Account y dashboard usan el mismo <code>PlanCard</code>. producción sirve <code>3e2ea18</code> (API de deployments de GitHub, deploy exitoso el 16/12 22:01 UTC), el mismo código que <code>654b952</code> más tres archivos de <code>docs/</code>, que trae el arreglo. No se miró con tu cuenta de cortesía: es la única que llega a ese estado en producción.","date":"16/12/2026"},
           steps: ["Con tu cuenta (PRO+ de cortesía), abrí Account y mirá la tarjeta del plan", "Abrí el dashboard y mirá la misma tarjeta", "Cambiá a inglés y repetí"],
           expect: "«PRO+ está activo» y debajo «Sin fecha de renovación registrada.» / «No renewal date on record.». En ningún lado «Se renueva el .» ni «Renews on .».",
           ifNot: "Si sigue la frase vieja, el deploy no tiene el commit del lote 22: anotá qué commit sirve producción."
@@ -1577,30 +1619,35 @@
       tests: [
         {
           code: "MUROS.1", title: "La cuarta playlist", sub: "FREE · límite de 3 playlists",
+          machine: {"status":"maquina","evidence":"e2e <code>free-plan-cap.auth.spec.ts</code> (AUD.4), contra un <code>next start</code> local de ese commit y la base de dev, el 16/12, cuenta e2e-free a 375 px: el cuarto import por archivo muestra el muro («Llegaste a 3 playlists en tu plan», PRO, «borrá uno de los tuyos»), no se guarda la cuarta, no hay scroll horizontal, axe sin violaciones, y «Ver planes» pasa por <code>/api/sales-wall</code> y llega a pricing. Los caminos «A mano» y «Tus archivos de audio» los cubre <code>tests/playlist-limit-wall.test.ts</code> a nivel de ruta, no en un navegador. Te queda la app instalada y si se siente un castigo.","date":"16/12/2026"},
           steps: ["Con la cuenta FREE y tres playlists ya guardadas, importá una cuarta desde la app instalada", "Leé el muro entero sin hacer zoom", "Tocá «Ver planes»", "Repetí pegando una lista en «A mano» y desde «Tus archivos de audio»"],
           expect: "En los tres caminos aparece el mismo muro en vez del error rojo: «Llegaste a 3 playlists en tu plan.», la insignia PRO, qué cambia con PRO y que también podés borrar uno de tus sets. No se crea la cuarta. «Ver planes» abre <code>/es/pricing</code>. Sin scroll horizontal.",
           ifNot: "Captura del camino que falló. Si alguno sigue mostrando la línea roja, ese formulario no recibió el muro."
         },
         {
           code: "MUROS.2", title: "El ordenamiento con IA del mes, gastado", sub: "FREE · 1 por mes",
+          machine: {"status":"maquina","evidence":"e2e <code>sales-walls.auth.spec.ts</code> (MUROS.2), contra un <code>next start</code> local de ese commit y la base de dev, el 16/12, FREE a 375 px con el cupo gastado: «Ordenación inteligente» apagado, el muro «Con PRO son 3 ordenamientos con IA por mes.», «Ver planes» por <code>/api/sales-wall</code>, sin scroll horizontal, axe limpio. El resto del texto (PRO+ sin límite, lo ya ordenado sigue igual) no lo afirma ningún test: leelo vos.","date":"16/12/2026"},
           steps: ["Con la cuenta FREE, usá el ordenamiento con IA del mes en un set (o usá uno que ya lo haya gastado)", "Abrí el análisis de otro set desde la app instalada", "Mirá el botón «Ordenación inteligente» y lo que hay debajo", "Tocá «Ver planes»"],
           expect: "El botón está apagado y la nota en ámbar dice que ya usaste el del mes. Debajo, el muro: «Con PRO son 3 ordenamientos con IA por mes.», la insignia PRO, que PRO+ no tiene límite y que lo que ya ordenaste y los arreglos a mano siguen igual. «Ver planes» abre <code>/es/pricing</code>. Sin scroll horizontal.",
           ifNot: "Si el muro dice PRO a una cuenta que ya es PRO, o falta y sólo queda la nota, captura y anotá el plan de la cuenta."
         },
         {
           code: "MUROS.3", title: "Después de un reanálisis que mejoró el score", sub: "FREE · el muro que no es un límite",
+          machine: {"status":"maquina","evidence":"e2e <code>sales-walls.auth.spec.ts</code>, las dos de MUROS.3, contra un <code>next start</code> local de ese commit y la base de dev, el 16/12: cuando el score sube aparece la franja «Subiste el score de 1.0 a …» con PRO y «Ver planes», ningún diálogo encima, sin scroll horizontal; cuando baja, nada. Te queda el juicio (logro o aviso de venta) y el caso de cambiar sólo el género, que ningún test prueba.","date":"16/12/2026"},
           steps: ["Con la cuenta FREE, abrí el análisis de un set y anotá el score", "Volvé al set y cambiá el orden siguiendo uno de los arreglos que propone (moviendo temas, sin tocar el género ni el contexto)", "Abrí el análisis otra vez desde la app instalada", "Repetí con un cambio que empeore el score"],
           expect: "Cuando subió: debajo del score, una franja discreta —no un cartel que tape la curva— con «Subiste el score de X a Y.», la insignia PRO y qué agrega PRO (ver cada versión y comparar lo planeado con lo tocado). Cuando bajó o quedó igual: nada. Lo que hay que juzgar es si se lee como un logro tuyo o como un aviso de venta.",
           ifNot: "Si aparece cuando el score bajó, o al cambiar sólo el género, es el defecto más serio de esta sección: anotá los dos scores y qué cambiaste."
         },
         {
           code: "MUROS.4", title: "Los eventos de los muros respetan tu «no», en PostHog", sub: "Consentimiento · lo que ningún test puede mirar es la consola de PostHog",
+          machine: {"status":"mano","evidence":"La consola de PostHog. <code>tests/server-event-consent.test.ts</code> y <code>tests/sales-wall-consent.test.ts</code> verdes: el servidor no emite sin la cookie. Lo que llega a PostHog de verdad sólo se ve allá.","date":"16/12/2026"},
           steps: ["Con el deploy de la compuerta: ventana privada, entrá con la cuenta FREE y en el banner elegí <strong>«No, gracias»</strong>", "Provocá un muro: abrí el análisis de un set con el ordenamiento del mes ya gastado, y tocá el botón del muro", "En PostHog → Activity, buscá <code>sales_wall_shown</code> y <code>sales_wall_clicked</code> de esa cuenta en los últimos minutos", "Repetí en otra ventana privada eligiendo <strong>«Aceptar»</strong>"],
           expect: "Con «No»: ningún evento de muro de esa cuenta. Con «Aceptar»: los dos, con la misma propiedad <code>wall</code>. Que el servidor sólo emite con la cookie <code>ec_analytics_consent</code> lo afirman los tests (<code>tests/server-event-consent.test.ts</code>, <code>e2e/consent-cookie.spec.ts</code>); lo que no pueden ver es lo que llega a PostHog de verdad.",
           ifNot: "Si con «No» aparece un evento de muro, es la promesa del banner rota: anotá la hora, el evento y la cuenta. Si con «Aceptar» no aparece ninguno, mirá en las DevTools → Application → Cookies si está <code>ec_analytics_consent</code>: sin ella el servidor no emite, a propósito."
         },
         {
           code: "MUROS.5", title: "Global Privacy Control le gana a un «sí» viejo", sub: "Consentimiento · GPC es opt-out vinculante en California, no una preferencia",
+          machine: {"status":"mano","evidence":"Un navegador real mandando <code>Sec-GPC: 1</code>, y PostHog. <code>tests/consent.test.ts</code> y <code>tests/server-event-consent.test.ts</code> verdes.","date":"16/12/2026"},
           steps: ["En un navegador donde ya hayas elegido <strong>«Aceptar»</strong> (la cookie <code>ec_analytics_consent</code> existe), activá GPC: en Firefox, <code>about:config</code> → <code>privacy.globalprivacycontrol.enabled</code> = true; en Chrome sirve una extensión como Privacy Badger", "Recargá cualquier página del sitio y mirá DevTools → Application → Cookies", "Sin cerrar sesión, provocá un muro como en MUROS.4 y buscá sus eventos en PostHog → Activity", "Verificá que el banner no reaparece pidiendo de nuevo"],
           expect: "La cookie <code>ec_analytics_consent</code> desaparece en la recarga, no llega ningún evento de muro a PostHog, y el banner queda callado: GPC ya respondió por vos. Que la señal pisa al «sí» guardado lo afirman los tests de los dos lados (<code>tests/consent.test.ts</code>, <code>tests/server-event-consent.test.ts</code>); lo que ningún test mira es un navegador real mandando <code>Sec-GPC: 1</code> de verdad.",
           ifNot: "Si la cookie sobrevive a la recarga con GPC activo, el espejo del navegador no está respetando la señal (lib/privacy/consent.ts). Si la cookie murió pero el evento igual llegó, el servidor no está leyendo <code>Sec-GPC</code> (lib/privacy/server-consent.ts). Anotá cuál de las dos fue."
@@ -1615,6 +1662,7 @@
       tests: [
         {
           code: "MUESTRA.1", title: "Entenderlo en diez segundos, sin subir nada", sub: "Una cuenta sin playlists · desde la app instalada",
+          machine: {"status":"mano","evidence":"Los eventos en PostHog sólo los manda un navegador de verdad (la fila lo explica: el filtro de bots descarta los automatizados), y los diez segundos son juicio. Por máquina: e2e <code>example-set.auth.spec.ts</code> (MUESTRA.1, cuenta e2e-free sin playlists, contra un <code>next start</code> local de ese commit y la base de dev, el 16/12) verde, y <code>tests/example-set.test.ts</code> + <code>example-set-preview.test.ts</code> verdes.","date":"16/12/2026"},
           steps: ["Con una cuenta que no tenga ninguna playlist, abrí el dashboard desde la app instalada", "Tocá «¿No tenés un export a mano? Mirá primero un set de ejemplo» y contá cuánto tardás en entender qué hace el producto", "Bajá hasta el final y tocá «Ahora probá con lo tuyo»", "Volvé a abrir la cuenta después de importar algo", "En una ventana con la analítica aceptada, abrí el ejemplo y tocá el botón; en PostHog buscá <code>example_set_opened</code> y <code>example_set_import_click</code>. Repetí con la analítica rechazada"],
           expect: "En ningún momento parece un set tuyo: dice «Ejemplo», «no es tuyo» y que no se guarda en tu cuenta. Se ven el puntaje, la curva y tres problemas con su arreglo, sin scroll horizontal ni nada tapado por la muesca. «Ahora probá con lo tuyo» te deja en el formulario de import. Con una playlist ya importada, el ejemplo desaparece. Con la analítica aceptada llegan los dos eventos, sólo con el idioma; con la analítica rechazada, ninguno. Esto último sólo se puede ver acá: el filtro de bots de PostHog descarta los eventos de un navegador automatizado (mira el user agent, los client hints y <code>navigator.webdriver</code>), así que la suite, tal como está, no los ve. Una sesión con esas señales enmascaradas sí los ve (comprobado el 02/12), pero un navegador de verdad es la prueba que cuenta.",
           ifNot: "Si tardaste más de diez segundos en entender qué hace, anotá qué te frenó: es exactamente lo que este paso tiene que resolver. Si el ejemplo todavía dice «Example track 01» o «14 temas · House», producción no tiene el set real del 25/11: anotá qué commit sirve."
@@ -1643,24 +1691,28 @@
       tests: [
         {
           code: "PLAZO.1", title: "Un set de 21 temas, cronometrado", sub: "El tamaño que falló en producción el 26/11",
+          machine: {"status":"mano","evidence":"Cronometrar la generación real: cuesta (Anthropic) y es justo lo que los tests no miden. Por máquina: <code>smart-order-thinking</code>, <code>smart-order-run</code>, <code>smart-order-label</code>, <code>smart-order-health</code> y <code>api-smart-order-guards</code> (5 archivos, 48 tests, verdes): pensamiento apagado en el modelo por defecto, el botón nunca dice que la IA ordenó si no lo hizo.","date":"16/12/2026"},
           steps: ["Abrí el análisis de un set de ~21 temas", "Tocá «Ordenación inteligente» y arrancá el reloj", "Mirá la barra de progreso mientras piensa", "Cuando termine, pará el reloj y mirá el botón, el cartel y el encabezado de la lista"],
           expect: "Termina en bastante menos de un minuto (medido con datos sintéticos: ~7 s; con datos reales puede ser el doble). El botón dice «Reordenado con IA», el cartel de arriba no es el ámbar, y si la IA no movió nada el encabezado dice que el orden sugerido coincide con el que tenías — nunca «Orden original, sin cambios» junto a un botón que dice que ordenó.",
           ifNot: "Anotá los segundos y qué cartel salió. Si dice que se cortó antes de terminar, el deploy viejo sigue vivo o el plazo de 120 s quedó corto con datos reales: los segundos que anotaste dicen cuál de los dos."
         },
         {
           code: "PLAZO.2", title: "Un set de 43 temas, cronometrado", sub: "El tamaño de las dos corridas que se midieron en el console de Anthropic",
+          machine: {"status":"mano","evidence":"Tiempo y costo reales: necesita una corrida con IA y la consola de Anthropic. Mismos tests que PLAZO.1, verdes.","date":"16/12/2026"},
           steps: ["Repetí PLAZO.1 con un set de ~43 temas", "Al terminar, anotá los segundos", "En el console de Anthropic (Usage), mirá cuánto costó la corrida"],
           expect: "Termina con «Reordenado con IA» (medido sintético: ~14 s; con los 43 temas reales del «MINITEL RBRTN – FULL SET» tardó 115 s el 01/12 — la IA pensó 108 s —, así que si tarda, no es un error). El costo por corrida bajó de los ~13¢ que cobraba cada intento muerto a ~4¢ — si cuesta parecido a antes, la configuración nueva (esfuerzo bajo, ids cortos) no está corriendo.",
           ifNot: "Segundos y costo. Un costo de ~13¢ con resultado bueno no es urgente pero avisa: el prompt largo volvió."
         },
         {
           code: "PLAZO.3", title: "El tope: 80 temas", sub: "El máximo que acepta la ruta (REORDER_MAX_TRACKS)",
+          machine: {"status":"mano","evidence":"80 temas con IA real: cuesta y tarda; el plazo de 120 s con datos reales es lo que se mide. Mismos tests que PLAZO.1, verdes.","date":"16/12/2026"},
           steps: ["Repetí PLAZO.1 con un set de 80 temas o más (con más de 80, la ruta ordena los primeros 80)", "Anotá los segundos", "Si alguna vez sale el cartel de que tardó demasiado, mirá qué orden quedó en la lista"],
           expect: "Termina con «Reordenado con IA» en menos de dos minutos (medido sintético: ~25 s; el plazo corta a los 120 s). Si el plazo llegara a vencer, no aparece el cartel ámbar de error: llega igual un orden (el heurístico) con el cartel que explica que la IA tardó demasiado, y el botón dice «Ordenado sin IA».",
           ifNot: "Si vence el plazo con datos reales, anotá los segundos: el margen medido era de ~5× y algo lo comió. Si en vez del heurístico salió el cartel ámbar genérico o el de «se cortó antes de terminar», eso es el bug que esta sección existe para no repetir — captura y a revisar los logs de Vercel."
         },
         {
           code: "PLAZO.4", title: "El MINITEL sin pensamiento: menos de 20 s", sub: "Desde el 02/12 la IA ordena con el pensamiento apagado",
+          machine: {"status":"mano","evidence":"El MINITEL con IA real y un reloj. <code>tests/smart-order-thinking.test.ts</code> verde (pensamiento apagado en el modelo por defecto); el modelo que corre en producción depende de <code>SMART_ORDER_MODEL</code> en Vercel, que la máquina no ve.","date":"16/12/2026"},
           steps: ["Abrí el análisis del «MINITEL RBRTN – FULL SET» (43 temas)", "Tocá «Ordenación inteligente» y mirá el reloj de la tarjeta de espera", "Cuando termine, anotá los segundos y qué dice el botón"],
           expect: "Termina en menos de 20 s (medido el 02/12 en esa configuración: 7,9 s y 10,5 s), con «Reordenado con IA». La tarjeta dice «Suele tardar unos 10 segundos» y no llega a mostrar «Está tardando más de lo normal». Antes, el mismo set tardaba a veces 93 s o más, porque la IA decidía pensar.",
           ifNot: "Anotá los segundos. Si tarda como antes, el deploy viejo sigue vivo o `SMART_ORDER_MODEL` apunta en producción a un modelo al que no se le apaga el pensamiento (la ruta sólo lo apaga en los modelos que lo aceptan): mirá esa variable en Vercel."
@@ -1676,24 +1728,28 @@
       tests: [
         {
           code: "VIGENTE.1", title: "Ordenar con IA y que los números coincidan", sub: "El caso del 02/12",
+          machine: {"status":"mano","evidence":"Necesita una ordenación con IA real (cuesta). <code>tests/screen-state.test.ts</code> verde con sets armados: después de la IA, los arreglos son los del orden en pantalla, «Podés llegar a» es el puntaje real de aplicarlos y hay un solo conteo.","date":"16/12/2026"},
           steps: ["Abrí el análisis del MINITEL (o un set de ~40 temas)", "Tocá «Ordenación inteligente» y esperá «Reordenado con IA»", "Anotá el «Podés llegar a» de arriba, si aparece", "Tocá «Aplicar los N» y mirá el score"],
           expect: "El número de «Aplicar los N», el de «0 de N decididos» y el de «Arreglo 1 de N» del panel son el mismo N. Después de aplicar, el score queda exactamente en el «Podés llegar a» anotado, no en otro número. Los números de los temas que nombra el panel coinciden con las posiciones de la lista en vivo. Debajo del cartel cyan hay una línea que dice qué equilibra la IA además de la curva.",
           ifNot: "Anotá los tres números y el score final. Si el score después de aplicar no coincide con el destino, captura de las dos cosas: el destino tiene que ser el puntaje real de aplicar todo."
         },
         {
           code: "VIGENTE.2", title: "Cuando no queda nada que mejorar", sub: "Que lo diga, en vez de una flecha a un número",
+          machine: {"status":"mano","evidence":"Necesita una ordenación con IA real. <code>tests/screen-state.test.ts</code> verde: sin nada que suba el score, ni destino ni «Aplicar los N», y el estado de orden recomendado.","date":"16/12/2026"},
           steps: ["Repetí VIGENTE.1 y aplicá todos los arreglos hasta que no quede ninguno", "Si la IA dejó un orden sin arreglos, ya estás en este caso"],
           expect: "Arriba: el score y «Este es el orden recomendado», con «Ordenado con IA. No queda ningún arreglo que suba el score.» No hay flecha ni «Podés llegar a», ni botón «Aplicar los N». El contador de decididos <strong>sigue estando y queda lleno</strong>: muestra «N de N decididos» (por ejemplo «5 de 5 decididos») con la barra de progreso al 100%. Lo que siga en el panel dice «Observación» y no tiene botón de aplicar.",
           ifNot: "Si aparece «Podés llegar a» con un número mayor y no hay nada para aplicar, captura: es el bug que esta sesión existe para no repetir."
         },
         {
           code: "VIGENTE.3", title: "Volver al original, y mover temas a mano", sub: "Que el resto de la pantalla acompañe",
+          machine: {"status":"mano","evidence":"«Volver al original» necesita antes un orden de la IA (cuesta). Que el score se mueva al arrastrar lo afirma <code>tests/screen-state.test.ts</code> («moves with hand moves»), sobre la función, no arrastrando en un navegador.","date":"16/12/2026"},
           steps: ["Con el orden de la IA en pantalla, tocá «Volver al original»", "Mirá el score, el destino y el panel", "Arrastrá un tema a otra posición"],
           expect: "Al volver, todo vuelve a ser lo del orden guardado: el score original, sus arreglos y sus números. Al arrastrar un tema, el score de arriba cambia en el momento (antes se quedaba quieto hasta aplicar un arreglo), y los arreglos que ya no suben el score dejan de ofrecer «Aplicar».",
           ifNot: "Si el score no se mueve al arrastrar, anotá qué tema moviste y adónde."
         },
         {
           code: "VIGENTE.4", title: "Un set con forma de curva elegida", sub: "PRO: el score en vivo usa la misma forma que el servidor",
+          machine: {"status":"mano","evidence":"Hoy no hay e2e que arrastre un tema en una cuenta PRO con forma elegida, y escribirlo pide sembrar un set en la cuenta PRO compartida de dev. <code>tests/screen-state.test.ts</code> («scores against the declared shape, like the server») verde, sobre la función; que la pantalla le pase la forma no lo prueba nadie.","date":"16/12/2026"},
           steps: ["Con una cuenta PRO, elegí una forma de curva para un set (por ejemplo «Warm-up») y abrí el análisis", "Anotá el score", "Arrastrá un tema y volvé a dejarlo donde estaba"],
           expect: "El score vuelve exactamente al anotado. Antes, el score que se recalculaba en la pantalla ignoraba la forma elegida y podía mostrar otro número apenas se movía algo.",
           ifNot: "Anotá la forma, el score anotado y el que quedó."
@@ -1708,24 +1764,28 @@
       tests: [
         {
           code: "ESPERA.1", title: "La espera en escritorio, de punta a punta", sub: "Un set de ~43 temas, que es el que más tardó",
+          machine: {"status":"mano","evidence":"Una ordenación real llama a Anthropic y cuesta; y lo que se juzga es la espera vivida. Por máquina: <code>smart-order-wait</code>, <code>smart-order-cancel</code>, <code>smart-order-cancel-billing</code> y <code>smart-order-stream</code> (4 archivos, 37 tests, verdes): las etapas salen del stream y no del reloj, «Suele tardar unos 10 segundos», el aviso a los 20 s, la fracción real cuando llegan los temas y cancelar en cada etapa.","date":"16/12/2026"},
           steps: ["Abrí el análisis de un set de ~43 temas", "Tocá «Ordenación inteligente» y no toques nada hasta que termine", "Mirá la curva, la línea de texto y el reloj durante toda la espera"],
           expect: "Desde el primer segundo hay movimiento: un pulso violeta→cyan recorre la curva de punta a punta, en loop. La línea dice «Mandando tu set a la IA» y, en pocos segundos, «La IA empezó a escribir el orden». El reloj avanza de a un segundo. Abajo: «Suele tardar unos 10 segundos; como máximo, 2 minutos». Desde el 02/12 la IA ordena sin pensamiento, así que casi nunca se ve la etapa «La IA está probando transiciones…»: pasa de «Mandando tu set a la IA» a escribir el orden. Si pasaran 20 s, cambia a «Está tardando más de lo normal…». Al final la curva se llena de izquierda a derecha con «Ubicando temas: N de 43», después «Los 43 temas están ubicados — la IA está cerrando», y termina en «Reordenado con IA». En ningún momento la pantalla queda quieta.",
           ifNot: "Anotá en qué etapa se quedó quieta y cuántos segundos marcaba el reloj. Si la línea nunca pasa de «Mandando tu set a la IA», el servidor no está mandando las etapas: el deploy viejo sigue vivo."
         },
         {
           code: "ESPERA.2", title: "La espera en el celular, desde la app instalada", sub: "La PWA, en vertical",
+          machine: {"status":"mano","evidence":"El celular con la app instalada. La geometría de la curva (un solo trazo, sin dividir por cero) la cubre <code>tests/smart-order-wait.test.ts</code>; cómo queda en la PWA, no.","date":"16/12/2026"},
           steps: ["Abrí EnergyCurve desde el ícono instalado en el celular", "Abrí el análisis de un set y tocá «Ordenación inteligente»", "Mirá la tarjeta de espera sin hacer zoom ni mover la pantalla de costado"],
           expect: "La curva ocupa todo el ancho de la tarjeta y el pulso sigue siendo uno solo (no tres trazos cortados). El texto baja de línea sin taparse con el reloj. El botón «Cancelar y dejar mi orden» ocupa todo el ancho y se toca fácil con el pulgar. No aparece scroll horizontal.",
           ifNot: "Captura y el modelo de celular. Si el pulso aparece partido en varios trazos, la curva se está estirando en vez de dibujarse al ancho real."
         },
         {
           code: "ESPERA.3", title: "Con «Reducir movimiento» activado", sub: "iOS: Accesibilidad → Movimiento · macOS: Accesibilidad → Pantalla · Android: Accesibilidad → Quitar animaciones",
+          machine: {"status":"mano","evidence":"El ajuste del sistema en un dispositivo, y una corrida real. <code>tests/smart-order-wait.test.ts</code> («reduced motion») verde: en <code>app/globals.css</code> el pulso queda sin animación y con opacidad 0,45, y el llenado sin transición. La fila habla de «el aviso de los 30 s»: desde el 02/12 son 20 s (<code>LONG_WAIT_MS</code>).","date":"16/12/2026"},
           steps: ["Activá «Reducir movimiento» en el sistema", "Abrí el análisis de un set y tocá «Ordenación inteligente»", "Mirá la tarjeta mientras espera"],
           expect: "No hay pulso que se mueva: la curva se ve entera en el degradé, quieta y más tenue. El estado igual se entiende: la línea cambia de etapa, el reloj avanza, el aviso de los 30 s aparece, y cuando llegan los temas la curva se llena por la fracción real, sin transición animada.",
           ifNot: "Si el pulso se sigue moviendo, la regla de movimiento reducido no está llegando: captura y qué sistema y navegador."
         },
         {
           code: "ESPERA.4", title: "Cancelar a mitad de la espera", sub: "Que cancelar no rompa nada ni gaste el cupo",
+          machine: {"status":"mano","evidence":"Una corrida real que se cancela a mitad cuesta (Anthropic), y la cancelación que viaja por Vercel no se simula. <code>tests/smart-order-cancel-billing.test.ts</code> verde: en PRO y en FREE, una ordenación cancelada no gasta cupo ni queda registrada; una completa gasta una.","date":"16/12/2026"},
           steps: ["Con una cuenta PRO (cupo de 3 por mes), anotá cuántas ordenaciones con IA te quedan", "Tocá «Ordenación inteligente» y, mientras la IA piensa, tocá «Cancelar y dejar mi orden»", "Mirá la lista y volvé a mirar cuántas te quedan"],
           expect: "La tarjeta de espera se va enseguida y aparece «Cancelaste la ordenación — tu orden quedó como estaba.» La lista es la misma que antes de tocar el botón. El cupo del mes no bajó. En el backstage (Users) no aparece una ordenación nueva por ese intento.",
           ifNot: "Si el cupo bajó, el servidor no se enteró de la cancelación y la IA terminó igual: avisá con la hora exacta, para buscar `smart_order.cancelled` en los logs de Vercel."
@@ -1784,18 +1844,21 @@
       tests: [
         {
           code: "ANALIZAR.1", title: "Importar y llegar a la curva, en la app instalada", sub: "PWA en el teléfono · lo que el emulador no muestra",
+          machine: {"status":"mano","evidence":"El celular físico: la muesca, la barra de inicio y el giro no se emulan. Por máquina, contra un <code>next start</code> local de ese commit y la base de dev, el 16/12: e2e <code>import-to-analysis.auth.spec.ts</code> ANALIZAR.E2E (FREE, 375 px: «Analizar set» arriba y con más del 80 % del ancho, «Lo que sigue» con curva y saltos y su botón llega al análisis, el menú Exportar entra en pantalla, sin scroll horizontal, axe limpio) y ANALIZAR.MENU (PRO+, todas las acciones) verdes.","date":"16/12/2026"},
           steps: ["Desde la app instalada en el teléfono, importá un set que nunca hayas subido", "Al llegar a la pantalla del set, mirá qué es lo primero que se ve sin hacer scroll", "Tocá «Exportar» y mirá si el menú entra entero en la pantalla; cerralo", "Bajá hasta el recuadro «Qué leímos de tu archivo» y tocá el botón con el que termina", "Girá el teléfono y repetí el vistazo"],
           expect: "Arriba, «Analizar set» ocupa el ancho de la pantalla, con una línea debajo que dice qué da; Gig Mode, hoja del set, comparar y exportar están debajo, más chicos. Nada queda tapado por la barra de estado ni por la barra de inicio, y la pantalla no se mueve de costado. El menú de Exportar no se corta. El recuadro «Qué leímos de tu archivo» termina en «Lo que sigue» y su botón abre el análisis con la curva dibujada.",
           ifNot: "Captura y modelo de teléfono. Si la pantalla se desliza de costado, anotá qué botón quedó cortado. Si el menú de Exportar se sale por la izquierda, es el arreglo de este paso que no llegó."
         },
         {
           code: "ANALIZAR.2", title: "Empuja, no persigue", sub: "El tono · y que no vuelva a aparecer",
+          machine: {"status":"maquina","evidence":"e2e ANALIZAR.E2E, contra un <code>next start</code> local de ese commit y la base de dev, el 16/12: en la segunda visita «Analizar set» sigue primero y la nota ya no está; después de analizar, la fila de siempre. <code>tests/playlist-analyze-states.test.ts</code> verde: el texto nombra la curva, los saltos y qué mover, dice que es gratis y no menciona planes, en los dos idiomas. Te queda el tono: guía o empujón.","date":"16/12/2026"},
           steps: ["Importá otro set y leé «Lo que sigue» en español; cambiá el idioma y leelo en inglés", "Sin analizarlo, andá a la lista de playlists y volvé a entrar al set", "Ahora sí analizalo, y volvé a la pantalla del set", "Abrí un set viejo que ya tenías analizado"],
           expect: "El texto dice qué va a pasar —la curva, el puntaje, los saltos, qué temas mover— y que es gratis; no menciona planes ni PRO. Al volver a entrar sin haber analizado, «Analizar set» sigue primero pero la nota ya no está: se dijo una vez. Después de analizar, y en el set viejo, la pantalla es la de siempre: todas las acciones en una fila, «Analizar set» como una más. Nada tapa la pantalla ni hay que cerrarlo para seguir.",
           ifNot: "Si la nota reaparece en un set ya analizado, o en cada visita, es el defecto más serio de esta sección: anotá qué set y si venías de importar. Si el texto te suena a aviso de venta, copiá la frase."
         },
         {
           code: "ANALIZAR.3", title: "La línea de base y el evento, en producción", sub: "Medición · necesita Supabase y PostHog de producción",
+          machine: {"status":"mano","evidence":"SQL en Supabase de producción y PostHog: consolas tuyas. <code>tests/analyze-cta-events.test.ts</code> verde (los tres <code>placement</code>).","date":"16/12/2026"},
           steps: ["En el SQL Editor de Supabase de producción, corré la consulta de la sección 6 de <code>docs/conversion-plan.md</code> (es de sólo lectura)", "Anotá los cuatro números en esa sección", "Con el deploy hecho y habiendo aceptado la analítica, entrá a un análisis desde el botón de arriba y desde «Lo que sigue»", "En PostHog → Activity, buscá <code>analyze_cta_click</code>"],
           expect: "La consulta devuelve cuántas playlists de la semana del 04/11 al 10/11 se analizaron, cuántas en los primeros diez minutos y la mediana de minutos hasta el primer análisis. En PostHog aparecen los clics con <code>placement</code> distinto según el lugar (<code>header</code>, <code>import_summary</code>, <code>next_step</code>). Con «No, gracias» en el banner, ninguno.",
           ifNot: "Si la consulta falla, copiá el error: puede ser un nombre de columna. Si no aparece ningún evento habiendo aceptado, anotá el navegador y si estaba la cookie <code>ec_analytics_consent</code>."
@@ -1836,6 +1899,7 @@
       tests: [
         {
           code: "FUENTES.1", title: "Cada comparación muestra la fecha nueva", sub: "<code>/compare/*</code> y <code>/es/comparar/*</code>",
+          machine: {"status":"maquina","evidence":"GET a las doce páginas en producción; producción sirve <code>3e2ea18</code> (API de deployments de GitHub, deploy exitoso el 16/12 22:01 UTC), el mismo código que <code>654b952</code> más tres archivos de <code>docs/</code>. Las doce dicen «7 December 2026» / «7 de diciembre de 2026» al pie y en la tabla (de 2 a 4 veces cada una), y ninguna tiene 27/09, 02/10 ni 20/10. La única fecha vieja es «26 September 2026» en Mixed In Key (EN y ES), y es a propósito: cuenta que ese día la tienda mostró pesos. SetFlow: Weekend Pass £3.99 / £3,99. Rekordbox en euros, con la aclaración de la región. No le queda nada mecánico.","date":"16/12/2026"},
           steps: ["Abrí <code>/compare/mixed-in-key</code>, <code>/compare/setflow</code>, <code>/compare/dj-studio</code>, <code>/compare/lexicon</code>, <code>/compare/rekordbox-vs-serato-vs-traktor</code> y <code>/compare/best-dj-software</code>", "En cada una, mirá la fecha de revisión al pie y el título de la tabla («Read from each product's own pages on…» o el encabezado de la tabla de precios)", "Repetí con las gemelas en español: <code>/es/comparar/mixed-in-key</code>, <code>setflow</code>, <code>dj-studio</code>, <code>lexicon</code>, <code>rekordbox-vs-serato-vs-traktor</code> y <code>mejor-software-para-dj</code>"],
           expect: "Las doce dicen 7 de diciembre de 2026 (o 07/12/2026), al pie y en la tabla. Ninguna dice 26/09, 27/09, 02/10 ni 20/10. En SetFlow el Weekend Pass dice £3.99 / £3,99, y en la tabla de precios de Rekordbox los montos están en euros, con la aclaración de que la página cobra por región.",
           ifNot: "Si alguna muestra una fecha vieja, anotá la URL y el idioma: o el deploy no tiene este cambio, o esa página toma la fecha de otro lado."
@@ -1850,6 +1914,7 @@
       tests: [
         {
           code: "TONO.1", title: "Quién acierta en los cinco desacuerdos", sub: "Traktor contra <code>wide + temperley</code>, con notación Camelot",
+          machine: {"status":"mano","evidence":"El oído: decidir quién acierta la tonalidad no lo puede hacer el repo (la fila lo dice). Los tests de tonalidad (<code>key-accuracy</code>, <code>key-major-margin</code>, <code>measured-audio-keys</code>: 69 tests, verdes) miden coincidencia con Traktor, no acierto.","date":"16/12/2026"},
           steps: [
             "<strong>Agents Of Time, Ross Quinn — Friend Of Mine (Extended Mix)</strong> (<code>_afterlife</code>): Traktor dice sol menor (Gm, <strong>6A</strong>); el detector, sol mayor (G, <strong>9B</strong>). Misma tónica, otro modo: el error más común del detector",
             "<strong>Depeche Mode — Enjoy the Silence</strong> (<code>_techno</code>): Traktor dice do menor (Cm, <strong>5A</strong>); el detector, mi bemol mayor (E♭, <strong>5B</strong>). Relativas",
@@ -1860,6 +1925,63 @@
           ],
           expect: "Una respuesta por tema: Traktor, detector o ninguno. No hay un resultado «correcto» esperado: lo que importa es el conteo. Si Traktor gana en los cinco, el 35 % es un techo honesto. Si el detector gana en varios, el número real es mejor de lo que dice el reporte.",
           ifNot: "Si un tema no tiene una tonalidad clara (atonal, solo percusión, cambia de tonalidad), anotalo como «sin tonalidad»: es un dato tan útil como los otros. Si el tema 1 o el 5 resultan ambiguos entre mayor y menor, anotá cuál te inclina más: es el error que más pesa, y el reporte propone cómo atacarlo."
+        }
+      ]
+    },
+    {
+      code: "DUP",
+      title: "Un cliente, una suscripción: el caso del PRO comprado dos veces",
+      meta: "~35 min · modo test de Stripe siempre · necesita el CLI de Stripe y una cuenta de prueba",
+      why: "El 13/12/2026 un cliente PRO pagó PRO otra vez creyendo que sumaba ordenaciones con IA, y quedó con dos suscripciones activas. El checkout no lo impedía y el webhook aplicaba el último evento: cancelar la duplicada lo habría dejado en FREE. Los tests unitarios cubren las reglas; lo que no pueden afirmar es que Stripe de verdad mande los eventos en el orden y con la forma que suponen, ni que la página se lea bien.",
+      tests: [
+        {
+          code: "DUP.1", initial: "validar", title: "Un PRO no puede comprar PRO otra vez desde precios", sub: "La página · el servidor dice lo mismo",
+          machine: {"status":"mano","evidence":"Una compra en modo test de Stripe con <code>stripe listen</code> y una cuenta propia. Por máquina: <code>tests/billing-current-plan-ui.test.ts</code> (la tarjeta muestra el plan actual en vez de comprarlo, y el otro plan pago es «cambiar de plan») y <code>tests/api-billing-guards.test.ts</code> verdes. GET a producción sin sesión: <code>/api/billing/status</code> → <code>{\"signedIn\":false}</code>, y <code>/pricing</code> no dice «Your current plan». producción sirve <code>3e2ea18</code> (API de deployments de GitHub, deploy exitoso el 16/12 22:01 UTC), el mismo código que <code>654b952</code> más tres archivos de <code>docs/</code>: el PR #332 está desplegado desde el 13/12.","date":"16/12/2026"},
+          steps: ["Con una cuenta de prueba en FREE, comprá PRO mensual con <code>4242 4242 4242 4242</code>", "Esperá a que el listener muestre los eventos con 200 y volvé a <code>/pricing</code>", "Mirá la tarjeta de PRO en mensual y en anual", "Repetí en <code>/es/pricing</code>"],
+          expect: "La tarjeta de PRO dice «Your current plan» / «Tu plan actual» y la nota de que comprarlo otra vez solo cobraría dos veces. No hay botón de compra en PRO, en ningún intervalo. La tarjeta de PRO+ dice «Change plan» / «Cambiar de plan».",
+          ifNot: "Si PRO sigue ofreciendo comprar, mirá en la pestaña de red qué devuelve <code>/api/billing/status</code>: tiene que decir <code>plan: \"pro\"</code>. Aunque la página falle, DUP.2 tiene que pasar."
+        },
+        {
+          code: "DUP.2", initial: "validar", title: "Una pestaña vieja tampoco puede", sub: "El servidor es el límite",
+          machine: {"status":"mano","evidence":"Stripe en modo test y una sesión real. <code>tests/api-billing-guards.test.ts</code> verde: el segundo checkout del mismo plan da 409, también en el otro intervalo, en <code>past_due</code> y aunque el perfil no se haya actualizado; y no llega al checkout de Stripe si Stripe no puede decir qué tiene el cliente.","date":"16/12/2026"},
+          steps: ["Antes de comprar en DUP.1, dejá abierta otra pestaña en <code>/pricing</code>", "Después de comprar, en la pestaña vieja tocá el botón de PRO", "Probá también, desde la consola del navegador con sesión iniciada: <code>fetch('/api/billing/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plan:'pro',interval:'yearly'})}).then(r=>r.status)</code>"],
+          expect: "La pestaña vieja muestra «You already have this plan…» / «Ya tenés este plan…» y la tarjeta pasa a «Tu plan actual». El fetch devuelve <strong>409</strong>. En Stripe el cliente sigue con <strong>una</strong> suscripción.",
+          ifNot: "Si se abre un checkout de Stripe, frená: es exactamente el defecto. No lo pagues; anotá la hora y avisá."
+        },
+        {
+          code: "DUP.3", initial: "validar", title: "De PRO a PRO+ va por el portal", sub: "Cambio de plan, no una segunda suscripción",
+          machine: {"status":"mano","evidence":"El portal de Stripe con su configuración real (<code>subscription_update</code>). <code>tests/api-billing-guards.test.ts</code> verde: PRO+ para un PRO va al camino de cambio de plan, no a una suscripción nueva.","date":"16/12/2026"},
+          steps: ["Con la cuenta PRO de DUP.1, en <code>/pricing</code> tocá «Change plan» en PRO+", "En el portal, cambiá a PRO+ y confirmá", "Volvé al dashboard y esperá los eventos"],
+          expect: "Se abre el portal de facturación de EnergyCurve (no un checkout nuevo). Después del cambio, en Stripe el cliente tiene <strong>una</strong> suscripción, ahora PRO+, y el perfil dice PRO+.",
+          ifNot: "Si el portal no abre, la tarjeta muestra «No se pudo abrir tu portal…»: revisá <code>STRIPE_PORTAL_CONFIGURATION_ID</code> del entorno. Si el portal no ofrece cambiar de plan, la configuración no tiene <code>subscription_update</code> habilitado."
+        },
+        {
+          code: "DUP.4", initial: "validar", title: "Cancelar la duplicada no baja el plan", sub: "El caso real, reproducido · webhook",
+          machine: {"status":"mano","evidence":"Lo que no pueden afirmar los tests es el orden y la forma de los eventos de Stripe de verdad (lo dice la sesión). <code>tests/duplicate-subscriptions.test.ts</code> verde: borrar la duplicada deja PRO apuntando a la que queda, y no se fía de una lista que no se actualizó.","date":"16/12/2026"},
+          steps: ["Con una cuenta PRO de prueba, creá una segunda suscripción PRO para el mismo cliente desde el panel de Stripe (test) → Customers → el cliente → Create subscription → EnergyCurve PRO mensual", "En Supabase de dev: <code>select plan, plan_status, stripe_subscription_id from profiles where stripe_customer_id = 'cus_…'</code>", "En Stripe, cancelá la suscripción <strong>más nueva</strong> → Immediately", "Repetí la consulta"],
+          expect: "Antes y después: <code>pro</code> / <code>active</code>, y <code>stripe_subscription_id</code> es la <strong>más vieja</strong>. En el log del servidor, <code>billing.duplicate_active_subscriptions</code> al crear la segunda.",
+          ifNot: "Si queda en <code>canceled</code>, el webhook sigue aplicando el evento en vez de la vigente. Resolverlo a mano: <code>docs/runbooks/suscripciones-duplicadas.md</code>, paso 3b."
+        },
+        {
+          code: "DUP.5", initial: "validar", title: "Un evento de la que no es vigente no la pisa", sub: "PRO y PRO+ en el mismo cliente",
+          machine: {"status":"mano","evidence":"Eventos reales de Stripe. <code>tests/duplicate-subscriptions.test.ts</code> verde: un <code>updated</code> de la que no es vigente no pisa la PRO+, y se loguea con su nombre, sin datos personales.","date":"16/12/2026"},
+          steps: ["En el cliente de DUP.4 (con una PRO viva), creá desde el panel una suscripción PRO+", "Comprobá que el perfil dice <code>pro_plus</code>", "Ahora editá la metadata de la suscripción <strong>PRO</strong> (agregá <code>prueba=1</code>; no toques <code>profile_id</code>) — eso manda un <code>updated</code> de la que no es vigente", "Repetí la consulta. Al terminar, cancelá ambas"],
+          expect: "Sigue en <code>pro_plus</code>, apuntando a la PRO+. El log dice <code>billing.webhook.non_current_subscription_event</code>.",
+          ifNot: "Si vuelve a <code>pro</code>, el último evento sigue mandando. Frená y avisá."
+        },
+        {
+          code: "DUP.6", initial: "validar", title: "Cancelar la única sí termina el plan", sub: "Que el arreglo no rompa el caso normal",
+          machine: {"status":"mano","evidence":"Eventos reales de Stripe. <code>tests/duplicate-subscriptions.test.ts</code> («still ends the plan when the deleted subscription was the only one») y <code>api-billing-guards</code> («can still buy after the old subscription has ended») verdes.","date":"16/12/2026"},
+          steps: ["Con una cuenta PRO de prueba con una sola suscripción, cancelala → Immediately", "Mirá el perfil"],
+          expect: "<code>plan = pro</code>, <code>plan_status = canceled</code>, <code>stripe_subscription_id = null</code>. Volver a <code>/pricing</code> ofrece comprar PRO otra vez.",
+          ifNot: "Si queda <code>active</code>, la selección está tratando como viva una suscripción cancelada."
+        },
+        {
+          code: "DUP.7", initial: "validar", title: "El muro de un PRO sin ordenaciones dice las tres cosas", sub: "Tope mensual, día de reinicio, pagar PRO no suma · EN y ES",
+          machine: {"status":"mano","evidence":"Necesita una cuenta PRO con el cupo gastado: escribir <code>feature_usage</code> en la cuenta compartida de dev, que este lote no hace. <code>tests/billing-current-plan-ui.test.ts</code> verde: el muro dice que el tope es mensual, el día del reinicio (el 1 del mes siguiente en UTC, aun la última noche en una zona del oeste) y que pagar PRO no suma; su única salida es PRO+.","date":"16/12/2026"},
+          steps: ["Con una cuenta PRO, gastá las 3 ordenaciones con IA del mes (o en dev: <code>feature_usage</code> con <code>used = 3</code> para el período actual)", "Abrí el análisis de un set", "Leé el muro bajo el botón de ordenación, en inglés y en español", "Tocá el botón del muro"],
+          expect: "Dice que el tope es mensual, que vuelven el <strong>1 del mes siguiente</strong> (en diciembre: «1 de enero» / «January 1»), y que pagar PRO otra vez no suma ninguna. El único botón es «Ver PRO+» / «See PRO+», y lleva a <code>/pricing</code>, donde PRO dice «Tu plan actual».",
+          ifNot: "Si el muro dice «Ver planes» o no nombra el día, el componente no recibió el caso PRO (<code>aiUpgrade = pro_plus</code>)."
         }
       ]
     }
@@ -1912,6 +2034,26 @@
     document.getElementById("tally-total").textContent = allTests().length;
   }
 
+  // A row can carry what a machine already checked: machine = {status, evidence,
+  // date}, status "maquina" (pre-verified: the factual part of what to see was
+  // asserted by a test or a request, with the evidence) or "mano" (only a person
+  // can do it, and why). It is shown beside the row and never moves the status:
+  // "pass" is still yours to mark.
+  var MACHINE_LABEL = { maquina: "pre-verificada por máquina", mano: "solo a mano" };
+
+  function machineTag(t) {
+    var m = t.machine;
+    if (!m || !MACHINE_LABEL[m.status]) return "";
+    return '<span class="machine-tag m-' + m.status + '">' + MACHINE_LABEL[m.status] + " · " + esc(m.date) + "</span>";
+  }
+
+  function machineNote(t) {
+    var m = t.machine;
+    if (!m || !MACHINE_LABEL[m.status]) return "";
+    return '<p class="block-label">Máquina, ' + esc(m.date) + " — " + MACHINE_LABEL[m.status] + "</p>" +
+      '<p class="machine-note m-' + m.status + '">' + m.evidence + "</p>";
+  }
+
   function renderRow(t) {
     var st = statusOf(t.code);
     var notes = (state[t.code] && state[t.code].notes) || "";
@@ -1921,7 +2063,7 @@
         '<button class="row-head" type="button" aria-expanded="false" aria-controls="body-' + t.code + '">' +
           '<span class="code">' + t.code + "</span>" +
           "<span><span class=\"row-title\">" + t.title + "</span>" +
-            '<span class="row-sub">' + t.sub + "</span></span>" +
+            '<span class="row-sub">' + t.sub + "</span>" + machineTag(t) + "</span>" +
           '<span class="pill s-' + st + '">' + STATUS_LABEL[st] + "</span>" +
         "</button>" +
         '<div class="row-body" id="body-' + t.code + '" hidden>' +
@@ -1931,6 +2073,7 @@
           '<p class="expect">' + t.expect + "</p>" +
           '<p class="block-label">Si no lo ves</p>' +
           '<p class="ifnot">' + t.ifNot + "</p>" +
+          machineNote(t) +
           '<div class="controls">' +
             '<div class="segmented" role="group" aria-label="Estado de ' + t.code + '">' +
               STATUSES.map(function (s) {
