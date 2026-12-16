@@ -640,6 +640,30 @@
       "context_range",
       "context_range",
       "set_too_short"
+    ],
+    "issues": [
+      {
+        "type": "context_range",
+        "trackPositions": [
+          1
+        ]
+      },
+      {
+        "type": "context_range",
+        "trackPositions": [
+          8
+        ]
+      },
+      {
+        "type": "context_range",
+        "trackPositions": [
+          9
+        ]
+      },
+      {
+        "type": "set_too_short",
+        "trackPositions": []
+      }
     ]
   }
 }

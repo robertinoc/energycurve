@@ -144,6 +144,8 @@ export interface SocialFacts {
     harmonyBefore: HarmonyAssessment | null
     harmonyAfter: HarmonyAssessment | null
     issueTypes: string[]
+    /** Positions are slots in the suggested order, not original track numbers. */
+    issues: Array<{ type: string; trackPositions: number[] }>
   } | null
 }
 
@@ -340,6 +342,10 @@ export function computeSocialFacts(): SocialFacts {
             harmonyBefore: reorderEn.harmony?.before ?? null,
             harmonyAfter: reorderEn.harmony?.after ?? null,
             issueTypes: reorderEn.suggestedAnalysis.issues.map((issue) => issue.type),
+            issues: reorderEn.suggestedAnalysis.issues.map((issue) => ({
+              type: issue.type,
+              trackPositions: [...issue.trackPositions],
+            })),
           }
         : null,
   }
