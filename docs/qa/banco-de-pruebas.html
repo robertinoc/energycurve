@@ -1856,6 +1856,26 @@
           ifNot: "Si un tema no tiene una tonalidad clara (atonal, solo percusión, cambia de tonalidad), anotalo como «sin tonalidad»: es un dato tan útil como los otros. Si el tema 1 o el 5 resultan ambiguos entre mayor y menor, anotá cuál te inclina más: es el error que más pesa, y el reporte propone cómo atacarlo."
         }
       ]
+    },
+    {
+      code: "SOCIAL",
+      title: "El kit social de seis semanas, antes de publicar",
+      meta: "~25 min · sin deploy · sin cuenta · el repo en la rama <code>claude/kit-social</code> y un navegador",
+      why: "El 16/12 se armó un kit de seis carruseles de Instagram y seis posts de LinkedIn (<code>docs/social/kit-social-6-semanas.md</code>). Las curvas y las cifras salen del motor real, aplicado al set de ejemplo, con <code>scripts/social-curves.mjs</code>. Un test verifica las cifras, las citas, los precios y los links. Lo que ningún test ve es cómo se ven las imágenes, ni si el tono te representa. Nada está publicado.",
+      tests: [
+        {
+          code: "SOCIAL.1", title: "Las 16 imágenes se ven bien y dicen lo mismo que el texto", sub: "<code>docs/social/assets/es/</code> y <code>docs/social/assets/en/</code>",
+          steps: ["Abrí cada SVG en el navegador (arrastralo a una pestaña)", "Fijate que la franja de arriba quede libre para el texto de la slide, que nada se pise y que el pie diga <code>energycurve.app</code>", "En <code>03-problemas.svg</code>, compará los marcadores ámbar (plano en 1–3, −3 entre 9 y 10, +4 entre 10 y 11) con los textos de la semana 2 y la 3", "En <code>06-transiciones.svg</code>, leé la nota de la semana 5 sobre «Energy Boost ++» en una mezcla donde la energía baja"],
+          expect: "Las ocho imágenes de cada idioma se leen en el celular, sin texto cortado ni superpuesto, y cada cifra de la imagen coincide con la del texto de su slide.",
+          ifNot: "Anotá el archivo y qué se pisa o qué no coincide. Las imágenes se regeneran con <code>node scripts/social-curves.mjs</code>: el arreglo va en <code>scripts/social-curves-core.ts</code>, no en el SVG a mano."
+        },
+        {
+          code: "SOCIAL.2", title: "El tono y lo que se dice del set", sub: "Semanas 1 a 6, Instagram y LinkedIn",
+          steps: ["Leé las seis semanas", "Decidí si se publica en los dos idiomas o en uno", "Confirmá que te parece bien mostrar tu set (temas 18 a 28 de «MINITEL RBRTN - FULL SET») con los nombres de los artistas en la imagen del tracklist"],
+          expect: "Un sí o un no por semana, y la decisión sobre el idioma y sobre la imagen del tracklist.",
+          ifNot: "Si algún texto no suena a vos, marcá la frase. Las cifras no se tocan a mano: salen del JSON."
+        }
+      ]
     }
   ];
 
