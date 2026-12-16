@@ -112,7 +112,7 @@ Stripe, hasta 7 días— y las tres cuya rotación el usuario ve.
 | Suite completa y gates en cada PR | por PR | `.github/workflows/ci.yml` |
 | Análisis estático con reglas propias, a nivel bloqueante | por PR | `.semgrep/energycurve.yml` |
 | Cobertura con pisos por carpeta que solo suben | por PR | `vitest.config.ts` |
-| Auditoría de dependencias (informativa) | por PR | `npm audit` en CI |
+| Auditoría de dependencias (informativa) | por PR, y un triage a mano (el último, 16/12/2026) | `npm audit` en CI · `docs/security/dependencias-2026-12.md` |
 | Actions pinneadas a SHA con vigilante | mensual | `.github/dependabot.yml` |
 | Esta auditoría | primera vez | los cuatro proyectos |
 

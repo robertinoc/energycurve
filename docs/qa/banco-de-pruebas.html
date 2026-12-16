@@ -1526,6 +1526,26 @@
       ]
     },
     {
+      code: "DEPS12",
+      title: "Dependencias de diciembre: Next 16.4.6 en producción",
+      meta: "~10 min · necesita el deploy del PR de dependencias · tu cuenta · un XML de Rekordbox o un NML de Traktor",
+      why: "El 16/12 se subió <code>next</code> de 16.3.8 a 16.4.6 (nueve avisos, dos críticos), <code>zod</code> a 4.6.7 y <code>fast-xml-parser</code> a 5.12.1 (<code>docs/security/dependencias-2026-12.md</code>). La suite, el build y las tarjetas sociales pasan en local, pero el login de punta a punta (WorkOS y Google) y una importación real no se probaron: la suite autenticada no se corre en estos lotes, y las dos cosas pasan por server actions, que es justo donde estaba el aviso de DoS.",
+      tests: [
+        {
+          code: "DEPS12.1", title: "Entrar, salir y volver a entrar", sub: "Email y Google, en producción",
+          steps: ["En una ventana privada, abrí <code>https://energycurve.app/login</code> y entrá con email y contraseña", "Salí con «Log out» / «Cerrar sesión» del dashboard", "Entrá con Google", "Abrí el dashboard y una playlist"],
+          expect: "Las dos entradas terminan en el dashboard sin pasar por <code>?error=auth</code>, y la playlist abre con su curva.",
+          ifNot: "Si Google vuelve con <code>error=auth</code>, mirá en Vercel → Logs si aparece «OAuth state mismatch» o «[AuthKit callback error]» y anotá el mensaje: el PR no tocó WorkOS, así que sería <code>next</code>. Volver atrás es revertir el merge."
+        },
+        {
+          code: "DEPS12.2", title: "Importar una lista XML y mirar una tarjeta social", sub: "Server action + <code>fast-xml-parser</code> + <code>zod</code> nuevos",
+          steps: ["Desde el dashboard, importá un XML de Rekordbox o un NML de Traktor que ya hayas importado antes", "Compará la cantidad de temas con la importación anterior", "Abrí <code>https://energycurve.app/opengraph-image</code> en el navegador"],
+          expect: "La importación termina con la misma cantidad de temas que antes, con tonalidad y BPM. La tarjeta social se ve: 1200×630, con el título y la curva.",
+          ifNot: "Si la importación falla, anotá el mensaje y el tamaño del archivo: <code>zod</code> 4.6 o el parser nuevo pueden estar rechazando algo que antes pasaba. Si la tarjeta no carga, anotá el código HTTP."
+        }
+      ]
+    },
+    {
       code: "SETS",
       title: "Varios sets desde una lista subida",
       meta: "~60 min · necesita el deploy · tres exports reales tuyos de más de una hora · SETS.5 y SETS.6 desde el teléfono con la app instalada",
