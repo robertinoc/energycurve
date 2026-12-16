@@ -141,20 +141,14 @@ jobs:
         # the WARNING findings stay visible in the log without failing a build.
         run: npm run sast
 
-      # Three attempts, because `next/font/google` fails the whole build when
-      # fonts.googleapis.com does not answer — see docs/handoff-2026-09-17.md
-      # §9. It is transient and it was always possible; with six builds per run
-      # instead of one (verify plus five shards) it is six times as likely to be
-      # seen. The first sharded run hit it once, in verify, while the five
-      # shard builds of the same commit passed.
+      # One attempt. It used to be three, because `next/font/google` downloaded
+      # the fonts from fonts.googleapis.com during the build and failed the
+      # whole build when Google did not answer. The fonts are in the repo now
+      # (components/layout/fonts.ts), the build reaches no external service,
+      # and a red build is a real one — retrying it would only take three
+      # times as long to say so. docs/ci.md has the history.
       - name: Production build
-        run: |
-          for attempt in 1 2 3; do
-            npm run build && exit 0
-            echo "build attempt $attempt failed; retrying"
-            sleep 10
-          done
-          exit 1
+        run: npm run build
 
       # Lighthouse CI — SEO-E29.
       #
@@ -209,15 +203,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # `browser` is the one engine the shard's projects launch, and the
+          # only one whose system libraries and binaries it installs. The
+          # auth projects are Chromium-only (playwright.config.ts).
           - shard: chromium
+            browser: chromium
             projects: --project chromium
           - shard: firefox
+            browser: firefox
             projects: --project firefox
           - shard: webkit
+            browser: webkit
             projects: --project webkit
           - shard: mobile-safari
+            browser: webkit
             projects: --project mobile-safari
           - shard: auth
+            browser: chromium
             projects: --project auth-free --project auth-pro --project auth-proPlus
     env:
       # Placeholders only: routes are force-dynamic, so nothing connects to
@@ -246,112 +248,90 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      # Three attempts, because `next/font/google` fails the whole build when
-      # fonts.googleapis.com does not answer — see docs/handoff-2026-09-17.md
-      # §9. It is transient and it was always possible; with six builds per run
-      # instead of one (verify plus five shards) it is six times as likely to be
-      # seen. The first sharded run hit it once, in verify, while the five
-      # shard builds of the same commit passed.
+      # One attempt. It used to be three, because `next/font/google` downloaded
+      # the fonts from fonts.googleapis.com during the build and failed the
+      # whole build when Google did not answer. The fonts are in the repo now
+      # (components/layout/fonts.ts), the build reaches no external service,
+      # and a red build is a real one — retrying it would only take three
+      # times as long to say so. docs/ci.md has the history.
       - name: Production build
-        run: |
-          for attempt in 1 2 3; do
-            npm run build && exit 0
-            echo "build attempt $attempt failed; retrying"
-            sleep 10
-          done
-          exit 1
+        run: npm run build
 
       # After the build, reusing its output: the e2e suite runs against `next start`,
       # not `next dev`, because it asserts on rendered metadata and structured data
       # and dev-mode output is not what ships.
 
-      # Keyed on the resolved Playwright version **and the browser set**, not on
+      # Keyed on the resolved Playwright version **and the browser**, not on
       # the lockfile hash: the browser build only changes when Playwright does,
       # so an unrelated dependency bump shouldn't throw away a 300 MB download.
       #
-      # The browser set belongs in the key, and leaving it out cost a full red
-      # run. When webkit and firefox were added to the matrix, the key was still
+      # The browser belongs in the key, and leaving it out cost a full red run.
+      # When webkit and firefox were added to the matrix, the key was still
       # version-only — so the cache saved by an earlier chromium-only run still
       # hit, the install step was skipped as a cache hit, and 126 tests failed
-      # with "Executable doesn't exist". Locally everything passed, because a
-      # local cache already had all three.
-      #
-      # Defined once and used for both the key and the install command, so the
-      # two can't drift apart again.
+      # with "Executable doesn't exist". The key and the install command now
+      # both read `matrix.browser`, so they cannot name different sets.
       - name: Resolve Playwright version
         id: playwright
         run: |
-          BROWSERS="chromium webkit firefox"
           echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-          echo "browsers=$BROWSERS" >> "$GITHUB_OUTPUT"
-          # Derived, never written twice: the cache key and the install command
-          # have to name the same set or the cache lies.
-          echo "browserkey=$(echo "$BROWSERS" | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.browserkey }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
 
-      # Two steps, and the split is the whole point.
+      # The .deb files of the browser's system libraries, so a run installs
+      # them from this cache instead of from the Ubuntu mirror — which is the
+      # thing that was slow on every red run of the step below.
+      #
+      # Keyed on the runner image, because the image decides which packages
+      # are already installed and at what version. The restore key falls back
+      # to an older image's archive: most of its packages are still the right
+      # version, apt downloads only the ones that are not, and `autoclean` in
+      # the script drops what can no longer be installed.
+      - name: Cache browser system packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-debs-${{ matrix.browser }}-${{ steps.playwright.outputs.image }}-pw${{ steps.playwright.outputs.version }}
+          restore-keys: |
+            apt-debs-${{ matrix.browser }}-
+
+      # System dependencies every run, browser downloads only on a miss — and
+      # the split is the whole point.
       #
       # `actions/cache` restores `~/.cache/ms-playwright`, which holds the browser
       # *binaries*. It cannot hold WebKit's system libraries — libevent, libwoff2,
       # libopus, gstreamer, libenchant and friends live in /usr/lib and are not in
-      # the runner image. So a combined `install --with-deps` behind a cache-hit
-      # guard is wrong in a way that only shows up on the second run: the first
-      # run misses the cache, installs both, and passes; every run after it hits
-      # the cache, skips the step entirely, and WebKit launches into
-      # "error while loading shared libraries: libevent-2.1.so.7".
+      # the runner image. A combined `install --with-deps` behind a cache-hit
+      # guard passes on the first run and fails on every run after it, with
+      # "error while loading shared libraries: libevent-2.1.so.7" (PR #181 green
+      # on a fresh key, PR #182 red on the same code).
       #
-      # That is exactly how this failed. PR #181 was green on a fresh cache key
-      # and PR #182 was red on the same code.
+      # The script installs only what this shard's browser is missing, lets apt
+      # wait for the dpkg lock, and never kills apt halfway. The last part is
+      # the fix for the red runs of November and December: a `timeout 240s`
+      # around each attempt killed npx but left its `sudo apt-get` running with
+      # the lock held, so the retry waited on our own orphan and failed. Every
+      # detail, and the counts, are in the script's header and docs/ci.md.
       #
-      # So: system dependencies every run, browser downloads only on a miss.
-      #
-      # `install-deps` shells out to apt, which is what hung CI for 22 minutes
-      # once — it blocks on a lock the runner's own unattended-upgrades holds.
-      # Stopping that timer first addresses the actual cause, and the step
-      # timeout is the backstop: if it ever hangs again it fails in five minutes
-      # with a name instead of twenty-two without one.
+      # The step timeout is the only ceiling. Green runs take 20-120 s.
       - name: Install browser system dependencies
         timeout-minutes: 9
-        run: |
-          sudo systemctl stop unattended-upgrades.service 2>/dev/null || true
-          sudo systemctl disable --now apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
-
-          # Frenar el timer no alcanza: si el runner ya tiene un apt-get
-          # corriendo, el lock de dpkg está tomado y apt NO espera, se rinde en
-          # el acto. El log del 26/10 lo dice con nombre y número:
-          #   E: Could not get lock /var/lib/dpkg/lock-frontend.
-          #      It is held by process 2893 (apt-get)
-          #
-          # Por eso reintentar solo no alcanzaba: los reintentos caían contra el
-          # mismo dueño en treinta segundos. Lo que faltaba era pedirle a apt que
-          # espere. install-deps llama a apt-get por dentro, así que la opción va
-          # por configuración y no por línea de comando.
-          echo 'DPkg::Lock::Timeout "180";' | sudo tee /etc/apt/apt.conf.d/99lock-timeout >/dev/null
-
-          # Con la espera puesta, un intento debería bastar; el segundo cubre que
-          # el lock siga tomado pasados los 180 s. Cada intento conserva su corte
-          # duro, que es lo que motivó el backstop original: el techo real son
-          # ~8,5 minutos, todavía lejos de los 22 del cuelgue que lo originó.
-          for intento in 1 2; do
-            if timeout 240s npx playwright install-deps ${{ steps.playwright.outputs.browsers }}; then
-              exit 0
-            fi
-            echo "install-deps falló o se colgó (intento $intento de 2); reintento en 20 s"
-            sleep 20
-          done
-          echo "install-deps no terminó en dos intentos de 240 s con espera de lock"
-          exit 1
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: scripts/ci/install-browser-deps.sh "$BROWSER"
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         timeout-minutes: 8
-        run: npx playwright install ${{ steps.playwright.outputs.browsers }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx playwright install "$BROWSER"
 
       - name: End-to-end tests (${{ matrix.shard }})
         timeout-minutes: 6

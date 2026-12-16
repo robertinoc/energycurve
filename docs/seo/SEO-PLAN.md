@@ -33,7 +33,7 @@
 | JSON-LD | Landing (EN+ES): `Organization` (parent StageLink LLC), `SoftwareApplication` with 3 `Offer`s, `FAQPage` from 11 rendered Q&As. Pricing: `Product` + `AggregateOffer`, `BreadcrumbList` ✅ |
 | Sitemap / robots | 10 paths × 2 locales with `alternates.languages` + 5 ES articles (**25 URLs live, matches repo**). Robots disallows `/api/`, `/dashboard`, `/backstage`, auth pages; `Sitemap` + `Host` ✅. Backstage host `X-Robots-Tag: noindex` ✅ |
 | Reference pages | `/energy-tags` (tag formats for Mixed In Key / Lexicon / Serato / Rekordbox) and `/import-formats` (CSV/NML/XML/M3U8 spec) — data-driven, EN+ES, exactly the pages DJs search for ✅ |
-| Perf / a11y | `next/font/google` (Manrope, Space Grotesk, Space Mono), SVG/CSS hero, security headers, axe WCAG 2.1 AA e2e on 17 public pages, one-H1 check ✅ |
+| Perf / a11y | Self-hosted fonts (Manrope, Space Grotesk, Space Mono; `next/font/local` since 16/12/2026, `next/font/google` before), SVG/CSS hero, security headers, axe WCAG 2.1 AA e2e on 17 public pages, one-H1 check ✅ |
 | Live = repo | Deployed HEAD matches; robots, sitemap, canonical, OG all confirmed live ✅ |
 
 ### 1.3 Gaps found
