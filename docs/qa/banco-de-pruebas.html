@@ -590,6 +590,32 @@
       ]
     },
     {
+      code: "MAILS",
+      title: "Los mails de activación, antes de prenderlos",
+      meta: "~20 min · sin cuenta para MAILS.1 · MAILS.2 y MAILS.3 en dev, con Resend y el flag prendidos sólo ahí",
+      why: "La bienvenida y el recordatorio a los 3 días están en el código y apagados con <code>ACTIVATION_EMAILS_ENABLED</code>. Que apagado no salga nada, que cada uno salga una sola vez y en el idioma de <code>preferred_locale</code> lo afirman <code>tests/activation-emails.test.ts</code> y <code>tests/activation-email-service.test.ts</code>, con Resend simulado. Lo que ningún test ve: cómo se ven en un cliente de correo de verdad, y si el botón te deja en el formulario de importar después de pasar por el login.",
+      tests: [
+        {
+          code: "MAILS.1", title: "Cómo se ven, sin mandar nada", sub: "Los cuatro: bienvenida y recordatorio, EN y ES",
+          steps: ["En el repo: <code>node scripts/preview-activation-emails.mjs</code> (no toca red, ni Resend, ni la base)", "Abrí en el navegador los cuatro <code>.html</code> que imprime", "Achicá la ventana a ~390 px de ancho", "Leé los <code>.txt</code>: es lo que ve un cliente sin HTML"],
+          expect: "Fondo oscuro, la tarjeta, el botón con el degradé, y abajo «operated by StageLink LLC». A 390 px nada se corta ni hace scroll horizontal. Los textos son los mismos que aprobaste en el PR.",
+          ifNot: "Sacá captura de la versión que se ve mal. Ojo: el pie («Part of the StageLink family…») está en inglés en todos los mails del producto, también en los de compra; no es de este cambio."
+        },
+        {
+          code: "MAILS.2", title: "La bienvenida llega a una cuenta nueva, una vez", sub: "Sólo en dev o en local, nunca en producción",
+          steps: ["En local o en el entorno de dev: <code>ACTIVATION_EMAILS_ENABLED=true</code> y Resend configurado con un dominio de prueba", "Registrate con una dirección tuya nueva", "Mirá la casilla: abrí el mail en Gmail web y en el celular", "Cerrá sesión y volvé a entrar"],
+          expect: "Llega un solo mail de bienvenida, en el idioma con el que te registraste (inglés si nunca elegiste). Al volver a entrar no llega otro. El botón «Import your first set» te deja en el dashboard, en el formulario de importar, aunque tengas que pasar por el login.",
+          ifNot: "Si llegan dos, es severidad alta: anotá la hora de cada uno. Si el botón cae en el dashboard pero arriba de todo y no en el formulario, anotalo: el <code>#import</code> se puede perder en la redirección del login y no se probó."
+        },
+        {
+          code: "MAILS.3", title: "El recordatorio, una sola vez", sub: "Sólo en dev, con una cuenta de prueba sin sets",
+          steps: ["Con el flag prendido en dev, usá una cuenta de prueba creada hace entre 3 y 7 días y sin ningún set", "Llamá dos veces a <code>/api/cron/activation-emails</code> con <code>Authorization: Bearer $CRON_SECRET</code>", "Mirá el JSON de cada respuesta y la casilla"],
+          expect: "La primera respuesta dice <code>sent: 1</code>; la segunda <code>sent: 0</code> y <code>alreadySent: 1</code>. Llega un solo mail. Con el flag apagado, la misma llamada contesta <code>{\"ok\":true,\"enabled\":false}</code>.",
+          ifNot: "La base de dev es compartida: no crees cuentas con fechas inventadas a mano en la base. Si no tenés una cuenta de esa edad, esperá a que alguna llegue a los 3 días o dejá esta prueba para después."
+        }
+      ]
+    },
+    {
       code: "J",
       title: "Lo que salió del feedback de Jordi",
       meta: "~45 min · necesita las cuentas de prueba y un NML real",
