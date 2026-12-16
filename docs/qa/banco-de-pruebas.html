@@ -1823,6 +1823,26 @@
       ]
     },
     {
+      code: "YOUTUBE",
+      title: "Dos guiones de YouTube sobre el set de ejemplo, antes de grabar",
+      meta: "~20 min · sin deploy · sin cuenta (PRO+ opcional para una toma) · el repo en la rama <code>claude/guiones-youtube</code>",
+      why: "El 16/12 se escribieron dos guiones de YouTube (<code>docs/youtube/guiones-set-de-ejemplo.md</code>) que analizan tu set de ejemplo con la curva y los problemas del motor real. Un test verifica las cifras, las frases citadas, los precios y los links. Lo que ningún test ve es si el texto en off suena a vos, si las duraciones estimadas aguantan una lectura en voz alta, y la decisión sobre la fuente pública de tracklists propuesta (RA), que no se usó.",
+      tests: [
+        {
+          code: "YOUTUBE.1", title: "Leer en voz alta los dos guiones con cronómetro", sub: "Guion 1 (~5:30) y guion 2 (~4:45)",
+          steps: ["Leé en voz alta el texto en off del guion 1, sección por sección, con un cronómetro", "Repetí con el guion 2", "Marcá cualquier frase que no dirías así"],
+          expect: "Cada guion entra en su rango estimado (5 a 6 min y 4:30 a 5:30) y no tiene frases que te suenen ajenas.",
+          ifNot: "Anotá la sección y el tiempo real. Las cifras no se tocan a mano: salen de <code>docs/social/example-set-engine-output.json</code>."
+        },
+        {
+          code: "YOUTUBE.2", title: "Decidir sobre la fuente pública de tracklists", sub: "Propuesta: podcasts de Resident Advisor, sin usar",
+          steps: ["Leé la sección «Fuente pública de tracklists» del doc", "Decidí si vale la pena pedir permiso escrito a RA y a la artista, o si se descarta"],
+          expect: "Un sí (con quién pide el permiso) o un no.",
+          ifNot: "Si no queda claro por qué no se puede usar tal cual: los términos de RA permiten sólo uso personal y no comercial (sección 7.2), y la página no trae BPM, tonalidad ni energía por tema."
+        }
+      ]
+    },
+    {
       code: "FUENTES",
       title: "Las comparaciones dicen la fecha de la lectura nueva",
       meta: "~10 min · necesita el deploy · sin cuenta · doce páginas (seis en inglés y sus gemelas en español)",

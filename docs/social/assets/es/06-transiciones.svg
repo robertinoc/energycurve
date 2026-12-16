@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Las 10 mezclas, por tonalidad">
+<title>Las 10 mezclas, por tonalidad</title>
+<defs>
+<linearGradient id="ec-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A24DE0"/><stop offset="0.46" stop-color="#6A5CF0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+</defs>
+<rect width="1080" height="1350" fill="#08050F"/>
+<text x="80" y="300" font-family="'Space Mono', ui-monospace, monospace" font-size="24" letter-spacing="2" fill="#ACA4C4">HARD TECHNO · MAIN TIME · 11 TEMAS · 51 MIN</text>
+<rect x="80" y="330" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="330" width="10" height="60" rx="5" fill="#F5A524"/>
+<text x="116" y="370" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">1 → 2</text>
+<text x="300" y="370" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">7A → 1A</text>
+<text x="976" y="370" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#F5A524">las tonalidades chocan</text>
+<rect x="80" y="402" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="402" width="10" height="60" rx="5" fill="#F5A524"/>
+<text x="116" y="442" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">2 → 3</text>
+<text x="300" y="442" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">1A → 12B</text>
+<text x="976" y="442" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#F5A524">las tonalidades chocan</text>
+<rect x="80" y="474" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="474" width="10" height="60" rx="5" fill="#A24DE0"/>
+<text x="116" y="514" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">3 → 4</text>
+<text x="300" y="514" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">12B → 7B</text>
+<text x="976" y="514" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#A24DE0">Energy Boost +++ (segunda opción)</text>
+<rect x="80" y="546" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="546" width="10" height="60" rx="5" fill="#22D3EE"/>
+<text x="116" y="586" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">4 → 5</text>
+<text x="300" y="586" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">7B → 7B</text>
+<text x="976" y="586" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#22D3EE">Match perfecto</text>
+<rect x="80" y="618" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="618" width="10" height="60" rx="5" fill="#22D3EE"/>
+<text x="116" y="658" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">5 → 6</text>
+<text x="300" y="658" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">7B → 7B</text>
+<text x="976" y="658" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#22D3EE">Match perfecto</text>
+<rect x="80" y="690" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="690" width="10" height="60" rx="5" fill="#4C6EF5"/>
+<text x="116" y="730" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">6 → 7</text>
+<text x="300" y="730" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">7B → 6A</text>
+<text x="976" y="730" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#4C6EF5">Match perfecto</text>
+<rect x="80" y="762" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="762" width="10" height="60" rx="5" fill="#4C6EF5"/>
+<text x="116" y="802" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">7 → 8</text>
+<text x="300" y="802" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">6A → 5A</text>
+<text x="976" y="802" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#4C6EF5">Energy Drop -</text>
+<rect x="80" y="834" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="834" width="10" height="60" rx="5" fill="#22D3EE"/>
+<text x="116" y="874" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">8 → 9</text>
+<text x="300" y="874" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">5A → 5A</text>
+<text x="976" y="874" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#22D3EE">Match perfecto</text>
+<rect x="80" y="906" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="906" width="10" height="60" rx="5" fill="#A24DE0"/>
+<text x="116" y="946" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">9 → 10</text>
+<text x="300" y="946" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">5A → 2A</text>
+<text x="976" y="946" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#A24DE0">Energy Boost ++</text>
+<rect x="80" y="978" width="920" height="60" rx="14" fill="#14101F"/>
+<rect x="80" y="978" width="10" height="60" rx="5" fill="#A24DE0"/>
+<text x="116" y="1018" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#F5F2FC">10 → 11</text>
+<text x="300" y="1018" font-family="'Space Mono', ui-monospace, monospace" font-size="28" fill="#ACA4C4">2A → 11A</text>
+<text x="976" y="1018" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="28" font-weight="700" fill="#A24DE0">Energy Boost ++</text>
+<text x="80" y="1090" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="32" font-weight="700" fill="#F5F2FC">5 armónicas · 3 saltos · 2 choques — de 10 mezclas</text>
+<line x1="80" y1="1246" x2="1000" y2="1246" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="80" y="1290" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="30" font-weight="700" fill="#F5F2FC">energycurve.app</text>
+<text x="1000" y="1290" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="24" fill="#6E6788">Motor de EnergyCurve · set de ejemplo</text>
+</svg>
