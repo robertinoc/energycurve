@@ -32,6 +32,12 @@ vi.mock("@/services/privacy-request-service", () => ({
 vi.mock("@/services/admin-audit-service", () => ({
   recordAdminAction: (entry: unknown) => recordAdminAction(entry),
 }))
+// The shared write limit (S-08, 16/12/2026) is driven in
+// tests/backstage-write-guards.test.ts; here it always allows, and never
+// reaches a database.
+vi.mock("@/services/rate-limit-service", () => ({
+  consumeRateLimit: async () => ({ allowed: true, retryAfterMs: 0 }),
+}))
 vi.mock("@/lib/observability/logger", () => ({
   logError: vi.fn(),
   logInfo: vi.fn(),
