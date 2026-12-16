@@ -4,7 +4,10 @@
 
 ## El punto de partida, dicho sin vueltas
 
-**Hoy no hay ninguna alerta.** No hay Sentry, no hay log drain configurado, no
+**Hoy no hay ninguna alerta.** *(Ya no es del todo cierto: desde el 16/12/2026
+hay una, el mail de la ordenación inteligente — ver «Alerta por mail de la
+ordenación inteligente», abajo. El resto de este párrafo sigue valiendo para
+todo lo demás.)* No hay Sentry, no hay log drain configurado, no
 hay nadie ni nada mirando los logs. Todo lo que el app emite va a stdout, lo
 retiene Vercel (un día en Hobby, un mes en Pro) y se lee solo si alguien entra a
 buscarlo después de que algo ya pasó.
@@ -67,6 +70,75 @@ errores son de la misma persona. Declarado en el RoPA. **Falta el DPA con Sentry
 El tope es de 60 eventos por minuto y por proceso: una dependencia caída produce
 errores en bucle, y lo primero que hace un reporter sin techo durante un incidente
 es convertir una caída en dos gastando la cuota entera.
+
+## Alerta por mail de la ordenación inteligente
+
+**16/12/2026.** La primera alerta que corre en el código y no en un panel de
+terceros. Cuando la ordenación inteligente cae al heurístico por un motivo que
+reintentar no arregla, le llega un mail al admin.
+
+**Por qué esta y no otra.** La ordenación con IA corrió sobre el heurístico
+setenta y seis días porque la cuenta de Anthropic no tenía crédito (la cifra es
+la de `lib/smart-order/classify-failure.ts`). El DJ recibía
+un orden usable y un aviso educado, que es lo correcto, y por eso nadie lo
+reportó. El panel del backstage (`smart_order_runs`, migración 0035) ya lo dice,
+pero un panel se lee cuando alguien lo abre. Esto es la mitad que empuja.
+
+| Campo | Valor |
+|---|---|
+| Dispara con | `unfunded` (sin crédito), `not_configured` (falta `ANTHROPIC_API_KEY`), `not_authorized` (la key no se acepta), `model_unavailable` (el modelo no está en la cuenta). Es `STRUCTURAL_REASONS` de `lib/backstage/smart-order-health.ts`: la misma lista que pone el panel en «down» |
+| No dispara con | `timeout`, `rate_limited`, `upstream_down`, `bad_request`, `invalid_answer`, `truncated`, `refusal`, `error`: van y vienen, se leen como proporción en el panel |
+| Tope | **Una por día (UTC) por motivo y por entorno** |
+| Destinatario | La lista de admins del backstage, `BACKSTAGE_ADMIN_EMAILS` (`getBackstageAdminEmails`). Mientras la variable no esté en Vercel (S-08), es el fallback del código |
+| Entornos | Sólo despliegues (`VERCEL_ENV` = `production` o `preview`). Nunca local: sin key, cada orden local es `not_configured`, y la suite e2e corre un build de producción en la máquina |
+| Lleva | El motivo, el entorno, la hora (UTC), cuántas órdenes cayeron por ese motivo en las últimas 24 h, qué hacer, un botón al backstage y el link a esta sección |
+| No lleva | Nada de la persona: ni su email, ni `profileId`, ni la playlist, ni títulos de temas. La función de entrada recibe **sólo el motivo**; no hay forma de pasarle más por error |
+| Código | `services/smart-order-alert-service.ts`, llamado desde la ruta de la ordenación después de registrar la corrida |
+
+### Cómo se cumple el tope con varias instancias
+
+Sin tabla nueva ni migración. Reusa `rate_limit_buckets` (migración 0029) a
+través de la misma RPC `consume_rate_limit` de los limitadores: límite 1, ventana
+de un día alineada a la época, clave `alert:smart_order:<entorno>:<motivo>`.
+Postgres serializa el reclamo sobre la clave primaria, así que dos instancias que
+fallan en el mismo segundo no pueden ganar las dos. El barrido de retención borra
+buckets de más de un día (`RATE_LIMIT_BUCKET_RETENTION_DAYS`), que nunca toca la
+ventana en curso; un test fija esa relación.
+
+**Falla cerrada.** Si el reclamo no se puede escribir, no hay mail. Los
+limitadores fallan abiertos y está bien para ellos; acá abierto significaría un
+mail por orden mientras la base esté inestable. Lo que sí queda es
+`rate_limit.unavailable` en el stream de errores.
+
+### Qué nunca hace
+
+- **No frena ni rompe la respuesta.** Corre con `after()` de Next, cuando el
+  stream ya terminó, y todo va dentro de un `catch` que loguea
+  `smart_order.alert_failed`. Fuera de un request (tests, scripts) corre como
+  promesa suelta.
+- **No gasta el cupo del día sin poder mandar.** Si Resend no está configurado
+  en el entorno, loguea `smart_order.alert_skipped` y no toca el bucket.
+
+### Límites, dichos
+
+1. **El cupo se reclama antes de mandar.** Si Resend falla, ese día no llega
+   mail; queda `email.send_failed` en el stream de errores y el panel sigue
+   mostrando la caída. Al día siguiente, la primera orden que caiga lo reintenta.
+2. **Sólo avisa si alguien pide una orden.** Si nadie usa la ordenación, no hay
+   corrida que falle y no hay mail. Es una alerta sobre uso real, no un chequeo
+   periódico.
+3. **«Una por día» es por día UTC**, no 24 h móviles: una caída a las 23:50 UTC
+   puede mandar a las 23:50 y otra vez a las 00:05.
+4. **El link al panel apunta a producción.** Un mail de `preview` lo dice: el
+   panel lee las corridas de producción y puede no mostrarla.
+5. **No se vio llegar todavía en un entorno real.** Los tests son con mocks. La
+   sesión `ALERTA` del banco es para eso.
+
+Eventos: `smart_order.alert_sent` (con `reason`, `environment`, `count`,
+`recipients` y `delivered`, todos conteos: nunca la lista de admins),
+`smart_order.alert_skipped`, `smart_order.alert_failed` y
+`smart_order.fallback_count_unavailable` (no se pudo contar; el mail lo dice en
+vez de inventar un número).
 
 ---
 

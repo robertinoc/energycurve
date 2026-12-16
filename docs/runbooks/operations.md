@@ -70,7 +70,11 @@ la plantilla regulatoria. El registro de incidentes vive en
 se decide no notificar** — con el motivo, que es lo que una autoridad va a pedir
 ver (Art. 33.5).
 
-Lo que hay que saber antes de que pase: **hoy nada avisa.** Desde el 11/09/2026
+Lo que hay que saber antes de que pase: **hoy casi nada avisa.** La excepción,
+desde el 16/12/2026: si la ordenación inteligente cae por falta de crédito, de
+key, por key rechazada o por modelo no disponible, llega un mail a los admins
+del backstage, uno por día y por motivo (`../security/alerting.md`, «Alerta por
+mail de la ordenación inteligente»). Desde el 11/09/2026
 hay seguimiento de errores en Sentry, pero **la alerta hay que crearla en el
 panel de Sentry** y la especificación está en
 [`../security/alerting.md`](../security/alerting.md). Sin esa alerta, el camino
