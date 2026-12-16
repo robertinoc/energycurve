@@ -660,6 +660,32 @@
       ]
     },
     {
+      code: "COSTOIA",
+      title: "Uso de la IA por mes, plan y cuenta, en el backstage",
+      meta: "~15 min · necesita el deploy y tu cuenta de admin; el celular para la segunda",
+      why: "Lote del 16/12, tarea 4. Pestaña nueva <code>/backstage/ai-usage</code>: ordenaciones con IA por mes y plan, y las diez cuentas con tope que más la usan. Lee <code>smart_order_runs</code> y <code>feature_usage</code>, que no se hicieron para esto: cada número dice si es <strong>exacto</strong>, una <strong>cota inferior</strong> o algo que <strong>no se puede saber</strong> (PRO+ y el costo). Los tests cubren el agregado y el guard con datos falsos; ninguno leyó producción. Esto es lo que sólo se ve con los datos reales.",
+      tests: [
+        {
+          code: "COSTOIA.1", title: "Los números contra lo que sabés", sub: "Producción, cuenta de admin",
+          steps: ["Entrá a <code>/backstage</code> y tocá la pestaña «AI usage»", "Mirá diciembre y noviembre en «AI-made · all plans»", "Compará con el aviso de ordenación inteligente de la pestaña Users (últimos 14 días)"],
+          expect: "Noviembre dice «partial month» (el registro empieza el 26/11). Los meses anteriores dicen «—» y «not recorded», no 0. La columna PRO+ dice «—» y «no record» en todos los meses. Los totales de diciembre no son menores que lo que muestra el aviso de 14 días para los mismos días.",
+          ifNot: "Si un mes anterior al 26/11 muestra 0 en vez de «—», es un bug del panel: mandame captura. Si aparece «the table doesn't exist», la 0035 no está en ese entorno."
+        },
+        {
+          code: "COSTOIA.2", title: "En el celular", sub: "Misma página, pantalla angosta",
+          steps: ["Abrí <code>/backstage/ai-usage</code> en el teléfono", "Deslizá la barra de pestañas", "Recorré un mes y el top de cuentas"],
+          expect: "Las cinco pestañas se pueden alcanzar deslizando. Cada mes se lee como una tarjeta con su etiqueta en cada número, sin scroll horizontal. Los emails largos se cortan con «…» sin romper la fila.",
+          ifNot: "Captura y modelo de teléfono. El layout de escritorio no se probó en un navegador de verdad, sólo renderizado en el test."
+        },
+        {
+          code: "COSTOIA.3", title: "Una cuenta que no es admin", sub: "El guard, en producción",
+          steps: ["Con una cuenta de DJ que no esté en <code>BACKSTAGE_ADMIN_EMAILS</code>, abrí <code>/backstage/ai-usage</code>", "Repetí sin sesión, en una ventana privada"],
+          expect: "La cuenta de DJ termina en su <code>/dashboard</code>; sin sesión, en <code>/login</code>. Nunca se ve la lista de emails.",
+          ifNot: "Esto es grave: pará y avisame. El test del guard pasa con mocks; esto confirma la configuración real."
+        }
+      ]
+    },
+    {
       code: "SEO",
       title: "Lo que el SEO técnico no puede probar solo",
       meta: "~40 min · necesita el deploy, no las cuentas",
