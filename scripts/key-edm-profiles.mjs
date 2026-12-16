@@ -18,6 +18,7 @@
 import "./register-ts.mjs"
 
 import { readFileSync } from "node:fs"
+import path from "node:path"
 import { pathToFileURL } from "node:url"
 
 const pct = (part, whole) => (whole === 0 ? "—" : `${Math.round((100 * part) / whole)} %`)
@@ -39,6 +40,7 @@ async function main() {
   const { DEFAULT_KEY_VARIANT, CHROMA_METHODS } = await import("../lib/audio/analysis-types.ts")
   const { KEY_PROFILES } = await import("../lib/audio/key-detection.ts")
   const { toCamelot, parseCamelot } = await import("../lib/music/camelot.ts")
+  const { classifyKeyRelation } = await import("../lib/audio/key-accuracy.ts")
 
   const json = JSON.parse(readFileSync(input, "utf8"))
   const all = CHROMA_METHODS.reduce(
@@ -48,21 +50,25 @@ async function main() {
   const tune = all.filter((row) => calibration.halfOf(row.file) === "tune")
   const test = all.filter((row) => calibration.halfOf(row.file) === "test")
 
-  // ── Candidates: every chroma method × (two published sets + three derived from the tune half).
-  const derived = {}
-  const candidates = []
-  for (const method of CHROMA_METHODS) {
-    for (const name of Object.keys(KEY_PROFILES)) {
-      candidates.push({ id: `${method}|${name}`, method, profiles: name })
+  // ── Candidates: every chroma method × (two published sets + three derived from `source`).
+  const buildCandidates = (source) => {
+    const derived = {}
+    const candidates = []
+    for (const method of CHROMA_METHODS) {
+      for (const name of Object.keys(KEY_PROFILES)) {
+        candidates.push({ id: `${method}|${name}`, method, profiles: name })
+      }
+      const mean = derivation.deriveProfiles(source, method, "mean")
+      const median = derivation.deriveProfiles(source, method, "median")
+      const gated = { ...derivation.gateProfiles(median), tracks: median.tracks }
+      derived[method] = { mean, median, gated }
+      candidates.push({ id: `${method}|derived-mean`, method, profiles: mean })
+      candidates.push({ id: `${method}|derived-median`, method, profiles: median })
+      candidates.push({ id: `${method}|derived-median-gated`, method, profiles: gated })
     }
-    const mean = derivation.deriveProfiles(tune, method, "mean")
-    const median = derivation.deriveProfiles(tune, method, "median")
-    const gated = { ...derivation.gateProfiles(median), tracks: median.tracks }
-    derived[method] = { mean, median, gated }
-    candidates.push({ id: `${method}|derived-mean`, method, profiles: mean })
-    candidates.push({ id: `${method}|derived-median`, method, profiles: median })
-    candidates.push({ id: `${method}|derived-median-gated`, method, profiles: gated })
+    return { derived, candidates }
   }
+  const { derived, candidates } = buildCandidates(tune)
 
   const answerOf = (candidate, margin = 0) => (row) =>
     calibration.keyWithMargin(row, margin, candidate.method, candidate.profiles)
@@ -76,14 +82,34 @@ async function main() {
   const alwaysMinor = (row) => calibration.parallelMinor(plain(row))
 
   // ── The choice, on the tune half only: best balanced, then best exact, then list order.
-  const scored = candidates.map((candidate) => {
-    const t = calibration.tally(tune, answerOf(candidate))
-    return { candidate, balanced: calibration.balancedExact(t), exact: t.counts.exact }
-  })
-  const byBalanced = [...scored].sort((a, b) => b.balanced - a.balanced || b.exact - a.exact)[0]
-  const byExact = [...scored].sort((a, b) => b.exact - a.exact || b.balanced - a.balanced)[0]
-  const chosen = byBalanced.candidate
-  const chosenByExact = byExact.candidate
+  const choose = (rows, pool) => {
+    const scored = pool.map((candidate) => {
+      const t = calibration.tally(rows, answerOf(candidate))
+      return { candidate, balanced: calibration.balancedExact(t), exact: t.counts.exact }
+    })
+    return {
+      scored,
+      byBalanced: [...scored].sort((a, b) => b.balanced - a.balanced || b.exact - a.exact)[0].candidate,
+      byExact: [...scored].sort((a, b) => b.exact - a.exact || b.balanced - a.balanced)[0].candidate,
+    }
+  }
+  const { scored, byBalanced: chosen, byExact: chosenByExact } = choose(tune, candidates)
+  /** Paired on the tonic (exact or parallel) instead of the exact key. */
+  const tonicRight = (answer, row) => {
+    const relation = classifyKeyRelation(answer(row), row.traktorKey)
+    return relation === "exact" || relation === "parallel"
+  }
+  const pairedTonic = (rows, a, b) => {
+    let wins = 0
+    let losses = 0
+    for (const row of rows) {
+      const left = tonicRight(a, row)
+      const right = tonicRight(b, row)
+      if (left && !right) wins += 1
+      if (right && !left) losses += 1
+    }
+    return { wins, losses, p: calibration.signTest(wins, losses) }
+  }
   const sameChromaDerived = candidates.find(
     (candidate) => candidate.id === `${DEFAULT_KEY_VARIANT.chromaMethod}|derived-median`
   )
@@ -103,14 +129,17 @@ async function main() {
   )
 
   const header =
-    "| Rule | Exact | Tonic | Relative | Fifth | Parallel | Other | Traktor-major right | Traktor-minor right | Balanced | Mode AUC | Says minor | vs default (+/−, p) |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+    "| Rule | Exact | Tonic | Relative | Fifth | Parallel | Other | Traktor-major right | Traktor-minor right | Balanced | Mode AUC | Says minor | vs default (+/−, p) | vs always minor (+/−, p) |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
   const line = (label, rows, rule) => {
     const answer = answerOf(rule, rule.margin ?? 0)
     const t = calibration.tally(rows, rule.answer ?? answer)
     const auc = rule.answer || rule.margin ? "—" : dec(aucOf(rule, rows))
     const paired = calibration.pairedExact(rows, rule.answer ?? answer, plain)
     const versus = rule === defaultCandidate ? "—" : `+${paired.wins} / −${paired.losses}, p = ${p(paired.p)}`
-    return `| ${label} | **${t.counts.exact} (${pct(t.counts.exact, t.n)})** | ${t.tonic} (${pct(t.tonic, t.n)}) | ${t.counts.relative} | ${t.counts.fifth} | ${t.counts.parallel} | ${t.counts.other} | ${t.majors.exact}/${t.majors.n} | ${t.minors.exact}/${t.minors.n} | ${pct(calibration.balancedExact(t) * 1000, 1000)} | ${auc} | ${pct(t.saidMinor, t.n)} | ${versus} |`
+    const pairedMinor = calibration.pairedExact(rows, rule.answer ?? answer, alwaysMinor)
+    const versusMinor =
+      rule.answer === alwaysMinor ? "—" : `+${pairedMinor.wins} / −${pairedMinor.losses}, p = ${p(pairedMinor.p)}`
+    return `| ${label} | **${t.counts.exact} (${pct(t.counts.exact, t.n)})** | ${t.tonic} (${pct(t.tonic, t.n)}) | ${t.counts.relative} | ${t.counts.fifth} | ${t.counts.parallel} | ${t.counts.other} | ${t.majors.exact}/${t.majors.n} | ${t.minors.exact}/${t.minors.n} | ${pct(calibration.balancedExact(t) * 1000, 1000)} | ${auc} | ${pct(t.saidMinor, t.n)} | ${versus} | ${versusMinor} |`
   }
 
   const rules = [
@@ -134,7 +163,31 @@ async function main() {
     for (const [ruleLabel, rule] of rules) {
       lines.push(line(ruleLabel, rows, rule))
     }
-    lines.push("")
+    const tonicVsDefault = pairedTonic(rows, answerOf(chosen), plain)
+    lines.push(
+      "",
+      `Tonic, ${chosen.id} against the default: +${tonicVsDefault.wins} / −${tonicVsDefault.losses}, p = ${p(tonicVsDefault.p)}.`,
+      ""
+    )
+  }
+
+  // ── The same procedure with the halves swapped: derive and choose on the test half, measure on the tune half.
+  {
+    const swapped = buildCandidates(test)
+    const pick = choose(test, swapped.candidates).byBalanced
+    const t = calibration.tally(tune, answerOf(pick))
+    const d = calibration.tally(tune, plain)
+    const m = calibration.tally(tune, alwaysMinor)
+    const vsDefault = calibration.pairedExact(tune, answerOf(pick), plain)
+    const vsMinor = calibration.pairedExact(tune, answerOf(pick), alwaysMinor)
+    const tonic = pairedTonic(tune, answerOf(pick), plain)
+    lines.push(
+      "## Halves swapped (derive and choose on the test half, measure on the tune half)",
+      "",
+      `Chosen: **${pick.id}**. On the ${tune.length} tune tracks: exact ${t.counts.exact} (${pct(t.counts.exact, t.n)}) against default ${d.counts.exact} and always minor ${m.counts.exact}; tonic ${t.tonic} (${pct(t.tonic, t.n)}) against ${d.tonic}; Traktor-major right ${t.majors.exact}/${t.majors.n} against ${d.majors.exact}; balanced ${pct(calibration.balancedExact(t) * 1000, 1000)} against ${pct(calibration.balancedExact(d) * 1000, 1000)} (always minor ${pct(calibration.balancedExact(m) * 1000, 1000)}); mode AUC ${dec(aucOf(pick, tune))} against ${dec(aucOf(defaultCandidate, tune))}.`,
+      `Exact against default +${vsDefault.wins} / −${vsDefault.losses}, p = ${p(vsDefault.p)}; against always minor +${vsMinor.wins} / −${vsMinor.losses}, p = ${p(vsMinor.p)}; tonic against default +${tonic.wins} / −${tonic.losses}, p = ${p(tonic.p)}.`,
+      ""
+    )
   }
 
   lines.push(
@@ -195,6 +248,25 @@ async function main() {
       : show(chosen.id, chosen.profiles)),
     ""
   )
+
+  const earTest = process.env.EAR_TEST?.split("|").filter(Boolean) ?? []
+  if (earTest.length > 0) {
+    lines.push(
+      "## The ear-test tracks",
+      "",
+      `| File | Half | Traktor | Default | ${chosen.id} | ${chosen.id}, minor only |`,
+      "|---|---|---|---|---|---|"
+    )
+    for (const name of earTest) {
+      const row = all.find((candidate) => path.basename(candidate.file).toLowerCase().includes(name.toLowerCase()))
+      lines.push(
+        row
+          ? `| ${path.basename(row.file)} | ${calibration.halfOf(row.file)} | ${toCamelot(row.traktorKey)} | ${plain(row)} | ${answerOf(chosen)(row)} | ${answerOf(chosen, MINOR_ONLY_MARGIN)(row)} |`
+          : `| ${name} | not found | | | | |`
+      )
+    }
+    lines.push("")
+  }
 
   console.log(lines.join("\n"))
 }
