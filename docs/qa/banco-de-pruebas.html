@@ -748,6 +748,38 @@
       ]
     },
     {
+      code: "SESION",
+      title: "Con qué cuenta estás, en el teléfono; y la puerta del backstage",
+      meta: "~15 min · el teléfono con la PWA instalada, y una cuenta que no sea admin",
+      why: "Lote 16/12, tarea 6. En el teléfono y en la PWA el menú lateral es un cajón cerrado, así que el email de la cuenta sólo se veía abriéndolo: ahora hay una línea chica bajo la barra de arriba, «Sesión iniciada como …», cortada con puntos suspensivos si el email es largo. Lo automatizado: <code>tests/session-email.test.ts</code> (el texto en los dos idiomas, el corte, el email completo en el DOM y en <code>title</code>, y que la línea esté en la barra móvil antes del contenido) y <code>tests/backstage-guard.test.ts</code> (el redirect silencioso del no-admin, el login con returnTo, y lo que pasa en el subdominio sin cookie compartida). Lo que queda es mirarlo en un teléfono de verdad y entrar al panel con sesión, que ningún test hizo. El acceso al backstage está escrito en <code>docs/runbooks/backstage-acceso.md</code>.",
+      tests: [
+        {
+          code: "SESION.1", title: "El email a simple vista, en el navegador del teléfono", sub: "Sin abrir el menú",
+          steps: ["En el teléfono, abrí <code>energycurve.app/dashboard</code> en el navegador, logueado", "Sin tocar nada, mirá debajo del logo y el botón de menú", "Cambiá el idioma (desde el menú) y volvé a mirar", "Si tenés una cuenta con un email largo, entrá con ella"],
+          expect: "Una línea chica, gris, «Sesión iniciada como tu@email» («Signed in as» en inglés), que no empuja nada de costado ni genera scroll horizontal. Un email largo termina en «…» sin romper la barra.",
+          ifNot: "Captura de la barra y el modelo de teléfono. Si la línea no aparece, fijate el ancho: en 1024 px o más es la vista de escritorio y el email está al pie de la barra lateral, como antes."
+        },
+        {
+          code: "SESION.2", title: "Lo mismo en la PWA instalada", sub: "Modo standalone, sin la barra del navegador",
+          steps: ["Abrí la PWA desde el ícono de la pantalla de inicio", "Entrá al dashboard", "Mirá la línea del email con el notch o la isla del teléfono arriba", "Abrí y cerrá el menú: el email también está al pie del cajón"],
+          expect: "La línea se ve entera debajo de la barra, no tapada por la barra de estado del teléfono, y el resto de la pantalla no se corrió.",
+          ifNot: "Si la barra de estado tapa el logo o la línea, el problema es el área segura de la barra entera (no de esta línea): anotalo con captura y modelo."
+        },
+        {
+          code: "SESION.3", title: "El backstage por el subdominio, con sesión", sub: "La parte que nadie vio todavía",
+          steps: ["Logueado como admin en <code>energycurve.app</code>, abrí <code>https://backstage.energycurve.app</code> en la misma ventana", "Después cerrá sesión, abrí de nuevo el subdominio y logueate desde ahí"],
+          expect: "La primera vez entra directo al panel, sin pedir login: la cookie es compartida (producción la sirve con <code>Domain=.energycurve.app</code>, comprobado el 16/12). La segunda, el login te deja en <code>energycurve.app/backstage</code>, no en el subdominio: es lo esperado, el panel es el mismo.",
+          ifNot: "Si te manda al login y de ahí al dashboard, la cookie no está cruzando: mirá <code>WORKOS_COOKIE_DOMAIN</code> en Vercel → Production (runbook, sección 3). Mientras tanto, <code>energycurve.app/backstage</code> siempre funciona."
+        },
+        {
+          code: "SESION.4", title: "Un no-admin no se entera de que el panel existe", sub: "El redirect silencioso, en producción",
+          steps: ["Logueate con una cuenta que <strong>no</strong> esté en <code>BACKSTAGE_ADMIN_EMAILS</code>", "Abrí <code>energycurve.app/backstage</code> y después <code>backstage.energycurve.app</code>", "En los logs de Vercel, buscá <code>backstage.non_admin_attempt</code>"],
+          expect: "Las dos veces terminás en tu dashboard, sin error ni aviso. En los logs hay dos líneas <code>backstage.non_admin_attempt</code> con el id de usuario, sin el email.",
+          ifNot: "Un 403, una página de error o un login son una regresión: el panel se anunciaría. Si no aparece la línea en los logs, el intento no deja rastro, que es lo que el aviso vino a arreglar."
+        }
+      ]
+    },
+    {
       code: "TOOL2",
       title: "La rueda Camelot y el chequeador de key/BPM",
       meta: "~45 min · una necesita un deck de verdad",

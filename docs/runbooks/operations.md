@@ -124,6 +124,7 @@ y ninguna corriendo, por una variable de entorno de dos minutos.
 | Qué se arregló de cada hallazgo, y con qué se prueba | `../security/remediation-register.md` |
 | Rotar una credencial | [`secret-rotation.md`](secret-rotation.md) |
 | Restaurar la base desde un backup | [`backup-restore.md`](backup-restore.md) |
+| Entrar al backstage, y qué hace `WORKOS_COOKIE_DOMAIN` | [`backstage-acceso.md`](backstage-acceso.md) |
 | Deuda técnica, observabilidad, mantenibilidad | `../audit/technical-audit-2026-09.md` |
 | Capas, acoplamiento y puntos únicos de falla | `../audit/architecture-review-2026-09.md` |
 | Por qué el producto es así | `../decisions.md` y `../product-strategy-v2.md` |

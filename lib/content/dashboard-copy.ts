@@ -1338,6 +1338,17 @@ export const DASHBOARD_COPY = {
     cancel: { en: "Cancel", es: "Cancelar" },
   },
 
+  /**
+   * The signed-in account, shown under the mobile top bar (lote 16/12). On a
+   * phone and in the installed PWA the sidebar is a closed drawer, so the
+   * email used to be one tap away — and somebody with two accounts had to
+   * open the menu to know which one they were in. Anchored here, after
+   * deleteButton, so it does not collide with the blocks other branches add.
+   */
+  sessionEmail: {
+    signedInAs: { en: "Signed in as", es: "Sesión iniciada como" },
+  },
+
   genreNote: {
     detected: { en: "Main genre detected", es: "Género principal detectado" },
   },
