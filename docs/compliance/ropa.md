@@ -75,6 +75,7 @@ información profesional que un competidor podría querer.
 | **Encargado** | Stripe, EE.UU. |
 | **Retención** | **`billing_events` guarda el evento completo de Stripe en `payload jsonb`, para siempre, sin limpieza.** Eso incluye nombre, mail, dirección de facturación y país. Brecha, y la más clara de todas |
 | **Borrado** | El borrado de cuenta **no** toca el cliente de Stripe ni depura `billing_events`: la FK es `on delete set null`, así que el payload sobrevive al usuario |
+| **`feature_usage` (declarada el 16/12/2026)** | Migración 0014. Un contador por cuenta, capacidad y mes UTC (`profile_id`, `capability`, `period_start`, `used`, `updated_at`): cuántas ordenaciones con IA usó una cuenta FREE o PRO ese mes. Las cuentas PRO+ no escriben fila (no tienen tope). **Finalidad:** hacer cumplir el tope del plan y, desde el 16/12/2026, mostrar en el backstage (pestaña «AI usage», sólo admins) las ordenaciones por mes y plan y las diez cuentas con tope que más la usan, identificadas por email como en el resto del panel. **Base legal:** ejecución del contrato (el tope es parte del plan) e interés legítimo (Art. 6.1.f) para mirar el uso agregado. **Retención:** indefinida, sin barrido — un número por cuenta y mes. **Borrado:** `on delete cascade` con la cuenta. **Export:** sí (`data-export-service`). Faltaba en este registro desde la 0014. Propuesta para medir el costo por cuenta (no aplicada): `docs/proposals/costo-por-cuenta-ia.md` |
 
 ### T5 · Analítica de producto
 
