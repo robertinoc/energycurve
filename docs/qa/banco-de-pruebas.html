@@ -1856,6 +1856,32 @@
           ifNot: "Si un tema no tiene una tonalidad clara (atonal, solo percusión, cambia de tonalidad), anotalo como «sin tonalidad»: es un dato tan útil como los otros. Si el tema 1 o el 5 resultan ambiguos entre mayor y menor, anotá cuál te inclina más: es el error que más pesa, y el reporte propone cómo atacarlo."
         }
       ]
+    },
+    {
+      code: "UPG",
+      title: "De PRO a PRO+ desde la app, sin tocar Stripe a mano (reemplaza a DUP.3)",
+      meta: "~25 min · UPG.1 y UPG.2 en modo test de Stripe (app local o preview con claves <code>sk_test_</code> y <code>stripe listen</code>) · UPG.3 en el panel de Stripe en live, solo mirar · no gasta nada",
+      why: "Desde el 16/12, cambiar de plan no abre la portada del portal: abre directo la confirmación de Stripe del cambio sobre la suscripción que el cliente ya tiene (<code>subscription_update_confirm</code>). El muro de un PRO sin ordenaciones lleva ahí en un clic, sin pasar por /pricing, y su botón dice «Pasar a PRO+». Se probó en modo test con la API (el portal aceptó el flujo; el cambio mantuvo suscripción, ítem y <code>profile_id</code>; el webhook real, firmado, dejó el perfil en <code>pro_plus</code>), pero nadie abrió la página de Stripe en un navegador ni apretó Confirm. Y el portal de live no se pudo mirar: no hay clave live acá, a propósito.",
+      tests: [
+        {
+          code: "UPG.1", initial: "validar", title: "El muro de un PRO sin ordenaciones sube a PRO+ en un clic", sub: "Modo test · el camino completo · webhook incluido",
+          steps: ["Con <code>stripe listen --forward-to http://127.0.0.1:3010/api/billing/webhook</code> corriendo, entrá con una cuenta de prueba y comprá PRO <strong>mensual</strong> con <code>4242 4242 4242 4242</code>", "Gastá las 3 ordenaciones con IA del mes (o en dev: <code>feature_usage</code> con <code>used = 3</code> para el período actual de esa cuenta)", "Abrí el análisis de un set: bajo el botón apagado está el muro. Tocá «Pasar a PRO+» (en inglés, «Upgrade to PRO+»)", "En la página de Stripe, leé el precio y el monto, y tocá <strong>Confirm</strong>", "Volvé a EnergyCurve con el enlace de Stripe y recargá el análisis"],
+          expect: "El clic del muro abre <strong>directo</strong> la confirmación de Stripe de «EnergyCurve PRO+» mensual (no /pricing, no la portada del portal, no un checkout). La página muestra el monto antes de confirmar y no cobra nada en ese momento: la diferencia va prorrateada en la próxima factura (en el día 1 del ciclo, US$29.99 en total). Después de Confirm, Stripe muestra su página de «plan actualizado». El listener muestra <code>customer.subscription.updated</code> con 200. En Stripe test, el cliente tiene <strong>una</strong> suscripción, la misma de antes, ahora PRO+. En Supabase de dev: <code>plan = pro_plus</code>, <code>plan_status = active</code>, mismo <code>stripe_subscription_id</code>. El muro ya no aparece y llega el mail «Ya estás en PRO+» (si el entorno manda mails).",
+          ifNot: "Si el clic cae en /pricing, mirá en los logs del servidor: <code>billing.portal.plan_change_fallback</code> dice por qué (<code>reason</code>), y si no aparece, la cuenta no se leyó como PRO con cliente de Stripe. Si cae en la portada del portal, el motivo también está en ese log; el más probable, que el precio de PRO+ no esté en los productos de la configuración del portal (<code>scripts/create-portal-config.mjs</code>). Si el perfil no pasa a <code>pro_plus</code>, mirá <code>billing.webhook.failed</code>."
+        },
+        {
+          code: "UPG.2", initial: "validar", title: "«Cambiar de plan» en precios lleva a la misma confirmación, con el intervalo elegido", sub: "Modo test · /pricing y /es/pricing",
+          steps: ["Con otra cuenta de prueba en PRO mensual, abrí <code>/es/pricing</code>", "En la tarjeta de PRO+, elegí <strong>anual</strong> y tocá «Cambiar de plan»", "Mirá qué precio confirma Stripe y <strong>no</strong> confirmes: volvé con el enlace de Stripe", "Repetí en <code>/pricing</code> con mensual, y esta vez confirmá"],
+          expect: "Las dos veces se abre directo la confirmación de Stripe para la suscripción existente: con anual, EnergyCurve PRO+ <strong>anual</strong>; con mensual, PRO+ mensual. Volver sin confirmar no cambia nada (el perfil sigue en <code>pro</code>). Al confirmar, una sola suscripción, PRO+, y el perfil en <code>pro_plus</code>. En ningún momento se abre un checkout nuevo.",
+          ifNot: "Si se abre un checkout de Stripe, frená y no pagues: es el defecto de las suscripciones duplicadas. Si aparece «No se pudo abrir tu portal de facturación…», el portal devolvió error: revisá <code>STRIPE_PORTAL_CONFIGURATION_ID</code> del entorno."
+        },
+        {
+          code: "UPG.3", initial: "validar", title: "El portal de live sabe cambiar de plan", sub: "Panel de Stripe, modo live · solo mirar, no guardar nada",
+          steps: ["Stripe (modo live) → Settings → Billing → Customer portal, o Developers → la configuración cuyo id está en <code>STRIPE_PORTAL_CONFIGURATION_ID</code> de producción en Vercel", "Mirá «Subscriptions → Customers can switch plans» (o «subscription_update»): si está prendido, qué productos y precios ofrece, y cómo prorratea", "No cambies nada: esto es solo para saber"],
+          expect: "Cambiar de plan está <strong>habilitado</strong>, ofrece EnergyCurve PRO y EnergyCurve PRO+ con sus cuatro precios (mensual y anual), y el prorrateo es «Prorate charges and credits» (<code>create_prorations</code>), igual que en test el 16/12. Ningún producto de StageLink.",
+          ifNot: "Si cambiar de plan está apagado o falta algún precio de PRO+, en live la app cae a la portada del portal (el cliente igual puede gestionar su suscripción, pero no subir solo): correr <code>node scripts/create-portal-config.mjs</code> con la clave live arregla la configuración, y es una decisión tuya. Si el prorrateo es otro, anotá cuál: la app no elige uno propio, usa el del portal."
+        }
+      ]
     }
   ];
 
