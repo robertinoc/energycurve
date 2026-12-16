@@ -6,7 +6,7 @@ locale: en
 translationOf: antes-de-tocar-no-despues
 targetQuery: "analyze DJ set energy"
 publishedAt: 2026-09-22
-updatedAt: 2026-10-20
+updatedAt: 2026-12-16
 tags: energy curve, set prep, analysis
 ---
 
@@ -19,7 +19,8 @@ There are tools that show you the energy curve of your set and give you a readin
 what worked. They are well made and they are useful. But almost all of them work on
 **the recording**: you upload the audio of the gig and they hand back the analysis.
 
-Which means the result arrives when there is nothing left to do with it.
+Which means the result arrives when there is nothing left to do with it. How to read
+it before you play is in [the guide to the energy curve](/guide/energy-curve-in-a-dj-set).
 
 ## The difference is timing, not technology
 
