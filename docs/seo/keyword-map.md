@@ -80,7 +80,7 @@ tienen que ganar.
 | `how to read camelot wheel` | 2 | [`/glossary/camelot-wheel`](https://energycurve.app/glossary/camelot-wheel) |
 | `mixing in key` | 2 | [`/glossary/harmonic-mixing`](https://energycurve.app/glossary/harmonic-mixing) |
 | `dj phrasing` | 2 | [`/glossary/phrasing`](https://energycurve.app/glossary/phrasing) |
-| `dj phrasing tips` | 3 | sólo glosario — [`/glossary/phrasing`](https://energycurve.app/glossary/phrasing) |
+| `dj phrasing tips` | 3 | [`/blog/dj-phrasing-tips`](https://energycurve.app/blog/dj-phrasing-tips) — escrito el 16/12/2026 (lote del 16/12): frases de 8, 16 y 32 compases, entrar en la frase, breakdowns y energía del set; gemela de `/es/blog/phrasing-dj-paso-a-paso`. Antes la contestaba sólo el glosario, que define y no enseña |
 | `dj set energy` | 2 | [`/glossary/energy-curve`](https://energycurve.app/glossary/energy-curve) |
 | `dj set warm up` | 2 | [`/glossary/warm-up`](https://energycurve.app/glossary/warm-up) |
 | `peak time dj set` | 4 | [`/glossary/peak-time`](https://energycurve.app/glossary/peak-time) |
@@ -112,7 +112,7 @@ tienen que ganar.
 | `rueda camelot dj` | 2 | [`/es/glosario/rueda-camelot`](https://energycurve.app/es/glosario/rueda-camelot) |
 | `phrasing dj` | 2 | [`/es/glosario/phrasing`](https://energycurve.app/es/glosario/phrasing) |
 | `phrasing djing` | 2 | [`/es/glosario/phrasing`](https://energycurve.app/es/glosario/phrasing) |
-| `phrasing dj tutorial` | 2 | sólo glosario — [`/es/glosario/phrasing`](https://energycurve.app/es/glosario/phrasing) |
+| `phrasing dj tutorial` | 2 | [`/es/blog/phrasing-dj-paso-a-paso`](https://energycurve.app/es/blog/phrasing-dj-paso-a-paso) — escrito el 16/12/2026 (lote del 16/12), gemela de `/blog/dj-phrasing-tips`; antes sólo glosario |
 | `warm up dj set` | 2 | [`/es/glosario/warm-up`](https://energycurve.app/es/glosario/warm-up) |
 | `warm up dj` | 2 | [`/es/glosario/warm-up`](https://energycurve.app/es/glosario/warm-up) |
 | `peak time dj set` | 2 | [`/es/glosario/peak-time`](https://energycurve.app/es/glosario/peak-time) |
