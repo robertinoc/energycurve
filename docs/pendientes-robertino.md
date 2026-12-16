@@ -5,6 +5,20 @@ tabla ordenada por **lo que destraba**, no por antigüedad ni por número. El
 número de cada fila es su nombre, no su puesto: no se renumera, para no romper
 las referencias de otros documentos («fila 10», «fila 16», «fila 20»).
 
+**16/12/2026 (lote del 16/12, tarea 20):** salen la **42** y la **36** (ver
+«Resuelto»). La 42 la resolvió Robertino el 15/12 pasando al cliente a PRO+;
+la 36 se comprobó en dev con una consulta de sólo lectura. El saldo de
+Anthropic se recargó el 15/12 (anotado en `docs/conversion-plan.md` §7). La
+0037 sigue aplicada en producción desde el 08/12 (fila 40, ya en «Resuelto»).
+El resto de la tabla se revisó contra el código y el historial. Lo que se
+pudo mirar en el repo sigue igual: la 24 (`cwv-log.yml` es todavía el único
+workflow con `contents: write`) y la 0.2 del plan de conversión (el panel
+sigue contando el 48 sobre todos los perfiles). Las demás dependen de una
+consola o de una decisión, y ninguna se puede cerrar sin una acción tuya que
+no se ve desde acá. `CRON_SECRET` está puesto: `/api/cron/retention` contesta
+401 sin el bearer (16/12, tarea 17 del lote). Las filas
+nuevas del lote (43 a 52) entran con su PR y no con éste.
+
 **13/12/2026:** entra la **42**, arriba de todo: el cliente con PRO comprado
 dos veces. Se resuelve a mano en Stripe con
 `docs/runbooks/suscripciones-duplicadas.md`, antes o después del PR que lo
@@ -56,8 +70,6 @@ la estimación es floja, lo dice.
 
 | # | Qué | Qué destraba | Tu costo | Esperando desde | Detalle |
 |---|---|---|---|---|---|
-| 42 | **Resolver el cliente con dos suscripciones PRO** (04/12 y 11/12, confirmado en Stripe el 13/12): cancelar **de inmediato** la del 11/12 con reembolso completo, y **si el PR todavía no está desplegado**, editar la metadata de la del 04/12 enseguida para que el perfil no quede en FREE. Después, comprobar el perfil con la consulta del runbook y correr la consulta de detección por si hay otros | Que el cliente deje de pagar dos veces sin perder PRO. Con el código de hoy, cancelar la duplicada sin el paso 3b lo deja con límites de FREE aunque siga pagando la otra | ~15 min | 13/12 | `docs/runbooks/suscripciones-duplicadas.md` |
-| 36 | **Aplicar la 0036 en dev** (en producción ya está, ver abajo): pegar `supabase/migrations/0036_smart_order_run_duration.sql` en el SQL Editor del proyecto de dev, y después correr la consulta de `node scripts/migration-status.mjs --sql`: la fila de la 0036 tiene que decir `applied`. **Producción: aplicada el 02/12/2026** por Robertino, que confirmó las columnas `duration_ms` y `track_count` | En producción, cada ordenación ya guarda cuánto tardó y cuántos temas tenía, y el panel Users del backstage puede mostrar la espera típica y la más lenta por tamaño de set: los datos para decidir la fila 37. En dev, sin la 0036 nada se rompe: la ruta sigue registrando quién hizo el orden, sin la duración | 5 min | 01/12 | La migración misma; banco ESPERA |
 | 37 | **Decidir si 120 s de espera máxima está bien** antes de caer al orden sin IA | Hoy el DJ puede esperar hasta 2 minutos. Medido el 01/12 con temas reales: 21 temas, 7 s; 43 temas, 115 s (la IA pensó 108 s, a 5 s del corte); 80 temas, 39 s. Con 60 s, la corrida de 43 habría caído al orden sin IA. Con la 0036 aplicada, el backstage junta los tiempos reales para decidir con más de tres corridas **Desde el 02/12 la IA ordena sin pensamiento** (fila 38, resuelta): revisar el plazo con los tiempos reales de esa configuración, no con los de arriba | La decisión | 01/12 | PR de la espera viva; `docs/conversion-plan.md`, sección 7 |
 | 46 | **Decidir la migración propuesta para saber cuánto cuesta un PRO+**: fase 1 (plan, modelo y tokens en cada fila de `smart_order_runs`, sin datos personales) y, sólo si hace falta, fase 2 (`profile_id` con retención de 90 días, RoPA, export y quizá una frase de la política). **No está aplicada** ni existe como archivo de migración | Hoy no se puede saber: PRO+ no deja fila en `feature_usage` y `smart_order_runs` no dice de quién es cada orden ni cuántos tokens gastó. La pestaña nueva del backstage, «AI usage», lo dice en vez de aproximarlo. Con la fase 1, el costo de un PRO+ promedio sale exacto; con la 2, quién concentra el gasto | ~10 min la fase 1; ~30 min la 2 (más la revisión legal de la frase). Después, ~½ día de código por fase | 16/12 | `docs/proposals/costo-por-cuenta-ia.md`; banco COSTOIA |
 | 41 | **Decidir si el margen para contestar mayor sigue apagado** (recomendado: sí) y si se prueba la opción C, perfiles de electrónica | Se midió el 08/12: el margen elegido en la mitad de los temas sale, en la otra mitad, igual que «tónica detectada, siempre menor» (48 % contra 50 %, p ≈ 0,70), y deja bien 4 de 71 mayores (antes 44). El código quedó con el parámetro en 0. Prenderlo es cambiar un número; probar C cuesta ~½ día y no necesita otra corrida de la colección | La decisión | 08/12 | `docs/key-accuracy-mode-2026-12-08.md` |
@@ -93,6 +105,29 @@ la estimación es floja, lo dice.
 | 20 | **La palabra «AI»**: si el producto la quiere en su posicionamiento | Un hueco del mapa de keywords (`ai dj set planner free`) | La decisión | 27/09 | `docs/seo/keyword-map.md:251` |
 
 ## Resuelto
+
+**Resueltas el 15 y el 16/12/2026:**
+
+- **42 · el cliente con dos suscripciones PRO.** Lo resolvió Robertino el
+  15/12 con el caso «el cliente prefiere subir a PRO+ en vez del reembolso»:
+  la suscripción del 04/12 se actualizó a PRO+ sin prorrateo, la del 11/12 se
+  canceló sin reembolso, y el perfil se verificó como `pro_plus` en
+  producción. Lo cuenta Robertino; desde acá no se consultó ni Stripe ni la
+  base de producción. #332, que impide el duplicado, está desplegado desde el
+  13/12 a las 04:17 UTC (API de deployments de GitHub, leída el 16/12). El
+  procedimiento quedó escrito en `docs/runbooks/suscripciones-duplicadas.md`
+  con el PR de la tarea 2 del lote (#344).
+- **36 · la 0036 en dev.** El 16/12, una consulta de sólo lectura contra dev
+  (`select duration_ms, track_count from smart_order_runs limit 1`, con la
+  service key del `.env.local`) contestó sin error: las dos columnas existen.
+  En producción estaba desde el 02/12. No se corrió `migration-status.mjs`,
+  que pide una connection string que no hay en esta Mac.
+- **El saldo de Anthropic, recargado el 15/12 por Robertino.** No había fila
+  abierta (la 4 salió el 26/11). Si el saldo se agotó antes y desde cuándo
+  cayó la IA al heurístico **no se verificó desde acá**: lo dice el panel
+  Users del backstage (`smart_order_runs`, motivo `unfunded`). La alerta por
+  mail para que la próxima vez se sepa el mismo día es la tarea 3 del lote
+  (#339).
 
 **Resuelta el 08/12/2026, con lo que hizo Robertino:**
 
