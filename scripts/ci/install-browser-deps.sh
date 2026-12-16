@@ -21,7 +21,8 @@
 # So this script:
 #
 # 1. Asks only for the browser this shard runs (`--dry-run` lists what is
-#    missing; chromium usually needs nothing on the GitHub image).
+#    missing: on the 20261129 image, 9 font packages / 21 MB for chromium,
+#    181 packages / 114 MB for webkit).
 # 2. Never kills apt. The step's `timeout-minutes` is the only ceiling, and it
 #    stops the whole job, so nothing is left holding the lock for a retry.
 # 3. Makes apt wait for the lock instead of giving up, and retry downloads.

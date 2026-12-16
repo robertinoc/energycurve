@@ -98,7 +98,7 @@ describe("browser system dependencies (docs/ci.md §2)", () => {
   })
 
   it("the binary cache key and the install command read the same browser", () => {
-    expect(ci).toMatch(/key: playwright-.*-\$\{\{ matrix\.browser \}\}$/m)
+    expect(ci).toMatch(/key: playwright-\$\{\{ runner\.os \}\}-\$\{\{ matrix\.browser \}\}-/)
     expect(ci).toMatch(/BROWSER: \$\{\{ matrix\.browser \}\}\n\s+run: npx playwright install "\$BROWSER"/)
   })
 

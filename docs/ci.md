@@ -96,16 +96,31 @@ fallaron igual**:
    `unattended-upgrades` del runner— y se rendía.
 
 Arreglo, en `scripts/ci/install-browser-deps.sh`: cada shard instala sólo lo de
-su navegador (`--dry-run` dice qué falta; el de chromium suele no necesitar
-nada), nunca se mata a apt a mitad de camino (el techo es el `timeout-minutes`
-del paso, que termina el job entero), apt espera el lock y reintenta las
-descargas, prueba primero con las listas de paquetes de la imagen y sólo corre
-`apt-get update` si eso falla, y los `.deb` quedan en `~/.cache/apt-archives`,
-que `actions/cache` guarda por navegador e imagen del runner. Con el caché
-caliente, el mirror no se toca.
+su navegador (`--dry-run` dice qué falta), nunca se mata a apt a mitad de
+camino (el techo es el `timeout-minutes` del paso, que termina el job entero),
+apt espera el lock y reintenta las descargas, prueba primero con las listas de
+paquetes de la imagen y sólo corre `apt-get update` si eso falla, y los `.deb`
+quedan en `~/.cache/apt-archives`, que `actions/cache` guarda por navegador e
+imagen del runner.
 
-Lo que no se verificó antes del PR: el comportamiento en el runner real con el
-mirror lento (no se puede provocar). El primer run del PR llena los cachés.
+Lo que mostró el primer run del PR (#349, imagen `ubuntu24/20261129.29`, caché
+frío):
+
+- chromium (y el shard `auth`): faltaban 9 paquetes de fuentes, 21 MB, en
+  11-15 s. Antes cada shard pedía los ~138 MB de los tres navegadores.
+- firefox: 40 paquetes, 49 MB, 16 s.
+- webkit: 181 paquetes, 114 MB. Con las listas de la imagen, 7 dieron 404 (la
+  imagen tenía versiones que el mirror ya no sirve); el script avisó, corrió
+  `apt-get update` y el segundo intento bajó sólo 5 MB, porque el resto ya
+  estaba en el directorio cacheado. 32-33 s en total (webkit y mobile-safari).
+- Todos los jobs del run en verde (firefox y webkit, 324 tests cada uno;
+  mobile-safari, 321).
+
+Con el caché caliente, los `.deb` salen del caché de Actions. El mirror todavía
+se toca para `apt-get update` (~14 MB) cuando las listas de la imagen quedaron
+viejas, que con webkit es lo normal: es una dependencia mucho más chica, no
+cero. Lo que no se puede verificar: el comportamiento con el mirror lento (no se
+puede provocar).
 
 ### §3. «Supabase Preview» (no se arregla desde el repo)
 

@@ -271,6 +271,12 @@ jobs:
       # hit, the install step was skipped as a cache hit, and 126 tests failed
       # with "Executable doesn't exist". The key and the install command now
       # both read `matrix.browser`, so they cannot name different sets.
+      #
+      # The browser goes before the version on purpose. actions/cache also
+      # treats the key as a prefix, and `playwright-Linux-<v>-chromium` is a
+      # prefix of the old three-browser key: the first run of this layout
+      # restored that 490 MB archive into the chromium shard and saved it back
+      # under the new name. `playwright-Linux-chromium-` matches nothing old.
       - name: Resolve Playwright version
         id: playwright
         run: |
@@ -282,7 +288,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
 
       # The .deb files of the browser's system libraries, so a run installs
       # them from this cache instead of from the Ubuntu mirror — which is the
