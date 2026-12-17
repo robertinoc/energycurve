@@ -82,6 +82,38 @@ export const KEY_PROFILES = {
 export type KeyProfileSet = keyof typeof KEY_PROFILES
 
 /**
+ * A pair of profiles given by value instead of by name: index 0 is the tonic,
+ * 12 weights per mode. Exists so a measurement can try profiles that are not in
+ * KEY_PROFILES — the ones derived from a library in
+ * lib/audio/key-profile-derivation.ts — through the detector's own lines rather
+ * than a copy of them. The product never passes one: it names a set.
+ *
+ * Kept out of KEY_PROFILES on purpose. Every name there is a column of
+ * `detectKeysByVariant`, computed on every analysed track; a profile only a
+ * script measures shouldn't cost the product a column.
+ */
+export interface KeyProfilePair {
+  readonly major: readonly number[]
+  readonly minor: readonly number[]
+}
+
+/** A named set from KEY_PROFILES, or a pair given by value. */
+export type KeyProfiles = KeyProfileSet | KeyProfilePair
+
+function resolveProfiles(profiles: KeyProfiles): KeyProfilePair {
+  if (typeof profiles === "string") {
+    return KEY_PROFILES[profiles]
+  }
+  for (const scale of ["major", "minor"] as const) {
+    const profile = profiles[scale]
+    if (profile.length !== 12 || !profile.every((value) => Number.isFinite(value))) {
+      throw new RangeError(`a ${scale} key profile needs 12 finite weights`)
+    }
+  }
+  return profiles
+}
+
+/**
  * What the detector uses when a caller doesn't choose: the profile half of
  * DEFAULT_KEY_VARIANT, which is where the choice and its reason live.
  */
@@ -155,7 +187,7 @@ function checkedMajorMargin(majorMargin: number): number {
  */
 export function keyCandidates(
   chroma: readonly number[] | Float32Array,
-  profiles: KeyProfileSet = DEFAULT_KEY_PROFILES
+  profiles: KeyProfiles = DEFAULT_KEY_PROFILES
 ): DetectedKey[] | null {
   if (chroma.length !== 12) {
     return null
@@ -168,11 +200,12 @@ export function keyCandidates(
     return null
   }
 
+  const pair = resolveProfiles(profiles)
   const candidates: DetectedKey[] = []
 
   for (let tonic = 0; tonic < 12; tonic += 1) {
     for (const scale of ["major", "minor"] as const) {
-      const profile = KEY_PROFILES[profiles][scale]
+      const profile = pair[scale]
       // Expected energy at pitch class p, for this tonic.
       const expected = values.map(
         (_, pitchClass) => profile[(pitchClass - tonic + 12) % 12]
@@ -207,7 +240,7 @@ export function keyCandidates(
  */
 export function detectKeyFromChroma(
   chroma: readonly number[] | Float32Array,
-  profiles: KeyProfileSet = DEFAULT_KEY_PROFILES,
+  profiles: KeyProfiles = DEFAULT_KEY_PROFILES,
   majorMargin: number = DEFAULT_MAJOR_MARGIN
 ): DetectedKey | null {
   const handicap = checkedMajorMargin(majorMargin)
@@ -265,7 +298,7 @@ export interface VotedKey extends DetectedKey {
  */
 export function detectKeyByVote(
   segments: readonly (readonly number[] | Float32Array)[],
-  profiles: KeyProfileSet = DEFAULT_KEY_PROFILES,
+  profiles: KeyProfiles = DEFAULT_KEY_PROFILES,
   majorMargin: number = DEFAULT_MAJOR_MARGIN
 ): VotedKey | null {
   const votes = segments

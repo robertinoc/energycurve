@@ -29,6 +29,7 @@ vi.mock("@/lib/observability/logger", () => ({
 }))
 
 const { POST } = await import("@/app/api/contact/route")
+const logger = await import("@/lib/observability/logger")
 
 const ORIGIN = "https://energycurve.app"
 
@@ -191,5 +192,27 @@ describe("the rate limit", () => {
     })
 
     expect(sixth.status).toBe(429)
+  })
+})
+
+describe("what the route logs (S-03)", () => {
+  it("does not put the sender's IP in the rate-limit log", async () => {
+    // S-03 closed the contact log at "reference, timestamp, lengths and the
+    // email domain". The service held to it; the route's own rate-limit line
+    // carried the address until 16/12/2026.
+    const ip = "203.0.113.90"
+
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      await post(validMessage, { headers: { origin: ORIGIN }, ip })
+    }
+
+    const calls = [
+      ...vi.mocked(logger.logWarn).mock.calls,
+      ...vi.mocked(logger.logError).mock.calls,
+      ...vi.mocked(logger.logInfo).mock.calls,
+    ]
+
+    expect(calls.some(([event]) => event === "contact.rate_limited")).toBe(true)
+    expect(JSON.stringify(calls)).not.toContain(ip)
   })
 })

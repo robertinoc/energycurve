@@ -202,6 +202,9 @@ describe("linking glossary terms into an article", () => {
       //
       // `cue-point` joined on 30/09/2026, when the Traktor → Rekordbox article
       // gained a paragraph on what the playlist converter does not carry.
+      //
+      // `breakdown` and `drop` joined on 16/12/2026, with the phrasing article:
+      // the first Spanish article that talks about the inside of a track.
       expect(new Set(linkedSomewhere)).toEqual(
         new Set([
           "curva-de-energia",
@@ -214,6 +217,8 @@ describe("linking glossary terms into an article", () => {
           "pitch",
           "transicion",
           "cue-point",
+          "breakdown",
+          "drop",
         ])
       )
     })

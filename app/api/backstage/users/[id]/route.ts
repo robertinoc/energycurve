@@ -2,6 +2,10 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { isBackstageAdmin } from "@/lib/backstage/config"
 import { getBackstageApiSession } from "@/lib/backstage/guard"
+import {
+  BACKSTAGE_UUID_PATTERN,
+  limitBackstageWrite,
+} from "@/lib/backstage/write-guard"
 import { isTrustedOrigin } from "@/lib/http/trusted-origin"
 import { logError, logWarn } from "@/lib/observability/logger"
 import {
@@ -21,8 +25,7 @@ type RouteContext = { params: Promise<{ id: string }> }
  * than "no such user". A crash is not a security hole here, but it is the
  * difference between a route that refuses input and one that forwards it.
  */
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const UUID_PATTERN = BACKSTAGE_UUID_PATTERN
 
 /**
  * Both handlers below run the same preamble: admin session, same-origin, then a
@@ -103,6 +106,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Untrusted origin." }, { status: 403 })
   }
 
+  const limited = await limitBackstageWrite(session)
+
+  if (limited) {
+    return limited
+  }
+
   const { id } = await context.params
   const body = (await request.json().catch(() => null)) as {
     suspended?: unknown
@@ -152,6 +161,12 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     })
 
     return NextResponse.json({ error: "Untrusted origin." }, { status: 403 })
+  }
+
+  const limited = await limitBackstageWrite(session)
+
+  if (limited) {
+    return limited
   }
 
   const { id } = await context.params

@@ -19,6 +19,7 @@ import {
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
 import { buildReturnToHref, getSafeReturnTo } from "@/lib/auth/return-to"
 import { logError, logInfo, logWarn } from "@/lib/observability/logger"
+import { scheduleWelcomeEmail } from "@/services/activation-email-service"
 import {
   getProfileByWorkOSUserId,
   syncProfileFromWorkOSUser,
@@ -86,6 +87,12 @@ export async function persistWorkOSSession(
       firstName: authResponse.user.firstName ?? null,
       lastName: authResponse.user.lastName ?? null,
     })
+
+    // Welcome email for a profile created in the last 24 h, once. Behind
+    // ACTIVATION_EMAILS_ENABLED (off by default); never throws, runs after the
+    // response. Every password door — signup, login, email verification —
+    // passes through here, so this one call covers all three.
+    scheduleWelcomeEmail(profile)
 
     return { profileId: profile.id }
   } catch (error) {

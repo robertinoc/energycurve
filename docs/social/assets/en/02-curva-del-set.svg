@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Your set, as played — 6.3/10">
+<title>Your set, as played — 6.3/10</title>
+<defs>
+<linearGradient id="ec-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A24DE0"/><stop offset="0.46" stop-color="#6A5CF0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+</defs>
+<rect width="1080" height="1350" fill="#08050F"/>
+<text x="80" y="300" font-family="'Space Mono', ui-monospace, monospace" font-size="24" letter-spacing="2" fill="#ACA4C4">HARD TECHNO · MAIN TIME · 11 TRACKS · 51 MIN</text>
+<line x1="130" y1="980" x2="1000" y2="980" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="106" y="989" text-anchor="end" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#6E6788">0</text>
+<line x1="130" y1="890" x2="1000" y2="890" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="106" y="899" text-anchor="end" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#6E6788">2</text>
+<line x1="130" y1="800" x2="1000" y2="800" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="106" y="809" text-anchor="end" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#6E6788">4</text>
+<line x1="130" y1="710" x2="1000" y2="710" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="106" y="719" text-anchor="end" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#6E6788">6</text>
+<line x1="130" y1="620" x2="1000" y2="620" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="106" y="629" text-anchor="end" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#6E6788">8</text>
+<line x1="130" y1="530" x2="1000" y2="530" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="106" y="539" text-anchor="end" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#6E6788">10</text>
+<text x="106" y="500" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="22" fill="#6E6788">energy</text>
+<text x="130" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">1</text>
+<text x="217" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">2</text>
+<text x="304" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">3</text>
+<text x="391" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">4</text>
+<text x="478" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">5</text>
+<text x="565" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">6</text>
+<text x="652" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">7</text>
+<text x="739" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">8</text>
+<text x="826" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">9</text>
+<text x="913" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">10</text>
+<text x="1000" y="1028" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">11</text>
+<text x="565" y="1072" text-anchor="middle" font-family="'Manrope', system-ui, sans-serif" font-size="22" fill="#6E6788">track</text>
+<path d="M130.0,665.0 L217.0,647.0 L304.0,629.0 L391.0,606.5 L478.0,588.5 L565.0,570.5 L652.0,552.5 L739.0,552.5 L826.0,552.5 L913.0,552.5 L1000.0,552.5" fill="none" stroke="#ACA4C4" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M130.0,620.0 L217.0,620.0 L304.0,620.0 L391.0,575.0 L478.0,620.0 L565.0,665.0 L652.0,575.0 L739.0,620.0 L826.0,620.0 L913.0,755.0 L1000.0,575.0" fill="none" stroke="url(#ec-gradient)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="130.0" cy="620.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="217.0" cy="620.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="304.0" cy="620.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="391.0" cy="575.0" r="13" fill="#F0348A" stroke="#F0348A" stroke-width="5"/>
+<circle cx="478.0" cy="620.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="565.0" cy="665.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="652.0" cy="575.0" r="13" fill="#F0348A" stroke="#F0348A" stroke-width="5"/>
+<circle cx="739.0" cy="620.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="826.0" cy="620.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="913.0" cy="755.0" r="13" fill="#08050F" stroke="#A24DE0" stroke-width="5"/>
+<circle cx="1000.0" cy="575.0" r="13" fill="#F0348A" stroke="#F0348A" stroke-width="5"/>
+<text x="80" y="400" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="80" font-weight="700" fill="#F5F2FC">6.3/10</text>
+<text x="80" y="440" font-family="'Manrope', system-ui, sans-serif" font-size="22" fill="#ACA4C4">score</text>
+<line x1="80" y1="1111" x2="140" y2="1111" stroke="#ACA4C4" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round"/>
+<text x="156" y="1120" font-family="'Manrope', system-ui, sans-serif" font-size="26" fill="#F5F2FC">Ideal curve (main time)</text>
+<rect x="80" y="1148.5" width="60" height="9" rx="4.5" fill="url(#ec-gradient)"/>
+<text x="156" y="1162" font-family="'Manrope', system-ui, sans-serif" font-size="26" fill="#F5F2FC">Your set, as played</text>
+<line x1="80" y1="1246" x2="1000" y2="1246" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="80" y="1290" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="30" font-weight="700" fill="#F5F2FC">energycurve.app</text>
+<text x="1000" y="1290" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="24" fill="#6E6788">EnergyCurve engine · example set</text>
+</svg>

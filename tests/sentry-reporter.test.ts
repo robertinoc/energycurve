@@ -116,6 +116,33 @@ describe("buildEvent", () => {
     })
   })
 
+  it("redacts an email address in the exception message, and keeps the rest", () => {
+    const built = buildEvent({
+      event: "x.failed",
+      error: new Error("no user <dj@example.com>; retry for a.b@c.io later"),
+      metadata: {},
+      environment: "production",
+    })
+
+    expect(built.exception?.values[0].value).toBe(
+      "no user <[email]>; retry for [email] later"
+    )
+  })
+
+  it("leaves a message without an address untouched", () => {
+    // Ids, route patterns and status codes are what makes a report useful,
+    // and none of them has an @ followed by a dotted host.
+    const message = "playlist 0b6e-… not found at /dashboard/playlists/[id] (HTTP 404)"
+    const built = buildEvent({
+      event: "x.failed",
+      error: new Error(message),
+      metadata: {},
+      environment: "production",
+    })
+
+    expect(built.exception?.values[0].value).toBe(message)
+  })
+
   it("still reports when what was thrown is not an Error", () => {
     // `throw "boom"` happens, and it is not a reason to report nothing.
     const built = buildEvent({

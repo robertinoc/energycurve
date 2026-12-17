@@ -5,7 +5,7 @@ slug: how-to-structure-a-dj-set
 locale: en
 targetQuery: "how to structure a dj set"
 publishedAt: 2026-09-26
-updatedAt: 2026-10-20
+updatedAt: 2026-12-16
 tags: set structure, energy curve, set prep
 ---
 
@@ -107,7 +107,8 @@ These are the ones that come up most.
   that belongs to a different set altogether.
 
 None of these are fixed by picking different tracks. All of them are fixed by
-moving the ones you have.
+moving the ones you have. Each one is drawn, with the move that fixes it, in
+[the guide to the energy curve](/guide/energy-curve-in-a-dj-set).
 
 ## Check it before you play it
 

@@ -41,13 +41,27 @@ export const UPSELL_PLAN_LABEL: Record<UpsellPlan, string> = {
   pro_plus: "PRO+",
 }
 
+export function isUpsellPlan(value: unknown): value is UpsellPlan {
+  return value === "pro" || value === "pro_plus"
+}
+
 /**
  * Where a wall's button goes: through the counting redirect, which lands on
  * the pricing page in the DJ's language. A plain link on purpose (an `<a>`,
  * not next/link) — a prefetch would count a click nobody made.
  */
-export function salesWallHref(wall: SalesWall, locale: SiteLocale): string {
-  return `/api/sales-wall?wall=${wall}&locale=${locale}`
+export function salesWallHref(
+  wall: SalesWall,
+  locale: SiteLocale,
+  /**
+   * For a wall shown to someone who already pays: go straight to Stripe's
+   * confirmation of the change to this plan, not to the pricing page. The
+   * redirect checks the account itself and falls back to /pricing.
+   */
+  upgrade?: UpsellPlan
+): string {
+  const base = `/api/sales-wall?wall=${wall}&locale=${locale}`
+  return upgrade ? `${base}&upgrade=${upgrade}` : base
 }
 
 /**

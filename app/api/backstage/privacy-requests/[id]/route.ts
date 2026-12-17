@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { getBackstageApiSession } from "@/lib/backstage/guard"
+import {
+  BACKSTAGE_UUID_PATTERN,
+  limitBackstageWrite,
+} from "@/lib/backstage/write-guard"
 import { isTrustedOrigin } from "@/lib/http/trusted-origin"
 import { logError, logWarn } from "@/lib/observability/logger"
 import { recordAdminAction } from "@/services/admin-audit-service"
@@ -24,8 +28,7 @@ type RouteContext = { params: Promise<{ id: string }> }
  * saying they were.
  */
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const UUID_PATTERN = BACKSTAGE_UUID_PATTERN
 
 /** Enough for a real answer, bounded so the column is not a notes field. */
 const MAX_NOTE_LENGTH = 500
@@ -44,6 +47,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     })
 
     return NextResponse.json({ error: "Untrusted origin." }, { status: 403 })
+  }
+
+  const limited = await limitBackstageWrite(session)
+
+  if (limited) {
+    return limited
   }
 
   const { id } = await context.params
