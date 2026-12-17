@@ -1,9 +1,9 @@
 import { AlertTriangle, Sparkles } from "lucide-react"
 
-import type {
-  SmartOrderHealth,
-  SmartOrderSummary,
-  StructuralReason,
+import {
+  STRUCTURAL_REASON_COPY as DOWN_COPY,
+  type SmartOrderHealth,
+  type SmartOrderSummary,
 } from "@/lib/backstage/smart-order-health"
 import type { SmartOrderFallbackReason } from "@/lib/smart-order/stream"
 
@@ -17,29 +17,6 @@ import type { SmartOrderFallbackReason } from "@/lib/smart-order/stream"
  *
  * Server component, no state: everything comes from `smartOrderHealth`.
  */
-
-/** What to do, per outage. Read by the operator, so it can name the invoice. */
-const DOWN_COPY: Record<StructuralReason, { title: string; action: string }> = {
-  unfunded: {
-    title: "Smart ordering is down: the Anthropic account has no credit",
-    action:
-      "Top up the account in the Anthropic console (Plans & Billing). Nothing in the code needs to change.",
-  },
-  not_configured: {
-    title: "Smart ordering is down: ANTHROPIC_API_KEY isn't set",
-    action: "Set ANTHROPIC_API_KEY for this environment in Vercel and redeploy.",
-  },
-  not_authorized: {
-    title: "Smart ordering is down: Anthropic rejects the API key",
-    action:
-      "The key was revoked or belongs to another workspace. Create a new one and replace ANTHROPIC_API_KEY in Vercel.",
-  },
-  model_unavailable: {
-    title: "Smart ordering is down: the model isn't available on the account",
-    action:
-      "Check SMART_ORDER_MODEL (default claude-opus-5) against the models the Anthropic account can use.",
-  },
-}
 
 /** Short, operator-facing names for every fallback reason. */
 const REASON_LABEL: Record<SmartOrderFallbackReason, string> = {

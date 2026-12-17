@@ -85,7 +85,7 @@ tienen que ganar.
 | `dj set warm up` | 2 | [`/glossary/warm-up`](https://energycurve.app/glossary/warm-up) |
 | `peak time dj set` | 4 | [`/glossary/peak-time`](https://energycurve.app/glossary/peak-time) |
 | `what is a dj set` | 2 | [`/blog/what-is-a-dj-set`](https://energycurve.app/blog/what-is-a-dj-set) — cerrado el 26/09/2026 (lote 10); contesta también `how long is a dj set` sin fijar una duración |
-| `how do b2b dj sets work` | 2 | sólo glosario — [`/glossary/b2b`](https://energycurve.app/glossary/b2b) |
+| `how do b2b dj sets work` | 2 | [`/blog/how-do-b2b-dj-sets-work`](https://energycurve.app/blog/how-do-b2b-dj-sets-work) — escrito el 16/12/2026 (lote del 16/12): turnos, qué acordar antes, los errores de energía de a dos y las dos funciones PRO+ que sirven (compartir un set, comparar dos). Sólo en inglés: ver «Criterio editorial: B2B sin versión en español» |
 | `dj set energy curve` | 1 | [`/glossary/energy-curve`](https://energycurve.app/glossary/energy-curve) |
 | `dj set energy levels` | 1 | [`/glossary/track-energy`](https://energycurve.app/glossary/track-energy) |
 | `build up dj set` | 1 | [`/glossary/build-up`](https://energycurve.app/glossary/build-up) |
@@ -352,6 +352,36 @@ anotado con qué.
 
 **El mapa está cerrado por el lado del contenido.** Lo que sigue es GSC: en 60
 días, con datos de qué busca la gente que ya llega, y no del autocompletado.
+
+---
+
+## Criterio editorial: B2B sin versión en español
+
+16/12/2026. `/blog/how-do-b2b-dj-sets-work` se escribió **sólo en inglés**, a
+propósito, y esto es el porqué con la evidencia que hay:
+
+- **La única consulta B2B del mapa es inglesa**: `how do b2b dj sets work` (2
+  fuentes, Intención 1). La tabla de aprendizaje en español no tiene ninguna
+  fila con «b2b», ni de ninguna otra intención.
+- **Ausente no es «nadie lo busca».** El mapa no lista sus 23 semillas en
+  español, así que no se puede saber si se probó una semilla B2B en español y no
+  devolvió nada, o si no se probó. Lo que se puede decir es que no hay demanda
+  **medida**.
+- Con eso, una gemela española sería criterio editorial y no demanda, la misma
+  distinción que hace `docs/seo/articulos-es-auditoria-2026-10.md`. El
+  español ya tiene la definición en [`/es/glosario/b2b`](https://energycurve.app/es/glosario/b2b)
+  y la respuesta comercial en la FAQ de `/es/pricing` («¿Mi compañero de B2B
+  también necesita PRO+…?»).
+- Costo conocido de no escribirla: `/es/glosario/b2b` sigue con **un** solo
+  enlace entrante (el índice del glosario), como dejó anotado
+  `docs/seo/enlazado-interno-2026-10.md`; ese documento ya decía que se cierra
+  con contenido «si algún lote escribe ese gemelo».
+
+**Cuándo escribirla:** cuando un pase de consultas (GSC, o autocompletado con
+semillas como `b2b dj`, `set b2b`, `como hacer un b2b dj`) muestre una consulta
+en español. El artículo inglés está escrito para traducirse sin cambios de
+producto: lo que dice de compartir y comparar sets vale igual en los dos
+idiomas.
 
 ---
 

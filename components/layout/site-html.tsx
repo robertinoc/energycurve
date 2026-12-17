@@ -1,28 +1,12 @@
-import { Manrope, Space_Grotesk, Space_Mono } from "next/font/google"
-
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker"
 import { FirstTouchCapture } from "@/components/analytics/first-touch"
 import { TermTooltipDismiss } from "@/components/content/term-tooltip-dismiss"
+import { brandFontVariables } from "@/components/layout/fonts"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
 import type { SiteLocale } from "@/lib/content/site-copy"
 
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-})
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-})
-
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-})
+// The non-latin subsets and the fallback faces; see ./fonts.ts.
+import "./fonts/subsets.css"
 
 /**
  * The `<html>` and `<body>` shell, shared by both root layouts.
@@ -50,7 +34,8 @@ export function SiteHtml({
   return (
     <html
       lang={lang}
-      className={`${manrope.variable} ${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
+      className="h-full antialiased"
+      style={brandFontVariables}
     >
       <body className="min-h-full bg-background text-foreground selection:bg-[#A24DE0]/30 selection:text-white">
         {/*

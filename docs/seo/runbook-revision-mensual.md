@@ -70,3 +70,22 @@ Malas señales: <la lista de arriba que se cumplió, o «ninguna»>
 
 Un número que no se pudo ver se escribe «sin dato» y por qué. Una revisión con
 huecos sirve; una con números de memoria, no.
+
+## Dónde queda cada revisión
+
+En `docs/seo/revision-mensual-AAAA-MM.md`: la nota de arriba y, debajo, cada
+paso con el comando y su salida. La primera es la de diciembre de 2026
+(`revision-mensual-2026-12.md`), que hizo sólo la mitad sin cuentas y deja la
+de Search Console y la de IA con el paso exacto y el tiempo de cada una. Lo que
+la máquina hace sola, sin credenciales:
+
+```
+node scripts/verify-seo-phases.mjs https://energycurve.app
+CHECK_REVIEW_AGE=1 npx vitest run tests/comparison-review-age.test.ts
+curl -s https://energycurve.app/sitemap.xml | grep -c '<loc>'
+node scripts/inbound-links.mjs https://energycurve.app links.json
+```
+
+Más el barrido de cada URL del sitemap (200, canónica, `noindex`, hreflang
+recíproco, JSON-LD que parsea). En diciembre se hizo con un script de una
+sola vez, que no está en el repo; la de diciembre dice qué mira cada chequeo.

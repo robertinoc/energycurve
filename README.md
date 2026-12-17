@@ -187,4 +187,5 @@ Use the checklist in [docs/setup-infra.md](/Users/robertinoc/Documents/code/ener
 - [docs/design-system.md](/Users/robertinoc/Documents/code/energycurve/docs/design-system.md)
 - [docs/architecture.md](/Users/robertinoc/Documents/code/energycurve/docs/architecture.md)
 - [docs/decisions.md](/Users/robertinoc/Documents/code/energycurve/docs/decisions.md)
+- [docs/ci.md](/Users/robertinoc/Documents/code/energycurve/docs/ci.md) — each CI job, the external service it depends on, and what happens when that service is down
 - [AGENTS.md](/Users/robertinoc/Documents/code/energycurve/AGENTS.md)

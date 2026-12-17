@@ -70,7 +70,11 @@ la plantilla regulatoria. El registro de incidentes vive en
 se decide no notificar** — con el motivo, que es lo que una autoridad va a pedir
 ver (Art. 33.5).
 
-Lo que hay que saber antes de que pase: **hoy nada avisa.** Desde el 11/09/2026
+Lo que hay que saber antes de que pase: **hoy casi nada avisa.** La excepción,
+desde el 16/12/2026: si la ordenación inteligente cae por falta de crédito, de
+key, por key rechazada o por modelo no disponible, llega un mail a los admins
+del backstage, uno por día y por motivo (`../security/alerting.md`, «Alerta por
+mail de la ordenación inteligente»). Desde el 11/09/2026
 hay seguimiento de errores en Sentry, pero **la alerta hay que crearla en el
 panel de Sentry** y la especificación está en
 [`../security/alerting.md`](../security/alerting.md). Sin esa alerta, el camino
@@ -107,9 +111,16 @@ segunda línea. `WORKOS_API_KEY` y `STRIPE_SECRET_KEY` van después.
 | Qué | Cuándo | Cómo confirmar |
 |---|---|---|
 | Barrido de retención | Diario, vía cron de Vercel | Responde **503 sin `CRON_SECRET`**, y hoy esa variable no está puesta: **no está corriendo nada**. Ver `../compliance/gap-assessment.md` (R1) |
+| Recordatorio de activación (`/api/cron/activation-emails`) | Diario a las 15:00 UTC, vía cron de Vercel (desde el 16/12/2026) | Mismo `CRON_SECRET` y misma respuesta 503 sin él. Con `ACTIVATION_EMAILS_ENABLED` apagado —el default— contesta `{"ok":true,"enabled":false}` y no toca la base. Prendido, el JSON dice cuántos candidatos hubo y cuántos mails salieron; el log es `activation_email.reminders` |
 
-Es la única tarea programada del producto. Cuatro ventanas de retención escritas
-y ninguna corriendo, por una variable de entorno de dos minutos.
+Eran una sola tarea programada; desde el 16/12/2026 son dos. Las cuatro
+ventanas de retención escritas y ninguna corriendo, por una variable de entorno
+de dos minutos.
+
+**Nota del 16/12/2026, sin re-verificar:** la fila de arriba dice que
+`CRON_SECRET` no está puesta; `docs/pendientes-robertino.md` dice que en Vercel
+contesta 401 desde el 02/10, que es lo que hace cuando sí está. No se volvió a
+mirar acá.
 
 ## 7 · Dónde está el resto
 
@@ -124,6 +135,7 @@ y ninguna corriendo, por una variable de entorno de dos minutos.
 | Qué se arregló de cada hallazgo, y con qué se prueba | `../security/remediation-register.md` |
 | Rotar una credencial | [`secret-rotation.md`](secret-rotation.md) |
 | Restaurar la base desde un backup | [`backup-restore.md`](backup-restore.md) |
+| Entrar al backstage, y qué hace `WORKOS_COOKIE_DOMAIN` | [`backstage-acceso.md`](backstage-acceso.md) |
 | Deuda técnica, observabilidad, mantenibilidad | `../audit/technical-audit-2026-09.md` |
 | Capas, acoplamiento y puntos únicos de falla | `../audit/architecture-review-2026-09.md` |
 | Por qué el producto es así | `../decisions.md` y `../product-strategy-v2.md` |

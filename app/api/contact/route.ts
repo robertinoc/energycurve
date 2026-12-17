@@ -77,8 +77,12 @@ export async function POST(request: Request) {
   })
 
   if (!rateLimit.allowed) {
+    // No IP here, and none in `contact.submission_failed` below. Finding S-03
+    // closed the contact log as "reference, timestamp, lengths and the email
+    // domain"; these two lines kept the address until 16/12/2026. The bucket
+    // key still uses it — that is the limiter working — but a log line that
+    // outlives the bucket does not need it.
     logWarn("contact.rate_limited", {
-      ipAddress,
       retryAfterMs: rateLimit.retryAfterMs,
       windowMs: RATE_LIMIT_WINDOW_MS,
       limit: RATE_LIMIT_MAX_REQUESTS,
@@ -158,7 +162,6 @@ export async function POST(request: Request) {
     }
 
     logError("contact.submission_failed", error, {
-      ipAddress,
       origin: request.headers.get("origin"),
       referer: request.headers.get("referer"),
     })

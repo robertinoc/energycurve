@@ -29,10 +29,15 @@ export interface SubscriptionLister {
 /** One page is plenty: a customer with 100 subscriptions is its own incident. */
 const PAGE_SIZE = 100
 
-export async function listCustomerSubscriptions(
+/**
+ * The raw subscription objects, for callers that need more than the plan —
+ * changing plan needs the subscription **item** id, which the reduced
+ * `CustomerSubscription` does not carry.
+ */
+export async function listCustomerSubscriptionObjects(
   stripe: SubscriptionLister,
   customerId: string
-): Promise<CustomerSubscription[]> {
+): Promise<readonly unknown[]> {
   const page = await stripe.subscriptions.list({
     customer: customerId,
     // "all" includes canceled ones: the webhook needs to see that the deleted
@@ -45,7 +50,16 @@ export async function listCustomerSubscriptions(
     logWarn("billing.customer_subscriptions_truncated", { customerId, pageSize: PAGE_SIZE })
   }
 
-  return page.data.map((item) =>
+  return page.data
+}
+
+export async function listCustomerSubscriptions(
+  stripe: SubscriptionLister,
+  customerId: string
+): Promise<CustomerSubscription[]> {
+  const objects = await listCustomerSubscriptionObjects(stripe, customerId)
+
+  return objects.map((item) =>
     toCustomerSubscription(item as Parameters<typeof toCustomerSubscription>[0])
   )
 }

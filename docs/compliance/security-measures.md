@@ -20,7 +20,7 @@ migraciones que no lo estaban, y un tachado no es algo que un test pueda leer.
 |---|---|---|
 | Analytics identifica por `profileId`, nunca por email; sin IP | `components/analytics/analytics-runtime.ts` | ✅ |
 | Logs estructurados con identificadores opacos, no direcciones | `lib/observability/logger.ts`, `lib/backstage/guard.ts` | ✅ |
-| El email del afectado se borra del log de auditoría al año | `services/retention-service.ts` | ✅ código · ⬜ no corre (falta `CRON_SECRET`) |
+| El email del afectado se borra del log de auditoría al año | `services/retention-service.ts` | ✅ código · ✅ `CRON_SECRET` seteado (401 sin él, 16/12/2026) · ⚠️ una corrida con filas borradas no se vio |
 | Cifrado en tránsito: TLS en todos los canales | verificado con `openssl s_client` (P2 F5) | ✅ |
 | Cifrado en reposo | lo gestiona Supabase; no lo administramos | ✅ heredado |
 | Tokens de compartir firmados con HMAC, comparados en tiempo constante | `lib/playlists/share-token.ts` | ✅ |
@@ -55,7 +55,7 @@ contra WorkOS y cifrarlo con una clave guardada al lado sería teatro.
 | Idempotencia por primary key: un evento redelivered no otorga plan dos veces | `tests/billing-events.test.ts` |
 | Las importaciones XML se rechazan por DOCTYPE, entidades y profundidad **antes** de parsear | `lib/playlists/xml-guard.ts`, `tests/xml-guard.test.ts` |
 | El JSON-LD no puede cerrar su propio `<script>` | `tests/structured-data-escaping.test.ts` |
-| Registro durable de acciones administrativas | `services/admin-audit-service.ts` · ⬜ migración 0027 sin aplicar |
+| Registro durable de acciones administrativas | `services/admin-audit-service.ts` · migración 0027 aplicada en los dos proyectos (22/09/2026; `docs/qa/migraciones-revision-2026-10.md`) |
 
 ### Disponibilidad
 
@@ -112,7 +112,7 @@ Stripe, hasta 7 días— y las tres cuya rotación el usuario ve.
 | Suite completa y gates en cada PR | por PR | `.github/workflows/ci.yml` |
 | Análisis estático con reglas propias, a nivel bloqueante | por PR | `.semgrep/energycurve.yml` |
 | Cobertura con pisos por carpeta que solo suben | por PR | `vitest.config.ts` |
-| Auditoría de dependencias (informativa) | por PR | `npm audit` en CI |
+| Auditoría de dependencias (informativa) | por PR, y un triage a mano (el último, 16/12/2026) | `npm audit` en CI · `docs/security/dependencias-2026-12.md` |
 | Actions pinneadas a SHA con vigilante | mensual | `.github/dependabot.yml` |
 | Esta auditoría | primera vez | los cuatro proyectos |
 
@@ -165,12 +165,12 @@ lo que un data room pregunta —"¿cómo cumplen X?"— sin releer el dossier en
 |---|---|
 | **Art. 5(1)(f)** Integridad y confidencialidad | Todo §2 |
 | **Art. 5(1)(c)** Minimización | Sin IP en analytics; sin autocapture; blobs de análisis con ventana; `plan_cancellation_feedback` reportado |
-| **Art. 5(1)(e)** Limitación de conservación | Las cinco ventanas de `retention-service.ts` ⬜ ninguna corre |
+| **Art. 5(1)(e)** Limitación de conservación | Las cinco ventanas de `retention-service.ts` ⚠️ el cron tiene su secreto desde el 20/09; una corrida con filas borradas no se vio |
 | **Art. 5(2)** Responsabilidad proactiva | Este dossier, más los tests que verifican sus afirmaciones |
 | **Art. 7(3)** Retiro del consentimiento | `analytics-runtime.ts`: el retiro llega al tercero, no solo a nuestros call sites |
 | **Art. 15/20** Acceso y portabilidad | `services/data-export-service.ts` |
 | **Art. 16** Rectificación | `app/(en)/dashboard/account/actions.ts` (nombre, self-serve) + `services/privacy-request-service.ts` (email, pedido con plazo) |
-| **Art. 17** Supresión | `services/account-deletion-service.ts` self-serve con 30 días de gracia ⚠️ la ejecución depende de `CRON_SECRET`, que no está seteado |
+| **Art. 17** Supresión | `services/account-deletion-service.ts` self-serve con 30 días de gracia ⚠️ la ejecución corre en el cron diario, que tiene su secreto desde el 20/09; que un borrado de punta a punta funcione no se probó nunca (`scripts/verify-deletion.mjs`, fila 6 de pendientes) |
 | **Art. 18** Limitación | `services/privacy-request-service.ts` ⚠️ canal con plazo registrado, sin ejecución automática |
 | **Art. 21** Oposición | Banner de consentimiento (analytics, un clic) + `services/privacy-request-service.ts` para el resto |
 | **Art. 12(3)** Plazo de respuesta | `PRIVACY_REQUEST_DEADLINE_DAYS`, almacenado en la fila y visible para las dos partes |

@@ -187,6 +187,21 @@ describe("the new content pages", () => {
       }
     )
 
+    it.each(publishedGuides().map((guide) => [guide.id, guide] as const))(
+      "gives the published guide %s both Article dates, published before modified",
+      (_id, guide) => {
+        // Found missing in the December SEO review: the guide sent only
+        // `dateModified`, while the reference pages already sent both.
+        const article = parseGraph(buildGuideStructuredData(guide, locale))["@graph"].find(
+          (node) => node["@type"] === "TechArticle"
+        ) as { datePublished?: string; dateModified?: string }
+
+        expect(article.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        expect(article.dateModified).toBe(guide.updatedAt)
+        expect(article.datePublished! <= article.dateModified!).toBe(true)
+      }
+    )
+
     it("the energy-curve guide says its BPM table is generic and genre anchors the scale", () => {
       // CONT C2: the published BPM→score table is the generic profile; the
       // engine anchors to the genre's own BPM range when it recognises one. The
@@ -337,12 +352,15 @@ describe("the new content pages", () => {
      * SEO-E14 on 22/09/2026, 87 since SEO-E13, 85 since 25/09/2026, 93 since
      * SEO-E23 on 26/09/2026, 96 since lote 10 on the same day, 100 since
      * lote 11, also 26/09/2026, 113 by lote 14, 115 since 30/09/2026 (116 by
-     * the article lote 18 added), and **118 since 16/12/2026**, which is the
-     * arithmetic below.
+     * the article lote 18 added), 118 since the phrasing pair on
+     * 16/12/2026, and **119 since the B2B article the same day**, which is
+     * the arithmetic below.
      *
-     * The two from 16/12 are the phrasing article, written as a pair
-     * (`dj-phrasing-tips` / `phrasing-dj-paso-a-paso`), so it adds one URL
-     * per locale.
+     * The phrasing article is written as a pair (`dj-phrasing-tips` /
+     * `phrasing-dj-paso-a-paso`), so it adds one URL per locale. The B2B
+     * one, `how-do-b2b-dj-sets-work`, is English-only on purpose
+     * (docs/seo/keyword-map.md has no Spanish B2B query), so like the
+     * SEO-E13 three it adds one URL.
      *
      * The two from 30/09 are the fourth free tool — the Traktor ↔ Rekordbox
      * playlist converter ported from TraktorBox — in both languages. A fixed
@@ -381,7 +399,7 @@ describe("the new content pages", () => {
      * asymmetry is the point of counting English and Spanish separately below:
      * a total alone would not show which side moved.
      */
-    it("is 118 URLs, and the arithmetic says why", () => {
+    it("is 119 URLs, and the arithmetic says why", () => {
       const glossaryUrls = GLOSSARY_TERMS.length * supportedLocales.length
       // Two indexes now: the glossary's and the guides'. The guide index was
       // absent while it had nothing to list; the first published guide brought
@@ -397,8 +415,8 @@ describe("the new content pages", () => {
       // typed in here would have to be edited by every article, and the whole
       // point of asserting a total is that it is the one number nobody edits
       // casually.
-      expect(allPublishedPosts()).toHaveLength(26)
-      expect(allPublishedPosts().filter((post) => post.locale === "en")).toHaveLength(16)
+      expect(allPublishedPosts()).toHaveLength(27)
+      expect(allPublishedPosts().filter((post) => post.locale === "en")).toHaveLength(17)
       expect(allPublishedPosts().filter((post) => post.locale === "es")).toHaveLength(10)
 
       // The comparison pages: four, both languages, no index.
@@ -408,7 +426,7 @@ describe("the new content pages", () => {
       ).toHaveLength(COMPARISONS.length * supportedLocales.length)
       expect(urls.some((url) => /\/(compare|es\/comparar)$/.test(url))).toBe(false)
 
-      expect(urls).toHaveLength(118)
+      expect(urls).toHaveLength(119)
     })
   })
 

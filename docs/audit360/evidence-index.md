@@ -29,7 +29,7 @@ un data room castiga más a un documento que promete de más que a uno que falta
 | `security/threat-model.md` | STRIDE sobre las superficies reales | — |
 | `security/findings-2026-09.md` | Hallazgos con severidad y estado | — |
 | `security/rbac-matrix.md` | Privilegios por superficie × 3 niveles | Trae su propia sección de lo NO verificado: todo está probado a nivel handler con sesión simulada |
-| `security/alerting.md` | Qué vigilar, con umbrales | Dice que **no hay alertas corriendo** |
+| `security/alerting.md` | Qué vigilar, con umbrales; y desde el 16/12/2026, la única alerta que corre en el código: un mail al admin cuando la ordenación inteligente cae por un motivo que reintentar no arregla | Esa alerta está probada con mocks y **no se vio llegar en un entorno real** (banco `ALERTA`). El resto del catálogo **no corre**: la alerta de Sentry está especificada, no verificada |
 | `security/incident-response.md` + `security/breach-notification-template.md` | Arts. 33 y 34 | **Nunca se ensayaron** |
 | `security/remediation-register.md` | Antes/después/evidencia de los 18 hallazgos, y la priorización por consecuencia × probabilidad | **No es un informe de pentest**, y lo dice arriba: no hubo pentest ni verificación con cuentas reales |
 | `security/sbom/energycurve-sbom.cdx.json` | CycloneDX reproducible | — |
@@ -75,7 +75,9 @@ repetido acá: es lo primero que un comprador escéptico va a buscar.
 5. **Las consolas no se auditaron**: permisos de Vercel, región y plan de
    Supabase, MFA de WorkOS. No se ven desde el repo.
 6. **El plan de respuesta a incidentes nunca se ensayó** con gente.
-7. **Tres controles están escritos y no corren**: las cuatro ventanas de
-   retención y el log de auditoría, por `CRON_SECRET` sin setear y las
-   migraciones 0027 y 0028 sin aplicar — verificado contra la base de dev el
-   12/09/2026, no asumido.
+7. **Una corrida del barrido de retención con filas borradas nunca se vio.**
+   Hasta el 20/09 eran tres controles escritos y no corriendo (`CRON_SECRET`
+   sin setear, migraciones 0027 y 0028 sin aplicar). Desde entonces el cron
+   tiene su secreto —401 sin él, leído otra vez el 16/12/2026— y las
+   migraciones corren en los dos proyectos (`security/remediation-register.md`,
+   S-16 y S-18). Lo que falta es haberlo visto funcionar, no configurarlo.

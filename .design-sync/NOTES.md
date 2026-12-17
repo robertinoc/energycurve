@@ -28,8 +28,9 @@ Repo-specific gotchas for the claude.ai/design sync. Read before re-syncing.
   (which also carries the `@/*` alias). Only `EnergyCurveLogo` imports next/image.
 
 ## Fonts self-hosted (Manrope, Space Grotesk, Space Mono)
-- The app loads these via `next/font/google` (runtime-injected `--font-*` vars that don't exist in
-  globals.css). We self-host the latin woff2 in `.design-sync/fonts/` (committed) and wire them via
+- The app loads these via `next/font/local` from `components/layout/fonts/` (since 16/12/2026;
+  `next/font/google` before), with the `--font-*` vars set inline on `<html>`, so they don't exist in
+  globals.css. We self-host the latin woff2 in `.design-sync/fonts/` (committed) and wire them via
   `cfg.extraFonts`. The `--font-manrope/space-grotesk/space-mono` vars are defined in
   `build-css.mjs`. Downloaded once from the Google Fonts CDN at setup; the woff2 are committed so
   re-sync never refetches.

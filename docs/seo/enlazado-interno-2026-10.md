@@ -4,10 +4,52 @@
 `29f26cc` (`main`, el merge del #278). Todos los números salen de un comando
 corrido ese día sobre un build local; el comando está al lado.
 
-## Estado al 21/10/2026 (lote 21) — leé esto primero
+## Estado al 16/12/2026 — leé esto primero
+
+Rama `claude/enlaces-pilar` sobre `654b952` (`main`, el merge del #332). Build
+local, `next start --port 3109`, el mismo script. Antes = build de `654b952`;
+después = build de la rama. La propia página no se cuenta.
+
+| | Antes | Después |
+|---|---|---|
+| URLs en el sitemap | 116 | 116 |
+| Con 0 enlaces entrantes | 0 | 0 |
+| Con 1 o 2 | 1 (`/es/glosario/b2b`) | 1, la misma |
+| Con 3 a 5 | 31 | 30 |
+| Con 6 a 10 | 32 | 32 |
+| Con 11 a 20 | 11 | 12 |
+| Con más de 20 | 41 | 41 |
+| Mediana | 9 | 9 |
+| `/guide/energy-curve-in-a-dj-set` | **3** | **14** |
+| Páginas que perdieron enlaces | — | 0 (la única ruta que cambió es la guía) |
+
+**Lo que se hizo:** la mitad en inglés de la tarea 4 del lote 21. La guía en
+español ya la enlazaban seis artículos; la inglesa, uno de quince
+(`what-is-a-dj-set-energy-curve`). Ahora la enlazan los once artículos en
+inglés que hablan de la forma, la escala o la lectura de la curva: los cinco
+gemelos, en el mismo lugar que su versión española, y seis sin gemelo
+(`how-djs-prepare-their-sets`, `how-does-a-dj-set-work`,
+`how-to-order-a-dj-set-by-energy-warm-up`, `how-to-structure-a-dj-set`,
+`what-is-a-dj-set`, `where-rekordbox-serato-traktor-store-energy-tags`).
+Quedaron afuera los tres de mover archivos —los gemelos de los tres que
+quedaron afuera en español—. `tests/pillar-guide-links.test.ts` ahora cubre
+los dos idiomas (11 casos en rojo sin el cambio).
+
+**El ancla nunca es una frase del glosario fuera de un enlace:** cada enlace
+nuevo es una oración agregada o un tramo sin términos del glosario («the guide
+to the energy curve», «1-to-10 energy scale», «the shape of a set»). Ninguna
+entrada del glosario cambió de número.
+
+**`/es/glosario/b2b` sigue en 1**, por la razón del lote 20. Se cierra si el
+artículo de B2B que prepara otro PR del mismo lote sale también en español.
+Ese PR, y el de phrasing, chocan con el test de arriba si llegan a `main`
+después que éste: cada artículo nuevo tiene que enlazar la guía o entrar en la
+lista de excepciones con su porqué.
+
+## Estado al 21/10/2026 (lote 21)
 
 Las secciones de abajo son el histórico de los lotes 19 y 20, con los números
-de ese día. Esto es lo de hoy: rama `plans/lote-21` sobre `786e97b` (`main`,
+de ese día. Esto era lo de ese día: rama `plans/lote-21` sobre `786e97b` (`main`,
 el lote 20), build local, mismo comando de siempre.
 
 | | Antes de la tarea 4 | Después |
