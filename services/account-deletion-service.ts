@@ -215,9 +215,12 @@ export interface PendingDeletion {
  *
  * This exists because of a specific failure mode rather than for completeness.
  * The sweep runs from the daily cron, and the cron answers 503 without
- * `CRON_SECRET` — which is not set. So today somebody can schedule a deletion
- * and **nothing will execute it**, which is the worst of the three possible
- * states: the person was told a date, and the date will pass.
+ * `CRON_SECRET`. The secret has been set in Vercel Production since 20/09/2026
+ * (the route answers 401 without the bearer, read again on 17/12/2026), but if
+ * it is ever lost — a rotation done halfway, a project re-created — somebody
+ * can schedule a deletion and **nothing will execute it**, which is the worst
+ * of the three possible states: the person was told a date, and the date will
+ * pass.
  *
  * A negative `daysLeft` in the panel is what makes that visible. Without it, a
  * control that is written and not running looks exactly like one that works.

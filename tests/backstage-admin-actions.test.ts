@@ -160,6 +160,33 @@ describe("deleting an account", () => {
     expect(profile("profile-bystander")).toBeDefined()
   })
 
+  /**
+   * Added 17/12/2026. The completion log line carried the deleted person's
+   * email, so erasing an account wrote its address into the runtime logs one
+   * last time. The audit row still names them — it has a retention window, the
+   * log stream does not.
+   */
+  it("does not write the deleted person's email to the logs", async () => {
+    const { logInfo, logWarn, logError } = await import(
+      "@/lib/observability/logger"
+    )
+    vi.mocked(logInfo).mockClear()
+
+    await service.deleteUserEverywhere("profile-target", ACTOR)
+
+    const lines = JSON.stringify([
+      vi.mocked(logInfo).mock.calls,
+      vi.mocked(logWarn).mock.calls,
+      vi.mocked(logError).mock.calls,
+    ])
+
+    expect(vi.mocked(logInfo)).toHaveBeenCalledWith(
+      "backstage.user_deleted",
+      expect.objectContaining({ profileId: "profile-target" })
+    )
+    expect(lines).not.toContain("dj@example.com")
+  })
+
   it("aborts without touching the database when WorkOS fails", async () => {
     workosDeleteBehaviour = () => {
       throw Object.assign(new Error("WorkOS is down"), { status: 500 })

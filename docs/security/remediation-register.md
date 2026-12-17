@@ -255,10 +255,49 @@ cookie de sesión en producción.
 | Hallazgo | Severidad | Qué falta | Depende de | Tiempo |
 |---|---|---|---|---|
 | G-3 | Alta (Art. 32) | Restaurar un backup a un proyecto descartable y cronometrarlo | Robertino (consola de Supabase) | 1–2 h |
-| S-08 | Media | `BACKSTAGE_ADMIN_EMAILS` en Vercel, confirmar que el panel abre; después, código para que sin variable no haya admins | Robertino (consola de Vercel), después código | 5 min + ~30 min |
+| S-08 | Media | ~~`BACKSTAGE_ADMIN_EMAILS` en Vercel~~ (está en Production: `vercel env ls`, 17/12); confirmar que el panel abre; después, código para que sin variable no haya admins | Robertino (abrir el panel), después código | 2 min + ~30 min |
 | S-17 | Media | MFA en WorkOS para las cuentas admin | Robertino (consola de WorkOS) | 15 min |
 | S-04 | Media | Desplegar, mirar `csp.violation` en los logs ~2 semanas, decidir enforcement | Deploy + decisión de Robertino | 2 semanas de espera, 30 min de lectura |
 | S-05 | Media | Decidir `includeSubDomains` (y si `preload`) | Decisión de Robertino | 5 min después de decidir |
 | S-18 (residual) | Baja | Ver una corrida del cron con filas borradas | Robertino (logs de Vercel) | 10 min |
 | S-07 | Baja | Decidir si hace falta revocación por link | Decisión de Robertino; después ~1 día de código | La decisión |
 | Pentest | — | Contratarlo o hacerlo; re-tests adversariales de S-01 y de la RCE de `next/og` | Robertino / terceros | Días, sin estimar |
+
+## 8 · Críticos y altos abiertos al 17/12/2026: **ninguno**
+
+Pedido para cerrar la tarea de Asana «Remediar hallazgos críticos y altos»,
+después de #347 y #348. Releído contra §3, contra `findings-2026-09.md` y con
+`npm audit` sobre `main` (`72c005a`).
+
+**De los dieciocho hallazgos no queda ninguno crítico ni alto abierto.** Los
+tres altos (S-01, S-02, S-10) están corregidos; ninguno fue crítico como
+hallazgo. Los cinco abiertos son medios o bajos y dependen de una consola o de
+una decisión, no del repo.
+
+| Hallazgo | Severidad | Estado | Evidencia | Lo que queda depende de |
+|---|---|---|---|---|
+| **S-01** · bypass de middleware en Next.js | Alta | Corregido | #181; `next` 16.3.8 con #280 y 16.4.6 con #348 | Nadie. El re-test adversarial es del pentest (abajo) |
+| **S-02** · entidades en el parser de XML | Alta | Corregido | #181; `tests/xml-guard.test.ts` | Nadie |
+| **S-10** · avisos en dependencias | Alta desde el 16/12 (incluía una **crítica**: `next` ≤ 16.4.4) | Corregido con #348 | `npm audit --omit=dev` = **0** el 17/12 sobre `main`. El árbol completo tiene 14 altas y 0 críticas, **todas de desarrollo** (`@lhci/cli` y `@cyclonedx/cyclonedx-npm`), que no se despliegan: triadas en `dependencias-2026-12.md` | Nadie para cerrarlo. Subir esas dos herramientas es un PR propio, sin urgencia |
+| S-04, S-05, S-08, S-17 | Media | Abiertos | §3 y §7 | Robertino: consola o decisión (fila 51) |
+| S-07 | Baja | Abierto | §3 | Decisión de producto |
+
+**Fuera de los dieciocho, y del mismo tamaño:**
+
+- **G-3** (probar la restauración de un backup) está marcada **Alta (Art. 32)**
+  en §7. No es un hallazgo de seguridad de esta auditoría sino una brecha del
+  gap assessment de privacidad, y no tiene nada para hacer en el repo: el
+  procedimiento está escrito (`../runbooks/backup-restore.md`). Depende de
+  Robertino, 1–2 h, fila 10. **Si la tarea de Asana la incluye, no se puede
+  cerrar todavía; si es sólo la del registro de seguridad, sí.**
+- **El pentest independiente** no tiene severidad: es la verificación que falta
+  de lo corregido. Fase F7, de Robertino o de terceros.
+- **D1 de la auditoría de flujos** (`../compliance/auditoria-flujos-anthropic-sentry-2026-12.md`),
+  peso «Alto», es una discrepancia de **texto legal** (la base legal de la IA),
+  no un hallazgo de seguridad. Fila 52, decisión de Robertino.
+
+**Dos datos nuevos del 17/12 que achican §7**, leídos con `vercel env ls
+production` (sólo nombres): `BACKSTAGE_ADMIN_EMAILS` **está** en Production, que
+era la parte (1) de S-08; y `WORKOS_COOKIE_DOMAIN` está **sólo** en Production,
+que era lo que pedía la fila 48. Lo que queda de S-08 es la decisión y el
+código para que «sin variable» signifique «sin admins».
