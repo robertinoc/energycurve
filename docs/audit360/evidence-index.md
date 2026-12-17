@@ -75,7 +75,9 @@ repetido acá: es lo primero que un comprador escéptico va a buscar.
 5. **Las consolas no se auditaron**: permisos de Vercel, región y plan de
    Supabase, MFA de WorkOS. No se ven desde el repo.
 6. **El plan de respuesta a incidentes nunca se ensayó** con gente.
-7. **Tres controles están escritos y no corren**: las cuatro ventanas de
-   retención y el log de auditoría, por `CRON_SECRET` sin setear y las
-   migraciones 0027 y 0028 sin aplicar — verificado contra la base de dev el
-   12/09/2026, no asumido.
+7. **Una corrida del barrido de retención con filas borradas nunca se vio.**
+   Hasta el 20/09 eran tres controles escritos y no corriendo (`CRON_SECRET`
+   sin setear, migraciones 0027 y 0028 sin aplicar). Desde entonces el cron
+   tiene su secreto —401 sin él, leído otra vez el 16/12/2026— y las
+   migraciones corren en los dos proyectos (`security/remediation-register.md`,
+   S-16 y S-18). Lo que falta es haberlo visto funcionar, no configurarlo.

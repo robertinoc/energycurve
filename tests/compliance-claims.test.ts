@@ -38,6 +38,31 @@ describe("the matrix read itself", () => {
   })
 })
 
+describe("the summary line counts the table it summarises", () => {
+  it("has the same number of each status as the matrix rows", () => {
+    // Added 16/12/2026. The line read "11 ✅ · 8 ⚠️ · 2 ❌ · 4 ⬜" — 25 rows for a
+    // table of 24 — and nothing compared the two. A reader takes the summary
+    // and never recounts; so something has to.
+    const table = MATRIX.split("## 2. Matriz de cumplimiento contra GDPR")[1]?.split("**Resumen:")[0] ?? ""
+    const statuses = [...table.matchAll(/^\| [^|]+ \| [^|]+ \| (✅|⚠️|❌|⬜) \|/gm)].map(
+      (match) => match[1]
+    )
+    const count = (symbol: string) => statuses.filter((status) => status === symbol).length
+
+    expect(statuses.length).toBeGreaterThan(20)
+
+    const summary = MATRIX.match(/\*\*Resumen: (\d+) ✅ · (\d+) ⚠️ · (\d+) ❌ · (\d+) ⬜\*\*/)
+
+    expect(summary).not.toBeNull()
+    expect(summary!.slice(1).map(Number)).toEqual([
+      count("✅"),
+      count("⚠️"),
+      count("❌"),
+      count("⬜"),
+    ])
+  })
+})
+
 describe("Art. 16 — rectification", () => {
   it("is partly closed: the name is self-serve, the email is not", () => {
     // This test used to assert the opposite. Its failing is what carried the
@@ -100,9 +125,10 @@ describe("Art. 17 — erasure", () => {
    */
   it("is self-serve, and is not claimed as finished while the sweep cannot run", () => {
     // ⚠️ and not ✅, on purpose. The request works; the execution runs from the
-    // daily cron, which answers 503 without CRON_SECRET — and that is unset. By
-    // the audit's own scoring rule, a control that is written and not running
-    // does not count as a control.
+    // daily cron. Until 16/12/2026 this comment said CRON_SECRET was unset —
+    // it had been set since 20/09 (the cron answers 401 without it). What keeps
+    // the row at ⚠️ now is that nobody has watched a deletion go end to end:
+    // `scripts/verify-deletion.mjs` has never been run.
     expect(MATRIX).toMatch(/\| 17 \| Supresión \| ⚠️/)
 
     const action = source("app/(en)/dashboard/account/actions.ts")
