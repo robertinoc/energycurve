@@ -98,8 +98,8 @@ Copiadas de `analysis.issues[].title`, `analysis.issues[].body` y
 `reorder.rationale.es`.
 
 <!-- motor-textual:inicio -->
-> Fuera del rango del contexto
-> El tema 10 queda en energía 5, fuera del rango 7–9.5 esperado para un set de main time.
+> Fuera de la curva en este punto
+> El tema 10 queda en energía 5. En ese punto de un set de main time la curva ideal está en 9.5, y cualquier valor entre 8.8 y 10 cuenta como dentro de la curva.
 > Caída brusca de energía
 > La energía cae 3 puntos entre los temas 9 y 10. Una caída así puede vaciar la pista.
 > Final débil
@@ -135,13 +135,11 @@ Copiadas de `analysis.issues[].title`, `analysis.issues[].body` y
 
 ### Dos frases del motor que no se leen
 
-El motor también marca los temas 6 y 8 como «Fuera del rango del contexto».
-El problema existe: los dos quedan debajo de lo que pide la curva ideal en esa
-posición (9,1 en el tema 6 y 9,5 en el 8). Lo que está mal es la frase. Dice,
-por ejemplo, «El tema 8 queda en energía 8, fuera del rango 7–9.5», y 8 está
-dentro de ese rango, porque la frase cita el rango de todo el set. En el video
-se nombran como lo que son, sin leer esa frase en off. Está anotado como
-hallazgo en el PR.
+El motor también marca los temas 6 y 8 como «Fuera de la curva en este punto».
+Hasta el 16/12 la frase citaba el rango de todo el set («El tema 8 queda en
+energía 8, fuera del rango 7–9.5», y 8 está dentro de ese rango). El PR #353
+la cambió para que cite el ideal de cada tema: 9,1 en el 6 y 9,5 en el 8. En el
+video se siguen nombrando sin leer la frase en off, por tiempo.
 
 ### Cómo se estimó la duración
 
@@ -153,8 +151,8 @@ una estimación: el tiempo real depende de la edición.
 
 ## Guion 1: «Le paso mi set al motor: 8 problemas que no se ven en la lista»
 
-**Duración estimada: unos 5:30 (entre 5 y 6 minutos).** Son 649 palabras en
-off (unos 4:20) más unos 8 s de pantalla sin voz por sección.
+**Duración estimada: unos 5:30 (entre 5 y 6 minutos).** Son 670 palabras en
+off (unos 4:30) más unos 8 s de pantalla sin voz por sección.
 
 **Formato:** captura de pantalla con voz en off. Sin cámara.
 
@@ -204,9 +202,10 @@ encima de la curva ideal y después no termina de subir.»
 título del problema tal como lo escribe el motor.
 
 **En off:**
-«El problema que más pesa es este. El motor lo llama "Fuera del rango del
-contexto" y lo explica así: "El tema 10 queda en energía 5, fuera del rango
-7–9.5 esperado para un set de main time."
+«El problema que más pesa es este. El motor lo llama "Fuera de la curva en
+este punto" y lo explica así: "El tema 10 queda en energía 5. En ese punto de
+un set de main time la curva ideal está en 9.5, y cualquier valor entre 8.8 y
+10 cuenta como dentro de la curva."
 Es el único tema del set por debajo de 7. Y cae justo donde la curva ideal
 pide estar arriba de todo.»
 
@@ -248,7 +247,7 @@ línea punteada en 9,5.
 para este contexto. Los sets se recuerdan por cómo cierran."
 Un 9 parece mucho, pero un main time de hard techno pide terminar arriba de
 todo.
-Los dos que faltan también son "Fuera del rango del contexto", en los temas 6
+Los dos que faltan también son "Fuera de la curva en este punto", en los temas 6
 y 8. El 6 tiene energía 7 y el 8 tiene 8, justo donde la curva ideal ya pide
 más de 9. Pesan poco en el puntaje, pero los marca igual.»
 
