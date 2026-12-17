@@ -107,9 +107,16 @@ segunda línea. `WORKOS_API_KEY` y `STRIPE_SECRET_KEY` van después.
 | Qué | Cuándo | Cómo confirmar |
 |---|---|---|
 | Barrido de retención | Diario, vía cron de Vercel | Responde **503 sin `CRON_SECRET`**, y hoy esa variable no está puesta: **no está corriendo nada**. Ver `../compliance/gap-assessment.md` (R1) |
+| Recordatorio de activación (`/api/cron/activation-emails`) | Diario a las 15:00 UTC, vía cron de Vercel (desde el 16/12/2026) | Mismo `CRON_SECRET` y misma respuesta 503 sin él. Con `ACTIVATION_EMAILS_ENABLED` apagado —el default— contesta `{"ok":true,"enabled":false}` y no toca la base. Prendido, el JSON dice cuántos candidatos hubo y cuántos mails salieron; el log es `activation_email.reminders` |
 
-Es la única tarea programada del producto. Cuatro ventanas de retención escritas
-y ninguna corriendo, por una variable de entorno de dos minutos.
+Eran una sola tarea programada; desde el 16/12/2026 son dos. Las cuatro
+ventanas de retención escritas y ninguna corriendo, por una variable de entorno
+de dos minutos.
+
+**Nota del 16/12/2026, sin re-verificar:** la fila de arriba dice que
+`CRON_SECRET` no está puesta; `docs/pendientes-robertino.md` dice que en Vercel
+contesta 401 desde el 02/10, que es lo que hace cuando sí está. No se volvió a
+mirar acá.
 
 ## 7 · Dónde está el resto
 
