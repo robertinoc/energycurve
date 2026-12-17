@@ -537,3 +537,28 @@ password-only. Showing signups by method in the backstage is a proposal
 - Tests: `tests/activation-emails.test.ts`,
   `tests/activation-email-service.test.ts` (Resend mocked at `fetch`; flag off
   sends nothing).
+
+## Privacy & security close-out for five Asana tasks (17 Dec 2026)
+
+**Status:** Repo side done; what remains is consoles and decisions
+(`docs/pendientes-robertino.md`, rows 6, 8, 9, 51, 55).
+
+- Account deletion (Art. 17): complete in code and configuration.
+  `CRON_SECRET` is in Vercel Production and both cron routes answer 401
+  without the bearer. The deletion log line no longer carries the deleted
+  person's email (`services/backstage-service.ts`, test in
+  `tests/backstage-admin-actions.test.ts`). How to verify without real
+  accounts: `docs/compliance/borrado-de-cuenta-verificacion.md`.
+- Security register: no critical or high finding open
+  (`docs/security/remediation-register.md` §8). Production `npm audit` is 0.
+- Transfers map completed per processor
+  (`docs/compliance/international-transfers.md` §2). Sentry and GetSongBPM are
+  **not active in production** (their keys are not in Vercel Production).
+  Resend sends from São Paulo, per public DNS. ImprovMX (inbound mail for
+  `@energycurve.app`) and the Gmail inbox behind `CONTACT_INBOX_EMAIL` receive
+  people's messages and were not declared anywhere: added to the RoPA as
+  unconfirmed.
+- Migrations 0036–0038: present in dev (read-only check); 0038 applied in
+  production by Robertino on 17 Dec.
+- Sentry on the public subprocessor list (H-20): prepared in a separate,
+  unmerged PR, to merge only if Sentry is switched on.

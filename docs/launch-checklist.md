@@ -47,7 +47,7 @@ ninguna dirección — que es distinto de listarlo como pendiente.
 
 | # | Qué | Por qué importa |
 |---|---|---|
-| 1 | `CRON_SECRET` en Vercel | Sin eso, las cuatro ventanas de retención no corren nunca |
+| 1 | ~~`CRON_SECRET` en Vercel~~ **Hecho** (seteado desde el 20/09; re-leído el 17/12/2026) | Sin eso, las ventanas de retención y el borrado programado de cuentas no corren nunca |
 | 2 | Migraciones **0027** y **0028** | Verificado el 12/09 contra dev: **no están aplicadas**. Sin ellas no hay log de auditoría ni barrido de análisis |
 | 3 | Región de Supabase | La política de privacidad tuvo que dejar de afirmarla |
 | 4 | Backups: contenido, retención, PITR, y **una restauración probada** | Nunca se ejecutó |

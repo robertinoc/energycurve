@@ -132,10 +132,12 @@ borrar lo que la persona escribió destruiría el registro de qué pidió mientr
 incumplimiento sigue vivo. Las otras cuatro cuentan desde que el dato se
 escribió, que es lo normal.
 
-⚠️ **Nada de esto corre todavía.** `CRON_SECRET` no está seteado en Vercel, así
-que la ruta responde 503 — que es lo correcto (un endpoint que borra datos y
-falla abierto es peor que uno que no corre nunca), pero significa que las cinco
-ventanas de arriba son por ahora política escrita, no efecto observable.
+**Corre desde el 20/09/2026.** Hasta el 17/12/2026 este párrafo decía que
+`CRON_SECRET` no estaba seteado. Lo está: figura en `vercel env ls production`
+y la ruta contesta 401 sin el bearer (leído el 17/12), no 503. Sin el secreto
+contestaría 503, que es lo correcto: un endpoint que borra datos y falla
+abierto es peor que uno que no corre nunca. Lo que falta para llamarlo efecto
+observable es ver una corrida en los logs: `borrado-de-cuenta-verificacion.md`.
 
 ---
 
@@ -189,7 +191,7 @@ proceso: son lo que hubiera evitado cada una de las brechas listadas arriba.
 
 | # | Qué | De quién |
 |---|---|---|
-| 1 | `CRON_SECRET` en Vercel — sin eso ningún barrido corre | Robertino |
+| 1 | ~~`CRON_SECRET` en Vercel — sin eso ningún barrido corre~~ **Hecho** (seteado desde el 20/09; 401 sin bearer, re-leído el 17/12/2026) | Robertino |
 | 2 | Migraciones `0027` y `0028` sin aplicar | Robertino |
 | 3 | Decisión sobre `plan_cancellation_feedback`: usarlo o dejar de escribirlo | Robertino (toca billing) |
 | 4 | Decisión sobre el link público: opt-in con revocación por set, o dejarlo como está y documentarlo en la política | Robertino (decisión de producto) |

@@ -482,9 +482,14 @@ export async function deleteUserEverywhere(
     })
   }
 
+  // No `email` in this line, on purpose (17/12/2026). It used to carry the
+  // deleted person's address, which left it in the runtime logs of an account
+  // that had just been erased — the same reasoning as S-03, and the one
+  // `account_deletion.requested` already followed. Who it was is in
+  // `admin_audit_log` (below), which has a retention window; the log stream
+  // does not need it to be useful.
   logInfo("backstage.user_deleted", {
     profileId,
-    email: profile.email,
     actorEmail,
   })
 

@@ -110,17 +110,16 @@ segunda línea. `WORKOS_API_KEY` y `STRIPE_SECRET_KEY` van después.
 
 | Qué | Cuándo | Cómo confirmar |
 |---|---|---|
-| Barrido de retención | Diario, vía cron de Vercel | Responde **503 sin `CRON_SECRET`**, y hoy esa variable no está puesta: **no está corriendo nada**. Ver `../compliance/gap-assessment.md` (R1) |
+| Barrido de retención (incluye el borrado de cuentas cuya gracia de 30 días venció) | Diario a las 04:00 UTC, vía cron de Vercel | `CRON_SECRET` está en Vercel Production (leído en `vercel env ls` el 17/12/2026; desde el 20/09): sin el bearer la ruta contesta **401**, no 503 (leído el 17/12). Que corrió se ve en Vercel → Logs, buscando `account_deletion.sweep_completed` (`due`, `deleted`, `failed`). Procedimiento completo: `../compliance/borrado-de-cuenta-verificacion.md` |
 | Recordatorio de activación (`/api/cron/activation-emails`) | Diario a las 15:00 UTC, vía cron de Vercel (desde el 16/12/2026) | Mismo `CRON_SECRET` y misma respuesta 503 sin él. Con `ACTIVATION_EMAILS_ENABLED` apagado —el default— contesta `{"ok":true,"enabled":false}` y no toca la base. Prendido, el JSON dice cuántos candidatos hubo y cuántos mails salieron; el log es `activation_email.reminders` |
 
-Eran una sola tarea programada; desde el 16/12/2026 son dos. Las cuatro
-ventanas de retención escritas y ninguna corriendo, por una variable de entorno
-de dos minutos.
+Eran una sola tarea programada; desde el 16/12/2026 son dos.
 
-**Nota del 16/12/2026, sin re-verificar:** la fila de arriba dice que
-`CRON_SECRET` no está puesta; `docs/pendientes-robertino.md` dice que en Vercel
-contesta 401 desde el 02/10, que es lo que hace cuando sí está. No se volvió a
-mirar acá.
+**Re-verificado el 17/12/2026.** Hasta ese día esta sección decía que
+`CRON_SECRET` no estaba puesta, y una nota del 16/12 dudaba. Está: figura en
+`vercel env ls production` (sólo el nombre, nunca el valor) y las dos rutas de
+cron contestan 401 sin el bearer. Lo que **no** se vio desde acá es una corrida
+con filas borradas: eso es mirar los logs, y es de Robertino.
 
 ## 7 · Dónde está el resto
 

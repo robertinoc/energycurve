@@ -661,6 +661,32 @@
       ]
     },
     {
+      code: "BORR",
+      title: "El borrado de cuenta, visto pasar",
+      meta: "~30 min · BORR.1 y BORR.2 en producción, sólo mirar · BORR.3 en local contra dev, con una cuenta descartable",
+      why: "El borrado está completo en el código y la configuración (<code>CRON_SECRET</code> puesto, 401 sin bearer el 17/12), y lo cubren <code>tests/account-deletion.test.ts</code> y <code>tests/backstage-admin-actions.test.ts</code>. Lo que ningún test ve: que el cron de producción efectivamente corre cada día, y que en una base de verdad no queda nada de la cuenta. Procedimiento completo: <code>docs/compliance/borrado-de-cuenta-verificacion.md</code>.",
+      tests: [
+        {
+          code: "BORR.1", title: "El barrido corre todos los días", sub: "Producción · Vercel → Logs · sólo mirar",
+          steps: ["Vercel → proyecto → Logs, filtrá por la ruta <code>/api/cron/retention</code>", "Mirá las corridas de las 04:00 UTC (05:00 en Madrid) de los últimos días que el plan conserve", "En la misma vista, buscá <code>account_deletion.sweep_completed</code>"],
+          expect: "Una respuesta 200 por día. El evento trae <code>due</code>, <code>deleted</code> y <code>failed</code>; <code>due: 0</code> es lo normal si nadie pidió un borrado hace más de 30 días. No aparece <code>retention.account_deletion_sweep_failed</code>.",
+          ifNot: "Un 503 es que el secreto se perdió; un 401, que el secreto del proyecto y el del cron no coinciden: severidad alta en los dos casos, porque hay borrados prometidos que no se ejecutan. Si no hay logs de ese horario, volvé a mirar mañana después de las 04:00 UTC."
+        },
+        {
+          code: "BORR.2", title: "Ningún borrado vencido", sub: "Producción · backstage · sólo mirar",
+          steps: ["Abrí el backstage con tu cuenta de admin", "Buscá la lista de borrados pendientes"],
+          expect: "Ningún pedido con días restantes negativos. Cada uno muestra la fecha en que se va a borrar, 30 días después del pedido.",
+          ifNot: "Un número negativo es un borrado que se prometió y no corrió: anotá el <code>profileId</code> (no el mail) y la fecha, y mirá BORR.1."
+        },
+        {
+          code: "BORR.3", title: "Borrar no deja nada en la base", sub: "Local contra dev · cuenta descartable · <code>scripts/verify-deletion.mjs</code>",
+          steps: ["Con la app local (<code>npm run dev</code>, el <code>.env.local</code> de dev), registrá una cuenta con una dirección tuya con <code>+e2e</code> e importá un set chico", "<code>node --env-file=.env.local scripts/verify-deletion.mjs --before &lt;dirección&gt; &gt; /tmp/snap.json</code>", "En Cuenta, pedí el borrado", "Para no esperar 30 días: backstage local → esa cuenta → borrar (es la misma función que usa el barrido)", "<code>node --env-file=.env.local scripts/verify-deletion.mjs --after /tmp/snap.json</code>", "En el dashboard de WorkOS de staging, buscá la dirección"],
+          expect: "El script termina con «Nothing left in the database that should have gone.» y exit 0. Las tres líneas sin tilde (Stripe, PostHog, WorkOS) salen siempre: es lo que el script no puede ver. El usuario ya no está en WorkOS staging.",
+          ifNot: "Si el script se niega a correr, la dirección no es descartable para él: usá <code>+e2e</code>, <code>+test</code>, <code>@example.com</code> o un prefijo <code>e2e-</code>. No cambies fechas a mano en la base ni corras el cron local: dev es compartida y el barrido se llevaría lo de otras sesiones. Si quedan filas, pegá la salida entera en la fila 6 de pendientes."
+        }
+      ]
+    },
+    {
       code: "J",
       title: "Lo que salió del feedback de Jordi",
       meta: "~45 min · necesita las cuentas de prueba y un NML real",

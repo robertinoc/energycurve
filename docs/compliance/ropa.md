@@ -73,8 +73,8 @@ información profesional que un competidor podría querer.
 | **Finalidad** | Cobrar y dar los permisos pagos |
 | **Base legal** | Ejecución de un contrato, y obligación legal para los registros contables |
 | **Encargado** | Stripe, EE.UU. |
-| **Retención** | **`billing_events` guarda el evento completo de Stripe en `payload jsonb`, para siempre, sin limpieza.** Eso incluye nombre, mail, dirección de facturación y país. Brecha, y la más clara de todas |
-| **Borrado** | El borrado de cuenta **no** toca el cliente de Stripe ni depura `billing_events`: la FK es `on delete set null`, así que el payload sobrevive al usuario |
+| **Retención** | `billing_events` guarda el evento completo de Stripe en `payload jsonb` (nombre, mail, dirección de facturación, país) y **el barrido diario lo vacía a los 90 días** (`BILLING_PAYLOAD_RETENTION_DAYS`, `services/retention-service.ts`). Hasta el 17/12/2026 esta celda decía «para siempre, sin limpieza»: era cierto antes de #183, y el barrido corre desde que `CRON_SECRET` está puesto (20/09). La fila queda; su contenido no |
+| **Borrado** | El borrado de cuenta cancela la suscripción en Stripe en el acto (`cancelSubscriptionNow`) y vacía el payload de `billing_events` **ese mismo día**, sin esperar los 90 (`sweepBillingPayloads`, pasada de huérfanos; si falla, la levanta el barrido diario). La fila sobrevive sin contenido porque la FK es `on delete set null` y su id es la garantía de idempotencia del webhook. **No** borra el cliente de Stripe ni sus facturas: retención contable de Stripe, declarado en la política. Corregido el 17/12/2026; antes decía que no depuraba nada |
 | **`feature_usage` (declarada el 16/12/2026)** | Migración 0014. Un contador por cuenta, capacidad y mes UTC (`profile_id`, `capability`, `period_start`, `used`, `updated_at`): cuántas ordenaciones con IA usó una cuenta FREE o PRO ese mes. Las cuentas PRO+ no escriben fila (no tienen tope). **Desde #341 (17/12/2026) también guarda una fila por mail de activación enviado** (`lifecycle_email.*`, período fijo): ver T10. **Finalidad:** hacer cumplir el tope del plan y, desde el 16/12/2026, mostrar en el backstage (pestaña «AI usage», sólo admins) las ordenaciones por mes y plan y las diez cuentas con tope que más la usan, identificadas por email como en el resto del panel. **Base legal:** ejecución del contrato (el tope es parte del plan) e interés legítimo (Art. 6.1.f) para mirar el uso agregado. **Retención:** indefinida, sin barrido — un número por cuenta y mes. **Borrado:** `on delete cascade` con la cuenta. **Export:** sí (`data-export-service`). Faltaba en este registro desde la 0014. Propuesta para medir el costo por cuenta (no aplicada): `docs/proposals/costo-por-cuenta-ia.md` |
 
 ### T5 · Analítica de producto
@@ -174,15 +174,19 @@ información profesional que un competidor podría querer.
 | WorkOS | Identidad | EE.UU. | Por confirmar |
 | Stripe | Pagos | EE.UU. | Por confirmar |
 | PostHog | Analítica | **EE.UU.** | Por confirmar |
-| Resend | Mails | Región por dominio: **sin confirmar** la del dominio de producción | Por confirmar |
+| Resend | Mails | Región por dominio: **São Paulo (`sa-east-1`) según el DNS público** del dominio de envío (MX de `send.energycurve.app`, 17/12/2026); falta leerlo en Resend → Domains | Por confirmar |
 | Sentry | Reportes de error del servidor: nombre del evento, tipo y mensaje de la excepción (con los mails tapados desde el 16/12/2026), y metadata de una lista cerrada — `profileId` entre ellas. **Sin datos directos** (ni mail, ni nombre, ni IP del usuario, ni URL real), pero **no** «sin datos personales»: `profileId` es un identificador seudónimo que nosotros podemos reidentificar. Sin SDK, sin navegador, sin replay | **Sin confirmar** — región por organización, y si está activo en producción | **Por aceptar.** Su DPA no es automático: rige para quien lo acepta. Usa el Data Privacy Framework y las SCC de respaldo (leído el 16/12/2026) |
 | Anthropic | Ordenamiento con IA | EE.UU. | **Incorporado por referencia** en los Commercial Terms, que rigen desde el primer uso de la API; SCC módulos 2 y 3 «deemed executed» (leído el 16/12/2026). Falta confirmar en la consola que la cuenta está bajo esos términos |
-| GetSongBPM | Lookup por título | EE.UU. | **Sin DPA disponible** |
+| GetSongBPM | Lookup por título | EE.UU. | **Sin DPA disponible**. **No activo en producción** (17/12/2026): `GETSONGBPM_API_KEY` no está en Vercel Production |
+| ImprovMX — *agregado el 17/12/2026* | Recibe y reenvía **todo mail que llega a `@energycurve.app`**, incluido `hello@`, la dirección de contacto y de pedidos de privacidad que publica la política. No está en el código: está en el DNS (MX `mx1/mx2.improvmx.com`) | **Sin confirmar** | **Sin confirmar.** Fila 55 de pendientes: a dónde reenvía, dónde guarda, y si se declara |
+| Google (Gmail) — *agregado el 17/12/2026* | La casilla que recibe el **formulario de contacto** (nombre, mail y mensaje de quien escribe) y los **avisos de pedidos de privacidad**: es el valor por defecto de `CONTACT_INBOX_EMAIL` en `services/contact-service.ts` y `services/privacy-request-email-service.ts`, y esa variable no está en Vercel Production | **Sin confirmar** | **Sin confirmar**: si es una cuenta personal de Gmail y no de Workspace, puede no haber DPA que aceptar. Fila 55 |
 | ~~Crisp~~ | ~~Chat de soporte~~ | — | **NO ES ENCARGADO (verificado 11/09/2026).** No hay una sola referencia a Crisp en `app/`, `lib/`, `components/` ni `services/`. Que exista una variable en Vercel no crea un tratamiento: lo crea el código que la usa. Si se activa, entra en el mismo PR que lo activa — `tests/subprocessors-accuracy.test.ts` está escrito para que esa omisión se note |
 
 **Todas las transferencias son fuera de la UE.** Si hay usuarios en la UE hace
 falta un mecanismo válido, y hoy no hay cláusulas contractuales tipo declaradas
 en ningún lado.
+
+Sentry, ImprovMX y Gmail: re-leídos el 17/12/2026 contra la lista de variables de Vercel Production y el DNS. Sentry **no está activo** en producción (no hay `SENTRY_DSN`).
 
 Mapa completo, TIA y los pasos para verificar cada mecanismo:
 [`international-transfers.md`](international-transfers.md). La versión pública
