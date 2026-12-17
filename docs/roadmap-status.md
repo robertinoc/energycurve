@@ -170,7 +170,12 @@ What is now closed:
 What is intentionally still future work:
 
 - Building the actual PostHog dashboards (actives, analyses run, retention) — a PostHog-UI task, not code
-- Alerting / weekly digests
+- Alerting / weekly digests. One alert now runs in code (16 Dec 2026): a daily-capped
+  mail to the backstage admins when smart ordering falls back for a reason
+  retrying won't fix (`services/smart-order-alert-service.ts`,
+  `docs/security/alerting.md`). Not yet seen arriving in a real environment
+  (bench session `ALERTA`, pending row 45). The rest of the alert catalogue and
+  the digests are still future work.
 
 Repository anchors:
 
@@ -502,3 +507,24 @@ looks the way it does. Write-ups:
 - **The ±7% BPM crossfade margin is measured and reported per transition**,
   never folded into a score. Half- and double-time are matched, not flagged.
 - **Still open on his side:** the NML re-import test he said he hadn't run yet.
+
+## Activation emails — built dark (16 Dec 2026)
+
+**Status:** In code, behind `ACTIVATION_EMAILS_ENABLED` (off). Nothing is sent
+until Robertino approves the copy and the legal basis and flips the flag
+(`docs/pendientes-robertino.md`, row 43).
+
+- Welcome email on signup, naming the next step (import the first set):
+  `lib/email/activation-emails.ts`, sent by
+  `services/activation-email-service.ts` from both auth doors
+  (`persistWorkOSSession` and the OAuth callback), only for a profile created in
+  the last 24 h, once.
+- One reminder 3 days after signup (eligible until day 7) for accounts with no
+  playlist: daily cron `/api/cron/activation-emails`, same `CRON_SECRET` as
+  retention.
+- At most once per person, without a migration: each send claims a
+  `feature_usage` row through `consume_feature_quota` with limit 1 and a fixed
+  period (`2000-01-01`), capability `lifecycle_email.*`.
+- Tests: `tests/activation-emails.test.ts`,
+  `tests/activation-email-service.test.ts` (Resend mocked at `fetch`; flag off
+  sends nothing).

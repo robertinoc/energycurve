@@ -252,4 +252,26 @@ describe("pricing structured data", () => {
     expect(crumbs.itemListElement.map((entry) => entry.position)).toEqual([1, 2])
     expect(crumbs.itemListElement[1].item).toContain("/pricing")
   })
+
+  it.each([
+    ["en", "https://energycurve.app/", "https://energycurve.app/pricing"],
+    ["es", "https://energycurve.app/es", "https://energycurve.app/es/pricing"],
+  ] as const)("keeps every URL in its own language (%s)", (locale, home, page) => {
+    // `/es/pricing` used to declare a trail ending on the English `/pricing`
+    // (found in the December SEO review). Every other Spanish page's
+    // breadcrumb stays in Spanish; this one has to as well.
+    const graph = buildPricingStructuredData({ locale })["@graph"] as {
+      "@type": string
+      "@id": string
+      url?: string
+      itemListElement?: { item: string }[]
+    }[]
+    const product = graph.find((node) => node["@type"] === "Product")!
+    const crumbs = graph.find((node) => node["@type"] === "BreadcrumbList")!
+
+    expect(product.url).toBe(page)
+    expect(product["@id"]).toBe(`${page}#product`)
+    expect(crumbs["@id"]).toBe(`${page}#breadcrumb`)
+    expect(crumbs.itemListElement!.map((entry) => entry.item)).toEqual([home, page])
+  })
 })

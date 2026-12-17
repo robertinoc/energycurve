@@ -34,12 +34,26 @@ const BACKSTAGE_HOST = "backstage.energycurve.app"
  * - `form-action 'self'`: Stripe checkout is reached by a JS redirect to a
  *   hosted URL, not by posting a form off-origin, so it needs no exception.
  *
+ * - `report-uri` and `report-to` (added 16/12/2026, finding S-04) send every
+ *   violation to `/api/csp-report`, which logs it as `csp.violation` reduced to
+ *   directive, blocked origin and route shape. Before this the policy had no
+ *   reporting at all, so "watch real traffic, then enforce" was waiting on data
+ *   nothing collected. Both directives, because browsers are mid-migration:
+ *   `report-uri` is deprecated and still the only one a browser without the
+ *   Reporting API reads; `report-to` names the endpoint declared in
+ *   `Reporting-Endpoints` below, and a browser that reads it ignores the other.
+ *   Relative on purpose, so the panel's subdomain reports to itself.
+ *
  * Fonts are committed to the repo and served from our own origin
  * (`next/font/local` plus components/layout/fonts/subsets.css), so no external
  * font origin appears here. Crisp has an env var in Vercel but is not loaded by
  * any code in this repo; if it is ever added, it needs entries in `script-src`
  * and `connect-src` and this comment should stop saying otherwise.
  */
+/** Where browsers post violations, and the Reporting API's name for it. */
+const CSP_REPORT_PATH = "/api/csp-report"
+const CSP_REPORT_GROUP = "csp-endpoint"
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -55,6 +69,8 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
   "object-src 'none'",
   "upgrade-insecure-requests",
+  `report-uri ${CSP_REPORT_PATH}`,
+  `report-to ${CSP_REPORT_GROUP}`,
 ].join("; ")
 
 const securityHeaders = [
@@ -73,6 +89,12 @@ const securityHeaders = [
   {
     key: "Permissions-Policy",
     value: "camera=(), geolocation=(), microphone=()",
+  },
+  {
+    // Declares the `report-to` group the policy names. Without this header the
+    // `report-to` directive points at nothing and only `report-uri` works.
+    key: "Reporting-Endpoints",
+    value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"`,
   },
   {
     // Report-Only on purpose — see the note above CONTENT_SECURITY_POLICY.

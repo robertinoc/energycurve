@@ -5,6 +5,7 @@ slug: how-does-a-dj-set-work
 locale: en
 targetQuery: "how does a dj set work"
 publishedAt: 2026-09-26
+updatedAt: 2026-12-16
 tags: dj set, transitions, energy curve
 ---
 
@@ -64,7 +65,8 @@ tracks, mixed cleanly, and still lurch â€” up four points, down three, up five â
 because it was ordered by what mixes rather than by where it is going. It can
 plateau, with six tracks at the same intensity in a row. It can peak early and
 spend its second half apologising. None of that is audible in any single
-transition. All of it is visible on the line.
+transition. All of it is visible on the line, and [the guide to the energy
+curve](/guide/energy-curve-in-a-dj-set) draws each one next to what to move.
 
 [How to structure a DJ set](/blog/how-to-structure-a-dj-set) is the practical
 version of this: draw the arc the slot needs, place the tracks along it, then

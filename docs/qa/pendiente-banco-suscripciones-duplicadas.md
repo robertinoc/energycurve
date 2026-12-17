@@ -10,7 +10,8 @@ arriba de la primera sesión, sumar las filas al número declarado
 grep -c 'code: "[A-Z0-9]*\.[0-9a-z]*"' docs/qa/banco-de-pruebas.html
 ```
 
-Son **siete filas nuevas**. Todas en **modo test de Stripe**, con la app local
+Son **siete filas nuevas** (seis desde el 16/12: DUP.3 ya está en el banco
+como la sesión `UPG`). Todas en **modo test de Stripe**, con la app local
 (`npm run dev`) o un preview que use claves `sk_test_`, y el listener puesto:
 `stripe listen --forward-to http://127.0.0.1:3010/api/billing/webhook`.
 
@@ -36,10 +37,10 @@ Son **siete filas nuevas**. Todas en **modo test de Stripe**, con la app local
       ifNot: "Si se abre un checkout de Stripe, frená: es exactamente el defecto. No lo pagues; anotá la hora y avisá."
     },
     {
-      code: "DUP.3", initial: "validar", title: "De PRO a PRO+ va por el portal", sub: "Cambio de plan, no una segunda suscripción",
-      steps: ["Con la cuenta PRO de DUP.1, en <code>/pricing</code> tocá «Change plan» en PRO+", "En el portal, cambiá a PRO+ y confirmá", "Volvé al dashboard y esperá los eventos"],
-      expect: "Se abre el portal de facturación de EnergyCurve (no un checkout nuevo). Después del cambio, en Stripe el cliente tiene <strong>una</strong> suscripción, ahora PRO+, y el perfil dice PRO+.",
-      ifNot: "Si el portal no abre, la tarjeta muestra «No se pudo abrir tu portal…»: revisá <code>STRIPE_PORTAL_CONFIGURATION_ID</code> del entorno. Si el portal no ofrece cambiar de plan, la configuración no tiene <code>subscription_update</code> habilitado."
+      code: "DUP.3", initial: "validar", title: "De PRO a PRO+ va por el portal", sub: "Cambio de plan, no una segunda suscripción · ya está en el banco como sesión UPG",
+      steps: ["<strong>Integrada al banco el 16/12 como la sesión <code>UPG</code></strong> (UPG.1 a UPG.3), con el flujo nuevo: el cambio de plan abre directo la confirmación de Stripe sobre la suscripción existente, desde el muro y desde «Change plan». Al integrar DUP, no copies esta fila: corré UPG."],
+      expect: "Lo que dicen UPG.1 a UPG.3.",
+      ifNot: "Ver UPG."
     },
     {
       code: "DUP.4", initial: "validar", title: "Cancelar la duplicada no baja el plan", sub: "El caso real, reproducido · webhook",
@@ -62,7 +63,7 @@ Son **siete filas nuevas**. Todas en **modo test de Stripe**, con la app local
     {
       code: "DUP.7", initial: "validar", title: "El muro de un PRO sin ordenaciones dice las tres cosas", sub: "Tope mensual, día de reinicio, pagar PRO no suma · EN y ES",
       steps: ["Con una cuenta PRO, gastá las 3 ordenaciones con IA del mes (o en dev: <code>feature_usage</code> con <code>used = 3</code> para el período actual)", "Abrí el análisis de un set", "Leé el muro bajo el botón de ordenación, en inglés y en español", "Tocá el botón del muro"],
-      expect: "Dice que el tope es mensual, que vuelven el <strong>1 del mes siguiente</strong> (en diciembre: «1 de enero» / «January 1»), y que pagar PRO otra vez no suma ninguna. El único botón es «Ver PRO+» / «See PRO+», y lleva a <code>/pricing</code>, donde PRO dice «Tu plan actual».",
+      expect: "Dice que el tope es mensual, que vuelven el <strong>1 del mes siguiente</strong> (en diciembre: «1 de enero» / «January 1»), y que pagar PRO otra vez no suma ninguna. El único botón es «Pasar a PRO+» / «Upgrade to PRO+» (desde el 16/12; antes «Ver PRO+»), y lleva directo a la confirmación de Stripe del cambio a PRO+ sobre la suscripción que ya tiene — no a <code>/pricing</code> ni a un checkout. No confirmes acá: el cambio completo es UPG.1.",
       ifNot: "Si el muro dice «Ver planes» o no nombra el día, el componente no recibió el caso PRO (<code>aiUpgrade = pro_plus</code>)."
     }
   ]

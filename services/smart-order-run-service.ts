@@ -136,3 +136,38 @@ export async function readRecentSmartOrderRuns(
     return { available: false, cause: "read_failed" }
   }
 }
+
+/**
+ * How many orderings fell back for `reason` since `since`, or null when that
+ * can't be read. Only a count: the alert mail that reads this says "how much",
+ * never "who" — the table has no person in it to begin with.
+ */
+export async function countRecentFallbacks(
+  reason: SmartOrderFallbackReason,
+  since: Date
+): Promise<number | null> {
+  try {
+    const { count, error } = await getSupabaseAdminClient()
+      .from("smart_order_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("source", "fallback")
+      .eq("reason", reason)
+      .gte("created_at", since.toISOString())
+
+    if (error) {
+      logWarn("smart_order.fallback_count_unavailable", {
+        reason,
+        cause: String(error.message ?? error),
+      })
+      return null
+    }
+
+    return typeof count === "number" ? count : null
+  } catch (error) {
+    logWarn("smart_order.fallback_count_unavailable", {
+      reason,
+      cause: error instanceof Error ? error.message : String(error),
+    })
+    return null
+  }
+}

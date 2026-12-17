@@ -43,7 +43,7 @@ Estado: ✅ cumple · ⚠️ parcial · ❌ brecha · ⬜ depende de una acción
 | 5(1)(b) | Limitación de finalidad | ✅ | Finalidad por tratamiento en el RoPA |
 | 5(1)(c) | Minimización | ⚠️ | Dos hallazgos: blobs de `analyses` (resuelto), `plan_cancellation_feedback` (decisión pendiente) |
 | 5(1)(d) | Exactitud | ❌ | **No hay rectificación self-serve.** Ni nombre ni mail se pueden editar |
-| 5(1)(e) | Limitación de conservación | ⬜ | **Cinco** ventanas implementadas y **ninguna corre**: falta `CRON_SECRET`. Una (`rate_limit_buckets`, 1 día, migración 0029) es housekeeping y no lleva obligación detrás — las otras cuatro sí. La quinta es `privacy_requests.details` (365 días **desde la resolución**, migración 0030) |
+| 5(1)(e) | Limitación de conservación | ⚠️ | **Cinco** ventanas implementadas, y el cron que las corre tiene su `CRON_SECRET` desde el 20/09/2026 (401 sin él; leído otra vez el 16/12). ⚠️ y no ✅ porque **una corrida con filas borradas no se vio**: hasta el 16/12 esta celda decía «ninguna corre», tres meses después de que dejara de ser cierto. Una (`rate_limit_buckets`, 1 día, migración 0029) es housekeeping y no lleva obligación detrás — las otras cuatro sí. La quinta es `privacy_requests.details` (365 días **desde la resolución**, migración 0030) |
 | 5(1)(f) | Integridad y confidencialidad | ✅ | Art. 32, abajo |
 | 5(2) | Responsabilidad proactiva | ✅ | Este dossier, y con tests que lo verifican |
 | 6 | Base legal | ✅ | Declarada al usuario, por tratamiento: contrato, obligación legal, interés legítimo y consentimiento |
@@ -51,7 +51,7 @@ Estado: ✅ cumple · ⚠️ parcial · ❌ brecha · ⬜ depende de una acción
 | 12–14 | Información al titular | ✅ | Base legal, plazos y derecho a reclamar, en los dos idiomas |
 | 15 | Acceso | ✅ | `/api/account/export` |
 | 16 | Rectificación | ⚠️ | Nombre self-serve en `/dashboard/account`. El email va por **pedido registrado con plazo** (`privacy_requests`, migración 0030) en vez de por mail suelto: cambia la identidad de login y descarta los sets compartidos por dirección, así que no es un botón de guardar. Sigue en ⚠️ y no en ✅ **a propósito**: hay canal y plazo, no ejecución automática |
-| 17 | Supresión | ⚠️ | **Self-serve desde el 22/09/2026**: `/dashboard/account`, con confirmación escrita y 30 días de gracia reversibles. ⚠️ y no ✅ porque **la ejecución corre en el cron diario**, que responde 503 sin `CRON_SECRET` — y no está seteado. Un control escrito y no corriendo no puntúa como control, por la regla de puntuación de la propia auditoría |
+| 17 | Supresión | ⚠️ | **Self-serve desde el 22/09/2026**: `/dashboard/account`, con confirmación escrita y 30 días de gracia reversibles. ⚠️ y no ✅ porque **la ejecución corre en el cron diario** y nadie la vio terminar: el secreto está desde el 20/09, pero `scripts/verify-deletion.mjs` nunca corrió (fila 6 de pendientes). Un control que nadie vio funcionar no puntúa como control, por la regla de puntuación de la propia auditoría |
 | 18 | Limitación | ⚠️ | Canal ejercible con plazo registrado y visible para las dos partes (`/dashboard/account` → cola en el panel). No hay ejecución automática, y para este producto eso es correcto: limitar el tratamiento es una decisión sobre **qué** parar, no una operación mecánica |
 | 20 | Portabilidad | ✅ | JSON estructurado, legible por máquina |
 | 21 | Oposición | ⚠️ | Cubierto para analytics con un clic, y la revocación **llega al tercero** (`opt_out_capturing` + `reset`), no solo a nuestros call sites. Para todo lo demás hay ahora un canal registrado con plazo. Sigue en ⚠️: un pedido con fecha límite no es lo mismo que un interruptor |
@@ -64,7 +64,7 @@ Estado: ✅ cumple · ⚠️ parcial · ❌ brecha · ⬜ depende de una acción
 | 37 | DPO | ✅ | No requerido, razonado |
 | 44–49 | Transferencias | ⬜ | Mapeadas; **mecanismos sin verificar** |
 
-**Resumen: 11 ✅ · 8 ⚠️ · 2 ❌ · 4 ⬜** (era 8/9/4/4 el 11/09)
+**Resumen: 12 ✅ · 9 ⚠️ · 1 ❌ · 2 ⬜** (era 8/9/4/4 el 11/09). Recontado de la tabla el 16/12/2026: decía 11/8/2/4, que suma 25 filas para una tabla de 24, y `tests/compliance-claims.test.ts` ahora lo cuenta
 
 ---
 
@@ -161,17 +161,21 @@ solo lado es un reloj que se pasa en silencio.
 
 | # | Qué | Cierra | Costo |
 |---|---|---|---|
-| R1 | `CRON_SECRET` en Vercel | 5(1)(e) — **cinco ventanas escritas y ninguna corriendo** · y desde el 22/09 también el **Art. 17**: es lo único que separa un borrado pedido de un borrado hecho | 2 min |
+| ~~R1~~ | ~~`CRON_SECRET` en Vercel~~ | **Hecho el 20/09/2026** (401 sin el bearer; leído otra vez el 16/12). Queda ver una corrida que borre filas, y correr `scripts/verify-deletion.mjs` para el Art. 17 | — |
 | ~~R2~~ | ~~Migraciones sin aplicar~~ | **Las cinco aplicadas el 22/09/2026 — `0027`, `0028`, `0029`, `0030` y `0031`, en los dos proyectos.** Verificado consultando el esquema y no la documentación, que decía que faltaban dos que ya estaban |
 | R3 | Confirmar región de Supabase | 5(1)(a) — hoy la política puede estar diciendo algo falso | 2 min |
 | R4 | Aceptar los DPAs | Art. 28 | 1 hora |
 | R5 | Acceso de emergencia delegado | Art. 32 — bus factor 1 | 1 tarde |
 | R6 | Probar una restauración de backup | Art. 32 | 1 tarde |
-| ~~R7~~ | ~~Decidir: borrado self-serve~~ | Art. 17 | **Decidido y construido el 22/09/2026.** Lo que queda de esta fila es `CRON_SECRET` (R1): sin eso el pedido se registra y **nada lo ejecuta**, que es el peor de los tres estados posibles porque a la persona se le dio una fecha. El panel muestra los pedidos vencidos en rojo justamente para que eso no sea invisible |
+| ~~R7~~ | ~~Decidir: borrado self-serve~~ | Art. 17 | **Decidido y construido el 22/09/2026.** Lo que quedaba de esta fila era `CRON_SECRET` (R1), hecho el 20/09: sin eso el pedido se registraba y **nada lo ejecutaba**, que es el peor de los tres estados posibles porque a la persona se le dio una fecha. El panel muestra los pedidos vencidos en rojo justamente para que eso no sea invisible |
 | R8 | Decidir: link público opt-in | Art. 25 | decisión |
 | R9 | **Decidir: política de cuentas inactivas.** Hueco encontrado el 22/09/2026 cruzando el plan de privacidad de StageLink, que tiene el ítem y el de EnergyCurve no. Hoy una cuenta que nadie tocó en tres años conserva su mail, sus sets, sus locales y sus franjas indefinidamente, y la finalidad que justificaba guardarlos dejó de existir en un punto que nadie definió. Las tres salidas están en `stagelink-crossread-2026-09.md` §H-3; la recomendada es avisar a los 24 meses y borrar a los 30 días, que ahora **reusa el borrado con gracia** en vez de necesitar maquinaria nueva | 5(1)(e) | decisión + ~2 h |
 
 ### Estado real de las migraciones, medido y no asumido
+
+> **Histórico.** Esta tabla es la foto del 12/09/2026. Las tres corren en dev y
+> en producción desde el 22/09 (R2), verificado contra el esquema el 21/10 en
+> `docs/qa/migraciones-revision-2026-10.md`.
 
 Consultado contra la base de **dev** por PostgREST el 12/09/2026:
 
@@ -203,9 +207,9 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 404 = sin aplicar, 200 = aplicada. Para la 0028, el `required` de `analyses` en
 `GET /rest/v1/` deja de incluir `curve`.
 
-**R1 es el de mejor relación de todos los proyectos**: dos minutos de trabajo
-que convierten cinco políticas de retención escritas en cinco que efectivamente
-corren.
+**R1 era el de mejor relación de todos los proyectos**: dos minutos de trabajo
+que convirtieron cinco políticas de retención escritas en cinco que corren. Se
+hizo el 20/09/2026.
 
 Las cinco ventanas: `billing_events.payload` (90 días),
 `admin_audit_log.target_email` (365), los blobs de `analyses` (365),

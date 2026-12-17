@@ -6,6 +6,7 @@ locale: en
 translationOf: tus-temas-no-tienen-bpm-ni-tonalidad
 targetQuery: "tracks with no BPM or key"
 publishedAt: 2026-09-22
+updatedAt: 2026-12-16
 tags: BPM, key, importing, no library
 ---
 
@@ -77,7 +78,7 @@ store, and where they disagree.
 ### Can I prepare a set with no tags at all?
 
 Yes, with a smaller result. Genre detection and an energy estimate by position are
-enough to see the shape of a set and catch the two transitions that break it — see
+enough to see [the shape of a set](/guide/energy-curve-in-a-dj-set) and catch the two transitions that break it — see
 [ordering a set from a text list](/blog/order-a-dj-set-from-a-text-list) for what that
 path gives you. What you lose is harmonic checking, which needs a key from somewhere.
 

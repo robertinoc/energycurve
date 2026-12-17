@@ -150,10 +150,10 @@ hace el suite de RBAC nuevo.
 
 | # | Qué | Por qué no lo puedo cerrar yo |
 |---|---|---|
-| S-08 | `BACKSTAGE_ADMIN_EMAILS` no está seteada en Vercel: producción corre con el fallback **hardcodeado** de `lib/backstage/config.ts`. Un email en un archivo fuente es hoy todo el control de acceso al panel que suspende y borra cuentas. | Ponerla a fail-closed ahora lo deja afuera del panel. El orden es: setearla → confirmar que el panel abre → recién ahí hacer que "sin variable" signifique "sin admins". |
-| S-16 | **Migración `0027` sin aplicar.** Hasta que corra, el panel funciona igual y no registra nada; el recuadro "Admin actions" lo dice explícitamente en pantalla. | Las migraciones las corre él a mano, por convención del repo. |
+| S-08 | Al 11/09, `BACKSTAGE_ADMIN_EMAILS` no estaba seteada en Vercel (al 16/12, **sin confirmar**: no se ve desde afuera): producción corría con el fallback **hardcodeado** de `lib/backstage/config.ts`. Un email en un archivo fuente es hoy todo el control de acceso al panel que suspende y borra cuentas. | Ponerla a fail-closed ahora lo deja afuera del panel. El orden es: setearla → confirmar que el panel abre → recién ahí hacer que "sin variable" signifique "sin admins". |
+| ~~S-16~~ | ~~**Migración `0027` sin aplicar.**~~ **Resuelto el 22/09/2026**: 0027, 0028 y 0029 aplicadas en dev y en producción, verificado contra el esquema el 21/10 (`docs/qa/migraciones-revision-2026-10.md`). | — |
 | S-17 | MFA en WorkOS para las cuentas admin. | Configuración de dashboard. |
-| S-18 | `CRON_SECRET` sin setear ⇒ el barrido de retención (billing + emails de auditoría) nunca corre. Responde 503, que es lo correcto, pero nunca se ejecuta. | Variable de entorno en Vercel. |
+| ~~S-18~~ | ~~`CRON_SECRET` sin setear.~~ **Resuelto**: `/api/cron/retention` responde 401 sin el bearer desde el 20/09 (leído otra vez el 16/12/2026), lo que sólo pasa con el secreto seteado. Una corrida con filas borradas no se vio. | — |
 
 ---
 

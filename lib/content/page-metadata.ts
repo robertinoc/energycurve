@@ -263,8 +263,10 @@ export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
   "/tools/camelot-wheel": "2026-09-30",
   "/tools/key-bpm-compatibility": "2026-09-30",
   "/tools/traktor-rekordbox-converter": "2026-09-30",
-  "/blog": "2026-09-19",
-  "/glossary": "2026-09-19",
+  "/blog": "2026-12-16",
+  // The phrasing entry gained its how-to article on 16/12/2026; entries take
+  // their lastmod from here.
+  "/glossary": "2026-12-16",
   "/guide": "2026-09-19",
   "/install": "2026-08-18",
   "/energy-tags": "2026-11-10",

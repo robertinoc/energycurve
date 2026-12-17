@@ -34,7 +34,10 @@ This document closes the auth/users foundation without pretending the auth layer
 ### 4. Route protection
 
 - implemented in `proxy.ts`
-- protects `/dashboard`
+- protects `/dashboard` and `/backstage` (also served on
+  `backstage.energycurve.app`; access, the admin allowlist and the
+  `WORKOS_COOKIE_DOMAIN` shared cookie are in
+  [`runbooks/backstage-acceso.md`](runbooks/backstage-acceso.md))
 - redirects signed-out users to `/login`
 - redirects authenticated users away from `/login` and `/signup`
 
