@@ -39,6 +39,7 @@ import { getProfileBilling } from "@/services/billing-service"
 import { consumeQuota, readQuota } from "@/services/usage-service"
 import { consumeSmartOrderCancellation } from "@/services/smart-order-cancel-service"
 import { recordSmartOrderRun } from "@/services/smart-order-run-service"
+import { alertOnStructuralFallback } from "@/services/smart-order-alert-service"
 import { syncProfileFromWorkOSUser } from "@/services/profile-service"
 import type { ResolvedTrackEnergy } from "@/types/analysis"
 
@@ -729,6 +730,16 @@ export async function POST(
               durationMs,
               trackCount: total,
             })
+
+            // A reason retrying won't fix (no credit, no key, key rejected,
+            // model unavailable) mails the admin, at most once a day per
+            // reason. Not awaited: it runs after the response, and it gets
+            // the reason and nothing else — no profile, playlist or track
+            // reaches the mail. After the record above, so the mail's count
+            // includes this ordering.
+            if (result.source === "fallback") {
+              alertOnStructuralFallback(result.reason)
+            }
 
             logInfo("smart_order.completed", {
               profileId: profile.id,

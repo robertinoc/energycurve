@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import { getLegalCopy } from "@/lib/content/legal-copy"
@@ -41,6 +44,24 @@ const INTEGRATIONS = [
 
 /** Named in the RoPA or in an env var, but not wired into any code path. */
 const NOT_INTEGRATED = ["Crisp"] as const
+
+/**
+ * Wired into the code, declared in the RoPA, and NOT yet on the public page,
+ * because publishing it waits on a decision of Robertino's.
+ *
+ * Sentry (H-20, pendientes rows 8 and 52): the reporter sends error reports
+ * whenever `SENTRY_DSN` is set, and nobody has confirmed whether it is set in
+ * production. A flow that does not exist is not declared (the Crisp rule); one
+ * that does is. The audit of 16/12/2026 wrote the paragraph to publish —
+ * `docs/compliance/auditoria-flujos-anthropic-sentry-2026-12.md` §5.1 P3.
+ *
+ * This list is a waiting room, not a hiding place: the day the page names one
+ * of these, the last test below goes red and the entry has to move to
+ * INTEGRATIONS.
+ */
+const AWAITING_DECISION = [
+  { name: "Sentry", evidence: "lib/observability/sentry.ts", pending: "H-20" },
+] as const
 
 const LOCALES: SiteLocale[] = ["en", "es"]
 
@@ -111,5 +132,26 @@ describe("both languages say the same thing", () => {
     expect(getLegalCopy("es", "subprocessors").sections).toHaveLength(
       getLegalCopy("en", "subprocessors").sections.length
     )
+  })
+})
+
+describe.each(AWAITING_DECISION)("$name, awaiting $pending", ({ name, evidence, pending }) => {
+  const ropa = readFileSync(join(process.cwd(), "docs/compliance/ropa.md"), "utf8")
+  const pendientes = readFileSync(join(process.cwd(), "docs/pendientes-robertino.md"), "utf8")
+
+  it("is really wired into the code", () => {
+    expect(existsSync(join(process.cwd(), evidence))).toBe(true)
+  })
+
+  it("is declared in the RoPA, so the internal register is complete", () => {
+    expect(ropa).toContain(name)
+  })
+
+  it("has its decision open in the pendientes table", () => {
+    expect(pendientes).toContain(pending)
+  })
+
+  it.each(LOCALES)("is not on the %s page yet — when it is, move it to INTEGRATIONS", (locale) => {
+    expect(pageText(locale)).not.toContain(name)
   })
 })

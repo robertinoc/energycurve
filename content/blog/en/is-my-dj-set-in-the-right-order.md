@@ -6,6 +6,7 @@ locale: en
 translationOf: esta-bien-el-orden-de-mi-set
 targetQuery: "how to order a DJ set"
 publishedAt: 2026-09-22
+updatedAt: 2026-12-16
 tags: set order, energy curve, set prep
 ---
 
@@ -40,6 +41,8 @@ whether what comes next makes use of it.
 Here the clock matters more than the shape. A set that peaks fifteen minutes in is
 badly built if you are opening, and perfect if you are closing. It is the most
 expensive mistake in warm-up DJing: burning the floor before the next person arrives.
+What shape the curve takes in each slot is in [the guide to the energy
+curve](/guide/energy-curve-in-a-dj-set).
 
 Write down what time you play and split the set into thirds. For each third, ask what
 has to be happening on the floor at that moment — not which track you like most.

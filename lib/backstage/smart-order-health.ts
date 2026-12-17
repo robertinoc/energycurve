@@ -42,6 +42,38 @@ export function isStructuralReason(
   return (STRUCTURAL_REASONS as readonly string[]).includes(reason ?? "")
 }
 
+/**
+ * What to do, per outage. Read by the operator, so it can name the invoice.
+ *
+ * Shared by the backstage panel and the admin alert mail
+ * (`services/smart-order-alert-service.ts`): the two say the same thing about
+ * the same outage, so they read it from one place instead of drifting apart.
+ */
+export const STRUCTURAL_REASON_COPY: Record<
+  StructuralReason,
+  { title: string; action: string }
+> = {
+  unfunded: {
+    title: "Smart ordering is down: the Anthropic account has no credit",
+    action:
+      "Top up the account in the Anthropic console (Plans & Billing). Nothing in the code needs to change.",
+  },
+  not_configured: {
+    title: "Smart ordering is down: ANTHROPIC_API_KEY isn't set",
+    action: "Set ANTHROPIC_API_KEY for this environment in Vercel and redeploy.",
+  },
+  not_authorized: {
+    title: "Smart ordering is down: Anthropic rejects the API key",
+    action:
+      "The key was revoked or belongs to another workspace. Create a new one and replace ANTHROPIC_API_KEY in Vercel.",
+  },
+  model_unavailable: {
+    title: "Smart ordering is down: the model isn't available on the account",
+    action:
+      "Check SMART_ORDER_MODEL (default claude-opus-5) against the models the Anthropic account can use.",
+  },
+}
+
 /** Below this share of AI-made orders, the window reads as degraded. */
 export const DEGRADED_FALLBACK_SHARE = 0.5
 

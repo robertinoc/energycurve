@@ -25,6 +25,8 @@ este documento llama a la API de Stripe desde código ni escribe en la base.
   suscripciones vivas un mes y se le cobra otra vez si alguien se olvida.
 - **Se reembolsa el pago de la duplicada completo** (US$9.99). No le dio nada:
   PRO ya lo tenía, y pagar PRO otra vez no suma ordenaciones.
+- **Salvo que el cliente prefiera subir a PRO+** en vez del reembolso: entonces
+  no se siguen los pasos 3 a 5, sino la sección 6.
 
 Por qué el orden importa con el código **actual** (antes del PR): el webhook
 aplica el último evento que llega. Al cancelar la duplicada, Stripe manda
@@ -117,6 +119,94 @@ en verse en la tarjeta y el resumen dice *StageLink LLC*); su PRO sigue igual;
 y las 3 ordenaciones con IA son mensuales, vuelven el 1 del mes que viene, y
 pagar PRO otra vez no las suma — la única forma de tener más este mes es
 PRO+.
+
+---
+
+## 6. Si el cliente prefiere subir a PRO+ en vez del reembolso
+
+Pasó de verdad el **15/12/2026**, con el cliente de la fila 42 de
+`docs/pendientes-robertino.md`: entre que le devolvieran los US$9.99 de la
+duplicada o quedarse con PRO+, eligió PRO+. La cuenta cierra: los dos cobros de
+PRO (2 × US$9.99 = US$19.98) pagan un mes de PRO+ (US$19.99; el centavo de
+diferencia no se cobra). Por eso:
+
+- la suscripción **original** pasa a PRO+ **sin prorrateo** — el mes en curso
+  ya está pagado por los dos cobros, y un prorrateo le cobraría la diferencia
+  otra vez en la próxima factura;
+- la **duplicada** se cancela **sin reembolso** — su cobro es lo que paga la
+  subida.
+
+Antes de empezar, la sección 1 (identificar las dos suscripciones) y la 2 (foto
+del perfil) igual que siempre. Esto vale para dos PRO **mensuales**; si alguna
+es anual, las cuentas son otras: no improvises, escribile al cliente primero.
+
+### 6.1 Subir la original a PRO+ (Stripe, modo live)
+
+1. Stripe → **Customers** → el cliente → la suscripción **original** (la más
+   vieja, la del ciclo de facturación que se queda) → **Actions → Update
+   subscription**.
+2. En la línea del producto, cambiá **EnergyCurve PRO** por **EnergyCurve
+   PRO+**, con el precio **mensual** (el mismo intervalo que tenía). Cantidad 1.
+   No agregues una línea nueva: se **reemplaza** el precio de la que hay. Dos
+   líneas en la misma suscripción le cobrarían los dos planes, y el portal ya
+   no podría cambiarla.
+3. **Prorrateo: apagado.** En las opciones de la actualización, desactivá el
+   prorrateo (en el panel figura como *Prorate changes* / *Proration*; el
+   nombre exacto cambia según la versión del panel). Antes de confirmar, la
+   vista previa de la próxima factura tiene que mostrar **solo** PRO+ a
+   US$19.99, sin líneas de crédito ni cargo prorrateado.
+4. **No** toques el ciclo de facturación (nada de *reset billing cycle* ni
+   cambiar la fecha de la próxima factura) ni el período de prueba.
+5. **No** toques la **metadata**: `profile_id` tiene que seguir ahí, sin
+   cambios. Es lo primero que el webhook usa para encontrar el perfil.
+6. Aplicá el cambio **ahora** (no programado para el próximo período) y
+   guardá.
+
+Stripe manda `customer.subscription.updated` con la misma suscripción, el
+mismo ítem y el precio de PRO+. El webhook lo aplica: el perfil pasa a
+`pro_plus` y sale el mail automático de upgrade («You're on PRO+» /
+«Ya estás en PRO+», según el idioma de la cuenta). Es el mismo camino que recorre un PRO que sube solo desde la
+app, probado en modo test el 16/12/2026.
+
+### 6.2 Cancelar la duplicada, sin reembolso
+
+1. Stripe → la suscripción **duplicada** → **Actions → Cancel subscription**.
+2. **Immediately**, no al final del período (por lo mismo que en la sección 0).
+3. Reembolso: **ninguno** (*No refund*). Ni el último pago completo ni
+   prorrateado: ese cobro es el que paga PRO+.
+
+El orden (primero 6.1, después 6.2) importa sólo si el código de #332
+**todavía no está desplegado**: con el código viejo, el `deleted` de la
+duplicada escribe `canceled` en el perfil aunque la otra siga viva. En ese caso
+hacé enseguida el **3b** (editar la metadata de la original para forzar un
+evento) y volvé a mirar el perfil. Con #332 desplegado no hace falta: el
+webhook elige la vigente, que es la PRO+ (el plan más alto gana).
+
+### 6.3 Comprobar
+
+1. **Supabase**, la consulta del paso 2. Tiene que dar:
+   - `plan = pro_plus`, `plan_status = active`
+   - `stripe_subscription_id` = la **original**
+   - `plan_current_period_end` = el mismo fin de período que tenía la original
+     (no se movió: sin reset del ciclo)
+   - `plan_cancel_at` = `null`
+2. **Stripe**, el cliente: **una** suscripción activa, la original, ahora
+   EnergyCurve PRO+; la duplicada en *Canceled*, **sin** reembolso en su pago;
+   la próxima factura de la original, US$19.99 sin líneas de prorrateo.
+3. **Stripe → Developers → Webhooks →** los eventos de los últimos minutos con
+   **200**. En los logs de Vercel: `billing.webhook.subscription_applied` con
+   `plan: pro_plus` y, para el evento de la duplicada,
+   `billing.webhook.non_current_subscription_event`.
+4. Si el perfil quedó en `pro` o en `canceled`: repetí el 3b sobre la original
+   y volvé a mirar. Si sigue mal, el webhook no la está leyendo: mirá
+   `billing.webhook.failed` en los logs.
+
+### 6.4 Contestarle al cliente
+
+Ya tiene PRO+ desde hoy y sin tope mensual de ordenaciones con IA; el cobro
+duplicado no se le devuelve porque pagó la subida; la próxima factura, en la
+fecha de siempre, es de US$19.99 (el resumen dice *StageLink LLC*). Le llega
+además el mail automático de bienvenida a PRO+.
 
 ---
 

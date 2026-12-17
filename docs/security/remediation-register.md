@@ -18,13 +18,24 @@
 > [`findings-2026-09.md`](findings-2026-09.md) y
 > [`rbac-matrix.md`](rbac-matrix.md), que son las fuentes y siguen siendo el
 > detalle. Acá está la vista de una sola pantalla.
+>
+> **Revisado el 16/12/2026** contra el código de `main`, la suite, el historial
+> de PRs y lo que producción sirve por HTTP público. Qué cambió y por qué está
+> en la sección 6; la tabla de lo que queda, en la 7.
 
 ---
 
 ## 1 · El resumen en tres números
 
-**18 hallazgos · 11 corregidos · 3 abiertos por decisión o infraestructura ·
-4 abiertos y dependen de una acción en un panel.**
+**18 hallazgos · 13 corregidos · 0 reabiertos · 4 abiertos por decisión o
+infraestructura · 1 que depende de un panel.** Aparte, **G-3** (la restauración
+de backups), que no es de esta auditoría y sigue abierta.
+
+El 21/09 este párrafo decía «11 corregidos · 3 abiertos por decisión · 4 de
+panel», que suma 18 sólo contando G-3, que no es uno de los dieciocho, y
+dejando afuera a S-08, que estaba en la tabla de decisión. Desde el 16/12
+`tests/remediation-register.test.ts` cuenta las filas de cada tabla y las
+compara con estos números.
 
 Y una cosa que conviene decir con precisión, porque es lo que más le importa a
 quien lee esto y también lo más fácil de exagerar:
@@ -39,7 +50,12 @@ quien lee esto y también lo más fácil de exagerar:
 >
 > **Lo que esta afirmación no cubre:** que no exista un camino que la auditoría
 > no miró. Eso no lo puede decir una auditoría hecha por quien escribió el
-> código, y es exactamente para lo que existe un pentest.
+> código, y es exactamente para lo que existe un pentest. **Y no cubre lo que
+> apareció después:** el 16/12/2026 `npm audit --omit=dev` reporta una crítica
+> nueva en `next` (≤ 16.4.4) y dos moderadas en `fast-xml-parser` (≤ 5.12.0),
+> los mismos dos paquetes de S-01 y S-02. Los arreglos de septiembre siguen en
+> pie; lo nuevo fue S-10, que se reabrió ese día y volvió a cerrarse con #348
+> (`next` 16.4.6, `fast-xml-parser` 5.12.1).
 
 ---
 
@@ -63,10 +79,10 @@ ocurra**, y cada fila dice cuál de las dos la pone donde está:
 |---|---|---|
 | **P1 — camino abierto** | S-01, S-02 | Explotables desde afuera, con CVE público. Probabilidad alta por existir el exploit, consecuencia alta por lo que protegen |
 | **P2 — la consecuencia llega sola** | S-03, S-14, S-06 | No hace falta atacante: un log que nadie borra, un rastro que expira, un límite que no limita |
-| **P3 — control irreversible sin segunda barrera** | S-08, S-16, S-18 | El panel que borra cuentas, y los controles escritos que no corren |
+| **P3 — control irreversible sin segunda barrera** | S-08, S-16, S-18 | El panel que borra cuentas, y los controles escritos que no corrían |
 | **P4 — defensa en profundidad ausente** | S-04, S-05, S-12 | Su ausencia no es explotable por sí misma; su presencia es lo que contiene el error de otro |
 | **P5 — corrección y deuda** | S-13, S-15, S-07, S-17 | Reales, acotados, y ninguno con impacto sobre datos de terceros |
-| **Informativo** | S-09, S-10 | Licencias y vulnerabilidades transitivas del toolchain, con veredicto escrito |
+| **Informativo** | S-09, S-10 | Licencias y vulnerabilidades de dependencias, con veredicto escrito. S-10 se reabrió el 16/12 y volvió a cerrarse con #348: ver Corregidos |
 
 ---
 
@@ -82,55 +98,68 @@ ocurra**, y cada fila dice cuál de las dos la pone donde está:
 > numeraciones para lo mismo es cómo una lista de pendientes empieza a tener
 > filas duplicadas.
 
+**Cómo leer la columna PR.** El número del PR que llevó el arreglo a `main`,
+sacado de `gh api repos/robertinoc/energycurve/commits/<sha>/pulls` sobre el
+commit que creó el archivo de evidencia. Donde el cierre fue una acción en una
+consola, la columna lo dice. "Corregido" sigue significando "en `main`": ver la
+sección 5.
+
 ### Corregidos
 
-| # | Hallazgo | Severidad | Antes | Después | Evidencia | Cómo se verificó el arreglo |
-|---|---|---|---|---|---|---|
-| **S-01** | Bypass de middleware en Next.js | Alta | 16.2.3, con bypass de middleware en App Router (CVSS 8,1 / 7,5), SSRF en server actions (8,6) y una RCE crítica en optimización de imágenes. **La protección de rutas de este producto es `proxy.ts`**, así que un bypass ahí es un bypass de autenticación | 16.3.4 | `package.json`, `proxy.ts`, `tests/protected-routes.test.ts` | Suite completa contra el salto de versión: typecheck, 1.512 tests, build y E2E en cuatro navegadores |
-| **S-02** | Expansión de entidades en el parser de XML | Alta | `fast-xml-parser` 5.9.3: DOCTYPE repetidos reinician el límite de expansión. Es el parser de los imports de Rekordbox y Traktor, **del lado del servidor**, sobre documentos de hasta 12 MB | 5.11.1 **más** una guarda propia que rechaza DOCTYPE, declaraciones de entidad, instrucciones de proceso y anidamiento >40 **antes** de que el parser construya nada | `lib/playlists/xml-guard.ts`, `tests/xml-guard.test.ts` | Los tests que más pesan son los de falsos positivos: `<` dentro de un valor de atributo, comentarios y CDATA llenos de símbolos, 500 tracks auto-cerrados. **Rechazar una librería real sería peor que el ataque** |
-| **S-03** | El formulario de contacto copiaba los mensajes a los logs | Media | Nombre, dirección, **el texto completo del mensaje** e IP, en un log sin retención, sin redacción y sin control de acceso | Identificador, timestamp, longitudes, y el **dominio** del mail | `services/contact-service.ts`, `tests/contact-pii.test.ts` | Un test verifica que el cuerpo, la dirección, la IP y el nombre del local **no aparecen**. Existe porque "agreguemos el mensaje al log para debuggear" es un cambio que alguien va a volver a proponer |
-| **S-06** | El limitador de tasa vivía en memoria del proceso | Media | Un `Map` a nivel de módulo: en Vercel el límite era **por instancia** y se reiniciaba en cada arranque en frío. "Tres exports por hora" significaba tres por instancia. Los tres que más importaban —reset de contraseña, contacto y ordenamiento con IA— eran orientativos | Estado compartido en Postgres, con **ventanas alineadas a la época** para que dos instancias floreen el reloj igual sin coordinarse | `lib/rate-limit.ts`, `services/rate-limit-service.ts`, `supabase/migrations/0029_rate_limit_buckets.sql`, `tests/rate-limit.test.ts` | El compromiso queda **escrito en vez de descubierto después**: una ráfaga a caballo de un borde puede alcanzar 2× el límite entre dos ventanas. Es el mismo compromiso que ya hacía la versión en memoria, y por eso las cuotas mensuales viven en `feature_usage` con período de calendario |
-| **S-12** | El chequeo de origen estaba repartido al revés | Media | `isTrustedOrigin` existía en **un solo lugar**: el formulario de contacto, que es público. Los endpoints autenticados que **suspenden y borran cuentas** no lo tenían | Vive en un módulo y lo usan los tres | `lib/http/trusted-origin.ts`, `tests/api-contact.test.ts`, `tests/backstage-rbac.test.ts` | Y su **límite** quedó fijado con un test: una request sin `Origin` ni `Referer` pasa, a propósito (curl y cualquier llamador servidor-a-servidor no mandan ninguno). No es una segunda autenticación y el test impide que se lea como tal |
-| **S-13** | Un id malformado devolvía 500 | Baja | `/api/backstage/users/not-a-uuid` llegaba a Postgres, que respondía `22P02`, que se convertía en throw fuera de todo `try` | Valida la forma antes de consultar: 404 sin tocar la base | `app/api/backstage/users/[id]`, `tests/backstage-users.test.ts` | Incluido en las 5 mutaciones del suite de RBAC (quitar la validación de uuid pone tests en rojo) |
-| **S-14** | El rastro de auditoría duraba lo que el log | Media | Suspender y borrar son las dos cosas irreversibles que el producto puede hacerle a un cliente, y el único registro era un `logInfo` a stdout. Vercel retiene logs **un día** en Hobby, y ninguno es consultable por "quién borró esta cuenta" | Tabla `admin_audit_log`, mostrada en el panel al lado de la tabla desde la que se ejecuta la acción | `supabase/migrations/0027_admin_audit_log.sql`, `services/admin-audit-service.ts`, `tests/backstage-admin-actions.test.ts` | Tres decisiones explícitas en la migración: `target_profile_id` **no** es FK (la fila que registra un borrado tiene que sobrevivir al perfil que nombra), el email se limpia a los 365 días, y escribir en el log **no bloquea** la acción pero su fallo se reporta con evento propio. ⚠️ **Depende de que la migración 0027 esté aplicada — ver S-16** |
-| **S-15** | `resolveTarget` parecía discriminar y no discriminaba | Baja | `{ error } \| { email }` con `if ("error" in target)`: TypeScript ensancha la unión, así que no estrechaba nada y los dos handlers quedaban tipados como posiblemente `undefined` | Unión discriminada real | `app/api/backstage/users/[id]`, `npx tsc --noEmit` | Funcionaba en runtime y estaba **a un refactor** de no funcionar. Apareció recién cuando el suite de RBAC importó los handlers y leyó `.status` |
-| **S-11** | Integridad del pipeline de build | Baja | Las cuatro actions de CI referenciadas por **tag**. Un tag es un puntero que su dueño puede mover, y quien controla el tag controla qué corre dentro de un job que tiene este repo clonado y el token en scope | Pinneadas a SHA con la versión en un comentario, `permissions: contents: read` **declarado**, `persist-credentials: false` en checkout, y Semgrep pinneado | `.github/workflows/ci.yml`, `.github/dependabot.yml`, `tests/workflow-integrity.test.ts` | **Nueve mutaciones, todas detectadas — y una no, al principio:** quitar `persist-credentials: false` dejó los diez tests en verde, porque el regex matcheaba la palabra dentro del propio comentario que explica el setting. El arreglo es un `stripComments` con nombre y sus propios tests |
-| **S-09** | Una dependencia LGPL transitiva | Informativa | `@img/sharp-libvips-darwin-arm64`, LGPL-3.0-or-later, vía la optimización de imágenes de Next | Declarada, con el razonamiento: binario nativo enlazado dinámicamente y sin modificar, no llega al navegador, y la LGPL obliga al **distribuir** — esto es un SaaS | `docs/security/sbom/energycurve-sbom.cdx.json`, `docs/audit/f6-ip-licences-risks-2026-09.md` | Verificado sobre el **árbol instalado**, no sobre `package.json`. Sin AGPL ni GPL, que es la restricción dura de `AGENTS.md` |
-| **S-10** | 18 vulnerabilidades transitivas | Baja/Media | 22 con 1 crítica | 18 con **0 críticas**; las que quedan son del toolchain (browserslist, postcss, js-yaml, @babel/core), no de algo que atienda un request | `.github/workflows/ci.yml` | `npm audit --audit-level=high` quedó **advisory y no bloqueante, a propósito**: un aviso nuevo en una transitiva bloquearía todos los PRs sin relación hasta que alguien río arriba publique un fix, y un gate que hay que saltear para shipear deja de leerse. **Lote 20 (20/10):** de 48 (1 crítica, 31 altas) a 26 (0 críticas, 20 altas, todas de desarrollo); producción de 27 a **0**. `dependencias-2026-10.md`. **16/12:** avisos nuevos contra `next` (dos críticos), `zod`, `ws` y `fast-xml-parser` devolvieron producción a 6 en `main`; con `next` 16.4.6 y parches dentro de rango, de 50 (3 críticas) a 27 (0 críticas, 14 altas, todas de desarrollo) y producción a **0** otra vez, en rama hasta el deploy. Triage vigente: `docs/security/dependencias-2026-12.md` |
+| # | Hallazgo | Severidad | Antes | Después | Evidencia | PR | Cómo se verificó el arreglo |
+|---|---|---|---|---|---|---|---|
+| **S-01** | Bypass de middleware en Next.js | Alta | 16.2.3, con bypass de middleware en App Router (CVSS 8,1 / 7,5), SSRF en server actions (8,6) y una RCE crítica en optimización de imágenes. **La protección de rutas de este producto es `proxy.ts`**, así que un bypass ahí es un bypass de autenticación | 16.3.4 en septiembre; **16.3.8** desde el lote 19, que además cerró la RCE de `next/og` | `package-lock.json`, `proxy.ts`, `tests/protected-routes.test.ts`, `tests/security-closures.test.ts` | #181; #280 (16.3.8) | Suite completa contra el salto de versión: typecheck, 1.512 tests, build y E2E en cuatro navegadores. **Desde el 16/12 un test fija el piso** (16.3.6) leyendo el lockfile: antes la evidencia citada era `package.json`, que habría seguido "probando" el arreglo después de un downgrade. ⚠️ Ver S-10: hay una crítica nueva en `next` ≤ 16.4.4 |
+| **S-02** | Expansión de entidades en el parser de XML | Alta | `fast-xml-parser` 5.9.3: DOCTYPE repetidos reinician el límite de expansión. Es el parser de los imports de Rekordbox y Traktor, **del lado del servidor**, sobre documentos de hasta 12 MB | 5.11.1 **más** una guarda propia que rechaza DOCTYPE, declaraciones de entidad, instrucciones de proceso y anidamiento >40 **antes** de que el parser construya nada | `lib/playlists/xml-guard.ts`, `tests/xml-guard.test.ts`, `tests/security-closures.test.ts` | #181 | Los tests que más pesan son los de falsos positivos: `<` dentro de un valor de atributo, comentarios y CDATA llenos de símbolos, 500 tracks auto-cerrados. **Rechazar una librería real sería peor que el ataque.** Piso de versión fijado por test desde el 16/12. ⚠️ Ver S-10: dos avisos de DoS cuadrático nuevos en ≤ 5.12.0, que la guarda no cubre porque no son de entidades |
+| **S-03** | El formulario de contacto copiaba los mensajes a los logs | Media | Nombre, dirección, **el texto completo del mensaje** e IP, en un log sin retención, sin redacción y sin control de acceso | Identificador, timestamp, longitudes, y el **dominio** del mail | `services/contact-service.ts`, `tests/contact-pii.test.ts`, `tests/api-contact.test.ts` | #181; completado en este PR | Un test verifica que el cuerpo, la dirección, la IP y el nombre del local **no aparecen** en el log del servicio. **Completado el 16/12:** la ruta seguía poniendo la IP en dos líneas propias (`contact.rate_limited` y `contact.submission_failed`). Sacadas, con un test que agota el límite y busca la IP en todo lo que se logueó; se verificó volviéndola a poner |
+| **S-06** | El limitador de tasa vivía en memoria del proceso | Media | Un `Map` a nivel de módulo: en Vercel el límite era **por instancia** y se reiniciaba en cada arranque en frío. "Tres exports por hora" significaba tres por instancia. Los tres que más importaban —reset de contraseña, contacto y ordenamiento con IA— eran orientativos | Estado compartido en Postgres, con **ventanas alineadas a la época** para que dos instancias floreen el reloj igual sin coordinarse | `lib/rate-limit.ts`, `services/rate-limit-service.ts`, `supabase/migrations/0029_rate_limit_buckets.sql`, `tests/rate-limit.test.ts` | #206, #210 | El compromiso queda **escrito en vez de descubierto después**: una ráfaga a caballo de un borde puede alcanzar 2× el límite entre dos ventanas. La 0029 está aplicada en los dos proyectos (S-16) |
+| **S-12** | El chequeo de origen estaba repartido al revés | Media | `isTrustedOrigin` existía en **un solo lugar**: el formulario de contacto, que es público. Los endpoints autenticados que **suspenden y borran cuentas** no lo tenían | Vive en un módulo y lo usan **todas** las rutas de backstage que escriben, más el contacto | `lib/http/trusted-origin.ts`, `tests/api-contact.test.ts`, `tests/backstage-rbac.test.ts`, `tests/backstage-write-guards.test.ts` | #190; completado en este PR | **Reabierto y cerrado el 16/12.** Se cerró en septiembre como "lo usan los tres". El 06/10 llegó un cuarto endpoint, `users/[id]/message` (#276, mandar un mail a un cliente desde el panel), **sin** el chequeo, y nada lo notó porque el test nombraba sus rutas. Ahora el test lee del disco todos los handlers que escriben bajo `app/api/backstage/` y exige el chequeo en cada uno; se verificó quitándolo |
+| **S-13** | Un id malformado devolvía 500 | Baja | `/api/backstage/users/not-a-uuid` llegaba a Postgres, que respondía `22P02`, que se convertía en throw fuera de todo `try` | Valida la forma antes de consultar: 404 sin tocar la base, en las tres rutas | `app/api/backstage/users/[id]`, `lib/backstage/write-guard.ts`, `tests/backstage-rbac.test.ts`, `tests/backstage-write-guards.test.ts` | #190; completado en este PR | El registro citaba `tests/backstage-users.test.ts`, que prueba la agregación de la tabla de usuarios y **no** la validación; el test real es «answers 404 for a malformed id» en `backstage-rbac`. Y la ruta de mensajes tampoco validaba: completada el 16/12 con su test |
+| **S-14** | El rastro de auditoría duraba lo que el log | Media | Suspender y borrar son las dos cosas irreversibles que el producto puede hacerle a un cliente, y el único registro era un `logInfo` a stdout. Vercel retiene logs **un día** en Hobby, y ninguno es consultable por "quién borró esta cuenta" | Tabla `admin_audit_log`, mostrada en el panel al lado de la tabla desde la que se ejecuta la acción | `supabase/migrations/0027_admin_audit_log.sql`, `services/admin-audit-service.ts`, `tests/backstage-admin-actions.test.ts` | #190, #220 | Tres decisiones explícitas en la migración: `target_profile_id` **no** es FK, el email se limpia a los 365 días, y escribir en el log **no bloquea** la acción pero su fallo se reporta con evento propio. La 0027 corre en los dos proyectos desde el 22/09 (S-16), así que la advertencia que tenía esta fila ya no aplica |
+| **S-15** | `resolveTarget` parecía discriminar y no discriminaba | Baja | `{ error } \| { email }` con `if ("error" in target)`: TypeScript ensancha la unión, así que no estrechaba nada | Unión discriminada real | `app/api/backstage/users/[id]`, `npx tsc --noEmit` | #190 | Funcionaba en runtime y estaba **a un refactor** de no funcionar. Apareció cuando el suite de RBAC importó los handlers y leyó `.status` |
+| **S-11** | Integridad del pipeline de build | Baja | Las cuatro actions de CI referenciadas por **tag**. Un tag es un puntero que su dueño puede mover | Pinneadas a SHA con la versión en un comentario, `permissions: contents: read` **declarado**, `persist-credentials: false` en checkout, y Semgrep pinneado | `.github/workflows/ci.yml`, `.github/dependabot.yml`, `tests/workflow-integrity.test.ts` | #195 | **Nueve mutaciones, todas detectadas — y una no, al principio:** quitar `persist-credentials: false` dejó los tests en verde, porque el regex matcheaba la palabra dentro del propio comentario. El arreglo es un `stripComments` con nombre y sus propios tests. El workflow de CWV (`contents: write`) es la única excepción y el test la acota |
+| **S-09** | Una dependencia LGPL transitiva | Informativa | `@img/sharp-libvips-*`, LGPL-3.0-or-later, vía la optimización de imágenes de Next | Declarada, con el razonamiento: binario nativo enlazado dinámicamente y sin modificar, no llega al navegador, y la LGPL obliga al **distribuir** — esto es un SaaS | `docs/security/sbom/energycurve-sbom.cdx.json`, `docs/audit/f6-ip-licences-risks-2026-09.md`, `tests/security-closures.test.ts` | #185 | Verificado sobre el **árbol instalado**. **Desde el 16/12 lo sostiene un test** sobre `package-lock.json`: nada GPL ni AGPL en los 1.216 paquetes, y LGPL sólo en la familia `@img/sharp-*`. Un segundo paquete LGPL no está prohibido: falla el test para que alguien escriba su razonamiento |
+| **S-16** | Las migraciones `0027`, `0028` y `0029` sin aplicar | Media | Escritas y no corridas: el log de auditoría de S-14 no registraba nada y el limitador de S-06 no tenía tabla | Aplicadas en dev y en producción el 22/09/2026 | `docs/qa/migraciones-revision-2026-10.md`, `scripts/migration-status.mjs` | consola (Robertino) | Verificado **contra el esquema** el 21/10/2026 con la consulta de `migration-status.mjs --sql` en los dos proyectos: dev 34 de 34, producción 33 de 34. La que falta en producción es la **0032**, no ninguna de éstas (es la fila 34 de pendientes) |
+| **S-18** | `CRON_SECRET` sin setear: el barrido de retención nunca corría | Media | `/api/cron/retention` respondía 503: la dirección correcta de fallo, y también la prueba de que nunca había corrido | Seteado en producción | `app/api/cron/retention/route.ts`, `vercel.json`, `tests/compliance-claims.test.ts` | consola (Robertino) | **401 sin el bearer**, que sólo puede pasar si el secreto existe: visto el 20/09, el 02/10 y **otra vez el 16/12/2026** pidiendo la URL pública sin credenciales. Con el secreto, 200 (20/09, A2.4). **Lo que no se vio:** una corrida diaria con filas efectivamente borradas — los logs de Vercel no se miraron desde acá. `spec-f5-datos-cifrado-backups.md` dice lo mismo |
+| **S-10** | Vulnerabilidades de dependencias (reabierto el 16/12/2026) | Alta | El 16/12 `npm audit --omit=dev` daba **6: 1 crítica, 3 altas, 2 moderadas** (`next` ≤ 16.4.4, `zod`, `ws`, `dompurify`, `fast-xml-parser` ≤ 5.12.0, `semver`) por avisos publicados después del lote 20; todo el árbol, 50 (3 críticas) | `next` 16.4.6, `zod` 4.6.7, `fast-xml-parser` 5.12.1 y parches dentro de rango: producción en **0** otra vez; todo el árbol, 27 (0 críticas, 14 altas, todas de desarrollo) | [`dependencias-2026-12.md`](dependencias-2026-12.md) | #348 | `npm audit --omit=dev` y `npm audit` sobre la rama, la suite entera y el build; el detalle aviso por aviso, con si nos tocaba, está en el triage. Producción lo sirve recién después del deploy |
+
+### Reabiertos
+
+Ninguno. S-10 estuvo acá del 16/12 hasta el merge de #348, que lo cerró: ver Corregidos.
 
 ### Abiertos por decisión de producto o por infraestructura
 
 | # | Hallazgo | Severidad | Estado | Qué falta, y de quién es |
 |---|---|---|---|---|
-| **S-04** | CSP en `Report-Only` sin recolección | Media | **Parcial** | La política se sirve, pero sin `report-uri` ni `report-to`: las violaciones se ven en la consola del navegador de quien las causa, o sea en ningún lado. El plan que justifica el modo —pasar a enforcement cuando veamos tráfico real— depende de datos que nadie recoge, y el resultado previsible es Report-Only para siempre. **Ahora es barato:** Sentry ingiere reportes de CSP. Es el gap **F4-01 / G-5**, estimado en 30 minutos |
-| **S-05** | HSTS no cubre subdominios | Media | **Abierto — decisión** | Producción sirve `max-age=63072000` sin `includeSubDomains` ni `preload`, y el panel de admin vive en `backstage.energycurve.app`. **No se cambió a propósito:** los navegadores cachean HSTS dos años, así que agregarlo fuerza HTTPS en todo subdominio presente y futuro y no se revierte esperando. Se decide una vez y se vive dos años. La recomendación es agregarlo |
-| **S-07** | Los links públicos de curva no se revocan ni expiran | Baja | **Abierto — decisión** | HMAC sin estado: rotar `CURVE_SHARE_SECRET` invalida **todos** a la vez y es la única revocación que hay. La página no muestra tracklist ni dueño, así que lo que se filtra es la forma de un set. Consecuencia operativa nueva, documentada en [`../runbooks/secret-rotation.md`](../runbooks/secret-rotation.md) §3: como `/c/[token]` devuelve el **mismo 404** para una firma inválida que para un set borrado, un DJ cuyo link se rompió por una rotación **no tiene forma de saber que fue eso** |
-| **S-08** | El panel de admin no tiene MFA y tiene un admin hardcodeado | Media | **Abierto** | `BACKSTAGE_ADMIN_EMAILS` no está seteada en producción, así que corre con el fallback del código fuente: un email en un archivo es hoy todo el control de acceso al panel que suspende y borra cuentas. El orden importa: **setearla → confirmar que el panel abre → recién ahí** hacer que "sin variable" signifique "sin admins" |
+| **S-04** | CSP en `Report-Only` sin recolección | Media | **Parcial — avanzó el 16/12** | La política ahora tiene `report-uri` y `report-to`, y `/api/csp-report` loguea cada violación como `csp.violation`, reducida a directiva, origen bloqueado y forma de la ruta (nunca el token de `/c/`, la IP ni el user agent). Las violaciones pasan de "en ningún lado" a "en los logs de Vercel", que es lo que el plan del modo necesitaba. **Lo que falta:** (1) desplegar y mirar los reportes un par de semanas; (2) decidir el paso a enforcement, que es cambiar una palabra en `next.config.ts`. Los logs duran lo que el plan de Vercel retiene: alcanza para decidir, no para guardar historia. Reenviarlos a Sentry es una línea, y depende de la fila 8 de pendientes (si Sentry se declara como encargado) |
+| **S-05** | HSTS no cubre subdominios | Media | **Abierto — decisión** | Producción sirve `max-age=63072000` sin `includeSubDomains` ni `preload` (cabeceras leídas el 16/12). **Corrección al razonamiento de septiembre:** `backstage.energycurve.app` **sí** manda su propio HSTS, así que el panel queda cubierto para un navegador que ya lo visitó por HTTPS. Lo que `includeSubDomains` agrega es la primera visita y los subdominios que no mandan nada; y desde el 06/10 la cookie de sesión vive en `.energycurve.app` (`WORKOS_COOKIE_DOMAIN`), lo que vuelve a todos los subdominios parte del perímetro. **No se cambió a propósito:** los navegadores cachean HSTS dos años y no se revierte esperando. La recomendación sigue siendo agregarlo. Se configura en `next.config.ts` o en Vercel; **5 min** después de decidir |
+| **S-07** | Los links públicos de curva no se revocan ni expiran | Baja | **Abierto — decisión** | HMAC sin estado (`lib/playlists/share-token.ts`): rotar `CURVE_SHARE_SECRET` invalida **todos** a la vez y es la única revocación que hay. La página no muestra tracklist ni dueño, así que lo que se filtra es la forma de un set. Consecuencia operativa, en [`../runbooks/secret-rotation.md`](../runbooks/secret-rotation.md) §3: `/c/[token]` devuelve el **mismo 404** para una firma inválida que para un set borrado. Revocación por link es una tabla nueva y una migración: **~1 día** de código después de decidir |
+| **S-08** | El panel de admin no tiene MFA y tiene un admin hardcodeado | Media | **Abierto — avanzó el 16/12** | **Hecho:** el límite de tasa que faltaba en `/api/backstage/*` (30 escrituras por admin cada 10 minutos, compartido entre suspender, borrar, mandar mail y cerrar pedidos de datos; `lib/backstage/write-guard.ts`). **Falta:** setear `BACKSTAGE_ADMIN_EMAILS` en producción (sin confirmar si está: no se ve desde afuera), confirmar que el panel abre, y **recién ahí** hacer que "sin variable" signifique "sin admins" (código, ~30 min). La MFA es S-17 |
 
 ### Abiertos y dependen de una acción en un panel
 
-Ninguno de estos cuatro necesita código. Los cuatro convierten controles
-escritos en controles que corren, y **tres cuestan menos de diez minutos entre
-los tres.**
-
 | # | Qué | Costo | Qué desbloquea |
 |---|---|---|---|
-| **S-18** | `CRON_SECRET` en las variables de producción de Vercel | 2 min | Las **cuatro ventanas de retención** pasan de política escrita a efecto observable. Hoy `/api/cron/retention` responde 503, que es la dirección correcta de fallo y también significa que nunca corrió |
-| **S-16** | Aplicar las migraciones `0027`, `0028` y `0029` | 5 min | `0027` es lo que hace que S-14 sea real: hasta que corra, el panel funciona igual y **no registra nada** (el recuadro lo dice en pantalla). `0029` es el estado compartido del limitador de S-06 |
 | **S-17** | MFA en WorkOS para las cuentas admin | 15 min | Cierra la mitad de S-08 que no es una variable de entorno |
-| **G-3** | Probar una restauración de backup | 1 tarde | La brecha más seria del Art. 32. Tiene procedimiento desde hoy: [`../runbooks/backup-restore.md`](../runbooks/backup-restore.md), con la tabla de resultados para llenar |
+
+Fuera de los dieciocho, y del mismo tipo: **G-3**, probar una restauración de
+backup (1–2 h, fila 10 de pendientes). La brecha más seria del Art. 32. Tiene
+procedimiento: [`../runbooks/backup-restore.md`](../runbooks/backup-restore.md),
+con la tabla de resultados para llenar.
+
+S-16 y S-18 vivían en esta tabla hasta el 16/12, cuando se movieron a
+Corregidos. Estaban resueltos **desde septiembre**: ver la sección 6.
 
 ---
 
 ## 4 · Una deriva que apareció escribiendo este documento
 
 `findings-2026-09.md` describía **S-06 como "NO CORREGIDO — requiere
-infraestructura"**. Ya no es cierto: el limitador tiene estado compartido en
+infraestructura"**. Ya no era cierto: el limitador tiene estado compartido en
 Postgres desde la migración `0029`, y `lib/rate-limit.ts` documenta el cambio en
 su propio encabezado.
 
 O sea que el informe de hallazgos estuvo reportando como abierto un hallazgo
-cerrado. Corregido en este mismo cambio.
+cerrado. Corregido en ese mismo cambio.
 
 **Vale anotarlo en vez de arreglarlo en silencio**, por dos razones. La primera
 es que es la sexta vez que esta auditoría encuentra un documento afirmando algo
@@ -140,11 +169,10 @@ reportada como abierta cuando ya está cerrada no hace daño obvio, y por eso na
 la busca. Pero le cuesta al lector exactamente lo mismo: si una fila de la tabla
 es vieja, ninguna de las otras se puede tomar al pie de la letra.
 
-Por eso `tests/remediation-register.test.ts` hace dos cosas y no una: verifica
-que los archivos citados existan, **y** que los cuatro hallazgos abiertos sigan
-descritos como abiertos. Si alguno se cierra de verdad, el test se pone rojo y
-obliga a actualizar el documento — que es el mismo truco del canario de
-`compliance-claims.test.ts`, leído al revés hasta que se ve para qué es.
+Por eso `tests/remediation-register.test.ts` verifica que los archivos citados
+existan **y** que los hallazgos abiertos sigan descritos como abiertos. La
+sección 6 cuenta por qué la segunda mitad, tal como estaba escrita, no
+funcionó.
 
 ---
 
@@ -158,15 +186,79 @@ obliga a actualizar el documento — que es el mismo truco del canario de
   sin ejercitar: que la cookie de un DJ real no sea aceptada por el panel en un
   navegador, que el rewrite del subdominio de backstage no exponga rutas fuera
   de su layout, y el IDOR cruzado entre dos cuentas reales. **Se desbloquea con
-  tres cuentas de prueba** y es el bloqueante más productivo que queda: libera
-  trece tareas repartidas en dos planes.
+  tres cuentas de prueba** y es el bloqueante más productivo que queda.
 - **La auditoría la hizo quien escribió el código.** No tiene defensa retórica,
   está declarado en
   [`../audit360/adversarial-review.md`](../audit360/adversarial-review.md) como
   el ataque A-1, y lo único que lo compensa es el método: 40+ defectos
   inyectados, **incluidos los dos que no se detectaron** porque el defecto
   estaba en el instrumento. Los dos están publicados.
-- **"Corregido" significa "corregido en `main`"**, no "corriendo en producción".
-  La diferencia no es teórica: S-14 depende de una migración que se aplica a
-  mano, y S-06 también. La fase F4 de *Auditoría 360* existe justamente porque
-  un control que pasa los tests y no llegó a producción no es un control.
+- **"Corregido" significa "corregido en `main`"**, no "corriendo en
+  producción". Lo de la revisión del 16/12 (S-03, S-04, S-08, S-12, S-13) llega
+  a producción con el próximo deploy, no antes. S-16 y S-18 son lo contrario:
+  se cerraron en las consolas y desde el repo sólo se pueden leer desde afuera.
+
+---
+
+## 6 · La revisión del 16/12/2026
+
+Se pidió confirmar cada cierre con un test o con evidencia concreta, reabrir lo
+que no aguantara, y avanzar lo abierto que no necesitara a Robertino ni una
+consola. Lo que salió, en orden de cuánto le cambia algo a un lector:
+
+**Dos hallazgos estaban cerrados hacía tres meses y el registro los daba por
+abiertos.** `CRON_SECRET` responde 401 desde el 20/09 y las migraciones 0027 a
+0029 corren en los dos proyectos desde el 22/09. Lo decían
+`../compliance/security-measures.md` (con la línea tachada),
+`spec-f4-infraestructura-cloud.md`, `spec-f7-pentest-remediacion.md` y la
+sección «Resuelto» de pendientes. Este registro no, y el test que tenía que
+avisar **no podía**: sus canarios buscaban las palabras `CRON_SECRET`, `0027` y
+`0029` en el propio documento, que las iba a contener abiertas o cerradas. Es
+otra vez el patrón del instrumento que mide un sustituto, el mismo que
+documenta `compliance-claims.test.ts`; y el canario hermano en
+`security-measures-evidence.test.ts` tenía la misma forma: pasaba porque la
+frase seguía ahí, **tachada**. Los dos se reescribieron para leer el código
+donde el estado vive en el código (la CSP, el HSTS, la lista de admins, la
+revocación de links) y para decir abiertamente que son chequeos de palabras
+donde el estado vive en una consola.
+
+**Un cierre no aguantaba: S-12.** "Lo usan los tres" era verdad el 11/09. El
+endpoint que manda mails a clientes desde el panel llegó el 06/10 sin chequeo de
+origen ni de uuid. No hay daño conocido, y probablemente no había camino: el
+`POST` espera JSON y, si la cookie de sesión viaja con `SameSite=Lax`, un
+formulario cruzado no la lleva. Pero `request.json()` parsea un cuerpo
+`text/plain`, que un navegador manda sin preflight, y apoyarse en el atributo
+de una cookie que pone otra librería es exactamente lo que el chequeo existe
+para no hacer. Arreglado, con un test que enumera las rutas desde el disco.
+
+**Dos evidencias citaban el archivo equivocado.** S-13 citaba un test que no
+prueba la validación, y S-01 citaba `package.json`, que no fija una versión.
+S-01, S-02 y S-09 no tenían ningún test que los sostuviera; ahora
+`tests/security-closures.test.ts` lee el lockfile.
+
+**Uno estaba cerrado a medias: S-03.** El servicio de contacto no loguea la IP;
+la ruta sí, en dos líneas. Sacadas.
+
+**Uno se reabrió por el paso del tiempo: S-10.** No es una deriva del
+documento sino del mundo: avisos publicados después de octubre. Se cerró
+otra vez con #348, el PR de dependencias de diciembre.
+
+**Lo que no se pudo confirmar:** que el barrido de retención haya borrado filas
+alguna vez (no se miraron los logs de Vercel), si `BACKSTAGE_ADMIN_EMAILS`
+está seteada, el estado de MFA en WorkOS, y qué `SameSite` lleva de verdad la
+cookie de sesión en producción.
+
+---
+
+## 7 · Lo que queda, y de quién depende
+
+| Hallazgo | Severidad | Qué falta | Depende de | Tiempo |
+|---|---|---|---|---|
+| G-3 | Alta (Art. 32) | Restaurar un backup a un proyecto descartable y cronometrarlo | Robertino (consola de Supabase) | 1–2 h |
+| S-08 | Media | `BACKSTAGE_ADMIN_EMAILS` en Vercel, confirmar que el panel abre; después, código para que sin variable no haya admins | Robertino (consola de Vercel), después código | 5 min + ~30 min |
+| S-17 | Media | MFA en WorkOS para las cuentas admin | Robertino (consola de WorkOS) | 15 min |
+| S-04 | Media | Desplegar, mirar `csp.violation` en los logs ~2 semanas, decidir enforcement | Deploy + decisión de Robertino | 2 semanas de espera, 30 min de lectura |
+| S-05 | Media | Decidir `includeSubDomains` (y si `preload`) | Decisión de Robertino | 5 min después de decidir |
+| S-18 (residual) | Baja | Ver una corrida del cron con filas borradas | Robertino (logs de Vercel) | 10 min |
+| S-07 | Baja | Decidir si hace falta revocación por link | Decisión de Robertino; después ~1 día de código | La decisión |
+| Pentest | — | Contratarlo o hacerlo; re-tests adversariales de S-01 y de la RCE de `next/og` | Robertino / terceros | Días, sin estimar |

@@ -1,0 +1,669 @@
+{
+  "source": {
+    "exampleSet": "lib/product/example-set.ts",
+    "script": "scripts/social-curves.mjs",
+    "engines": [
+      "lib/engine/energy-score.ts#resolveTrackEnergies",
+      "lib/engine/analysis.ts#analyzePlaylist",
+      "lib/engine/recommendations.ts#buildRecommendations",
+      "lib/engine/recommendations.ts#suggestReorder (heuristic, not AI)",
+      "lib/engine/harmony.ts#assessHarmony",
+      "lib/engine/transitions.ts#rateTransitions"
+    ],
+    "note": "Generated, do not edit by hand: run `node scripts/social-curves.mjs`."
+  },
+  "set": {
+    "isPlaceholder": false,
+    "genre": "hard-techno",
+    "genreLabel": "Hard Techno",
+    "context": "main",
+    "contextLabel": {
+      "en": "main time",
+      "es": "main time"
+    },
+    "trackCount": 11,
+    "minutes": 51,
+    "tracks": [
+      {
+        "position": 1,
+        "artist": "Laxter",
+        "name": "Lick It Harder",
+        "bpm": 155,
+        "key": "7A",
+        "energy": 8,
+        "durationSeconds": 272
+      },
+      {
+        "position": 2,
+        "artist": "KX CHR",
+        "name": "JUMP (Original Mix)",
+        "bpm": 155,
+        "key": "1A",
+        "energy": 8,
+        "durationSeconds": 221
+      },
+      {
+        "position": 3,
+        "artist": "KX CHR",
+        "name": "DARK SIDE Original Mix",
+        "bpm": 155,
+        "key": "12B",
+        "energy": 8,
+        "durationSeconds": 291
+      },
+      {
+        "position": 4,
+        "artist": "Vortek's, OMAKS, ENERGIC",
+        "name": "Morning Rave (Original Mix) [ENERGIC]",
+        "bpm": 158,
+        "key": "7B",
+        "energy": 9,
+        "durationSeconds": 262
+      },
+      {
+        "position": 5,
+        "artist": "AREA ØNE",
+        "name": "Psychedelics (Original Mix)",
+        "bpm": 155,
+        "key": "7B",
+        "energy": 8,
+        "durationSeconds": 301
+      },
+      {
+        "position": 6,
+        "artist": "Avicii",
+        "name": "Levels (CIRCO Edit)",
+        "bpm": 150,
+        "key": "7B",
+        "energy": 7,
+        "durationSeconds": 231
+      },
+      {
+        "position": 7,
+        "artist": "Koffeintablette, THE MANAGER",
+        "name": "BANG (Master)",
+        "bpm": 160,
+        "key": "6A",
+        "energy": 9,
+        "durationSeconds": 308
+      },
+      {
+        "position": 8,
+        "artist": "Brutalismus 3000",
+        "name": "Satan Was a Baby Boomer",
+        "bpm": 155,
+        "key": "5A",
+        "energy": 8,
+        "durationSeconds": 427
+      },
+      {
+        "position": 9,
+        "artist": "Timmy Trumpet, BENNETT (DE)",
+        "name": "Diamond Heart (Extended Mix)",
+        "bpm": 155,
+        "key": "5A",
+        "energy": 8,
+        "durationSeconds": 205
+      },
+      {
+        "position": 10,
+        "artist": "Bassjackers",
+        "name": "Beethoven's Aria Fur Elise (Extended Mix)",
+        "bpm": 145,
+        "key": "2A",
+        "energy": 5,
+        "durationSeconds": 241
+      },
+      {
+        "position": 11,
+        "artist": "Binary Squad",
+        "name": "Reincarnate (Original Mix) [No Mercy]",
+        "bpm": 160,
+        "key": "11A",
+        "energy": 9,
+        "durationSeconds": 288
+      }
+    ]
+  },
+  "analysis": {
+    "curve": [
+      8,
+      8,
+      8,
+      9,
+      8,
+      7,
+      9,
+      8,
+      8,
+      5,
+      9
+    ],
+    "targetCurve": [
+      7,
+      7.4,
+      7.8,
+      8.3,
+      8.7,
+      9.1,
+      9.5,
+      9.5,
+      9.5,
+      9.5,
+      9.5
+    ],
+    "setScore": 6.3,
+    "breakdown": {
+      "shapeFit": 5.6,
+      "dynamicsQuality": 7.2,
+      "endingQuality": 6.7,
+      "weights": {
+        "shape": 0.5,
+        "dynamics": 0.35,
+        "ending": 0.15
+      }
+    },
+    "contextScores": {
+      "opening": 3.4,
+      "main": 6.3,
+      "closing": 6.2
+    },
+    "bestFitContext": "main",
+    "energyCoverage": {
+      "verdict": "measured",
+      "measuredShare": 1,
+      "trackCount": 11
+    },
+    "genreTolerance": {
+      "rise": 3,
+      "drop": 2
+    },
+    "issues": [
+      {
+        "type": "context_range",
+        "severity": "penalty",
+        "trackPositions": [
+          10
+        ],
+        "delta": null,
+        "penaltyApplied": 1.8,
+        "title": {
+          "en": "Outside the context range",
+          "es": "Fuera del rango del contexto"
+        },
+        "body": {
+          "en": "Track 10 sits at energy 5, outside the 7–9.5 range expected for a main time set.",
+          "es": "El tema 10 queda en energía 5, fuera del rango 7–9.5 esperado para un set de main time."
+        },
+        "action": {
+          "en": "Replace track 10 with something inside the 7–9.5 range, or reconsider the set's context.",
+          "es": "Reemplazá el tema 10 por algo dentro del rango 7–9.5, o reconsiderá el contexto del set."
+        }
+      },
+      {
+        "type": "abrupt_drop",
+        "severity": "penalty",
+        "trackPositions": [
+          9,
+          10
+        ],
+        "delta": -3,
+        "penaltyApplied": 0.5,
+        "title": {
+          "en": "Abrupt energy drop",
+          "es": "Caída brusca de energía"
+        },
+        "body": {
+          "en": "Energy falls 3 points between tracks 9 and 10. Sudden drops like this can empty a dancefloor.",
+          "es": "La energía cae 3 puntos entre los temas 9 y 10. Una caída así puede vaciar la pista."
+        },
+        "action": {
+          "en": "Add a transition track between positions 9 and 10, or move one of them so the descent happens in smaller steps.",
+          "es": "Sumá un tema de transición entre las posiciones 9 y 10, o mové uno de los dos para que la bajada sea más gradual."
+        }
+      },
+      {
+        "type": "weak_ending",
+        "severity": "penalty",
+        "trackPositions": [
+          11
+        ],
+        "delta": null,
+        "penaltyApplied": 0.5,
+        "title": {
+          "en": "Weak ending",
+          "es": "Final débil"
+        },
+        "body": {
+          "en": "The final track lands at energy 9, below the 9.5 expected for this context. Sets are remembered by how they close.",
+          "es": "El último tema queda en energía 9, debajo del 9.5 esperado para este contexto. Los sets se recuerdan por cómo cierran."
+        },
+        "action": {
+          "en": "Close with one of your higher-energy tracks, or re-order so the last stretch climbs instead of fading.",
+          "es": "Cerrá con uno de tus temas de mayor energía, o reordená para que el tramo final suba en vez de apagarse."
+        }
+      },
+      {
+        "type": "abrupt_spike",
+        "severity": "penalty",
+        "trackPositions": [
+          10,
+          11
+        ],
+        "delta": 4,
+        "penaltyApplied": 0.3,
+        "title": {
+          "en": "Abrupt energy spike",
+          "es": "Pico brusco de energía"
+        },
+        "body": {
+          "en": "Energy jumps 4 points between tracks 10 and 11. For this genre a smoother build works better.",
+          "es": "La energía salta 4 puntos entre los temas 10 y 11. Para este género funciona mejor una subida progresiva."
+        },
+        "action": {
+          "en": "Bridge the jump with a mid-energy track so the build between positions 10 and 11 feels earned.",
+          "es": "Puenteá el salto con un tema de energía intermedia para que la subida entre las posiciones 10 y 11 se sienta natural."
+        }
+      },
+      {
+        "type": "context_range",
+        "severity": "penalty",
+        "trackPositions": [
+          6
+        ],
+        "delta": null,
+        "penaltyApplied": 0.2,
+        "title": {
+          "en": "Outside the context range",
+          "es": "Fuera del rango del contexto"
+        },
+        "body": {
+          "en": "Track 6 sits at energy 7, outside the 7–9.5 range expected for a main time set.",
+          "es": "El tema 6 queda en energía 7, fuera del rango 7–9.5 esperado para un set de main time."
+        },
+        "action": {
+          "en": "Replace track 6 with something inside the 7–9.5 range, or reconsider the set's context.",
+          "es": "Reemplazá el tema 6 por algo dentro del rango 7–9.5, o reconsiderá el contexto del set."
+        }
+      },
+      {
+        "type": "flat_zone",
+        "severity": "penalty",
+        "trackPositions": [
+          1,
+          2,
+          3
+        ],
+        "delta": null,
+        "penaltyApplied": 0.1,
+        "title": {
+          "en": "Flat zone",
+          "es": "Zona plana"
+        },
+        "body": {
+          "en": "3 consecutive tracks sit at the same energy (positions 1, 2, 3). The set loses momentum here.",
+          "es": "3 temas consecutivos quedan en la misma energía (posiciones 1, 2, 3). El set pierde impulso acá."
+        },
+        "action": {
+          "en": "Swap one of the tracks in positions 1, 2, 3 for something slightly higher or lower to reintroduce movement.",
+          "es": "Cambiá uno de los temas de las posiciones 1, 2, 3 por algo un poco más arriba o más abajo para recuperar movimiento."
+        }
+      },
+      {
+        "type": "context_range",
+        "severity": "penalty",
+        "trackPositions": [
+          8
+        ],
+        "delta": null,
+        "penaltyApplied": 0.1,
+        "title": {
+          "en": "Outside the context range",
+          "es": "Fuera del rango del contexto"
+        },
+        "body": {
+          "en": "Track 8 sits at energy 8, outside the 7–9.5 range expected for a main time set.",
+          "es": "El tema 8 queda en energía 8, fuera del rango 7–9.5 esperado para un set de main time."
+        },
+        "action": {
+          "en": "Replace track 8 with something inside the 7–9.5 range, or reconsider the set's context.",
+          "es": "Reemplazá el tema 8 por algo dentro del rango 7–9.5, o reconsiderá el contexto del set."
+        }
+      },
+      {
+        "type": "no_progression",
+        "severity": "info",
+        "trackPositions": [],
+        "delta": null,
+        "penaltyApplied": 0,
+        "title": {
+          "en": "No overall progression",
+          "es": "Sin progresión general"
+        },
+        "body": {
+          "en": "The last third of the set is not higher in energy than the first third — the journey stays flat overall.",
+          "es": "El último tercio del set no supera en energía al primero — el viaje queda plano en conjunto."
+        },
+        "action": {
+          "en": "Re-order so energy trends upward across the set, saving stronger tracks for the back half.",
+          "es": "Reordená para que la energía tienda a subir a lo largo del set, guardando los temas más fuertes para la segunda mitad."
+        }
+      }
+    ]
+  },
+  "harmony": {
+    "knownTransitions": 10,
+    "harmonicCount": 5,
+    "boostCount": 3,
+    "clashCount": 2,
+    "ratio": 0.65,
+    "tiers": [
+      "clash",
+      "clash",
+      "boost",
+      "perfect",
+      "perfect",
+      "smooth",
+      "smooth",
+      "perfect",
+      "boost",
+      "boost"
+    ]
+  },
+  "transitions": [
+    {
+      "from": 1,
+      "to": 2,
+      "fromKey": "7A",
+      "toKey": "1A",
+      "tier": "clash",
+      "level": null,
+      "levelName": {
+        "en": "keys clash",
+        "es": "las tonalidades chocan"
+      },
+      "verdict": "rough",
+      "energyDelta": 0,
+      "energyExcess": 0,
+      "tempoPercent": 0,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": 4
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "fromKey": "1A",
+      "toKey": "12B",
+      "tier": "clash",
+      "level": null,
+      "levelName": {
+        "en": "keys clash",
+        "es": "las tonalidades chocan"
+      },
+      "verdict": "rough",
+      "energyDelta": 0,
+      "energyExcess": 0,
+      "tempoPercent": 0,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": 7
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "fromKey": "12B",
+      "toKey": "7B",
+      "tier": "boost",
+      "level": "boost_3",
+      "levelName": {
+        "en": "Energy Boost +++ (second choice)",
+        "es": "Energy Boost +++ (segunda opción)"
+      },
+      "verdict": "workable",
+      "energyDelta": 1,
+      "energyExcess": 0,
+      "tempoPercent": 1.9,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": 11
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "fromKey": "7B",
+      "toKey": "7B",
+      "tier": "perfect",
+      "level": "perfect",
+      "levelName": {
+        "en": "Perfect match",
+        "es": "Match perfecto"
+      },
+      "verdict": "good",
+      "energyDelta": -1,
+      "energyExcess": 0,
+      "tempoPercent": -1.9,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": null
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "fromKey": "7B",
+      "toKey": "7B",
+      "tier": "perfect",
+      "level": "perfect",
+      "levelName": {
+        "en": "Perfect match",
+        "es": "Match perfecto"
+      },
+      "verdict": "good",
+      "energyDelta": -1,
+      "energyExcess": 0,
+      "tempoPercent": -3.2,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": null
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "fromKey": "7B",
+      "toKey": "6A",
+      "tier": "smooth",
+      "level": "perfect",
+      "levelName": {
+        "en": "Perfect match",
+        "es": "Match perfecto"
+      },
+      "verdict": "good",
+      "energyDelta": 2,
+      "energyExcess": 0,
+      "tempoPercent": 6.7,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": null
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "fromKey": "6A",
+      "toKey": "5A",
+      "tier": "smooth",
+      "level": "drop_1",
+      "levelName": {
+        "en": "Energy Drop -",
+        "es": "Energy Drop -"
+      },
+      "verdict": "good",
+      "energyDelta": -1,
+      "energyExcess": 0,
+      "tempoPercent": -3.1,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": null
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "fromKey": "5A",
+      "toKey": "5A",
+      "tier": "perfect",
+      "level": "perfect",
+      "levelName": {
+        "en": "Perfect match",
+        "es": "Match perfecto"
+      },
+      "verdict": "good",
+      "energyDelta": 0,
+      "energyExcess": 0,
+      "tempoPercent": 0,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": null
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "fromKey": "5A",
+      "toKey": "2A",
+      "tier": "boost",
+      "level": "boost_2",
+      "levelName": {
+        "en": "Energy Boost ++",
+        "es": "Energy Boost ++"
+      },
+      "verdict": "rough",
+      "energyDelta": -3,
+      "energyExcess": 1,
+      "tempoPercent": -6.5,
+      "tempoBeyondMargin": false,
+      "betterFitPosition": 7
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "fromKey": "2A",
+      "toKey": "11A",
+      "tier": "boost",
+      "level": "boost_2",
+      "levelName": {
+        "en": "Energy Boost ++",
+        "es": "Energy Boost ++"
+      },
+      "verdict": "rough",
+      "energyDelta": 4,
+      "energyExcess": 1,
+      "tempoPercent": 10.3,
+      "tempoBeyondMargin": true,
+      "betterFitPosition": 2
+    }
+  ],
+  "reorder": {
+    "suggestedOrder": [
+      10,
+      2,
+      3,
+      6,
+      1,
+      5,
+      4,
+      9,
+      8,
+      7,
+      11
+    ],
+    "setScore": 9.1,
+    "curve": [
+      5,
+      8,
+      8,
+      7,
+      8,
+      8,
+      9,
+      8,
+      8,
+      9,
+      9
+    ],
+    "targetCurve": [
+      7,
+      7.4,
+      7.8,
+      8.3,
+      8.7,
+      9.1,
+      9.5,
+      9.5,
+      9.5,
+      9.5,
+      9.5
+    ],
+    "rationale": {
+      "en": "Suggested order follows the ideal main time curve while keeping 8 of 10 transitions compatible on the Camelot wheel — smoother blends, key to key.",
+      "es": "El orden sugerido sigue la curva ideal de main time manteniendo 8 de 10 transiciones compatibles en la rueda de Camelot — mezclas más suaves, de tonalidad en tonalidad."
+    },
+    "harmonyBefore": {
+      "knownTransitions": 10,
+      "harmonicCount": 5,
+      "boostCount": 3,
+      "clashCount": 2,
+      "ratio": 0.65,
+      "tiers": [
+        "clash",
+        "clash",
+        "boost",
+        "perfect",
+        "perfect",
+        "smooth",
+        "smooth",
+        "perfect",
+        "boost",
+        "boost"
+      ]
+    },
+    "harmonyAfter": {
+      "knownTransitions": 10,
+      "harmonicCount": 6,
+      "boostCount": 2,
+      "clashCount": 2,
+      "ratio": 0.7,
+      "tiers": [
+        "smooth",
+        "clash",
+        "boost",
+        "smooth",
+        "smooth",
+        "perfect",
+        "clash",
+        "perfect",
+        "smooth",
+        "boost"
+      ]
+    },
+    "issueTypes": [
+      "context_range",
+      "context_range",
+      "context_range",
+      "set_too_short"
+    ],
+    "issues": [
+      {
+        "type": "context_range",
+        "trackPositions": [
+          1
+        ]
+      },
+      {
+        "type": "context_range",
+        "trackPositions": [
+          8
+        ]
+      },
+      {
+        "type": "context_range",
+        "trackPositions": [
+          9
+        ]
+      },
+      {
+        "type": "set_too_short",
+        "trackPositions": []
+      }
+    ]
+  }
+}

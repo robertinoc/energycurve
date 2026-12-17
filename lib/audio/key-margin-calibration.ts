@@ -24,7 +24,7 @@ import { parseCamelot, toCamelot } from "@/lib/music/camelot"
 
 import type { ChromaMethod } from "./analysis-types"
 import { classifyKeyRelation, KEY_RELATIONS, type KeyRelation } from "./key-accuracy"
-import { detectKeyByVote, keyCandidates, type KeyProfileSet } from "./key-detection"
+import { detectKeyByVote, keyCandidates, type KeyProfiles } from "./key-detection"
 
 /** One row of `scripts/key-accuracy.mjs --json … --chroma`. */
 export interface ChromaRow {
@@ -81,7 +81,7 @@ export function keyWithMargin(
   row: ChromaRow,
   majorMargin: number,
   method: ChromaMethod,
-  profiles: KeyProfileSet
+  profiles: KeyProfiles
 ): string | null {
   const variant = row.chromaByMethod?.[method]
   if (!variant) {
@@ -250,7 +250,7 @@ export function balancedExact(result: Tally): number {
 export function modeGap(
   row: ChromaRow,
   method: ChromaMethod,
-  profiles: KeyProfileSet
+  profiles: KeyProfiles
 ): number | null {
   const variant = row.chromaByMethod?.[method]
   if (!variant) {
