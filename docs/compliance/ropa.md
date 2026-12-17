@@ -75,7 +75,7 @@ información profesional que un competidor podría querer.
 | **Encargado** | Stripe, EE.UU. |
 | **Retención** | **`billing_events` guarda el evento completo de Stripe en `payload jsonb`, para siempre, sin limpieza.** Eso incluye nombre, mail, dirección de facturación y país. Brecha, y la más clara de todas |
 | **Borrado** | El borrado de cuenta **no** toca el cliente de Stripe ni depura `billing_events`: la FK es `on delete set null`, así que el payload sobrevive al usuario |
-| **`feature_usage` (declarada el 16/12/2026)** | Migración 0014. Un contador por cuenta, capacidad y mes UTC (`profile_id`, `capability`, `period_start`, `used`, `updated_at`): cuántas ordenaciones con IA usó una cuenta FREE o PRO ese mes. Las cuentas PRO+ no escriben fila (no tienen tope). **Finalidad:** hacer cumplir el tope del plan y, desde el 16/12/2026, mostrar en el backstage (pestaña «AI usage», sólo admins) las ordenaciones por mes y plan y las diez cuentas con tope que más la usan, identificadas por email como en el resto del panel. **Base legal:** ejecución del contrato (el tope es parte del plan) e interés legítimo (Art. 6.1.f) para mirar el uso agregado. **Retención:** indefinida, sin barrido — un número por cuenta y mes. **Borrado:** `on delete cascade` con la cuenta. **Export:** sí (`data-export-service`). Faltaba en este registro desde la 0014. Propuesta para medir el costo por cuenta (no aplicada): `docs/proposals/costo-por-cuenta-ia.md` |
+| **`feature_usage` (declarada el 16/12/2026)** | Migración 0014. Un contador por cuenta, capacidad y mes UTC (`profile_id`, `capability`, `period_start`, `used`, `updated_at`): cuántas ordenaciones con IA usó una cuenta FREE o PRO ese mes. Las cuentas PRO+ no escriben fila (no tienen tope). **Desde #341 (17/12/2026) también guarda una fila por mail de activación enviado** (`lifecycle_email.*`, período fijo): ver T10. **Finalidad:** hacer cumplir el tope del plan y, desde el 16/12/2026, mostrar en el backstage (pestaña «AI usage», sólo admins) las ordenaciones por mes y plan y las diez cuentas con tope que más la usan, identificadas por email como en el resto del panel. **Base legal:** ejecución del contrato (el tope es parte del plan) e interés legítimo (Art. 6.1.f) para mirar el uso agregado. **Retención:** indefinida, sin barrido — un número por cuenta y mes. **Borrado:** `on delete cascade` con la cuenta. **Export:** sí (`data-export-service`). Faltaba en este registro desde la 0014. Propuesta para medir el costo por cuenta (no aplicada): `docs/proposals/costo-por-cuenta-ia.md` |
 
 ### T5 · Analítica de producto
 
@@ -133,13 +133,17 @@ información profesional que un competidor podría querer.
 | **Encargado** | Anthropic, EE.UU. Sus Commercial Terms prohíben entrenar con el contenido del cliente (sección B) e incorporan el DPA, con SCC, por referencia (leído el 16/12/2026) |
 | **Nota** | Ningún dato que identifique al usuario. Dos matices: el artista es el nombre de una persona (quien hizo el tema, dato de catálogo), y el título es texto libre cuando viene de los tags de un archivo local — es el único campo por el que un texto del usuario puede llegar a Anthropic. Sacarlo o seudonimizar el artista cambiaría lo que lee el modelo: propuesto, no aplicado (auditoría §4.2) |
 
-### T10 · Mails transaccionales
+### T10 · Mails transaccionales y de activación
 
 | | |
 |---|---|
-| **Datos** | Dirección de mail, idioma preferido (`profiles.preferred_locale`) |
+| **Datos** | Dirección de mail, idioma preferido (`profiles.preferred_locale`). Para los dos mails de activación, además, una fila por persona y mail en `feature_usage` (`capability` = `lifecycle_email.welcome` o `lifecycle_email.activation_reminder`, `period_start` fijo en 2000-01-01, `used` = 1, `updated_at`): es la marca de «ya se mandó», que impide mandarlo dos veces |
 | **Encargado** | Resend, EE.UU. |
-| **Finalidad** | Reset de contraseña, verificación, confirmación de compra, aviso de pago fallido |
+| **Finalidad** | Reset de contraseña, verificación, confirmación de compra, aviso de pago fallido, **bienvenida al alta y un único recordatorio de activación** (este último sólo a cuentas de 3 a 7 días sin ningún set propio). Los dos de activación están detrás de `ACTIVATION_EMAILS_ENABLED`, apagado en el código; prenderlo es un paso de Robertino en Vercel, después de publicada la política (17/12/2026) |
+| **Base legal** | **Ejecución de un contrato (6.1.b)** para los transaccionales y para la bienvenida: un mail, inmediato, que explica cómo usar la cuenta recién creada y no promociona nada pago. **Interés legítimo (6.1.f)** para el recordatorio, con la oposición ofrecida en el mismo mail (art. 21): se manda una sola vez, no menciona planes ni precios y empuja a usar el servicio gratis que la persona pidió. Aprobado por Robertino el 17/12/2026; la política lo dice desde esa fecha |
+| **Oposición** | Hoy es **responder el mail**. No hay link de baja ni registro de oposiciones: la respuesta llega a la casilla de `RESEND_FROM_EMAIL` (los mails de activación no ponen `reply_to`) y nada en el producto la anota. Como el recordatorio sale una sola vez, quien se opone después de recibirlo ya no recibe otro. Si se suma un segundo mail de este tipo, hace falta una baja de verdad (link firmado, `List-Unsubscribe` y un registro que se lea antes de cada envío) |
+| **Riesgo aceptado** | **Sin verificación obligatoria del mail** (`AUTH_REQUIRE_EMAIL_VERIFICATION` apagado, decisión de Robertino del 17/12/2026): la bienvenida y el recordatorio llegan a la dirección con la que se registró la cuenta, aunque no sea de quien se registró. `docs/security/threat-model.md` ya marca el alta con mail ajeno |
+| **Retención** | La fila de `feature_usage`, mientras exista la cuenta: se borra en cascada con el perfil y sale en el export de datos |
 
 ### T11 · Análisis de audio local
 

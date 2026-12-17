@@ -625,13 +625,13 @@
     {
       code: "MAILS",
       title: "Los mails de activación, antes de prenderlos",
-      meta: "~20 min · sin cuenta para MAILS.1 · MAILS.2 y MAILS.3 en dev, con Resend y el flag prendidos sólo ahí",
+      meta: "~35 min · sin cuenta para MAILS.1 · MAILS.2 y MAILS.3 en dev, con Resend y el flag prendidos sólo ahí · MAILS.4 y MAILS.5 en producción, después del deploy del PR de la política (17/12) y antes de prender el flag",
       why: "La bienvenida y el recordatorio a los 3 días están en el código y apagados con <code>ACTIVATION_EMAILS_ENABLED</code>. Que apagado no salga nada, que cada uno salga una sola vez y en el idioma de <code>preferred_locale</code> lo afirman <code>tests/activation-emails.test.ts</code> y <code>tests/activation-email-service.test.ts</code>, con Resend simulado. Lo que ningún test ve: cómo se ven en un cliente de correo de verdad, y si el botón te deja en el formulario de importar después de pasar por el login.",
       tests: [
         {
           code: "MAILS.1", title: "Cómo se ven, sin mandar nada", sub: "Los cuatro: bienvenida y recordatorio, EN y ES",
           steps: ["En el repo: <code>node scripts/preview-activation-emails.mjs</code> (no toca red, ni Resend, ni la base)", "Abrí en el navegador los cuatro <code>.html</code> que imprime", "Achicá la ventana a ~390 px de ancho", "Leé los <code>.txt</code>: es lo que ve un cliente sin HTML"],
-          expect: "Fondo oscuro, la tarjeta, el botón con el degradé, y abajo «operated by StageLink LLC». A 390 px nada se corta ni hace scroll horizontal. Los textos son los mismos que aprobaste en el PR.",
+          expect: "Fondo oscuro, la tarjeta, el botón con el degradé, y abajo «operated by StageLink LLC». A 390 px nada se corta ni hace scroll horizontal. Los textos son los que aprobaste el 17/12: sin guiones largos (ni «—» ni «–») y, en español, «Dudas? Respondé este mail.» sin «¿». Mirá también el asunto y la línea gris de vista previa en la bandeja.",
           ifNot: "Sacá captura de la versión que se ve mal. Ojo: el pie («Part of the StageLink family…») está en inglés en todos los mails del producto, también en los de compra; no es de este cambio."
         },
         {
@@ -645,6 +645,18 @@
           steps: ["Con el flag prendido en dev, usá una cuenta de prueba creada hace entre 3 y 7 días y sin ningún set", "Llamá dos veces a <code>/api/cron/activation-emails</code> con <code>Authorization: Bearer $CRON_SECRET</code>", "Mirá el JSON de cada respuesta y la casilla"],
           expect: "La primera respuesta dice <code>sent: 1</code>; la segunda <code>sent: 0</code> y <code>alreadySent: 1</code>. Llega un solo mail. Con el flag apagado, la misma llamada contesta <code>{\"ok\":true,\"enabled\":false}</code>.",
           ifNot: "La base de dev es compartida: no crees cuentas con fechas inventadas a mano en la base. Si no tenés una cuenta de esa edad, esperá a que alguna llegue a los 3 días o dejá esta prueba para después."
+        },
+        {
+          code: "MAILS.4", title: "La política publicada nombra los dos mails", sub: "Producción · <code>/privacy</code> y <code>/es/privacy</code> · computadora y celular",
+          steps: ["Abrí <code>/privacy</code> y <code>/es/privacy</code> en producción, en la computadora y en el celular", "Mirá la fecha de arriba", "Buscá la sección «How we use it» / «Cómo lo usamos»", "Buscá la sección «Why we are allowed to process it» / «Por qué podemos tratarlos»", "Abrí <code>/terms</code>: su fecha no tiene que haber cambiado"],
+          expect: "La política dice «December 2026» / «diciembre 2026». «Cómo lo usamos» habla de los emails sobre tu cuenta: transaccionales, una bienvenida y como mucho un recordatorio al que te podés oponer respondiéndolo. «Por qué podemos tratarlos» tiene dos párrafos nuevos: los emails de cuenta y la bienvenida por ejecución de un contrato, y el recordatorio por interés legítimo, una sola vez, sin planes ni precios. Los términos siguen en «September 2026». En el celular se lee sin scroll horizontal.",
+          ifNot: "Si la fecha sigue en septiembre, el deploy no llegó: <strong>no prendas el flag</strong> hasta que la política publicada diga diciembre. El orden es política primero, flag después."
+        },
+        {
+          code: "MAILS.5", title: "Un alta con Google llega a PostHog como <code>signup</code>", sub: "Producción · una cuenta de Google tuya que nunca entró a EnergyCurve",
+          steps: ["En una ventana privada, abrí <code>/signup</code> y tocá «Continuar con Google»", "Elegí una cuenta de Google que nunca haya entrado a EnergyCurve", "En PostHog → Activity, buscá el evento <code>signup</code> de los últimos minutos", "Cerrá sesión, volvé a entrar con la misma cuenta de Google y mirá Activity de nuevo", "Al terminar, pedí el borrado de la cuenta de prueba desde Cuenta en el dashboard: queda programado y se borra al cumplirse el plazo que muestra la página"],
+          expect: "Un solo <code>signup</code> con <code>method: google</code> y <code>workosMethod: GoogleOAuth</code>, sin importar qué contestaste en el banner de cookies. Al volver a entrar no aparece otro <code>signup</code>.",
+          ifNot: "Si no aparece ninguno, mirá que las dos variables de PostHog estén en producción (paso 0.1 del plan de conversión). Si aparecen dos para la misma alta, anotá la hora de cada uno: es severidad media, infla el conteo de registros."
         }
       ]
     },

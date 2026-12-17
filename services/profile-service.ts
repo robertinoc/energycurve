@@ -39,6 +39,61 @@ export async function syncProfileFromWorkOSUser(
   return data
 }
 
+/**
+ * The same write as `syncProfileFromWorkOSUser`, but it also says whether this
+ * call created the profile: the only reliable sign, at the OAuth callback, that
+ * a sign-in was in fact a signup. WorkOS does not distinguish them there, and
+ * `created_at` is a guess with a clock in it.
+ *
+ * Insert-or-nothing first, so of two callbacks racing for the same new user only
+ * one gets the row back and counts as the signup. When the row already exists,
+ * the email is refreshed exactly as the plain upsert does.
+ *
+ * Used by the OAuth callback only (17/12/2026). The password flows know they
+ * are a signup because the signup form is what calls them, and keep the plain
+ * function, which a dozen test files mock by name.
+ */
+export async function syncProfileFromWorkOSUserWithCreation(
+  user: WorkOSUserIdentity
+): Promise<{ profile: Profile; created: boolean }> {
+  const supabase = getSupabaseAdminClient()
+
+  const { data: inserted, error: insertError } = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        workos_user_id: user.id,
+        email: user.email,
+      },
+      {
+        onConflict: "workos_user_id",
+        ignoreDuplicates: true,
+      }
+    )
+    .select()
+
+  if (insertError) {
+    throw new Error("Unable to synchronize the authenticated profile.")
+  }
+
+  if (inserted && inserted.length > 0) {
+    return { profile: inserted[0], created: true }
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ email: user.email })
+    .eq("workos_user_id", user.id)
+    .select()
+    .single()
+
+  if (error || !data) {
+    throw new Error("Unable to synchronize the authenticated profile.")
+  }
+
+  return { profile: data, created: false }
+}
+
 export async function getProfileByWorkOSUserId(
   workosUserId: string
 ): Promise<Profile | null> {

@@ -7,8 +7,15 @@
  * convention as `AUTH_REQUIRE_EMAIL_VERIFICATION`. The flag exists because the
  * legal side is not settled: the published privacy policy only promises
  * "essential transactional emails", and a reminder to come back and use the
- * product can read as direct marketing. The PR that added this says what each
- * one needs before it is switched on.
+ * product can read as direct marketing. Settled on 17/12/2026: the privacy
+ * policy now names both (the welcome under performance of a contract, the
+ * reminder under legitimate interest, with the objection offered in the mail
+ * itself), and RoPA T10 says the same. The flag stays off in code; turning it
+ * on is Robertino's step in Vercel, after the policy change is live.
+ *
+ * Copy rules Robertino set when approving the texts (17/12/2026), pinned by
+ * tests/activation-emails.test.ts: no em or en dashes anywhere (rewrite with a
+ * comma, a colon or two sentences), and no opening "¿" in Spanish.
  *
  * Pure, like the other builders in this folder: takes a locale, returns
  * content. Nothing here reaches the network, so every claim the copy makes is
@@ -84,8 +91,8 @@ const WELCOME: Record<
     heading: "You're in. Next: your first set.",
     paragraphs: [
       "Thanks for signing up. EnergyCurve reads a DJ set and shows you how its energy actually moves: a curve, a score out of ten, and the specific tracks that break it.",
-      "The next step is to import your first set. Drop a Rekordbox or Traktor export, a folder of audio files, or paste a tracklist — whatever you have to hand. You don't need your whole library: one set is enough.",
-      "Your audio never leaves your machine. Files are read in your browser, and only the track data — artist, title, BPM, key and the like — reaches us.",
+      "The next step is to import your first set. Drop a Rekordbox or Traktor export, a folder of audio files, or paste a tracklist: whatever you have to hand. You don't need your whole library: one set is enough.",
+      "Your audio never leaves your machine. Files are read in your browser, and only the track data reaches us: artist, title, BPM, key and the like.",
       "Once it's in, run the analysis and you'll see the shape of the set.",
     ],
     button: "Import your first set",
@@ -98,13 +105,13 @@ const WELCOME: Record<
     heading: "Listo. Lo que sigue: tu primer set.",
     paragraphs: [
       "Gracias por registrarte. EnergyCurve lee un set y te muestra cómo se mueve de verdad su energía: una curva, un puntaje sobre diez y los temas concretos que la rompen.",
-      "El siguiente paso es importar tu primer set. Soltá un export de Rekordbox o Traktor, una carpeta de archivos de audio, o pegá un tracklist — lo que tengas a mano. No hace falta tu librería entera: con un set alcanza.",
+      "El siguiente paso es importar tu primer set. Soltá un export de Rekordbox o Traktor, una carpeta de archivos de audio, o pegá un tracklist: lo que tengas a mano. No hace falta tu librería entera: con un set alcanza.",
       "Tu audio nunca sale de tu máquina. Los archivos se leen en tu navegador, y a nosotros sólo nos llegan los datos de cada tema: artista, título, BPM, tonalidad y similares.",
       "Cuando esté adentro, corré el análisis y vas a ver qué forma tiene el set.",
     ],
     button: "Importar mi primer set",
     footnote:
-      "Recibís esto porque acabás de crear una cuenta en EnergyCurve. ¿Dudas? Respondé este mail.",
+      "Recibís esto porque acabás de crear una cuenta en EnergyCurve. Dudas? Respondé este mail.",
   },
 }
 

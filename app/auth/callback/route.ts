@@ -2,12 +2,14 @@ import { handleAuth } from "@workos-inc/authkit-nextjs"
 import { unsealData } from "iron-session"
 import { NextResponse, type NextRequest } from "next/server"
 
+import { captureServerEvent } from "@/lib/analytics/posthog-server"
 import { DEFAULT_RETURN_TO, getSafeReturnTo } from "@/lib/auth/return-to"
+import { signupMethodFromWorkOS } from "@/lib/auth/signup-method"
 import { isWorkOSConfigured } from "@/lib/config/infrastructure-status"
 import { logWorkOSRuntimeError } from "@/lib/auth/workos-runtime"
 import { logError } from "@/lib/observability/logger"
 import { scheduleWelcomeEmail } from "@/services/activation-email-service"
-import { syncProfileFromWorkOSUser } from "@/services/profile-service"
+import { syncProfileFromWorkOSUserWithCreation } from "@/services/profile-service"
 
 /**
  * Error redirects used to drop the destination: a failed Google attempt from
@@ -48,14 +50,26 @@ async function loginErrorRedirect(request: Request, errorCode: string) {
 
 const authHandler = handleAuth({
   returnPathname: "/dashboard",
-  onSuccess: async ({ user }) => {
+  onSuccess: async ({ user, authenticationMethod }) => {
     try {
-      const profile = await syncProfileFromWorkOSUser({
+      const { profile, created } = await syncProfileFromWorkOSUserWithCreation({
         id: user.id,
         email: user.email,
         firstName: user.firstName ?? null,
         lastName: user.lastName ?? null,
       })
+
+      // A profile this call created is a signup. Until 17/12/2026 this door
+      // emitted nothing, so Google signups were missing from the funnel. Same
+      // rule as the password flows: `signup` is not in CONSENT_REQUIRED
+      // (decision of 10/11/2026), and captureServerEvent applies that rule
+      // itself, so nothing is asked here.
+      if (created) {
+        captureServerEvent(profile.id, "signup", {
+          method: signupMethodFromWorkOS(authenticationMethod),
+          workosMethod: authenticationMethod ?? null,
+        })
+      }
 
       // The OAuth door (Google). Same call as the password flow: flag-gated,
       // once per profile, only inside the first 24 h, never throws.
