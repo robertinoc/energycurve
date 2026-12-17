@@ -75,6 +75,7 @@ información profesional que un competidor podría querer.
 | **Encargado** | Stripe, EE.UU. |
 | **Retención** | **`billing_events` guarda el evento completo de Stripe en `payload jsonb`, para siempre, sin limpieza.** Eso incluye nombre, mail, dirección de facturación y país. Brecha, y la más clara de todas |
 | **Borrado** | El borrado de cuenta **no** toca el cliente de Stripe ni depura `billing_events`: la FK es `on delete set null`, así que el payload sobrevive al usuario |
+| **`feature_usage` (declarada el 16/12/2026)** | Migración 0014. Un contador por cuenta, capacidad y mes UTC (`profile_id`, `capability`, `period_start`, `used`, `updated_at`): cuántas ordenaciones con IA usó una cuenta FREE o PRO ese mes. Las cuentas PRO+ no escriben fila (no tienen tope). **Finalidad:** hacer cumplir el tope del plan y, desde el 16/12/2026, mostrar en el backstage (pestaña «AI usage», sólo admins) las ordenaciones por mes y plan y las diez cuentas con tope que más la usan, identificadas por email como en el resto del panel. **Base legal:** ejecución del contrato (el tope es parte del plan) e interés legítimo (Art. 6.1.f) para mirar el uso agregado. **Retención:** indefinida, sin barrido — un número por cuenta y mes. **Borrado:** `on delete cascade` con la cuenta. **Export:** sí (`data-export-service`). Faltaba en este registro desde la 0014. Propuesta para medir el costo por cuenta (no aplicada): `docs/proposals/costo-por-cuenta-ia.md` |
 
 ### T5 · Analítica de producto
 
@@ -124,10 +125,13 @@ información profesional que un competidor podría querer.
 
 | | |
 |---|---|
-| **Datos** | Metadata de tracks (título, artista, BPM, tonalidad, energía) enviada a Anthropic |
+| **Datos** | Por tema: título, artista, BPM, tonalidad y la energía que calcula el motor; los temas van numerados por posición, no con su uuid. Del set: la etiqueta del género, la del contexto (en inglés) y la curva objetivo. Más un prompt de sistema fijo. Enviado a Anthropic. Campo por campo, con archivo y línea: `auditoria-flujos-anthropic-sentry-2026-12.md` §1 (16/12/2026) |
+| **Qué no sale** | Ningún uuid (tema, playlist, perfil), ni `metadata.user_id`, ni mail, nombre o id de WorkOS, ni el nombre del set, la descripción, el local, la franja horaria, los comentarios de los temas o la ruta del archivo (`source_uri`, `source_payload`, `source_header`), ni audio, ni la IP del DJ (llama el servidor). `tests/anthropic-payload-shape.test.ts` corre la ruta real con el SDK espiado y falla si sale un campo nuevo o alguno de estos |
+| **Cuándo** | Sólo cuando el DJ aprieta «Ordenación inteligente», sobre ese set, sin respuesta en caché y con cupo. El caché es en memoria del proceso y su clave no lleva título ni artista |
 | **Base legal** | Ejecución de un contrato: el usuario pide el reordenamiento |
-| **Encargado** | Anthropic, EE.UU. |
-| **Nota** | No se manda audio, ni mail, ni identificador de usuario. Solo metadata musical |
+| **Discrepancia abierta (16/12/2026)** | **La política publicada dice otra cosa**: pone la sugerencia con IA bajo **consentimiento**, «dado por función» y retirable «con un clic en el mismo lugar donde lo diste». Ese lugar no existe: no hay interruptor ni aviso junto al botón. Las dos salidas (alinear el texto a esta fila, o construir el consentimiento) están escritas en la auditoría, §5.1 P1, y esperan a Robertino (pendientes, fila 52). Hasta que elija, esta fila describe lo que hace el código |
+| **Encargado** | Anthropic, EE.UU. Sus Commercial Terms prohíben entrenar con el contenido del cliente (sección B) e incorporan el DPA, con SCC, por referencia (leído el 16/12/2026) |
+| **Nota** | Ningún dato que identifique al usuario. Dos matices: el artista es el nombre de una persona (quien hizo el tema, dato de catálogo), y el título es texto libre cuando viene de los tags de un archivo local — es el único campo por el que un texto del usuario puede llegar a Anthropic. Sacarlo o seudonimizar el artista cambiaría lo que lee el modelo: propuesto, no aplicado (auditoría §4.2) |
 
 ### T10 · Mails transaccionales
 
@@ -167,8 +171,8 @@ información profesional que un competidor podría querer.
 | Stripe | Pagos | EE.UU. | Por confirmar |
 | PostHog | Analítica | **EE.UU.** | Por confirmar |
 | Resend | Mails | Región por dominio: **sin confirmar** la del dominio de producción | Por confirmar |
-| Sentry | Reportes de error, sin PII | **Sin confirmar** — región por organización, y si está activo en producción | Por confirmar |
-| Anthropic | Ordenamiento con IA | EE.UU. | Por confirmar |
+| Sentry | Reportes de error del servidor: nombre del evento, tipo y mensaje de la excepción (con los mails tapados desde el 16/12/2026), y metadata de una lista cerrada — `profileId` entre ellas. **Sin datos directos** (ni mail, ni nombre, ni IP del usuario, ni URL real), pero **no** «sin datos personales»: `profileId` es un identificador seudónimo que nosotros podemos reidentificar. Sin SDK, sin navegador, sin replay | **Sin confirmar** — región por organización, y si está activo en producción | **Por aceptar.** Su DPA no es automático: rige para quien lo acepta. Usa el Data Privacy Framework y las SCC de respaldo (leído el 16/12/2026) |
+| Anthropic | Ordenamiento con IA | EE.UU. | **Incorporado por referencia** en los Commercial Terms, que rigen desde el primer uso de la API; SCC módulos 2 y 3 «deemed executed» (leído el 16/12/2026). Falta confirmar en la consola que la cuenta está bajo esos términos |
 | GetSongBPM | Lookup por título | EE.UU. | **Sin DPA disponible** |
 | ~~Crisp~~ | ~~Chat de soporte~~ | — | **NO ES ENCARGADO (verificado 11/09/2026).** No hay una sola referencia a Crisp en `app/`, `lib/`, `components/` ni `services/`. Que exista una variable en Vercel no crea un tratamiento: lo crea el código que la usa. Si se activa, entra en el mismo PR que lo activa — `tests/subprocessors-accuracy.test.ts` está escrito para que esa omisión se note |
 

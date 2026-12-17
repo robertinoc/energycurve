@@ -5,6 +5,7 @@ slug: where-rekordbox-serato-traktor-store-energy-tags
 locale: en
 targetQuery: "where does rekordbox store energy tags"
 publishedAt: 2026-09-22
+updatedAt: 2026-12-16
 tags: energy tags, rekordbox, traktor, serato
 ---
 
@@ -101,7 +102,9 @@ which is not a property anyone can reason about.
 ## What this means for getting a curve
 
 You do not need to migrate your tags anywhere. The point of reading six fields instead
-of one is that your library works as it is.
+of one is that your library works as it is. What happens to the number once it is
+read — and to a track that has none — is in
+[the guide to the energy curve](/guide/energy-curve-in-a-dj-set).
 
 What is worth knowing is **which** field yours are in, for one reason: if you ever move
 software, that decides whether the tagging work you have done for years comes with you.

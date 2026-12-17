@@ -5,6 +5,7 @@ slug: how-to-order-a-dj-set-by-energy-warm-up
 locale: en
 targetQuery: "how to order a DJ set by energy warm up"
 publishedAt: 2026-09-22
+updatedAt: 2026-12-16
 tags: energy curve, warm-up, set prep
 ---
 
@@ -84,7 +85,8 @@ This matters more than anything else on this page, because it changes every verd
 A curve peaking at 9 is a correct main-slot set and a failed warm-up. Same tracks, same
 shape, opposite conclusions. EnergyCurve asks for the context — opening, main or
 closing — and an opening set is scored against the 3-to-6 band with high peaks treated
-as faults rather than highlights.
+as faults rather than highlights. The three slots' shapes are drawn side by side in
+[the guide to the energy curve](/guide/energy-curve-in-a-dj-set).
 
 Get that wrong and every piece of advice the analysis gives you is advice for a night
 you are not playing. If you want to check an order you already have rather than plan a

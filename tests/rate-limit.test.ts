@@ -123,4 +123,20 @@ describe("when the database is unreachable", () => {
 
     expect(result.allowed).toBe(true)
   })
+
+  it("refuses instead when the caller uses the bucket as a once-a-day latch", async () => {
+    // The smart-ordering alert mail: open there would mean a mail per request
+    // while the database is flaky. The default stays open for every limiter.
+    fake.failNext("rate_limit_buckets", "connection refused")
+
+    const result = await consumeRateLimit({
+      key: "alert:smart_order:production:unfunded",
+      limit: 1,
+      windowMs: 24 * HOUR,
+      now: 0,
+      onUnavailable: "deny",
+    })
+
+    expect(result.allowed).toBe(false)
+  })
 })

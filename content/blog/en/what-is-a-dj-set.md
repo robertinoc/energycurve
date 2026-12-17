@@ -5,6 +5,7 @@ slug: what-is-a-dj-set
 locale: en
 targetQuery: "what is a dj set"
 publishedAt: 2026-09-26
+updatedAt: 2026-12-16
 tags: dj set, definition, set prep
 ---
 
@@ -72,6 +73,7 @@ shape.
 - **The [b2b](/glossary/b2b) set** is two or more DJs alternating, usually a
   track or two at a time. Its shape is negotiated live, which is what makes it
   harder to plan and, when it works, more alive than either DJ alone.
+  [How a B2B set works](/blog/how-do-b2b-dj-sets-work) covers the planning.
 
 How long a set is depends entirely on the slot, the venue and the bill; there
 is no standard length, and a set is not more of a set for being longer.
@@ -88,7 +90,8 @@ has played both.
 That is also why a set can be checked before it is played. The shape is a
 matter of order and energy, and both are known in advance — which is what
 [the free energy-curve tool](/tools/energy-curve) draws from a playlist
-exported from your DJ software, without the file leaving your browser.
+exported from your DJ software, without the file leaving your browser. How to
+read that shape, slot by slot, is in [the guide to the energy curve](/guide/energy-curve-in-a-dj-set).
 
 ```faq
 Q: Is a DJ set the same as a DJ mix?

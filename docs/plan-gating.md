@@ -56,7 +56,7 @@ edit together.
 | **Slot-aware planning**, **named curve shapes**, **PDF set sheet**, **order history**, **planned vs played**, **real BPM from audio**, **splitting a long list into sets of about an hour** | ✗ | ✓ | ✓ |
 | Key detection from audio, Energy Model v3 | ✗ | soon | soon |
 | **Set comparator** (two sets side by side), **global library**, **per-transition advice**, **your own curve shapes**, **title lookup** | ✗ | ✗ | ✓ |
-| Residency mode, B2B sets, Gig Mode | ✗ | ✗ | soon |
+| **Residency mode**, **B2B sets** (share a set: the other DJ reads it, suggests, and reorders while holding the edit turn — on any plan), **Gig Mode** | ✗ | ✗ | ✓ |
 
 **Suggested CUE points are not on the ladder, on purpose.** They were a `"soon"`
 row on PRO and PRO+ until 01/11/2026, when Phase A (PR #292) recommended against
@@ -135,6 +135,15 @@ asserted in `tests/taxonomy.test.ts`.
 The increment goes through `consume_feature_quota`, a Postgres function whose
 `on conflict … where used < limit` does the check and the write in one statement,
 so two concurrent requests can't both pass at the boundary.
+
+Not every row is a plan quota. Since 16 Dec 2026 the activation emails
+(`services/activation-email-service.ts`) record "sent once" here too: capability
+`lifecycle_email.welcome` or `lifecycle_email.activation_reminder`, a fixed
+`period_start` of `2000-01-01`, limit 1. The prefix keeps them out of the
+capability registry's namespace; anything that counts `feature_usage` rows
+should filter by capability. The one reader in the code, `services/usage-service.ts`,
+already does; the data export lists every row of the person, which is right for
+an export.
 
 Unlimited plans never touch it: `null` means unlimited and the caller skips the
 round-trip rather than encoding "no limit" as a sentinel.

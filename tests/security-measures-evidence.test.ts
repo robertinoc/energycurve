@@ -59,12 +59,28 @@ describe("the gaps stay visible", () => {
     expect(DOC).toMatch(/bus factor 1/i)
   })
 
-  it("still says three controls are written and not running", () => {
-    // `CRON_SECRET` unset and migrations 0027/0028 unapplied. If this ever
-    // passes by accident, it is because someone edited the sentence rather than
-    // the environment.
-    expect(DOC).toMatch(/escritos y no corren/i)
-    expect(DOC).toMatch(/CRON_SECRET/)
+  it("does not report a closed gap as open outside a struck-through line", () => {
+    // Rewritten 16/12/2026. This used to assert that the sentence "escritos y
+    // no corren" was present — and kept passing after the gap closed, because
+    // the sentence was struck through and not deleted, and a regex does not see
+    // tildes. Meanwhile three table rows went on saying `CRON_SECRET` was
+    // missing and migration 0027 unapplied, three months after both were fixed.
+    //
+    // So the struck-through text is removed first, and what remains must not
+    // repeat either claim. If `CRON_SECRET` is ever unset again, the cron
+    // answers 503 (pinned in compliance-claims.test.ts) and this document has
+    // to say so in words that are not crossed out.
+    const live = DOC.replace(/~~[\s\S]*?~~/g, "")
+
+    expect(live).not.toMatch(/falta `CRON_SECRET`/)
+    expect(live).not.toMatch(/`CRON_SECRET`, que no está seteado/)
+    expect(live).not.toMatch(/migración 0027 sin aplicar/)
+  })
+
+  it("still says what nobody has seen: a retention run that deleted rows", () => {
+    // The residue of the closed gap. The secret is set; a sweep with rows
+    // actually removed has not been observed from the repo.
+    expect(DOC).toMatch(/filas borradas no se vio/)
   })
 })
 

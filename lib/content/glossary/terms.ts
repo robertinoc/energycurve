@@ -348,6 +348,17 @@ It is the part of mixing software does not solve for you. A sync button aligns t
 
 It is also why a good track order does not guarantee a good set. EnergyCurve works on order and compatibility; where you start the mix inside each track stays yours.`,
     },
+    // The how-to the entry leaves out on purpose (16/12/2026). Paired, so an
+    // English reader lands on the English twin through `articleLinkFor`.
+    articles: [
+      {
+        slug: "phrasing-dj-paso-a-paso",
+        label: {
+          es: "Phrasing para DJ: mezclar en frases de 8, 16 y 32 compases",
+          en: "DJ phrasing: mixing in 8, 16 and 32-bar phrases",
+        },
+      },
+    ],
     see: ["cue-point", "beatmatching", "transicion"],
     match: { es: ["phrasing"], en: ["phrasing"] },
   },

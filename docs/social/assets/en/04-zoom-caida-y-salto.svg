@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Tracks 9 to 11">
+<title>Tracks 9 to 11</title>
+<defs>
+<linearGradient id="ec-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A24DE0"/><stop offset="0.46" stop-color="#6A5CF0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+</defs>
+<rect width="1080" height="1350" fill="#08050F"/>
+<text x="80" y="300" font-family="'Space Mono', ui-monospace, monospace" font-size="24" letter-spacing="2" fill="#ACA4C4">HARD TECHNO · MAIN TIME · 11 TRACKS · 51 MIN</text>
+<rect x="143.33333333333334" y="552" width="180" height="448" rx="18" fill="#A24DE0" fill-opacity="0.75"/>
+<text x="233.33333333333334" y="528" text-anchor="middle" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="64" font-weight="700" fill="#F5F2FC">8</text>
+<text x="233.33333333333334" y="1056" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="30" fill="#F5F2FC">#9</text>
+<text x="233.33333333333334" y="1100" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">155 BPM · 5A</text>
+<rect x="450" y="720" width="180" height="280" rx="18" fill="#A24DE0" fill-opacity="0.75"/>
+<text x="540" y="696" text-anchor="middle" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="64" font-weight="700" fill="#F5F2FC">5</text>
+<text x="540" y="1056" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="30" fill="#F5F2FC">#10</text>
+<text x="540" y="1100" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">145 BPM · 2A</text>
+<rect x="756.6666666666667" y="496" width="180" height="504" rx="18" fill="#F0348A" fill-opacity="0.9"/>
+<text x="846.6666666666667" y="472" text-anchor="middle" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="64" font-weight="700" fill="#F5F2FC">9</text>
+<text x="846.6666666666667" y="1056" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="30" fill="#F5F2FC">#11</text>
+<text x="846.6666666666667" y="1100" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="26" fill="#ACA4C4">160 BPM · 11A</text>
+<text x="386.6666666666667" y="370" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="40" font-weight="700" fill="#F5A524">−3</text>
+<text x="693.3333333333334" y="370" text-anchor="middle" font-family="'Space Mono', ui-monospace, monospace" font-size="40" font-weight="700" fill="#F5A524">+4</text>
+<text x="80" y="1170" font-family="'Manrope', system-ui, sans-serif" font-size="26" fill="#ACA4C4">Engine tolerance for Hard Techno: up to 3 up, 2 down per mix</text>
+<line x1="80" y1="1246" x2="1000" y2="1246" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="80" y="1290" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="30" font-weight="700" fill="#F5F2FC">energycurve.app</text>
+<text x="1000" y="1290" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="24" fill="#6E6788">EnergyCurve engine · example set</text>
+</svg>

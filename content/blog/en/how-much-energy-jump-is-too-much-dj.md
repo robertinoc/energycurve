@@ -6,11 +6,11 @@ locale: en
 translationOf: cuanto-es-mucho-salto-de-energia
 targetQuery: "energy jump between tracks DJ"
 publishedAt: 2026-09-22
-updatedAt: 2026-10-21
+updatedAt: 2026-12-16
 tags: energy curve, transitions, BPM
 ---
 
-On a 1-to-10 energy scale, a jump of more than **two points upward** is audible and
+On a [1-to-10 energy scale](/guide/energy-curve-in-a-dj-set), a jump of more than **two points upward** is audible and
 more than three feels like a cut. Downward, the number is not what decides it:
 dropping a floor is easy and lifting it again is not, so a drop is judged by what
 comes after it. Tempo has its own limit — past

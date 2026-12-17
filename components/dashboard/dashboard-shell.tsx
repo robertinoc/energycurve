@@ -17,6 +17,7 @@ import {
 
 import { LocaleToggle } from "@/components/analysis/locale-toggle"
 import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
+import { SessionEmail } from "@/components/dashboard/session-email"
 import { DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { cn } from "@/lib/utils"
@@ -192,7 +193,9 @@ export function DashboardShell({
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-white">{displayName}</p>
-            <p className="truncate text-xs text-white/45">{email}</p>
+            <p className="truncate text-xs text-white/45" title={email}>
+              {email}
+            </p>
           </div>
           <LocaleToggle current={locale} />
         </div>
@@ -236,7 +239,7 @@ export function DashboardShell({
           hidden, creates no scroll container and doesn't break sticky). */}
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         {/* Mobile top bar */}
-        <div className="flex items-center justify-between border-b border-white/8 bg-[#0C0917] px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between bg-[#0C0917] px-4 pb-1.5 pt-3 lg:hidden">
           <Link href="/dashboard">
             <EnergyCurveLogo tone="light" size="sm" kind="horizontal" />
           </Link>
@@ -249,6 +252,13 @@ export function DashboardShell({
             <Menu className="size-5" />
           </button>
         </div>
+        {/* Which account this is, without opening the drawer. Desktop already
+            shows it at the foot of the sidebar, so this line is mobile only. */}
+        <SessionEmail
+          email={email}
+          locale={locale}
+          className="border-b border-ec-border bg-ec-sunken px-4 pb-2 pt-0.5 lg:hidden"
+        />
 
         {billingStrip}
 

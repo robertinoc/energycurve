@@ -590,6 +590,32 @@
       ]
     },
     {
+      code: "MAILS",
+      title: "Los mails de activación, antes de prenderlos",
+      meta: "~20 min · sin cuenta para MAILS.1 · MAILS.2 y MAILS.3 en dev, con Resend y el flag prendidos sólo ahí",
+      why: "La bienvenida y el recordatorio a los 3 días están en el código y apagados con <code>ACTIVATION_EMAILS_ENABLED</code>. Que apagado no salga nada, que cada uno salga una sola vez y en el idioma de <code>preferred_locale</code> lo afirman <code>tests/activation-emails.test.ts</code> y <code>tests/activation-email-service.test.ts</code>, con Resend simulado. Lo que ningún test ve: cómo se ven en un cliente de correo de verdad, y si el botón te deja en el formulario de importar después de pasar por el login.",
+      tests: [
+        {
+          code: "MAILS.1", title: "Cómo se ven, sin mandar nada", sub: "Los cuatro: bienvenida y recordatorio, EN y ES",
+          steps: ["En el repo: <code>node scripts/preview-activation-emails.mjs</code> (no toca red, ni Resend, ni la base)", "Abrí en el navegador los cuatro <code>.html</code> que imprime", "Achicá la ventana a ~390 px de ancho", "Leé los <code>.txt</code>: es lo que ve un cliente sin HTML"],
+          expect: "Fondo oscuro, la tarjeta, el botón con el degradé, y abajo «operated by StageLink LLC». A 390 px nada se corta ni hace scroll horizontal. Los textos son los mismos que aprobaste en el PR.",
+          ifNot: "Sacá captura de la versión que se ve mal. Ojo: el pie («Part of the StageLink family…») está en inglés en todos los mails del producto, también en los de compra; no es de este cambio."
+        },
+        {
+          code: "MAILS.2", title: "La bienvenida llega a una cuenta nueva, una vez", sub: "Sólo en dev o en local, nunca en producción",
+          steps: ["En local o en el entorno de dev: <code>ACTIVATION_EMAILS_ENABLED=true</code> y Resend configurado con un dominio de prueba", "Registrate con una dirección tuya nueva", "Mirá la casilla: abrí el mail en Gmail web y en el celular", "Cerrá sesión y volvé a entrar"],
+          expect: "Llega un solo mail de bienvenida, en el idioma con el que te registraste (inglés si nunca elegiste). Al volver a entrar no llega otro. El botón «Import your first set» te deja en el dashboard, en el formulario de importar, aunque tengas que pasar por el login.",
+          ifNot: "Si llegan dos, es severidad alta: anotá la hora de cada uno. Si el botón cae en el dashboard pero arriba de todo y no en el formulario, anotalo: el <code>#import</code> se puede perder en la redirección del login y no se probó."
+        },
+        {
+          code: "MAILS.3", title: "El recordatorio, una sola vez", sub: "Sólo en dev, con una cuenta de prueba sin sets",
+          steps: ["Con el flag prendido en dev, usá una cuenta de prueba creada hace entre 3 y 7 días y sin ningún set", "Llamá dos veces a <code>/api/cron/activation-emails</code> con <code>Authorization: Bearer $CRON_SECRET</code>", "Mirá el JSON de cada respuesta y la casilla"],
+          expect: "La primera respuesta dice <code>sent: 1</code>; la segunda <code>sent: 0</code> y <code>alreadySent: 1</code>. Llega un solo mail. Con el flag apagado, la misma llamada contesta <code>{\"ok\":true,\"enabled\":false}</code>.",
+          ifNot: "La base de dev es compartida: no crees cuentas con fechas inventadas a mano en la base. Si no tenés una cuenta de esa edad, esperá a que alguna llegue a los 3 días o dejá esta prueba para después."
+        }
+      ]
+    },
+    {
       code: "J",
       title: "Lo que salió del feedback de Jordi",
       meta: "~45 min · necesita las cuentas de prueba y un NML real",
@@ -646,6 +672,26 @@
       ]
     },
     {
+      code: "ALERTA",
+      title: "El mail cuando la ordenación inteligente se cae",
+      meta: "~20 min · un deploy de preview, Resend configurado ahí, y una cuenta de prueba con ordenación inteligente",
+      why: "Desde el 16/12, cuando la ordenación inteligente cae al heurístico por un motivo que reintentar no arregla (sin crédito, sin key, key rechazada, modelo no disponible), les llega un mail a los admins del backstage, uno por día y por motivo. Está probado con mocks: ningún test manda un mail de verdad, así que nadie lo vio llegar. Local no manda nunca, a propósito: hay que probarlo en un deploy.",
+      tests: [
+        {
+          code: "ALERTA.1", title: "Llega, y llega una sola vez", sub: "Fila 45 de pendientes",
+          steps: ["En Vercel, confirmá que <code>RESEND_API_KEY</code> y <code>RESEND_FROM_EMAIL</code> están para Preview", "Provocá un motivo estructural en ese preview sin tocar producción. El más simple: sacar <code>ANTHROPIC_API_KEY</code> sólo de Preview (da <code>not_configured</code>) o poner <code>SMART_ORDER_MODEL</code> a un modelo que no existe (da <code>model_unavailable</code>), y redeployar el preview", "Con una cuenta de prueba, pedí una ordenación inteligente", "Mirá el mail de admin (<code>BACKSTAGE_ADMIN_EMAILS</code>, o el fallback del código si no está seteada)", "Pedí dos ordenaciones más en el mismo preview"],
+          expect: "El DJ recibe el orden heurístico sin esperar de más. Llega <strong>un</strong> mail con asunto <code>[EnergyCurve · preview] Smart ordering is down: …</code>, con el motivo, la hora en UTC, cuántas órdenes cayeron por ese motivo en 24 h, qué hacer, un botón al backstage y el link al runbook. Las dos ordenaciones siguientes no mandan otro. Al terminar, devolvé la variable a como estaba.",
+          ifNot: "Si no llega: buscá en los logs del preview <code>smart_order.alert_sent</code> (con <code>delivered</code>), <code>smart_order.alert_skipped</code> (falta Resend) o <code>email.send_failed</code>. Si llega más de uno, anotá las horas: el tope es por día UTC, así que dos a ambos lados de la medianoche UTC son correctos."
+        },
+        {
+          code: "ALERTA.2", title: "No lleva nada de quien pidió el orden", sub: "Leé el mail entero",
+          steps: ["Abrí el mail de ALERTA.1", "Buscá el email de la cuenta de prueba, el nombre de la playlist y cualquier título de tema"],
+          expect: "No aparece ninguno. Sólo motivo, entorno, hora, un conteo y los dos links.",
+          ifNot: "Severidad alta: el mail sale de la app hacia una casilla. Pegame el texto."
+        }
+      ]
+    },
+    {
       code: "J2",
       title: "La tabla armónica de Jordi",
       meta: "~10 min · necesita el archivo de Jordi",
@@ -656,6 +702,32 @@
           steps: ["Usá un set que tenga varias de estas: <code>8A→5A</code>, <code>8A→11B</code>, <code>8A→3A</code>", "Leé el motivo de cada fila"],
           expect: "«Energy Boost ++» para 8A→5A, «Cambio de mood» para 8A→11B, y «Energy Boost +++ (segunda opción)» para 8A→3A.",
           ifNot: "Pegame la fila entera. Los nombres salen de su tabla, así que si uno no coincide es un error de transcripción nuestro y se arregla en un renglón."
+        }
+      ]
+    },
+    {
+      code: "COSTOIA",
+      title: "Uso de la IA por mes, plan y cuenta, en el backstage",
+      meta: "~15 min · necesita el deploy y tu cuenta de admin; el celular para la segunda",
+      why: "Lote del 16/12, tarea 4. Pestaña nueva <code>/backstage/ai-usage</code>: ordenaciones con IA por mes y plan, y las diez cuentas con tope que más la usan. Lee <code>smart_order_runs</code> y <code>feature_usage</code>, que no se hicieron para esto: cada número dice si es <strong>exacto</strong>, una <strong>cota inferior</strong> o algo que <strong>no se puede saber</strong> (PRO+ y el costo). Los tests cubren el agregado y el guard con datos falsos; ninguno leyó producción. Esto es lo que sólo se ve con los datos reales.",
+      tests: [
+        {
+          code: "COSTOIA.1", title: "Los números contra lo que sabés", sub: "Producción, cuenta de admin",
+          steps: ["Entrá a <code>/backstage</code> y tocá la pestaña «AI usage»", "Mirá diciembre y noviembre en «AI-made · all plans»", "Compará con el aviso de ordenación inteligente de la pestaña Users (últimos 14 días)"],
+          expect: "Noviembre dice «partial month» (el registro empieza el 26/11). Los meses anteriores dicen «—» y «not recorded», no 0. La columna PRO+ dice «—» y «no record» en todos los meses. Los totales de diciembre no son menores que lo que muestra el aviso de 14 días para los mismos días.",
+          ifNot: "Si un mes anterior al 26/11 muestra 0 en vez de «—», es un bug del panel: mandame captura. Si aparece «the table doesn't exist», la 0035 no está en ese entorno."
+        },
+        {
+          code: "COSTOIA.2", title: "En el celular", sub: "Misma página, pantalla angosta",
+          steps: ["Abrí <code>/backstage/ai-usage</code> en el teléfono", "Deslizá la barra de pestañas", "Recorré un mes y el top de cuentas"],
+          expect: "Las cinco pestañas se pueden alcanzar deslizando. Cada mes se lee como una tarjeta con su etiqueta en cada número, sin scroll horizontal. Los emails largos se cortan con «…» sin romper la fila.",
+          ifNot: "Captura y modelo de teléfono. El layout de escritorio no se probó en un navegador de verdad, sólo renderizado en el test."
+        },
+        {
+          code: "COSTOIA.3", title: "Una cuenta que no es admin", sub: "El guard, en producción",
+          steps: ["Con una cuenta de DJ que no esté en <code>BACKSTAGE_ADMIN_EMAILS</code>, abrí <code>/backstage/ai-usage</code>", "Repetí sin sesión, en una ventana privada"],
+          expect: "La cuenta de DJ termina en su <code>/dashboard</code>; sin sesión, en <code>/login</code>. Nunca se ve la lista de emails.",
+          ifNot: "Esto es grave: pará y avisame. El test del guard pasa con mocks; esto confirma la configuración real."
         }
       ]
     },
@@ -744,6 +816,38 @@
           steps: ["Abrí <code>/es/herramientas/curva-de-energia</code> y leé el texto de ejemplo del campo para pegar una lista", "Tocá «Probar con un set de ejemplo», después «Ver cómo arreglarlo», registrate con una cuenta descartable y mirá los nombres del set en el import del dashboard", "Buscá dos o tres de esos nombres en Beatport, Resident Advisor o Discogs"],
           expect: "Los doce artistas son inventados y suenan como gente de la escena techno, sin ser nadie: ninguno aparece en Beatport, Resident Advisor ni Discogs. Los títulos tampoco existen. La curva sigue siendo la misma, con el pico en el tema 4 de 12 y el salto de 8 a 4.",
           ifNot: "Si un nombre resulta ser un artista real, cambialo en <code>lib/tools/example-set.ts</code> (y en <code>lib/content/tools-copy.ts</code> si está en el texto de ejemplo): a ese artista se le estaría atribuyendo un set mal armado a propósito. Si un nombre suena a chiste o a placeholder, anotalo: el ejemplo tiene que parecer de verdad. Borrá la cuenta descartable al terminar."
+        }
+      ]
+    },
+    {
+      code: "SESION",
+      title: "Con qué cuenta estás, en el teléfono; y la puerta del backstage",
+      meta: "~15 min · el teléfono con la PWA instalada, y una cuenta que no sea admin",
+      why: "Lote 16/12, tarea 6. En el teléfono y en la PWA el menú lateral es un cajón cerrado, así que el email de la cuenta sólo se veía abriéndolo: ahora hay una línea chica bajo la barra de arriba, «Sesión iniciada como …», cortada con puntos suspensivos si el email es largo. Lo automatizado: <code>tests/session-email.test.ts</code> (el texto en los dos idiomas, el corte, el email completo en el DOM y en <code>title</code>, y que la línea esté en la barra móvil antes del contenido) y <code>tests/backstage-guard.test.ts</code> (el redirect silencioso del no-admin, el login con returnTo, y lo que pasa en el subdominio sin cookie compartida). Lo que queda es mirarlo en un teléfono de verdad y entrar al panel con sesión, que ningún test hizo. El acceso al backstage está escrito en <code>docs/runbooks/backstage-acceso.md</code>.",
+      tests: [
+        {
+          code: "SESION.1", title: "El email a simple vista, en el navegador del teléfono", sub: "Sin abrir el menú",
+          steps: ["En el teléfono, abrí <code>energycurve.app/dashboard</code> en el navegador, logueado", "Sin tocar nada, mirá debajo del logo y el botón de menú", "Cambiá el idioma (desde el menú) y volvé a mirar", "Si tenés una cuenta con un email largo, entrá con ella"],
+          expect: "Una línea chica, gris, «Sesión iniciada como tu@email» («Signed in as» en inglés), que no empuja nada de costado ni genera scroll horizontal. Un email largo termina en «…» sin romper la barra.",
+          ifNot: "Captura de la barra y el modelo de teléfono. Si la línea no aparece, fijate el ancho: en 1024 px o más es la vista de escritorio y el email está al pie de la barra lateral, como antes."
+        },
+        {
+          code: "SESION.2", title: "Lo mismo en la PWA instalada", sub: "Modo standalone, sin la barra del navegador",
+          steps: ["Abrí la PWA desde el ícono de la pantalla de inicio", "Entrá al dashboard", "Mirá la línea del email con el notch o la isla del teléfono arriba", "Abrí y cerrá el menú: el email también está al pie del cajón"],
+          expect: "La línea se ve entera debajo de la barra, no tapada por la barra de estado del teléfono, y el resto de la pantalla no se corrió.",
+          ifNot: "Si la barra de estado tapa el logo o la línea, el problema es el área segura de la barra entera (no de esta línea): anotalo con captura y modelo."
+        },
+        {
+          code: "SESION.3", title: "El backstage por el subdominio, con sesión", sub: "La parte que nadie vio todavía",
+          steps: ["Logueado como admin en <code>energycurve.app</code>, abrí <code>https://backstage.energycurve.app</code> en la misma ventana", "Después cerrá sesión, abrí de nuevo el subdominio y logueate desde ahí"],
+          expect: "La primera vez entra directo al panel, sin pedir login: la cookie es compartida (producción la sirve con <code>Domain=.energycurve.app</code>, comprobado el 16/12). La segunda, el login te deja en <code>energycurve.app/backstage</code>, no en el subdominio: es lo esperado, el panel es el mismo.",
+          ifNot: "Si te manda al login y de ahí al dashboard, la cookie no está cruzando: mirá <code>WORKOS_COOKIE_DOMAIN</code> en Vercel → Production (runbook, sección 3). Mientras tanto, <code>energycurve.app/backstage</code> siempre funciona."
+        },
+        {
+          code: "SESION.4", title: "Un no-admin no se entera de que el panel existe", sub: "El redirect silencioso, en producción",
+          steps: ["Logueate con una cuenta que <strong>no</strong> esté en <code>BACKSTAGE_ADMIN_EMAILS</code>", "Abrí <code>energycurve.app/backstage</code> y después <code>backstage.energycurve.app</code>", "En los logs de Vercel, buscá <code>backstage.non_admin_attempt</code>"],
+          expect: "Las dos veces terminás en tu dashboard, sin error ni aviso. En los logs hay dos líneas <code>backstage.non_admin_attempt</code> con el id de usuario, sin el email.",
+          ifNot: "Un 403, una página de error o un login son una regresión: el panel se anunciaría. Si no aparece la línea en los logs, el intento no deja rastro, que es lo que el aviso vino a arreglar."
         }
       ]
     },
@@ -1343,8 +1447,8 @@
         },
         {
           code: "F45.3", title: "E22: los cinco perfiles que faltan", sub: "Hoy <code>sameAs</code> tiene uno: Instagram",
-          steps: ["Creá o reclamá: Product Hunt, AlternativeTo (alternativa a Mixed In Key / DJ.Studio), Crunchbase bajo StageLink LLC, X o TikTok, y un ítem de Wikidata", "Mismo nombre («EnergyCurve — DJ set copilot»), misma descripción y mismo logo en todos", "Pasame las URLs: van a <code>ENTITY_PROFILES</code> en <code>lib/seo.ts</code>, que es un array"],
-          expect: "Seis perfiles vivos con el mismo nombre. El código tarda un minuto; los perfiles, lo que tarden.",
+          steps: ["Abrí <code>docs/seo/entidad-perfiles.md</code> (puesto al día el 16/12): tiene el texto de cada perfil con su largo, las capturas y los pasos", "Tomá las seis capturas (C1 a C6) a 1270 × 760, con el CSV del set de ejemplo para las del dashboard: ningún dato tuyo ni música real a la vista", "Creá o reclamá, en el orden del doc: Instagram (editar), X, TikTok, Product Hunt, AlternativeTo, Crunchbase bajo StageLink LLC y, después de la primera mención en un medio, Wikidata", "Mismo nombre («EnergyCurve», no «EnergyCurve — DJ set copilot»: «copilot» no está en el sitio), misma descripción y mismo logo en todos", "Pasame las URLs: van a <code>ENTITY_PROFILES</code> en <code>lib/seo.ts</code>, que es un array"],
+          expect: "Seis perfiles vivos con el mismo nombre; los precios que figuran (sólo en Product Hunt y AlternativeTo) son US$9.99 / 19.99 al mes y US$99 / 199 al año, y nada «Pronto» aparece como incluido. El código tarda un minuto; los perfiles, lo que tarden.",
           ifNot: "Un perfil que no existe o que es de otro «EnergyCurve» no entra: la nota de <code>lib/seo.ts</code> explica por qué un <code>sameAs</code> malo es peor que ninguno."
         },
         {
@@ -1352,6 +1456,12 @@
           steps: ["E26: el enlace desde stagelink.art y el post «cómo planifican sets los DJs» en su blog", "E25: elegí el primer medio; los textos los redacto yo y no sale nada sin tu OK", "E27: el primer lunes del mes, <code>docs/seo/runbook-revision-mensual.md</code> de punta a punta — Search Console en ocho pantallas y la corrida de <code>docs/seo/ai-visibility-tracker.md</code> (SEO-E04) — y la nota de 10 líneas en Asana", "E31: ya no es manual desde el lote 19 — ver L19.2"],
           expect: "Una fila hecha de cada una alcanza para saber que el circuito funciona; las fases se cierran cuando el plan dice (≥3 menciones, 3 corridas, 4 filas).",
           ifNot: "Si alguna no va a hacerse, mejor decirlo y sacarla del plan que dejar el hito abierto indefinidamente."
+        },
+        {
+          code: "F45.5", title: "E25: aprobar los borradores de menciones", sub: "Tres propuestas de artículo y diez respuestas, todas «BORRADOR SIN APROBAR»",
+          steps: ["Abrí <code>docs/seo/e25-borradores-2026-12.md</code> y leé primero las dos tablas de «Qué se puede decir del producto»", "Para cada pieza: aprobala, corregila o descartala. Las respuestas 3, 6 y 9 nombran EnergyCurve y lo declaran; las otras siete no", "Antes de mandar una propuesta, mirá en el sitio del medio si toma colaboraciones y a dónde (sólo DJ TechTools lo publica)", "Antes de publicar una respuesta, leé las reglas de autopromoción del subreddit o del grupo", "Lo que mandes o publiques, anotalo en <code>docs/seo/mentions-log.md</code>"],
+          expect: "Ninguna pieza dice algo que el producto no hace hoy: nada de tonalidad leída del audio, Energy Model v3, sets B2B armados a la vez ni cue points; ninguna trae cifras ni testimonios.",
+          ifNot: "Si una pieza promete algo que en <code>/pricing</code> dice «Pronto», o no está, no sale: marcala en el doc y avisame cuál."
         }
       ]
     },
@@ -1695,6 +1805,32 @@
       ]
     },
     {
+      code: "REM",
+      title: "Los controles de seguridad del 16/12, en producción",
+      meta: "~20 min · necesita el deploy del PR de remediación · el panel de backstage con tu cuenta admin · la consola de Vercel (Logs) · un navegador con DevTools",
+      why: "La revisión del registro de seguridad del 16/12 cerró por código tres cosas que sólo se ven del todo en producción: la CSP ahora manda sus violaciones a /api/csp-report (antes no iban a ningún lado), las rutas del panel que escriben tienen un límite de 30 acciones cada 10 minutos, y la ruta que manda mails a clientes desde el panel ahora exige el mismo origen que las otras. Los tests prueban cada handler con la sesión simulada; no pueden ver la cabecera servida, el log en Vercel ni el panel con tu cookie real.",
+      tests: [
+        {
+          code: "REM.1", title: "La CSP reporta, y el reporte llega sin datos de nadie", sub: "S-04",
+          steps: ["Abrí https://energycurve.app con DevTools → Network, y mirá las cabeceras de la respuesta del documento", "En la consola de DevTools, pegá: fetch('/api/csp-report',{method:'POST',headers:{'content-type':'application/csp-report'},body:JSON.stringify({'csp-report':{'document-uri':location.origin+'/c/token-de-prueba?x=1','effective-directive':'img-src','blocked-uri':'https://ejemplo.test/a.png?secreto=1'}})}).then(r=>r.status)", "En Vercel → el proyecto → Logs, buscá csp.violation en los últimos minutos"],
+          expect: "La cabecera Content-Security-Policy-Report-Only termina en «report-uri /api/csp-report; report-to csp-endpoint», y hay una cabecera Reporting-Endpoints con csp-endpoint=\"/api/csp-report\". La consola devuelve 204. En los logs aparece un evento csp.violation con directive img-src, blocked https://ejemplo.test y page /c/:token — sin «token-de-prueba», sin «secreto=1», sin IP.",
+          ifNot: "Si no está la cabecera, el deploy no tiene el PR. Si el log trae el token o la query, es un bug de privacidad: captura del log y avisá antes de seguir."
+        },
+        {
+          code: "REM.2", title: "El panel sigue funcionando con el límite nuevo", sub: "S-08 y S-12",
+          steps: ["Entrá a backstage.energycurve.app con tu cuenta admin", "Desde el menú ⋮ de un usuario de prueba (no un cliente), mandale un mail con «Send email»", "Suspendé y volvé a activar a ese mismo usuario de prueba"],
+          expect: "El mail sale («sent») y la suspensión va y vuelve, igual que antes del deploy. Ninguna de las tres acciones responde 403 ni 429.",
+          ifNot: "Si responde 403 «Untrusted origin», el navegador está mandando un Origin distinto del host del panel: anotá la URL exacta desde la que lo hiciste. Si responde 429 con menos de 30 acciones en 10 minutos, el límite está contando de más: anotá cuántas hiciste."
+        },
+        {
+          code: "REM.3", title: "Los avisos de csp.violation, dos semanas después", sub: "S-04: la decisión de pasar a enforcement",
+          steps: ["Dos semanas después del deploy, en Vercel → Logs, filtrá por csp.violation", "Anotá las combinaciones distintas de directive y blocked que aparezcan, y en qué page"],
+          expect: "Pocas combinaciones, y todas explicables: cada una es o un recurso legítimo que falta en la política (hay que agregarlo antes de pasar a enforcement) o algo que nadie del sitio carga (una extensión que se coló, un intento de inyección). Con esa lista se decide la fila 51 de pendientes.",
+          ifNot: "Si no aparece ningún evento en dos semanas con tráfico real, probá REM.1 otra vez: que la política no viole nada es posible, pero que no llegue ni el reporte de prueba no."
+        }
+      ]
+    },
+    {
       code: "ESPERA",
       title: "Que la espera de la ordenación inteligente se vea viva",
       meta: "~15 min · necesita el deploy · cada corrida con IA gasta unos centavos de dólar · un celular, y en algún dispositivo «Reducir movimiento» activado",
@@ -1823,6 +1959,26 @@
       ]
     },
     {
+      code: "YOUTUBE",
+      title: "Dos guiones de YouTube sobre el set de ejemplo, antes de grabar",
+      meta: "~20 min · sin deploy · sin cuenta (PRO+ opcional para una toma) · el repo en la rama <code>claude/guiones-youtube</code>",
+      why: "El 16/12 se escribieron dos guiones de YouTube (<code>docs/youtube/guiones-set-de-ejemplo.md</code>) que analizan tu set de ejemplo con la curva y los problemas del motor real. Un test verifica las cifras, las frases citadas, los precios y los links. Lo que ningún test ve es si el texto en off suena a vos, si las duraciones estimadas aguantan una lectura en voz alta, y la decisión sobre la fuente pública de tracklists propuesta (RA), que no se usó.",
+      tests: [
+        {
+          code: "YOUTUBE.1", title: "Leer en voz alta los dos guiones con cronómetro", sub: "Guion 1 (~5:30) y guion 2 (~4:45)",
+          steps: ["Leé en voz alta el texto en off del guion 1, sección por sección, con un cronómetro", "Repetí con el guion 2", "Marcá cualquier frase que no dirías así"],
+          expect: "Cada guion entra en su rango estimado (5 a 6 min y 4:30 a 5:30) y no tiene frases que te suenen ajenas.",
+          ifNot: "Anotá la sección y el tiempo real. Las cifras no se tocan a mano: salen de <code>docs/social/example-set-engine-output.json</code>."
+        },
+        {
+          code: "YOUTUBE.2", title: "Decidir sobre la fuente pública de tracklists", sub: "Propuesta: podcasts de Resident Advisor, sin usar",
+          steps: ["Leé la sección «Fuente pública de tracklists» del doc", "Decidí si vale la pena pedir permiso escrito a RA y a la artista, o si se descarta"],
+          expect: "Un sí (con quién pide el permiso) o un no.",
+          ifNot: "Si no queda claro por qué no se puede usar tal cual: los términos de RA permiten sólo uso personal y no comercial (sección 7.2), y la página no trae BPM, tonalidad ni energía por tema."
+        }
+      ]
+    },
+    {
       code: "FUENTES",
       title: "Las comparaciones dicen la fecha de la lectura nueva",
       meta: "~10 min · necesita el deploy · sin cuenta · doce páginas (seis en inglés y sus gemelas en español)",
@@ -1854,6 +2010,26 @@
           ],
           expect: "Una respuesta por tema: Traktor, detector o ninguno. No hay un resultado «correcto» esperado: lo que importa es el conteo. Si Traktor gana en los cinco, el 35 % es un techo honesto. Si el detector gana en varios, el número real es mejor de lo que dice el reporte.",
           ifNot: "Si un tema no tiene una tonalidad clara (atonal, solo percusión, cambia de tonalidad), anotalo como «sin tonalidad»: es un dato tan útil como los otros. Si el tema 1 o el 5 resultan ambiguos entre mayor y menor, anotá cuál te inclina más: es el error que más pesa, y el reporte propone cómo atacarlo."
+        }
+      ]
+    },
+    {
+      code: "SOCIAL",
+      title: "El kit social de seis semanas, antes de publicar",
+      meta: "~25 min · sin deploy · sin cuenta · el repo en la rama <code>claude/kit-social</code> y un navegador",
+      why: "El 16/12 se armó un kit de seis carruseles de Instagram y seis posts de LinkedIn (<code>docs/social/kit-social-6-semanas.md</code>). Las curvas y las cifras salen del motor real, aplicado al set de ejemplo, con <code>scripts/social-curves.mjs</code>. Un test verifica las cifras, las citas, los precios y los links. Lo que ningún test ve es cómo se ven las imágenes, ni si el tono te representa. Nada está publicado.",
+      tests: [
+        {
+          code: "SOCIAL.1", title: "Las 16 imágenes se ven bien y dicen lo mismo que el texto", sub: "<code>docs/social/assets/es/</code> y <code>docs/social/assets/en/</code>",
+          steps: ["Abrí cada SVG en el navegador (arrastralo a una pestaña)", "Fijate que la franja de arriba quede libre para el texto de la slide, que nada se pise y que el pie diga <code>energycurve.app</code>", "En <code>03-problemas.svg</code>, compará los marcadores ámbar (plano en 1–3, −3 entre 9 y 10, +4 entre 10 y 11) con los textos de la semana 2 y la 3", "En <code>06-transiciones.svg</code>, leé la nota de la semana 5 sobre «Energy Boost ++» en una mezcla donde la energía baja"],
+          expect: "Las ocho imágenes de cada idioma se leen en el celular, sin texto cortado ni superpuesto, y cada cifra de la imagen coincide con la del texto de su slide.",
+          ifNot: "Anotá el archivo y qué se pisa o qué no coincide. Las imágenes se regeneran con <code>node scripts/social-curves.mjs</code>: el arreglo va en <code>scripts/social-curves-core.ts</code>, no en el SVG a mano."
+        },
+        {
+          code: "SOCIAL.2", title: "El tono y lo que se dice del set", sub: "Semanas 1 a 6, Instagram y LinkedIn",
+          steps: ["Leé las seis semanas", "Decidí si se publica en los dos idiomas o en uno", "Confirmá que te parece bien mostrar tu set (temas 18 a 28 de «MINITEL RBRTN - FULL SET») con los nombres de los artistas en la imagen del tracklist"],
+          expect: "Un sí o un no por semana, y la decisión sobre el idioma y sobre la imagen del tracklist.",
+          ifNot: "Si algún texto no suena a vos, marcá la frase. Las cifras no se tocan a mano: salen del JSON."
         }
       ]
     },

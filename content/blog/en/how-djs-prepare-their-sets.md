@@ -5,6 +5,7 @@ slug: how-djs-prepare-their-sets
 locale: en
 targetQuery: "how do djs prepare their sets"
 publishedAt: 2026-09-27
+updatedAt: 2026-12-16
 tags: set order, preparation, library, energy tags
 ---
 
@@ -49,7 +50,8 @@ It needs the same numbers, per track, that the set is judged by. **BPM**, so a
 jump of more than a few percent is visible before it is audible. **Key**, in one
 notation the DJ can read at a glance — Camelot or Open Key, not a mix of both — so
 two neighbours that will clash are visible too. **Energy**, so the arc the DJ
-intends is the arc the numbers describe. A track that carries all three can be
+intends is the arc the numbers describe — [the guide to the energy
+curve](/guide/energy-curve-in-a-dj-set) covers where that number comes from. A track that carries all three can be
 placed in a minute; a track that carries none has to be listened to again, which
 is the slow part of preparation and the part good organization removes.
 

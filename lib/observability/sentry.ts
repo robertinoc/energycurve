@@ -106,6 +106,28 @@ export function scrubMetadata(
   return safe
 }
 
+/**
+ * Anything shaped like an email address. Deliberately loose: a false positive
+ * costs one redacted word in an error report, a false negative ships an
+ * address to a US processor.
+ */
+const EMAIL_LIKE = /[^\s@<>()[\]"',;:]+@[^\s@<>()[\]"',;:]+\.[^\s@<>()[\]"',;:]+/g
+
+/**
+ * The exception message, minus email addresses.
+ *
+ * The metadata is allow-listed (above), but the exception message is free text
+ * written by whoever threw — our code, and also the WorkOS, Supabase, Resend
+ * and Anthropic SDKs. Our own `new Error(...)` calls interpolate no address
+ * (checked 16/12/2026); a third-party message is not ours to check. This
+ * closes that one door without losing the message, which is the useful half
+ * of the report. Other free text (a title, a share token) is NOT caught here —
+ * see `docs/compliance/auditoria-flujos-anthropic-sentry-2026-12.md`.
+ */
+export function scrubExceptionMessage(message: string): string {
+  return message.replace(EMAIL_LIKE, "[email]")
+}
+
 export interface SentryEvent {
   event_id: string
   timestamp: number
@@ -158,7 +180,7 @@ export function buildEvent({
 
   if (error instanceof Error) {
     built.exception = {
-      values: [{ type: error.name, value: error.message }],
+      values: [{ type: error.name, value: scrubExceptionMessage(error.message) }],
     }
   }
 

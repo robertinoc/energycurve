@@ -1,6 +1,6 @@
 # Transferencias internacionales y encargados
 
-**Proyecto 3 · Privacy & Compliance · F4.** Fecha: 2026-09-11. **Revisado el 2026-10-02 (lote 16):** dónde está cada encargado, verificado; ver §2.
+**Proyecto 3 · Privacy & Compliance · F4.** Fecha: 2026-09-11. **Revisado el 2026-10-02 (lote 16):** dónde está cada encargado, verificado; ver §2. **16/12/2026:** filas de Anthropic y Sentry corregidas por la auditoría de flujos (`auditoria-flujos-anthropic-sentry-2026-12.md`).
 Documento interno. La versión pública y abreviada es `/subprocessors`.
 
 ---
@@ -33,11 +33,11 @@ destinos son fuera del EEE.
 | **Supabase** | **Todo el dato de la aplicación:** cuenta, sets, tracks, análisis, versiones, colaboraciones | **EE.UU. — `us-east-2` (Ohio).** Leído en la consola por Robertino el 20/09 (A2.6), y «East US (Ohio) · us-east-2» en la página de regiones de Supabase, leída el 02/10. Dev: región **sin confirmar** | DPA propio | **Sin verificar** |
 | **Vercel** | Todo lo que viaje en un request, y sus logs | **EE.UU. — funciones en `iad1` (Washington D.C.).** Cabecera `x-vercel-id: gru1::iad1::…` de producción, leída el 02/10 sin sesión; `iad1` = «us-east-1, Washington, D.C.» en la doc de Vercel. `gru1` (São Paulo) es el borde de CDN que atendió el request, no donde se procesa | DPA propio con SCC | **Sin verificar** |
 | **PostHog** | `profileId`, eventos de producto, y **la IP de la conexión** (ver H-17) | **EE.UU. — `us.i.posthog.com`** («US Cloud»). Host leído en el código y en el request real del SDK (`e2e/posthog-payload.spec.ts`). Ubicación física del US Cloud según PostHog: **no releída hoy** (la página de la doc no cargó sin JS) | DPA propio | **Sin verificar** |
-| **Sentry** — *no estaba en este mapa* | Reportes de error, sin PII (`tests/sentry-no-pii.test.ts`) | **Sin confirmar.** Sentry tiene región por organización: `us.sentry.io` o `de.sentry.io` (doc de Sentry, leída el 02/10). El host sale del `SENTRY_DSN` de producción, que está en Vercel y no se ve desde el repo. **Tampoco está confirmado que el DSN esté seteado en producción** | Pendiente | **Sin verificar** |
+| **Sentry** — *no estaba en este mapa* | Reportes de error del servidor, sin datos directos (ni mail, ni IP del usuario, ni URL real; `tests/sentry-no-pii.test.ts`), **con** `profileId`, que es seudónimo y por eso sigue siendo dato personal para nosotros. Detalle: `auditoria-flujos-anthropic-sentry-2026-12.md` §2 | **Sin confirmar.** Sentry tiene región por organización: `us.sentry.io` o `de.sentry.io` (doc de Sentry, leída el 02/10). El host sale del `SENTRY_DSN` de producción, que está en Vercel y no se ve desde el repo. **Tampoco está confirmado que el DSN esté seteado en producción** | DPA propio, **por aceptar** (no es automático). Data Privacy Framework, con SCC de respaldo — leído en el texto del DPA el 16/12 | **Sin aceptar** |
 | **Resend** | Dirección de mail y contenido del mensaje | **Sin confirmar.** Resend tiene región **por dominio** — «North Virginia (us-east-1), Ireland (eu-west-1), São Paulo (sa-east-1), Tokyo (ap-northeast-1)», doc de Resend leída el 02/10 —, así que depende de cómo se dio de alta el dominio de producción. Se ve en Resend → Domains | DPA propio | **Sin verificar** |
 | **WorkOS** | Mail, nombre, contraseña | EE.UU. según la empresa; **ubicación de los datos no releída hoy** (la página de subencargados de WorkOS no cargó sin JS) | DPA propio | **Sin verificar** |
 | **Stripe** | Id de cliente, plan, datos de pago | EE.UU. según la empresa; no releído hoy | DPA propio con SCC | **Sin verificar** |
-| **Anthropic** | Título, artista, BPM y tonalidad del set | EE.UU. según la empresa; no releído hoy | Términos comerciales | **Sin verificar** |
+| **Anthropic** | Por tema: título, artista, BPM, tonalidad y la energía calculada, numerados por posición; del set: género, contexto y curva objetivo. Ningún id ni dato de la cuenta (`tests/anthropic-payload-shape.test.ts`; detalle en `auditoria-flujos-anthropic-sentry-2026-12.md` §1) | EE.UU. según la empresa; no releído hoy | DPA incorporado por referencia en los Commercial Terms (vigentes desde el 17/06/2025), con SCC módulos 2 y 3 «deemed executed»; sin mención al DPF. Leído el 16/12/2026 | **Leído; falta confirmar** en la consola que la cuenta está bajo esos términos |
 | **GetSongBPM** | Artista y título | EE.UU. según la empresa | **Ninguno disponible** | Confirmado: no hay |
 
 "Sin verificar" en la columna del mecanismo significa exactamente eso: **es
@@ -79,6 +79,10 @@ asesoramiento legal.
    conserve?
 3. Si Sentry está activo en la región `us`, ¿un reporte de error sin PII es una
    transferencia de datos personales que hay que declarar, o queda fuera?
+   **Dato para esta pregunta (16/12/2026):** el reporte no lleva mail ni IP,
+   pero sí `profileId`, un identificador seudónimo; el considerando 26 del RGPD
+   trata lo seudonimizado como dato personal cuando el responsable puede
+   reidentificarlo. La pregunta sigue siendo legal; el dato es técnico.
 
 ## 3. TIA ligero (Transfer Impact Assessment)
 
