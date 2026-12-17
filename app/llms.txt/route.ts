@@ -167,7 +167,7 @@ export function GET() {
     ]),
 
     ...section("In Spanish", [
-      "Every page above except the articles has a Spanish twin under `/es`. The articles are written per language: some have a twin in the other language (their pages declare it with hreflang), most do not.",
+      "Every page above except the articles has a Spanish twin under `/es`. The articles are written per language: most have a twin in the other language (their pages declare it with hreflang), some do not.",
       entry(
         PAGE_METADATA["/"].title.es,
         `${SITE_URL}${localizedPath("/", "es")}`,
