@@ -2246,6 +2246,32 @@
           ifNot: "Si sigue diciendo «la curva lo muestra como forma», el deploy no tomó este cambio."
         }
       ]
+    },
+    {
+      code: "ART16",
+      title: "Los artículos del 16/12 y los enlaces a la guía pilar",
+      meta: "~25 min · sin cuenta · necesita el deploy",
+      why: "El 16/12 entraron tres páginas públicas nuevas y un cambio de enlazado: <code>dj phrasing tips</code> en inglés (<code>/blog/dj-phrasing-tips</code>) con su gemela en español (<code>/es/blog/phrasing-dj-paso-a-paso</code>), y <code>how do b2b dj sets work</code> en inglés (<code>/blog/how-do-b2b-dj-sets-work</code>); además, once artículos en inglés ahora enlazan la guía pilar en el cuerpo, y los enlaces entrantes pasaron de 3 a 14. Lo automático ya vigila lo mecánico: metadatos, JSON-LD que parsea, sitemap, gemelos de hreflang, y los enlaces internos contados por <code>tests/pillar-guide-links.test.ts</code>. Lo que queda es si son <em>ciertos</em>, si suenan a alguien que sabe, y si el enlace a la guía cae donde el texto lo pide.",
+      tests: [
+        {
+          code: "ART16.1", title: "Leer los dos de phrasing como DJ, no como redactor", sub: "<code>/blog/dj-phrasing-tips</code> y <code>/es/blog/phrasing-dj-paso-a-paso</code>",
+          steps: ["Leé entero el artículo en inglés y después su gemelo en español", "Marcá cualquier frase que un DJ con años de cabina no firmaría", "En el español, buscá «canciones», «tú», «tienes», «puedes»: tiene que estar en voseo y usar «temas»"],
+          expect: "Nada te hace fruncir el ceño. Las frases de 8, 16 y 32 compases están bien explicadas y no hay números inventados ni claims de precisión. El español está en voseo y dice «temas», no «canciones». Lo que dice de los breakdowns coincide con el glosario corregido (COPY.3): la curva no los ve, se escuchan o se miran en la forma de onda.",
+          ifNot: "La frase exacta y por qué. Es más barato reescribir una oración hoy que dejarla indexada."
+        },
+        {
+          code: "ART16.2", title: "El artículo de B2B, contra lo que el producto hace hoy", sub: "<code>/blog/how-do-b2b-dj-sets-work</code>",
+          steps: ["Leé el artículo entero", "Marcá cualquier frase que un DJ no firmaría o que prometa algo que el producto no hace", "Cruzalo con lo que dice la tarjeta de PRO+ en <code>/pricing</code> (COPY.1)"],
+          expect: "Explica que un set B2B es dos o más DJs que se turnan, sin cifras inventadas ni testimonios. Si nombra lo que EnergyCurve ofrece para B2B, coincide con el producto —compartir un set y reordenarlo por turnos, ya lanzado— y no lo da por «Pronto».",
+          ifNot: "La frase exacta. Si el artículo promete una función de B2B que el producto no tiene, marcala: es lo que la corrida de copy del 16/12 vino a evitar."
+        },
+        {
+          code: "ART16.3", title: "Los artículos en inglés enlazan la guía, en el cuerpo", sub: "<code>/guide/energy-curve-in-a-dj-set</code> · 14 enlaces entrantes",
+          steps: ["Abrí <code>/blog/how-to-structure-a-dj-set</code> y <code>/blog/is-my-dj-set-in-the-right-order</code>, y seguí el enlace a la guía", "Preguntate si el lector llegó ahí porque el texto lo llevó o porque alguien metió el enlace", "Abrí <code>/blog/export-traktor-playlist-to-rekordbox</code> y confirmá que NO enlaza la guía"],
+          expect: "El enlace a <code>/guide/energy-curve-in-a-dj-set</code> está dentro del párrafo, donde el texto ya habla de la forma, la escala o la lectura de la curva —no en un bloque pegado al final—. Los tres artículos de mover archivos entre programas no la enlazan, a propósito.",
+          ifNot: "Si un enlace a la guía suena forzado o cae en un bloque al final, anotá en qué artículo. Un enlace interno que no aporta es peor que ninguno."
+        }
+      ]
     }
   ];
 
