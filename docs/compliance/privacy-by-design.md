@@ -143,7 +143,7 @@ ventanas de arriba son por ahora política escrita, no efecto observable.
 
 | Dónde | Qué se usa | Nota |
 |---|---|---|
-| PostHog | `profileId` | Nunca el email. No se envía IP. |
+| PostHog | `profileId` | Nunca el email. `stripClientIp` (`before_send`) saca `$ip` del evento antes de enviarlo; la IP de la conexión la gobierna el ajuste «Discard client IP data» del proyecto. |
 | Logs estructurados | `workosUserId`, `profileId` | `backstage.non_admin_attempt` loguea el id, no la dirección. |
 | Audit log, pasada la ventana | uuid sin resolver | Queda la acción y el actor; el afectado deja de ser identificable. |
 | Stripe | id de cliente | Nombre y dirección viven allá, no acá. |
