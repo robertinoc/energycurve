@@ -49,6 +49,17 @@ const UPDATED = {
 }
 
 /**
+ * Only the privacy policy changed on 17/12/2026: the activation emails (a
+ * welcome on signup and one reminder) and their legal bases, approved by
+ * Robertino that day. Same reasoning as SUBPROCESSORS_UPDATED below: moving the
+ * shared date would tell readers the terms changed too.
+ */
+const PRIVACY_UPDATED = {
+  en: "Last updated: December 2026",
+  es: "Última actualización: diciembre 2026",
+}
+
+/**
  * Only the subprocessors page changed on 02/10/2026 — Vercel's and Supabase's
  * regions, verified that day — so only its date moves. Bumping the shared
  * `UPDATED` would have told readers the terms and the cookie policy changed too.
@@ -72,7 +83,7 @@ const COOKIES_UPDATED = {
 const en: Record<LegalDocId, LegalDoc> = {
   privacy: {
     title: "Privacy Policy",
-    updated: UPDATED.en,
+    updated: PRIVACY_UPDATED.en,
     intro:
       `This policy explains what data EnergyCurve collects, why, and the choices you have. EnergyCurve is a tool for DJs to analyze the energy of their sets, operated by ${OPERATOR} as part of the StageLink family.`,
     sections: [
@@ -88,7 +99,7 @@ const en: Record<LegalDocId, LegalDoc> = {
         heading: "How we use it",
         body: [
           "To run the service — create your account, store your playlists, and compute your set analysis.",
-          "To send you essential transactional emails (for example, password resets).",
+          "To send you emails about your account: transactional ones (password resets, receipts, payment problems), a welcome when you sign up, and at most one reminder if you haven't brought in a set yet. You can object to the reminder by replying to it.",
           "To understand how the product is used and make it better. We don't sell your data.",
         ],
       },
@@ -112,6 +123,8 @@ const en: Record<LegalDocId, LegalDoc> = {
         body: [
           "Running your account and storing your sets: because you asked us to — it is what the service is, and we cannot provide it otherwise (performance of a contract).",
           "Billing, if you subscribe: the same reason, plus the tax and accounting records we are legally required to keep.",
+          "Emails about your account (password resets, receipts, payment problems, and the welcome when you sign up): they are part of running the account you asked for (performance of a contract).",
+          "The one reminder we send if your account still has no set a few days after you sign up: our legitimate interest in you getting to use what you signed up for. It is sent once, it does not mention plans or prices, and you can object to it by replying to it.",
           "Keeping the service secure — rate limits, audit records of administrative actions, error reports: our legitimate interest in a product that is not trivially abused, balanced against the fact that none of it profiles you.",
           "Product analytics, the AI reordering suggestion, and track lookup by title: your consent, given per feature. You can withdraw any of them at any time, and withdrawing is one click in the same place you gave it.",
         ],
@@ -299,7 +312,7 @@ const en: Record<LegalDocId, LegalDoc> = {
 const es: Record<LegalDocId, LegalDoc> = {
   privacy: {
     title: "Política de Privacidad",
-    updated: UPDATED.es,
+    updated: PRIVACY_UPDATED.es,
     intro:
       `Esta política explica qué datos recopila EnergyCurve, por qué, y qué opciones tenés. EnergyCurve es una herramienta para que los DJs analicen la energía de sus sets, operada por ${OPERATOR} como parte de la familia StageLink.`,
     sections: [
@@ -315,7 +328,7 @@ const es: Record<LegalDocId, LegalDoc> = {
         heading: "Cómo lo usamos",
         body: [
           "Para operar el servicio — crear tu cuenta, guardar tus playlists y calcular el análisis de tu set.",
-          "Para enviarte emails transaccionales esenciales (por ejemplo, restablecer la contraseña).",
+          "Para enviarte emails sobre tu cuenta: los transaccionales (restablecer la contraseña, recibos, problemas con un pago), una bienvenida cuando te registrás y, como mucho, un recordatorio si todavía no importaste ningún set. Podés oponerte al recordatorio respondiéndolo.",
           "Para entender cómo se usa el producto y mejorarlo. No vendemos tus datos.",
         ],
       },
@@ -339,6 +352,8 @@ const es: Record<LegalDocId, LegalDoc> = {
         body: [
           "Tener tu cuenta y guardar tus sets: porque nos lo pediste — es en qué consiste el servicio y no podríamos darlo de otra forma (ejecución de un contrato).",
           "Facturación, si te suscribís: lo mismo, más los registros fiscales y contables que estamos obligados a conservar.",
+          "Los emails sobre tu cuenta (restablecer la contraseña, recibos, problemas con un pago y la bienvenida cuando te registrás): son parte de operar la cuenta que pediste (ejecución de un contrato).",
+          "El único recordatorio que mandamos si a los pocos días de registrarte tu cuenta todavía no tiene ningún set: nuestro interés legítimo en que puedas usar lo que pediste. Se manda una sola vez, no menciona planes ni precios, y podés oponerte respondiéndolo.",
           "Mantener el servicio seguro — límites de uso, registro de acciones administrativas, reportes de error: nuestro interés legítimo en un producto que no sea trivialmente abusable, balanceado contra el hecho de que nada de eso te perfila.",
           "Analítica de producto, la sugerencia de reordenamiento con IA, y la búsqueda de tracks por título: tu consentimiento, dado por función. Podés retirar cualquiera cuando quieras, y retirarlo es un clic en el mismo lugar donde lo diste.",
         ],

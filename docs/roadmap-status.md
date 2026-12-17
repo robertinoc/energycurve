@@ -510,9 +510,18 @@ looks the way it does. Write-ups:
 
 ## Activation emails — built dark (16 Dec 2026)
 
-**Status:** In code, behind `ACTIVATION_EMAILS_ENABLED` (off). Nothing is sent
-until Robertino approves the copy and the legal basis and flips the flag
-(`docs/pendientes-robertino.md`, row 43).
+**Status:** In code, behind `ACTIVATION_EMAILS_ENABLED` (off). **17 Dec 2026:**
+Robertino approved the copy (no em dashes, no opening «¿») and the legal bases;
+the privacy policy (dated December 2026) and RoPA T10 now name both emails, in
+the PR from `claude/mails-activacion-politica`. Nothing is sent until that PR
+is deployed and he flips the flag in Vercel, in that order
+(`docs/pendientes-robertino.md`, row 43). Email verification stays optional by
+his decision: the welcome goes to the address the account was created with.
+
+Same PR: a new account through the OAuth callback (Google) now emits `signup`
+with `method`. It emitted nothing before, so PostHog's signup count was
+password-only. Showing signups by method in the backstage is a proposal
+(`docs/proposals/metodo-de-registro.md`, row 54).
 
 - Welcome email on signup, naming the next step (import the first set):
   `lib/email/activation-emails.ts`, sent by

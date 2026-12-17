@@ -114,6 +114,63 @@ describe("both emails", () => {
     expect(ACTIVATION_EMAIL_COPY.welcome.es.paragraphs.join(" ")).toMatch(/librería/)
   })
 
+  /**
+   * Robertino's two style rules when he approved the texts (17/12/2026). Checked
+   * on every string of the copy — subject, preview, heading, paragraphs, button,
+   * footnote — and on the rendered HTML and plain text, so the shared footer
+   * and the template are held to the same rule as the words written here.
+   */
+  describe("follow the approved style", () => {
+    const strings = (["welcome", "reminder"] as const).flatMap((kind) =>
+      (["en", "es"] as const).flatMap((locale) => {
+        const copy = ACTIVATION_EMAIL_COPY[kind][locale]
+
+        return [
+          copy.subject,
+          copy.preview,
+          copy.heading,
+          ...copy.paragraphs,
+          copy.button,
+          copy.footnote,
+        ].map((text) => ({ where: `${kind}.${locale}`, text }))
+      })
+    )
+
+    it("covers all four emails, so the checks below are not vacuous", () => {
+      expect(new Set(strings.map((s) => s.where)).size).toBe(4)
+    })
+
+    it.each(strings)("no em or en dash in $where: $text", ({ text }) => {
+      expect(text).not.toMatch(/[—–]/)
+    })
+
+    it.each(strings)("no opening question mark in $where: $text", ({ text }) => {
+      expect(text).not.toContain("¿")
+    })
+
+    it("nor in what is actually sent: the rendered HTML and text, footer included", () => {
+      for (const email of all) {
+        // The template carries an explanatory HTML comment with a dash in it:
+        // it is in the bytes but no reader sees it, and the rule is about
+        // what the reader sees.
+        const visibleHtml = email.html.replace(/<!--[\s\S]*?-->/g, "")
+
+        for (const body of [email.subject, visibleHtml, email.text]) {
+          expect(body).not.toMatch(/[—–¿]/)
+        }
+      }
+    })
+
+    it("keeps the approved wording around the rewritten sentences", () => {
+      expect(ACTIVATION_EMAIL_COPY.welcome.es.footnote).toContain(
+        "Dudas? Respondé este mail."
+      )
+      expect(ACTIVATION_EMAIL_COPY.welcome.en.paragraphs.join(" ")).toContain(
+        "only the track data reaches us: artist, title, BPM, key and the like."
+      )
+    })
+  })
+
   it("promise nothing about the audio that the privacy policy does not", () => {
     // The policy: audio is analysed in the browser and never uploaded. The
     // welcome repeats that, so it has to stay that claim and not a bigger one.

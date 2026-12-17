@@ -272,8 +272,9 @@ export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
   "/energy-tags": "2026-11-10",
   "/import-formats": "2026-11-10",
   "/harmonic-mixing-cheat-sheet": "2026-09-27",
-  // One copy file, one edit: these four genuinely changed together.
-  "/privacy": "2026-09-11",
+  // These four changed together on 11/09; since then each moves on its own.
+  // Privacy: the activation emails and their legal bases, 17/12/2026.
+  "/privacy": "2026-12-17",
   "/terms": "2026-09-11",
   "/cookie-policy": "2026-09-11",
   "/subprocessors": "2026-10-02",
