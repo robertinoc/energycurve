@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="The same curve, read for each slot">
+<title>The same curve, read for each slot</title>
+<defs>
+<linearGradient id="ec-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A24DE0"/><stop offset="0.46" stop-color="#6A5CF0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+</defs>
+<rect width="1080" height="1350" fill="#08050F"/>
+<text x="80" y="300" font-family="'Space Mono', ui-monospace, monospace" font-size="24" letter-spacing="2" fill="#ACA4C4">HARD TECHNO · MAIN TIME · 11 TRACKS · 51 MIN</text>
+<text x="80" y="472" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="40" font-weight="700" fill="#F5F2FC">opening</text>
+<rect x="360" y="420" width="540" height="72" rx="16" fill="#14101F"/>
+<rect x="360" y="420" width="183.6" height="72" rx="16" fill="#1C1730" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+<text x="924" y="472" font-family="'Space Mono', ui-monospace, monospace" font-size="40" font-weight="700" fill="#F5F2FC">3.4</text>
+<text x="80" y="672" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="40" font-weight="700" fill="#F5F2FC">main time</text>
+<text x="80" y="712" font-family="'Manrope', system-ui, sans-serif" font-size="22" fill="#22D3EE">best fit</text>
+<rect x="360" y="620" width="540" height="72" rx="16" fill="#14101F"/>
+<rect x="360" y="620" width="340.2" height="72" rx="16" fill="url(#ec-gradient)" stroke="none" stroke-width="2"/>
+<text x="924" y="672" font-family="'Space Mono', ui-monospace, monospace" font-size="40" font-weight="700" fill="#F5F2FC">6.3</text>
+<text x="80" y="872" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="40" font-weight="700" fill="#F5F2FC">closing</text>
+<rect x="360" y="820" width="540" height="72" rx="16" fill="#14101F"/>
+<rect x="360" y="820" width="334.8" height="72" rx="16" fill="#1C1730" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+<text x="924" y="872" font-family="'Space Mono', ui-monospace, monospace" font-size="40" font-weight="700" fill="#F5F2FC">6.2</text>
+<text x="80" y="1060" font-family="'Manrope', system-ui, sans-serif" font-size="26" fill="#ACA4C4">Score from 1 to 10: same order, same tracks, a different ideal curve</text>
+<line x1="80" y1="1246" x2="1000" y2="1246" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+<text x="80" y="1290" font-family="'Space Grotesk', 'Manrope', system-ui, sans-serif" font-size="30" font-weight="700" fill="#F5F2FC">energycurve.app</text>
+<text x="1000" y="1290" text-anchor="end" font-family="'Manrope', system-ui, sans-serif" font-size="24" fill="#6E6788">EnergyCurve engine · example set</text>
+</svg>
