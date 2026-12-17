@@ -29,7 +29,7 @@ un data room castiga más a un documento que promete de más que a uno que falta
 | `security/threat-model.md` | STRIDE sobre las superficies reales | — |
 | `security/findings-2026-09.md` | Hallazgos con severidad y estado | — |
 | `security/rbac-matrix.md` | Privilegios por superficie × 3 niveles | Trae su propia sección de lo NO verificado: todo está probado a nivel handler con sesión simulada |
-| `security/alerting.md` | Qué vigilar, con umbrales | Dice que **no hay alertas corriendo** |
+| `security/alerting.md` | Qué vigilar, con umbrales; y desde el 16/12/2026, la única alerta que corre en el código: un mail al admin cuando la ordenación inteligente cae por un motivo que reintentar no arregla | Esa alerta está probada con mocks y **no se vio llegar en un entorno real** (banco `ALERTA`). El resto del catálogo **no corre**: la alerta de Sentry está especificada, no verificada |
 | `security/incident-response.md` + `security/breach-notification-template.md` | Arts. 33 y 34 | **Nunca se ensayaron** |
 | `security/remediation-register.md` | Antes/después/evidencia de los 18 hallazgos, y la priorización por consecuencia × probabilidad | **No es un informe de pentest**, y lo dice arriba: no hubo pentest ni verificación con cuentas reales |
 | `security/sbom/energycurve-sbom.cdx.json` | CycloneDX reproducible | — |

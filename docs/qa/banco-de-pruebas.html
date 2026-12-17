@@ -672,6 +672,26 @@
       ]
     },
     {
+      code: "ALERTA",
+      title: "El mail cuando la ordenación inteligente se cae",
+      meta: "~20 min · un deploy de preview, Resend configurado ahí, y una cuenta de prueba con ordenación inteligente",
+      why: "Desde el 16/12, cuando la ordenación inteligente cae al heurístico por un motivo que reintentar no arregla (sin crédito, sin key, key rechazada, modelo no disponible), les llega un mail a los admins del backstage, uno por día y por motivo. Está probado con mocks: ningún test manda un mail de verdad, así que nadie lo vio llegar. Local no manda nunca, a propósito: hay que probarlo en un deploy.",
+      tests: [
+        {
+          code: "ALERTA.1", title: "Llega, y llega una sola vez", sub: "Fila 45 de pendientes",
+          steps: ["En Vercel, confirmá que <code>RESEND_API_KEY</code> y <code>RESEND_FROM_EMAIL</code> están para Preview", "Provocá un motivo estructural en ese preview sin tocar producción. El más simple: sacar <code>ANTHROPIC_API_KEY</code> sólo de Preview (da <code>not_configured</code>) o poner <code>SMART_ORDER_MODEL</code> a un modelo que no existe (da <code>model_unavailable</code>), y redeployar el preview", "Con una cuenta de prueba, pedí una ordenación inteligente", "Mirá el mail de admin (<code>BACKSTAGE_ADMIN_EMAILS</code>, o el fallback del código si no está seteada)", "Pedí dos ordenaciones más en el mismo preview"],
+          expect: "El DJ recibe el orden heurístico sin esperar de más. Llega <strong>un</strong> mail con asunto <code>[EnergyCurve · preview] Smart ordering is down: …</code>, con el motivo, la hora en UTC, cuántas órdenes cayeron por ese motivo en 24 h, qué hacer, un botón al backstage y el link al runbook. Las dos ordenaciones siguientes no mandan otro. Al terminar, devolvé la variable a como estaba.",
+          ifNot: "Si no llega: buscá en los logs del preview <code>smart_order.alert_sent</code> (con <code>delivered</code>), <code>smart_order.alert_skipped</code> (falta Resend) o <code>email.send_failed</code>. Si llega más de uno, anotá las horas: el tope es por día UTC, así que dos a ambos lados de la medianoche UTC son correctos."
+        },
+        {
+          code: "ALERTA.2", title: "No lleva nada de quien pidió el orden", sub: "Leé el mail entero",
+          steps: ["Abrí el mail de ALERTA.1", "Buscá el email de la cuenta de prueba, el nombre de la playlist y cualquier título de tema"],
+          expect: "No aparece ninguno. Sólo motivo, entorno, hora, un conteo y los dos links.",
+          ifNot: "Severidad alta: el mail sale de la app hacia una casilla. Pegame el texto."
+        }
+      ]
+    },
+    {
       code: "J2",
       title: "La tabla armónica de Jordi",
       meta: "~10 min · necesita el archivo de Jordi",

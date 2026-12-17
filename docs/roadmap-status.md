@@ -170,7 +170,12 @@ What is now closed:
 What is intentionally still future work:
 
 - Building the actual PostHog dashboards (actives, analyses run, retention) — a PostHog-UI task, not code
-- Alerting / weekly digests
+- Alerting / weekly digests. One alert now runs in code (16 Dec 2026): a daily-capped
+  mail to the backstage admins when smart ordering falls back for a reason
+  retrying won't fix (`services/smart-order-alert-service.ts`,
+  `docs/security/alerting.md`). Not yet seen arriving in a real environment
+  (bench session `ALERTA`, pending row 45). The rest of the alert catalogue and
+  the digests are still future work.
 
 Repository anchors:
 
