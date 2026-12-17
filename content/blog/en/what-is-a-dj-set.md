@@ -90,7 +90,8 @@ has played both.
 That is also why a set can be checked before it is played. The shape is a
 matter of order and energy, and both are known in advance — which is what
 [the free energy-curve tool](/tools/energy-curve) draws from a playlist
-exported from your DJ software, without the file leaving your browser.
+exported from your DJ software, without the file leaving your browser. How to
+read that shape, slot by slot, is in [the guide to the energy curve](/guide/energy-curve-in-a-dj-set).
 
 ```faq
 Q: Is a DJ set the same as a DJ mix?
