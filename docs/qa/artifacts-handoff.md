@@ -97,9 +97,10 @@ página, no en este archivo. El número es del 25/09, contado sobre el array
 `SESSIONS` de `banco-de-pruebas.html`; decía «~36» desde antes de que existieran
 la mitad de las sesiones:
 
-**[Banco de Pruebas EnergyCurve](https://claude.ai/artifact/S4cBUXpSRXp3X9z1REwQgA)**
-— copia de trabajo, cuenta personal. Es el único lugar donde se registra estado
-y notas.
+**[Banco de Pruebas EnergyCurve](https://claude.ai/artifact/38iHNaBGmXVDtW5GfQCdsG)**
+— copia de trabajo, cuenta migbirds. Es el único lugar donde se registra estado
+y notas. (Desde el 17/12/2026 la copia de trabajo es ésta; antes era la de la
+cuenta personal `S4cBUXpSRXp3X9z1REwQgA`, hoy secundaria y congelada.)
 
 Su contenido —qué se prueba, con qué pasos— vive en
 [`docs/qa/banco-de-pruebas.html`](banco-de-pruebas.html) y se revisa como
@@ -130,11 +131,11 @@ dos lados ven lo mismo porque **es el mismo almacén**, no una copia sincronizad
   acceso a git. No hay forma de que tocar "Pasa" produzca un commit.
 - **El repo no puede escribir en la página.** Nada en CI tiene credenciales del
   almacén del artifact.
-- **Las dos páginas no se sincronizan entre sí.** La original vive en la cuenta
-  de `migbirds` y ésta en la personal; cada artifact tiene su propio almacén y
-  son organizaciones distintas, así que no hay enlace posible ni en un sentido ni
-  en el otro. La de migbirds quedó **congelada**: anotar en las dos es la forma
-  segura de perder resultados.
+- **Las dos páginas no se sincronizan entre sí.** La copia de trabajo vive en la
+  cuenta de `migbirds` y la otra en la personal; cada artifact tiene su propio
+  almacén y son organizaciones distintas, así que no hay enlace posible ni en un
+  sentido ni en el otro. La personal (`S4cBUXpSRXp3X9z1REwQgA`) quedó
+  **congelada**: anotar en las dos es la forma segura de perder resultados.
 
 ### El puente es Claude, a pedido
 
