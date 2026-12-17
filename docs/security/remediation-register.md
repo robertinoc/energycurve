@@ -27,7 +27,7 @@
 
 ## 1 · El resumen en tres números
 
-**18 hallazgos · 12 corregidos · 1 reabierto · 4 abiertos por decisión o
+**18 hallazgos · 13 corregidos · 0 reabiertos · 4 abiertos por decisión o
 infraestructura · 1 que depende de un panel.** Aparte, **G-3** (la restauración
 de backups), que no es de esta auditoría y sigue abierta.
 
@@ -54,7 +54,8 @@ quien lee esto y también lo más fácil de exagerar:
 > apareció después:** el 16/12/2026 `npm audit --omit=dev` reporta una crítica
 > nueva en `next` (≤ 16.4.4) y dos moderadas en `fast-xml-parser` (≤ 5.12.0),
 > los mismos dos paquetes de S-01 y S-02. Los arreglos de septiembre siguen en
-> pie; lo nuevo es S-10, reabierto abajo.
+> pie; lo nuevo fue S-10, que se reabrió ese día y volvió a cerrarse con #348
+> (`next` 16.4.6, `fast-xml-parser` 5.12.1).
 
 ---
 
@@ -81,7 +82,7 @@ ocurra**, y cada fila dice cuál de las dos la pone donde está:
 | **P3 — control irreversible sin segunda barrera** | S-08, S-16, S-18 | El panel que borra cuentas, y los controles escritos que no corrían |
 | **P4 — defensa en profundidad ausente** | S-04, S-05, S-12 | Su ausencia no es explotable por sí misma; su presencia es lo que contiene el error de otro |
 | **P5 — corrección y deuda** | S-13, S-15, S-07, S-17 | Reales, acotados, y ninguno con impacto sobre datos de terceros |
-| **Informativo** | S-09, S-10 | Licencias y vulnerabilidades de dependencias, con veredicto escrito. S-10 dejó de ser informativo el 16/12: ver Reabiertos |
+| **Informativo** | S-09, S-10 | Licencias y vulnerabilidades de dependencias, con veredicto escrito. S-10 se reabrió el 16/12 y volvió a cerrarse con #348: ver Corregidos |
 
 ---
 
@@ -119,12 +120,11 @@ sección 5.
 | **S-09** | Una dependencia LGPL transitiva | Informativa | `@img/sharp-libvips-*`, LGPL-3.0-or-later, vía la optimización de imágenes de Next | Declarada, con el razonamiento: binario nativo enlazado dinámicamente y sin modificar, no llega al navegador, y la LGPL obliga al **distribuir** — esto es un SaaS | `docs/security/sbom/energycurve-sbom.cdx.json`, `docs/audit/f6-ip-licences-risks-2026-09.md`, `tests/security-closures.test.ts` | #185 | Verificado sobre el **árbol instalado**. **Desde el 16/12 lo sostiene un test** sobre `package-lock.json`: nada GPL ni AGPL en los 1.216 paquetes, y LGPL sólo en la familia `@img/sharp-*`. Un segundo paquete LGPL no está prohibido: falla el test para que alguien escriba su razonamiento |
 | **S-16** | Las migraciones `0027`, `0028` y `0029` sin aplicar | Media | Escritas y no corridas: el log de auditoría de S-14 no registraba nada y el limitador de S-06 no tenía tabla | Aplicadas en dev y en producción el 22/09/2026 | `docs/qa/migraciones-revision-2026-10.md`, `scripts/migration-status.mjs` | consola (Robertino) | Verificado **contra el esquema** el 21/10/2026 con la consulta de `migration-status.mjs --sql` en los dos proyectos: dev 34 de 34, producción 33 de 34. La que falta en producción es la **0032**, no ninguna de éstas (es la fila 34 de pendientes) |
 | **S-18** | `CRON_SECRET` sin setear: el barrido de retención nunca corría | Media | `/api/cron/retention` respondía 503: la dirección correcta de fallo, y también la prueba de que nunca había corrido | Seteado en producción | `app/api/cron/retention/route.ts`, `vercel.json`, `tests/compliance-claims.test.ts` | consola (Robertino) | **401 sin el bearer**, que sólo puede pasar si el secreto existe: visto el 20/09, el 02/10 y **otra vez el 16/12/2026** pidiendo la URL pública sin credenciales. Con el secreto, 200 (20/09, A2.4). **Lo que no se vio:** una corrida diaria con filas efectivamente borradas — los logs de Vercel no se miraron desde acá. `spec-f5-datos-cifrado-backups.md` dice lo mismo |
+| **S-10** | Vulnerabilidades de dependencias (reabierto el 16/12/2026) | Alta | El 16/12 `npm audit --omit=dev` daba **6: 1 crítica, 3 altas, 2 moderadas** (`next` ≤ 16.4.4, `zod`, `ws`, `dompurify`, `fast-xml-parser` ≤ 5.12.0, `semver`) por avisos publicados después del lote 20; todo el árbol, 50 (3 críticas) | `next` 16.4.6, `zod` 4.6.7, `fast-xml-parser` 5.12.1 y parches dentro de rango: producción en **0** otra vez; todo el árbol, 27 (0 críticas, 14 altas, todas de desarrollo) | [`dependencias-2026-12.md`](dependencias-2026-12.md) | #348 | `npm audit --omit=dev` y `npm audit` sobre la rama, la suite entera y el build; el detalle aviso por aviso, con si nos tocaba, está en el triage. Producción lo sirve recién después del deploy |
 
 ### Reabiertos
 
-| # | Hallazgo | Severidad | Estado | Qué falta, y de quién es |
-|---|---|---|---|---|
-| **S-10** | Vulnerabilidades de dependencias | Alta | **Reabierto el 16/12/2026** | En octubre (lote 20, #287) producción quedó en **0** con `npm audit --omit=dev`, y así lo dice [`dependencias-2026-10.md`](dependencias-2026-10.md). El 16/12 la misma consulta da **6: 1 crítica, 3 altas, 2 moderadas**. La crítica es `next` ≤ 16.4.4 (RCE en la API de optimización de imágenes cuando se usan SVG; `next.config.ts` no setea `images.dangerouslyAllowSVG`, lo que probablemente la acota, **sin verificar**); las altas, `zod` < 4.6.6 y las transitivas `ws` y `dompurify`; las moderadas, `fast-xml-parser` ≤ 5.12.0 (DoS cuadrático) y `semver`. Todo el árbol: 50 (3 críticas, 17 altas). Lo trabaja un PR paralelo de dependencias, que escribe `dependencias-2026-12.md`; **este registro cita el de octubre a propósito**, porque el de diciembre no existe todavía en `main`. Cuando llegue, esta fila pasa a Corregidos con su evidencia. Código, sin decisión de nadie: **~½ día**, más el riesgo de un salto de minor en `next` |
+Ninguno. S-10 estuvo acá del 16/12 hasta el merge de #348, que lo cerró: ver Corregidos.
 
 ### Abiertos por decisión de producto o por infraestructura
 
@@ -240,7 +240,8 @@ S-01, S-02 y S-09 no tenían ningún test que los sostuviera; ahora
 la ruta sí, en dos líneas. Sacadas.
 
 **Uno se reabrió por el paso del tiempo: S-10.** No es una deriva del
-documento sino del mundo: avisos publicados después de octubre.
+documento sino del mundo: avisos publicados después de octubre. Se cerró
+otra vez con #348, el PR de dependencias de diciembre.
 
 **Lo que no se pudo confirmar:** que el barrido de retención haya borrado filas
 alguna vez (no se miraron los logs de Vercel), si `BACKSTAGE_ADMIN_EMAILS`
@@ -253,7 +254,6 @@ cookie de sesión en producción.
 
 | Hallazgo | Severidad | Qué falta | Depende de | Tiempo |
 |---|---|---|---|---|
-| S-10 | Alta | Subir `next`, `zod`, `fast-xml-parser` y las transitivas; re-correr la suite y el build | Código (PR paralelo de dependencias) | ~½ día |
 | G-3 | Alta (Art. 32) | Restaurar un backup a un proyecto descartable y cronometrarlo | Robertino (consola de Supabase) | 1–2 h |
 | S-08 | Media | `BACKSTAGE_ADMIN_EMAILS` en Vercel, confirmar que el panel abre; después, código para que sin variable no haya admins | Robertino (consola de Vercel), después código | 5 min + ~30 min |
 | S-17 | Media | MFA en WorkOS para las cuentas admin | Robertino (consola de WorkOS) | 15 min |
