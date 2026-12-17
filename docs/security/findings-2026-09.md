@@ -65,6 +65,10 @@ bypass de autenticación.
 Subido a 16.3.4, que no es un salto mayor, y verificado contra la suite completa
 en vez de darlo por bueno: typecheck limpio, 1.512 tests, build y E2E.
 
+> **16/12/2026.** `next` está en 16.3.8 desde el lote 19 (la RCE de `next/og`),
+> y `tests/security-closures.test.ts` fija el piso en el lockfile. Hay una
+> crítica **nueva** en `next` ≤ 16.4.4: es S-10, reabierto.
+
 ### S-02 · Expansión de entidades en el parser de XML, en el camino de import
 **Severidad: alta. CORREGIDO, con doble protección.**
 
@@ -102,8 +106,13 @@ Hay un test que verifica que el nombre del local, la dirección, el cuerpo y la 
 no aparecen en el log, porque "agreguemos el mensaje al log para poder debuggear"
 es un cambio razonable que alguien va a volver a proponer.
 
+> **16/12/2026.** El test miraba el log del servicio. La ruta tenía dos líneas
+> propias con la IP (`contact.rate_limited` y `contact.submission_failed`):
+> sacadas, con un test en `tests/api-contact.test.ts` que agota el límite y la
+> busca en todo lo logueado.
+
 ### S-04 · No había Content-Security-Policy
-**Severidad: media. PARCIALMENTE CORREGIDO — va en modo reporte.**
+**Severidad: media. PARCIALMENTE CORREGIDO — va en modo reporte, y desde el 16/12/2026 reporta a algún lado.**
 
 Ahora se sirve una CSP en `Report-Only`. No es tibieza: una política que le falta
 una directiva tira el sitio abajo, y no hay forma de saber que le falta una sin
@@ -118,6 +127,14 @@ renderizado estático. Doce rutas de marketing prerenderizan hoy.
 
 **Queda pendiente:** mirar los reportes durante un par de semanas y después pasar a
 enforcement.
+
+> **16/12/2026.** Hasta hoy no había reportes que mirar: la política no tenía
+> `report-uri` ni `report-to`, así que cada violación quedaba en la consola del
+> navegador que la causaba. Ahora tiene los dos, y `/api/csp-report` loguea
+> cada una como `csp.violation` con la directiva, el origen bloqueado y la forma
+> de la ruta — nunca el token de `/c/`, la IP ni el user agent
+> (`lib/http/csp-report.ts`, `tests/csp-report.test.ts`). Lo pendiente empieza
+> a contar desde el deploy.
 
 ### S-05 · HSTS no cubre subdominios, y el panel de admin es un subdominio
 **Severidad: media. NO CORREGIDO — necesita tu decisión.**
@@ -134,6 +151,15 @@ lo vio. Es una decisión que se toma una vez y se vive dos años.
 
 Mi recomendación es agregarlo: todo lo que tenés está en Vercel sobre HTTPS, y
 Resend usa registros DNS, no HTTP. Pero es tuya.
+
+> **Corrección del 16/12/2026.** "Por lo tanto no queda cubierto" era
+> impreciso. HSTS se aplica al host que lo manda, y `backstage.energycurve.app`
+> manda el suyo (`max-age=63072000`, leído ese día): para un navegador que ya lo
+> visitó por HTTPS, el panel está cubierto. Lo que `includeSubDomains` agrega es
+> la **primera** visita y los subdominios que no mandan nada. Y pesa más que en
+> septiembre: desde el 06/10 la cookie de sesión vive en `.energycurve.app`
+> (`WORKOS_COOKIE_DOMAIN`), así que todo subdominio es parte del perímetro de la
+> sesión. La recomendación no cambia; el argumento, sí.
 
 ### S-06 · El limitador de tasa vivía en memoria del proceso
 **Severidad: media. CORREGIDO.**
@@ -181,7 +207,7 @@ La página no muestra el tracklist ni el dueño, así que lo que se filtra es la
 de un set. Bajo, pero vale saberlo antes de promocionar la función.
 
 ### S-08 · El panel de administración no tiene MFA y tiene un admin hardcodeado
-**Severidad: media. NO CORREGIDO — requiere decisión.**
+**Severidad: media. NO CORREGIDO — requiere decisión. Dos de sus cuatro partes, corregidas: la auditoría (S-14) y el rate limiting (16/12/2026).**
 
 `lib/backstage/config.ts` usa una lista blanca de mails desde
 `BACKSTAGE_ADMIN_EMAILS`, con un fallback hardcodeado en el código fuente para
@@ -191,6 +217,13 @@ esa cuenta pasa a ser admin en silencio.
 No hay MFA en ningún lado, incluido el panel que puede suspender y borrar
 usuarios. WorkOS lo soporta. Tampoco hay tabla de auditoría de acciones de admin:
 queda solo en `logInfo` a stdout. Y `/api/backstage/*` no tiene rate limiting.
+
+> **Estado al 16/12/2026.** La tabla de auditoría existe y corre (S-14, con la
+> migración 0027 aplicada en los dos proyectos). El rate limiting, desde hoy:
+> 30 escrituras por admin cada 10 minutos, compartidas entre todas las rutas de
+> backstage que escriben (`lib/backstage/write-guard.ts`). Siguen abiertas la
+> variable `BACKSTAGE_ADMIN_EMAILS` en producción —que no se puede ver desde
+> afuera— y la MFA (S-17).
 
 ### S-09 · Una dependencia LGPL transitiva
 **Severidad: informativa.**
@@ -204,7 +237,7 @@ Vale declararlo en el data room de due-diligence en vez de que lo encuentre un
 comprador. El resto son 409 MIT, 27 ISC y 13 Apache-2.0. Sin AGPL ni GPL.
 
 ### S-10 · Quedan 18 vulnerabilidades transitivas
-**Severidad: baja a media. Sin acción por ahora, con criterio.**
+**Severidad: alta desde el 16/12/2026. CORREGIDO otra vez con #348.**
 
 Después de los dos bumps: 0 críticas, 7 altas, 8 moderadas, 3 bajas. Las que
 quedan son transitivas y casi todas del toolchain (browserslist, postcss,
@@ -214,6 +247,14 @@ js-yaml, @babel/core), no de algo que atienda un request.
 propósito: un aviso nuevo en una dependencia transitiva bloquearía todos los PRs
 sin relación hasta que alguien río arriba publique un fix, y un gate que hay que
 saltear para shipear deja de leerse.
+
+> **Reabierto el 16/12/2026.** En octubre (lote 20) `npm audit --omit=dev`
+> quedó en 0 (`dependencias-2026-10.md`). El 16/12 da 6: **1 crítica** (`next`
+> ≤ 16.4.4, RCE en optimización de imágenes con SVG), 3 altas (`zod`, `ws`,
+> `dompurify`) y 2 moderadas (`fast-xml-parser` ≤ 5.12.0, DoS cuadrático;
+> `semver`). **Cerrado otra vez con #348**: `next` 16.4.6, `zod` 4.6.7,
+> `fast-xml-parser` 5.12.1, producción de nuevo en 0. Detalle en
+> `dependencias-2026-12.md`; estado en `remediation-register.md`, «Corregidos».
 
 ---
 
@@ -271,3 +312,22 @@ rojo.
 **Contexto que hace que esto pese.** RLS está activo con cero políticas y toda la
 app llega a la base por la service-role key. La base concede todo; estas
 funciones *son* el control de acceso. No hay una segunda línea debajo.
+
+---
+
+## Revisión del 16/12/2026
+
+Hecha desde `remediation-register.md`, que es el resumen de este informe y de
+`rbac-matrix.md`. Lo que cambia acá, además de las notas fechadas de cada
+hallazgo:
+
+- **S-16 y S-18 ya no dependen de nadie** (están en `rbac-matrix.md`): las
+  migraciones 0027 a 0029 corren en los dos proyectos desde el 22/09, y
+  `/api/cron/retention` responde 401 sin el bearer, que sólo pasa con
+  `CRON_SECRET` seteado (leído otra vez el 16/12).
+- **S-12 estaba cerrado a medias.** La ruta de backstage que manda mails a
+  clientes (06/10) llegó sin chequeo de origen ni de uuid. Arreglada, con un
+  test que enumera desde el disco todas las rutas de backstage que escriben.
+- **Lo que este informe pedía "para cerrar el proyecto"** (las pruebas activas
+  con tres cuentas, el tabletop, los dashboards) sigue igual: nada de eso se
+  hizo.

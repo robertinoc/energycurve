@@ -39,11 +39,14 @@ describe("the AI-ordering wall a PRO account sees", () => {
     expect(es).toMatch(/Pagar PRO otra vez no suma ninguno/)
   })
 
-  it("offers PRO+ as its only way out", () => {
+  it("offers PRO+ as its only way out, one click to the upgrade", () => {
     const en = wall("en")
-    expect(en).toContain(">See PRO+<")
+    expect(en).toContain(">Upgrade to PRO+<")
     expect(en).not.toContain(">See plans<")
-    expect(wall("es")).toContain(">Ver PRO+<")
+    expect(wall("es")).toContain(">Pasar a PRO+<")
+    // The redirect opens Stripe's confirmation of the change to the existing
+    // subscription, not /pricing and not a new checkout.
+    expect(en).toContain('href="/api/sales-wall?wall=ai_ordering_limit&locale=en&upgrade=pro_plus"')
   })
 
   it("leaves the FREE account's wall as it was", () => {
@@ -52,6 +55,8 @@ describe("the AI-ordering wall a PRO account sees", () => {
     )
     expect(html).toMatch(/PRO gives you 3 AI orderings a month/)
     expect(html).toContain(`>${SALES_WALL_COPY.cta.en}<`)
+    // FREE has nothing to change in place: it buys PRO from /pricing.
+    expect(html).not.toContain("upgrade=")
   })
 })
 

@@ -9,6 +9,7 @@ const TABS = [
   { href: "/backstage", label: "Users" },
   { href: "/backstage/opportunities", label: "Opportunities" },
   { href: "/backstage/analytics", label: "Analytics" },
+  { href: "/backstage/ai-usage", label: "AI usage" },
   { href: "/backstage/audio-spike", label: "Audio spike" },
 ] as const
 
@@ -16,7 +17,7 @@ export function BackstageNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="flex gap-1">
+    <nav className="flex gap-1 overflow-x-auto">
       {TABS.map((tab) => {
         const active =
           tab.href === "/backstage"
@@ -28,7 +29,7 @@ export function BackstageNav() {
             key={tab.href}
             href={tab.href}
             className={cn(
-              "border-b-2 px-4 py-2.5 text-sm font-bold transition-colors",
+              "shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-bold transition-colors sm:px-4",
               active
                 ? "border-ec-violet text-ec-text"
                 : "border-transparent text-ec-text-dim hover:text-ec-text-muted"

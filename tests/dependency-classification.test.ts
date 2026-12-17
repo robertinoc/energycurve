@@ -9,8 +9,10 @@ import { describe, expect, it } from "vitest"
  * `npm audit --omit=dev`. That is only true while nothing imports it from
  * code: today the one use is `@import "shadcn/tailwind.css"`, resolved by
  * Tailwind at build time, and the build's function traces contain no part of
- * it (docs/security/dependencias-2026-10.md). If a component ever imports the
- * package, it would ship — and this fails, so the classification is revisited
+ * it (docs/security/dependencias-2026-10.md; re-checked against the 108 traces
+ * of the 16/12/2026 build in docs/security/dependencias-2026-12.md, where
+ * shadcn 4.24.1 also stopped installing express and hono). If a component ever
+ * imports the package, it would ship — and this fails, so the classification is revisited
  * instead of quietly becoming false.
  */
 

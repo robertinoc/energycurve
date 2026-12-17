@@ -6,6 +6,7 @@ locale: en
 translationOf: ordenar-un-set-desde-una-lista-de-texto
 targetQuery: "order DJ set without Rekordbox"
 publishedAt: 2026-09-22
+updatedAt: 2026-12-16
 tags: set order, importing, no library
 ---
 
@@ -33,7 +34,8 @@ With "Artist - Title" per line you can already:
 - **Estimate energy by position** when there is no other data. It is the weakest
   estimate of the lot and you should know that, but it gives you a baseline.
 - **See the shape of the set** and compare it against the one you wanted: warm-up,
-  peak time, after.
+  peak time, after. What each one looks like is in [the guide to the energy
+  curve](/guide/energy-curve-in-a-dj-set).
 
 What you **cannot** do without data is real harmonic mixing. The key is not in the
 filename, and no amount of parsing invents it.

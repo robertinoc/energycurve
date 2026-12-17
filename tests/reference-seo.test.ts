@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { GET as llmsTxt } from "@/app/llms.txt/route"
-import { allPublishedPosts, listPosts } from "@/lib/blog/posts"
+import { allPublishedPosts, listPosts, postAlternates } from "@/lib/blog/posts"
 import { articleCardPath, articleCardUrl } from "@/lib/blog/social-card"
 import { buildArticleStructuredData } from "@/lib/blog/structured-data"
 import { COMPARISONS } from "@/lib/content/compare/comparisons"
@@ -259,6 +259,22 @@ describe("llms.txt", () => {
 
     expect(response.headers.get("Content-Type")).toBe(
       "text/plain; charset=utf-8"
+    )
+  })
+
+  it("says truthfully how many articles have a twin in the other language", async () => {
+    // It said "some have a twin …, most do not" while 16 of 24 articles were
+    // in pairs (found in the December SEO review). Counted from the same
+    // hreflang map the article pages emit, so a batch of unpaired articles
+    // that tips the balance turns this red instead of the file going stale.
+    const posts = allPublishedPosts()
+    const paired = posts.filter((post) => Object.keys(postAlternates(post)).length > 2).length
+    const text = await body()
+
+    expect(text).toContain(
+      paired > posts.length - paired
+        ? "most have a twin in the other language"
+        : "some have a twin in the other language"
     )
   })
 

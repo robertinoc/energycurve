@@ -509,16 +509,21 @@ export function buildPricingStructuredData({
   locale = "en",
 }: StructuredDataOptions = {}) {
   const copy = getSiteCopy(locale)
+  // The page's own URL in its own language. Until 16/12/2026 every URL below
+  // was the English one, so `/es/pricing` declared a breadcrumb that ended on
+  // `/pricing` — the only Spanish page whose trail led back into English.
+  const url = `${SITE_URL}${localizedPath("/pricing", locale)}`
+  const home = `${SITE_URL}${localizedPath("/", locale)}` // `/` or `/es`
 
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Product",
-        "@id": `${SITE_URL}/pricing#product`,
+        "@id": `${url}#product`,
         name: "EnergyCurve",
         description: copy.pricing.subtitle,
-        url: `${SITE_URL}/pricing`,
+        url,
         brand: {
           "@type": "Brand",
           name: "EnergyCurve",
@@ -534,19 +539,19 @@ export function buildPricingStructuredData({
       },
       {
         "@type": "BreadcrumbList",
-        "@id": `${SITE_URL}/pricing#breadcrumb`,
+        "@id": `${url}#breadcrumb`,
         itemListElement: [
           {
             "@type": "ListItem",
             position: 1,
             name: "EnergyCurve",
-            item: `${SITE_URL}/`,
+            item: home,
           },
           {
             "@type": "ListItem",
             position: 2,
             name: copy.pricing.navLabel,
-            item: `${SITE_URL}/pricing`,
+            item: url,
           },
         ],
       },

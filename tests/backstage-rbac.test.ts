@@ -20,6 +20,7 @@ let sessionUser: { id: string; email: string } | null = null
 const getBackstageProfileEmail = vi.fn<(id: string) => Promise<string | null>>()
 const setUserSuspension = vi.fn()
 const deleteUserEverywhere = vi.fn()
+const consumeRateLimit = vi.fn()
 
 vi.mock("@workos-inc/authkit-nextjs", () => ({
   withAuth: async () => ({ user: sessionUser }),
@@ -29,6 +30,9 @@ vi.mock("@/services/backstage-service", () => ({
   getBackstageProfileEmail: (id: string) => getBackstageProfileEmail(id),
   setUserSuspension: (...args: unknown[]) => setUserSuspension(...args),
   deleteUserEverywhere: (...args: unknown[]) => deleteUserEverywhere(...args),
+}))
+vi.mock("@/services/rate-limit-service", () => ({
+  consumeRateLimit: (...args: unknown[]) => consumeRateLimit(...args),
 }))
 vi.mock("@/lib/observability/logger", () => ({
   logError: vi.fn(),
@@ -79,6 +83,7 @@ beforeEach(() => {
   getBackstageProfileEmail.mockResolvedValue(DJ)
   setUserSuspension.mockResolvedValue({ id: TARGET_ID, suspended_at: "2026-09-11T00:00:00Z" })
   deleteUserEverywhere.mockResolvedValue({ email: DJ })
+  consumeRateLimit.mockResolvedValue({ allowed: true, retryAfterMs: 0 })
 })
 
 afterEach(() => {
@@ -258,5 +263,30 @@ describe("same-origin", () => {
     // attacker — this check narrows where a *browser* may act from, and is not a
     // second authentication. Pinned so that the limitation stays a decision.
     expect(response.status).toBe(200)
+  })
+})
+
+describe("the write limit (S-08, 16/12/2026)", () => {
+  it("lets a rate-limited admin neither suspend nor delete", async () => {
+    // The ceiling on what a stolen admin session can do before anyone looks:
+    // thirty writes per ten minutes, shared by every backstage endpoint.
+    consumeRateLimit.mockResolvedValue({ allowed: false, retryAfterMs: 30_000 })
+
+    const patch = await PATCH(patchRequest(), context())
+    const del = await DELETE(deleteRequest(), context())
+
+    expect(patch.status).toBe(429)
+    expect(del.status).toBe(429)
+    expect(setUserSuspension).not.toHaveBeenCalled()
+    expect(deleteUserEverywhere).not.toHaveBeenCalled()
+  })
+
+  it("is not spent by a stranger: the session is checked first", async () => {
+    sessionUser = { id: "workos-dj", email: DJ }
+
+    await PATCH(patchRequest(), context())
+    await DELETE(deleteRequest(), context())
+
+    expect(consumeRateLimit).not.toHaveBeenCalled()
   })
 })

@@ -6,6 +6,7 @@ import { DEFAULT_RETURN_TO, getSafeReturnTo } from "@/lib/auth/return-to"
 import { isWorkOSConfigured } from "@/lib/config/infrastructure-status"
 import { logWorkOSRuntimeError } from "@/lib/auth/workos-runtime"
 import { logError } from "@/lib/observability/logger"
+import { scheduleWelcomeEmail } from "@/services/activation-email-service"
 import { syncProfileFromWorkOSUser } from "@/services/profile-service"
 
 /**
@@ -49,12 +50,16 @@ const authHandler = handleAuth({
   returnPathname: "/dashboard",
   onSuccess: async ({ user }) => {
     try {
-      await syncProfileFromWorkOSUser({
+      const profile = await syncProfileFromWorkOSUser({
         id: user.id,
         email: user.email,
         firstName: user.firstName ?? null,
         lastName: user.lastName ?? null,
       })
+
+      // The OAuth door (Google). Same call as the password flow: flag-gated,
+      // once per profile, only inside the first 24 h, never throws.
+      scheduleWelcomeEmail(profile)
     } catch (error) {
       logError("auth.callback_profile_sync_failed", error, {
         workosUserId: user.id,

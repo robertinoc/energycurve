@@ -251,7 +251,49 @@ session:
 - the other paid plan: `code: "change_plan_in_portal"`. A plan change is a change
   to the existing subscription, which the Customer Portal does with proration
   (EnergyCurve's portal configuration offers both products as switch targets).
-  `checkout-button` opens `/api/billing/portal` on this code.
+  `checkout-button` opens `/api/billing/portal` on this code — with the plan and
+  interval, so it lands on the change itself (below).
+
+**Changing plan opens straight on Stripe's confirmation** (16/12/2026). The
+portal's home page made a PRO who wanted PRO+ find "Update plan", pick the
+plan and confirm — and the AI-ordering wall sent them through `/pricing` first.
+Now:
+
+- `POST /api/billing/portal` with `{ plan, interval? }` builds a portal session
+  with `flow_data.type = "subscription_update_confirm"` for the customer's
+  **current** subscription (the one `selectCurrentSubscription` picks, so the
+  plan they change is the one the profile shows): its single item, swapped to
+  the price of the plan asked for. Without `interval` the current one is kept —
+  monthly stays monthly. The client names a plan, never a price. No body is the
+  plain portal, as before ("Manage subscription").
+- The PRO account's AI-ordering wall links to
+  `/api/sales-wall?wall=ai_ordering_limit&locale=…&upgrade=pro_plus`. The
+  redirect counts the click as before and, for an entitled PRO with a Stripe
+  customer, sends them to the same confirmation (303). FREE, a lapsed PRO, no
+  Stripe customer, a downgrade or any Stripe error → `/pricing`, as before.
+- After Confirm, Stripe shows its own "plan updated" page
+  (`after_completion: hosted_confirmation`) with the way back to `/dashboard`.
+  Not `?checkout=success`: the webhook may not have landed and the banner would
+  welcome them to the old plan.
+- **Proration is the portal configuration's** —
+  `features.subscription_update.proration_behavior`, which
+  `scripts/create-portal-config.mjs` sets to `create_prorations`. The code passes
+  no policy of its own. Measured in test mode on 16/12/2026, upgrading a
+  monthly PRO on the day it started: no invoice at confirm (the only invoice
+  was the PRO creation's); the next invoice carried two proration lines plus
+  the PRO+ month, US$29.99 in all. Stripe's confirmation page shows the figure
+  before the customer confirms (its rendering was not checked: no browser).
+- Fallbacks are never worse than before: no live subscription, a subscription
+  with more than one item, a price missing here, or Stripe refusing the flow
+  (e.g. the price is not in the configuration's `subscription_update.products`)
+  → the plain portal, logged as `billing.portal.plan_change_fallback` with the
+  reason. Success logs `billing.portal.plan_change_opened`.
+
+The webhook needs nothing new for this: the `customer.subscription.updated`
+Stripe sends carries the same subscription id, the same item id and the
+`profile_id` metadata, with the PRO+ price, so the profile moves to `pro_plus`,
+`plan_upgraded` is captured and the upgrade email goes out. Verified in test
+mode with the real event, signed and fed to the route (database faked).
 
 If Stripe can't be asked, checkout answers 502: a refused checkout is cheaper
 than a duplicate charge. "Live" means `active`, `trialing` or `past_due` (the

@@ -31,11 +31,21 @@ export async function consumeRateLimit({
   limit,
   windowMs,
   now = Date.now(),
+  onUnavailable = "allow",
 }: {
   key: string
   limit: number
   windowMs: number
   now?: number
+  /**
+   * What an unreachable counter means. `"allow"` (the default) is right for
+   * every endpoint limiter — see the catch below. `"deny"` is for callers that
+   * use the bucket as a "has this already happened in this window?" latch,
+   * like the smart-ordering alert mail: there, failing open would turn a
+   * database blip into a mail per request, which is the outage the latch
+   * exists to prevent.
+   */
+  onUnavailable?: "allow" | "deny"
 }): Promise<RateLimitResult> {
   const start = windowStart(now, windowMs)
   const retryAfterMs = start + windowMs - now
@@ -65,6 +75,6 @@ export async function consumeRateLimit({
     // limiter that fails closed would instead turn a database blip into a
     // sitewide outage.
     logError("rate_limit.unavailable", error, { key })
-    return { allowed: true, retryAfterMs }
+    return { allowed: onUnavailable === "allow", retryAfterMs }
   }
 }

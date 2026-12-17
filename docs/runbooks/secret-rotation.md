@@ -63,7 +63,7 @@ cuatro de la mañana.
 | `POSTHOG_PERSONAL_API_KEY` | PostHog → Personal API keys | Múltiples claves activas | Las métricas del panel de backstage |
 | `GETSONGBPM_API_KEY` | Cuenta de GetSongBPM | Sin verificar | El botón de lookup por título |
 | `SENTRY_DSN` | Sentry → proyecto → Client Keys | Múltiples claves activas | El reporte de errores |
-| `CRON_SECRET` | La generás vos | No aplica | El barrido de retención. **Hoy no está seteada** |
+| `CRON_SECRET` | La generás vos | No aplica | El barrido de retención. Seteada desde el 20/09/2026; rotarla es generar otra y redesplegar |
 | `NEXT_PUBLIC_POSTHOG_KEY` | — | — | **No se rota.** Es pública por diseño: va en el bundle |
 
 Sobre las tres celdas que dicen *sin verificar*: la documentación pública de
@@ -137,18 +137,22 @@ repartió en Instagram y en WhatsApp, de una forma que va a parecer un bug del
 producto o un error suyo. **Si se rota, se avisa antes.** Y si el motivo es un
 compromiso, se rota igual y se avisa después, con la explicación.
 
-### `CRON_SECRET` — hoy no es una rotación, es un alta
+### `CRON_SECRET` — el alta ya se hizo; falta ver el efecto
 
-No está seteada en producción. `/api/cron/retention` responde 503 sin ella, que
-es la dirección correcta de fallo, y el efecto es que **las cuatro ventanas de
-retención son política escrita y no efecto observable**. Ver R1 en
+**Actualizado el 16/12/2026.** Esta sección decía que no estaba seteada. Lo
+está desde el 20/09/2026: `/api/cron/retention` responde 401 sin el bearer (y
+no 503, que es lo que contesta sin secreto), visto ese día, el 02/10 y otra vez
+el 16/12. Ver R1 en
 [`../compliance/gap-assessment.md`](../compliance/gap-assessment.md) y S-18 en
-[`../security/rbac-matrix.md`](../security/rbac-matrix.md).
+[`../security/remediation-register.md`](../security/remediation-register.md).
 
-Ponerla es lo primero de esta página que conviene hacer, y no es una rotación:
-generar un string aleatorio largo, ponerlo en las variables de producción de
-Vercel, redesplegar, y confirmar que el barrido corrió mirando que una fila
-vieja de `billing_events` perdió su `payload`.
+Lo que **no** se hizo es el último paso que esta sección pedía: confirmar que el
+barrido corrió mirando que una fila vieja de `billing_events` perdió su
+`payload`. Hasta que alguien lo mire, las cinco ventanas de retención tienen
+todo lo necesario para correr y ninguna prueba de haberlo hecho.
+
+Rotarla no cuesta nada visible: Vercel Cron manda el valor nuevo desde el
+redeploy siguiente, y nadie más la usa.
 
 ---
 
