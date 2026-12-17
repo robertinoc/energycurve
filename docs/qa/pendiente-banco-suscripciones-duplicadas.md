@@ -1,5 +1,10 @@
 # Filas de banco: suscripciones duplicadas, pendientes de integrar
 
+> **Integradas el 16/12/2026** (tarea 19 del lote del 16/12): la sesión `DUP` está en
+> `docs/qa/banco-de-pruebas.html`, al final del array, con una marca de máquina por
+> fila (las siete «solo a mano»). Este archivo queda como registro; no hace falta
+> pegarlas otra vez.
+
 **13/12/2026.** El banco (`docs/qa/banco-de-pruebas.html`) y su artifact son de
 otra cuenta, así que estas filas viven acá, en el formato del array `SESSIONS`,
 listas para pegar. **Quien las integre:** copiar el bloque de la sesión `DUP`
