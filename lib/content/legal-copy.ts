@@ -256,7 +256,7 @@ const en: Record<LegalDocId, LegalDoc> = {
       {
         heading: "Optional, and only if you turn them on",
         body: [
-          "PostHog Inc. (United States) — product analytics. Loads only after you accept in the cookie banner, and never if your browser sends Do Not Track. Identifies you by an internal account id, never by email, and we do not send it your IP address.",
+          "PostHog Inc. (United States) — product analytics. Loads only after you accept in the cookie banner, and never if your browser sends Do Not Track. Identifies you by an internal account id, never by email, and we strip your IP address from the analytics events before they leave your browser.",
           "GetSongBPM (United States) — track title and tempo lookup. Used only on sets where you explicitly enable it, and it receives only artist and title. We have no data processing agreement with them, which is why it is off by default and asked for per set.",
           "Anthropic PBC (United States) — the AI reordering suggestion. Receives track titles, artists, tempos and keys for the set being reordered when you ask for a suggestion. It never receives your email, your account, or any audio.",
         ],
@@ -485,7 +485,7 @@ const es: Record<LegalDocId, LegalDoc> = {
       {
         heading: "Opcionales, y solo si los activás vos",
         body: [
-          "PostHog Inc. (EE.UU.) — analítica de producto. Carga solo después de que aceptes en el banner, y nunca si tu navegador manda Do Not Track. Te identifica con un id interno de cuenta, nunca con tu mail, y no le mandamos tu dirección IP.",
+          "PostHog Inc. (EE.UU.) — analítica de producto. Carga solo después de que aceptes en el banner, y nunca si tu navegador manda Do Not Track. Te identifica con un id interno de cuenta, nunca con tu mail, y le removemos tu dirección IP a los eventos de analítica antes de que salgan de tu navegador.",
           "GetSongBPM (EE.UU.) — búsqueda de título y tempo. Se usa solo en los sets donde lo activás explícitamente, y recibe únicamente artista y título. No tenemos acuerdo de tratamiento de datos con ellos, y por eso viene apagado y se pide set por set.",
           "Anthropic PBC (EE.UU.) — la sugerencia de reordenamiento con IA. Recibe títulos, artistas, tempos y tonalidades del set que estás reordenando, cuando pedís una sugerencia. Nunca recibe tu mail, tu cuenta, ni audio.",
         ],
