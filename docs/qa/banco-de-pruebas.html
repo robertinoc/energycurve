@@ -1369,8 +1369,8 @@
         },
         {
           code: "F45.3", title: "E22: los cinco perfiles que faltan", sub: "Hoy <code>sameAs</code> tiene uno: Instagram",
-          steps: ["Creá o reclamá: Product Hunt, AlternativeTo (alternativa a Mixed In Key / DJ.Studio), Crunchbase bajo StageLink LLC, X o TikTok, y un ítem de Wikidata", "Mismo nombre («EnergyCurve — DJ set copilot»), misma descripción y mismo logo en todos", "Pasame las URLs: van a <code>ENTITY_PROFILES</code> en <code>lib/seo.ts</code>, que es un array"],
-          expect: "Seis perfiles vivos con el mismo nombre. El código tarda un minuto; los perfiles, lo que tarden.",
+          steps: ["Abrí <code>docs/seo/entidad-perfiles.md</code> (puesto al día el 16/12): tiene el texto de cada perfil con su largo, las capturas y los pasos", "Tomá las seis capturas (C1 a C6) a 1270 × 760, con el CSV del set de ejemplo para las del dashboard: ningún dato tuyo ni música real a la vista", "Creá o reclamá, en el orden del doc: Instagram (editar), X, TikTok, Product Hunt, AlternativeTo, Crunchbase bajo StageLink LLC y, después de la primera mención en un medio, Wikidata", "Mismo nombre («EnergyCurve», no «EnergyCurve — DJ set copilot»: «copilot» no está en el sitio), misma descripción y mismo logo en todos", "Pasame las URLs: van a <code>ENTITY_PROFILES</code> en <code>lib/seo.ts</code>, que es un array"],
+          expect: "Seis perfiles vivos con el mismo nombre; los precios que figuran (sólo en Product Hunt y AlternativeTo) son US$9.99 / 19.99 al mes y US$99 / 199 al año, y nada «Pronto» aparece como incluido. El código tarda un minuto; los perfiles, lo que tarden.",
           ifNot: "Un perfil que no existe o que es de otro «EnergyCurve» no entra: la nota de <code>lib/seo.ts</code> explica por qué un <code>sameAs</code> malo es peor que ninguno."
         },
         {
