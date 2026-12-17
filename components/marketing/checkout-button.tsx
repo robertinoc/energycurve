@@ -14,10 +14,21 @@ function isPaidPlan(value: unknown): value is PaidPlan {
   return value === "pro" || value === "pro_plus"
 }
 
-/** Opens the billing portal; resolves to its URL, or null when it can't. */
-async function portalUrl(): Promise<string | null> {
+/**
+ * Opens the billing portal on the change to `plan` — Stripe's confirmation of
+ * that change to the existing subscription — and resolves to its URL, or null
+ * when it can't.
+ */
+async function planChangeUrl(
+  plan: PaidPlan,
+  interval: "monthly" | "yearly"
+): Promise<string | null> {
   try {
-    const response = await fetch("/api/billing/portal", { method: "POST" })
+    const response = await fetch("/api/billing/portal", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ plan, interval }),
+    })
     const data: unknown = await response.json()
     const url = data && typeof data === "object" && "url" in data ? data.url : null
     return response.ok && typeof url === "string" ? url : null
@@ -40,8 +51,9 @@ async function portalUrl(): Promise<string | null> {
  *
  * Someone who already pays never buys a second subscription from here (the
  * 12/2026 incident: PRO bought twice). On their own plan the button is replaced
- * by "your current plan"; on the other paid plan it opens the billing portal,
- * which changes the existing subscription. The server enforces the same rule
+ * by "your current plan"; on the other paid plan it opens the billing portal
+ * straight on Stripe's confirmation of the change to the existing subscription
+ * (the interval picked on the page included). The server enforces the same rule
  * (409 from /api/billing/checkout), and a stale page that meets it is handled
  * the same way.
  */
@@ -80,7 +92,7 @@ export function CheckoutButton({
   const isChange = isPaidPlan(heldPlan) && heldPlan !== plan
 
   async function openPortal() {
-    const url = await portalUrl()
+    const url = await planChangeUrl(plan, interval)
     if (url) {
       window.location.href = url
       return

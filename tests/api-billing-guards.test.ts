@@ -320,3 +320,67 @@ describe("the plan the pricing page is told about", () => {
     await expect(read()).resolves.toEqual({ signedIn: true, plan: "free" })
   })
 })
+
+/**
+ * PRO → PRO+ from the app: the portal opens on Stripe's confirmation of the
+ * change to the existing subscription. Still no price from the client — it
+ * names a plan, the route finds the price.
+ */
+describe("the portal opened for a plan change", () => {
+  const proSub = {
+    id: "sub_pro",
+    status: "active",
+    created: 1_796_000_000,
+    items: {
+      data: [{ id: "si_pro", price: { id: "price_pro_m" }, current_period_end: 1_798_000_000 }],
+    },
+  }
+
+  beforeEach(() => {
+    profileBilling = { plan: "pro", status: "active", stripeCustomerId: "cus_1" }
+    listSubscriptions.mockImplementation(async () => ({ data: [proSub], has_more: false }))
+  })
+
+  it("goes straight to confirming PRO+ on the subscription they have", async () => {
+    const response = await post(portal, { plan: "pro_plus", interval: "monthly" })
+
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({ flow: "update_confirm" })
+    expect(createPortalSession).toHaveBeenCalledOnce()
+    expect(createPortalSession.mock.calls[0][0]).toMatchObject({
+      customer: "cus_1",
+      configuration: "bpc_1",
+      flow_data: {
+        type: "subscription_update_confirm",
+        subscription_update_confirm: {
+          subscription: "sub_pro",
+          items: [{ id: "si_pro", price: "price_plus_m" }],
+        },
+      },
+    })
+    expect(createSession).not.toHaveBeenCalled()
+  })
+
+  it("ignores a price id smuggled into the body", async () => {
+    await post(portal, { plan: "pro_plus", interval: "monthly", price: "price_stagelink" })
+
+    expect(JSON.stringify(createPortalSession.mock.calls[0][0])).not.toContain("price_stagelink")
+  })
+
+  it("is the plain portal without a body, as 'Manage subscription' always was", async () => {
+    const response = await portal.POST(
+      new Request("https://energycurve.app/api/billing/portal", { method: "POST" })
+    )
+
+    expect(response.status).toBe(200)
+    expect(createPortalSession.mock.calls[0][0]).not.toHaveProperty("flow_data")
+    expect(listSubscriptions).not.toHaveBeenCalled()
+  })
+
+  it("still needs a Stripe customer", async () => {
+    profileBilling = { plan: "pro", status: "active", stripeCustomerId: null }
+
+    expect((await post(portal, { plan: "pro_plus", interval: "monthly" })).status).toBe(404)
+    expect(createPortalSession).not.toHaveBeenCalled()
+  })
+})
