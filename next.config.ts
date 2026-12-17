@@ -44,7 +44,8 @@ const BACKSTAGE_HOST = "backstage.energycurve.app"
  *   `Reporting-Endpoints` below, and a browser that reads it ignores the other.
  *   Relative on purpose, so the panel's subdomain reports to itself.
  *
- * Fonts are self-hosted by `next/font/google` at build time, so no external
+ * Fonts are committed to the repo and served from our own origin
+ * (`next/font/local` plus components/layout/fonts/subsets.css), so no external
  * font origin appears here. Crisp has an env var in Vercel but is not loaded by
  * any code in this repo; if it is ever added, it needs entries in `script-src`
  * and `connect-src` and this comment should stop saying otherwise.

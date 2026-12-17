@@ -2078,6 +2078,26 @@
           ifNot: "Si cambiar de plan está apagado o falta algún precio de PRO+, en live la app cae a la portada del portal (el cliente igual puede gestionar su suscripción, pero no subir solo): correr <code>node scripts/create-portal-config.mjs</code> con la clave live arregla la configuración, y es una decisión tuya. Si el prorrateo es otro, anotá cuál: la app no elige uno propio, usa el del portal."
         }
       ]
+    },
+    {
+      code: "CI16",
+      title: "Las fuentes, servidas desde el repo y no desde Google",
+      meta: "~10 min · necesita el deploy de la tarea 15 del lote del 16/12 · CI16.1 en el teléfono y en la computadora · CI16.2 con la app instalada",
+      why: "Manrope, Space Grotesk y Space Mono ya no se bajan de Google Fonts en el build (lo que tumbaba el CI cuando Google no contestaba): están en <code>components/layout/fonts/</code> y salen de <code>/_next/static/media/</code>. En el build se verificó que las 54 reglas <code>@font-face</code>, los 15 archivos y los 4 preloads son los mismos, y que las capturas de /pricing y /glossary son idénticas píxel a píxel. Lo que no se pudo ver desde acá: Safari de iPhone, la PWA instalada y sin red, y un tema con caracteres no latinos en tu librería.",
+      tests: [
+        {
+          code: "CI16.1", title: "La tipografía se ve igual que antes", sub: "Landing, <code>/pricing</code>, un artículo del blog y el dashboard, en el teléfono y en la computadora",
+          steps: ["Abrí la landing, /pricing y un artículo en el teléfono y en la computadora", "Mirá los títulos (Space Grotesk), el texto (Manrope) y los números de BPM y tonalidad del dashboard (Space Mono)", "Si tenés un tema con letras como «Łódź», «Ș» o cirílico, abrí esa playlist"],
+          expect: "Las tres familias como siempre: títulos geométricos, texto redondeado, números monoespaciados. Ninguna página en Arial o en la fuente del sistema. Las letras raras, con el mismo dibujo que el resto del título.",
+          ifNot: "Si algo sale en Arial o en la fuente del sistema, abrí las herramientas del navegador → Network → filtro «font» y anotá qué archivo .woff2 dio error y en qué página."
+        },
+        {
+          code: "CI16.2", title: "Sin red, la app instalada conserva las fuentes", sub: "PWA instalada · modo avión",
+          steps: ["Con la app instalada, abrí una playlist con red", "Activá el modo avión", "Cerrá y volvé a abrir la app y entrá a la misma playlist"],
+          expect: "La playlist abre con las mismas fuentes: el service worker guarda todo lo que está bajo <code>/_next/static/</code>, y las fuentes ahora viven ahí.",
+          ifNot: "Si sin red el texto sale en otra fuente, anotá el dispositivo y si la app venía de antes del deploy (el caché viejo puede tener las fuentes con otros nombres)."
+        }
+      ]
     }
   ];
 
