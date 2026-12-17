@@ -188,16 +188,16 @@
         "delta": null,
         "penaltyApplied": 1.8,
         "title": {
-          "en": "Outside the context range",
-          "es": "Fuera del rango del contexto"
+          "en": "Off the curve at this point",
+          "es": "Fuera de la curva en este punto"
         },
         "body": {
-          "en": "Track 10 sits at energy 5, outside the 7–9.5 range expected for a main time set.",
-          "es": "El tema 10 queda en energía 5, fuera del rango 7–9.5 esperado para un set de main time."
+          "en": "Track 10 sits at energy 5. At that point of a main time set the ideal curve is at 9.5, and anything from 8.8 to 10 counts as on the curve.",
+          "es": "El tema 10 queda en energía 5. En ese punto de un set de main time la curva ideal está en 9.5, y cualquier valor entre 8.8 y 10 cuenta como dentro de la curva."
         },
         "action": {
-          "en": "Replace track 10 with something inside the 7–9.5 range, or reconsider the set's context.",
-          "es": "Reemplazá el tema 10 por algo dentro del rango 7–9.5, o reconsiderá el contexto del set."
+          "en": "Move track 10 to where the curve asks for its energy, or replace it with something between 8.8 and 10. If this keeps happening, reconsider the set's context.",
+          "es": "Mové el tema 10 adonde la curva pide su energía, o reemplazalo por algo entre 8.8 y 10. Si se repite, reconsiderá el contexto del set."
         }
       },
       {
@@ -274,16 +274,16 @@
         "delta": null,
         "penaltyApplied": 0.2,
         "title": {
-          "en": "Outside the context range",
-          "es": "Fuera del rango del contexto"
+          "en": "Off the curve at this point",
+          "es": "Fuera de la curva en este punto"
         },
         "body": {
-          "en": "Track 6 sits at energy 7, outside the 7–9.5 range expected for a main time set.",
-          "es": "El tema 6 queda en energía 7, fuera del rango 7–9.5 esperado para un set de main time."
+          "en": "Track 6 sits at energy 7. At that point of a main time set the ideal curve is at 9.1, and anything from 8.4 to 9.8 counts as on the curve.",
+          "es": "El tema 6 queda en energía 7. En ese punto de un set de main time la curva ideal está en 9.1, y cualquier valor entre 8.4 y 9.8 cuenta como dentro de la curva."
         },
         "action": {
-          "en": "Replace track 6 with something inside the 7–9.5 range, or reconsider the set's context.",
-          "es": "Reemplazá el tema 6 por algo dentro del rango 7–9.5, o reconsiderá el contexto del set."
+          "en": "Move track 6 to where the curve asks for its energy, or replace it with something between 8.4 and 9.8. If this keeps happening, reconsider the set's context.",
+          "es": "Mové el tema 6 adonde la curva pide su energía, o reemplazalo por algo entre 8.4 y 9.8. Si se repite, reconsiderá el contexto del set."
         }
       },
       {
@@ -318,16 +318,16 @@
         "delta": null,
         "penaltyApplied": 0.1,
         "title": {
-          "en": "Outside the context range",
-          "es": "Fuera del rango del contexto"
+          "en": "Off the curve at this point",
+          "es": "Fuera de la curva en este punto"
         },
         "body": {
-          "en": "Track 8 sits at energy 8, outside the 7–9.5 range expected for a main time set.",
-          "es": "El tema 8 queda en energía 8, fuera del rango 7–9.5 esperado para un set de main time."
+          "en": "Track 8 sits at energy 8. At that point of a main time set the ideal curve is at 9.5, and anything from 8.8 to 10 counts as on the curve.",
+          "es": "El tema 8 queda en energía 8. En ese punto de un set de main time la curva ideal está en 9.5, y cualquier valor entre 8.8 y 10 cuenta como dentro de la curva."
         },
         "action": {
-          "en": "Replace track 8 with something inside the 7–9.5 range, or reconsider the set's context.",
-          "es": "Reemplazá el tema 8 por algo dentro del rango 7–9.5, o reconsiderá el contexto del set."
+          "en": "Move track 8 to where the curve asks for its energy, or replace it with something between 8.8 and 10. If this keeps happening, reconsider the set's context.",
+          "es": "Mové el tema 8 adonde la curva pide su energía, o reemplazalo por algo entre 8.8 y 10. Si se repite, reconsiderá el contexto del set."
         }
       },
       {

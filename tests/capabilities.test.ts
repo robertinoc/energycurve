@@ -157,6 +157,88 @@ describe("the pricing matrix and the capability registry agree", () => {
   })
 })
 
+describe("the plan cards' highlights and the capability registry agree", () => {
+  /**
+   * The matrix was already tied to the registry; the card bullets above it were
+   * not. That is how the PRO+ card kept "B2B sets — soon" for four months after
+   * b2b_sets shipped: the matrix row flipped, the bullet had nothing to flip it.
+   * A bullet that sells exactly one capability now names it, and these hold it.
+   */
+  const CARD_PLAN: Record<string, Plan> = {
+    free: "free",
+    pro: "pro",
+    proPlus: "pro_plus",
+  }
+
+  it.each(supportedLocales)("only links bullets to real capabilities (%s)", (locale) => {
+    let linked = 0
+
+    for (const plan of getSiteCopy(locale).pricing.plans) {
+      for (const highlight of plan.highlights) {
+        if (highlight.capability === null) continue
+        expect(
+          isCapabilityKey(highlight.capability),
+          `${plan.id}: "${highlight.text}" links to unknown capability ${highlight.capability}`
+        ).toBe(true)
+        linked += 1
+      }
+    }
+
+    // Guard against the loop silently matching nothing.
+    expect(linked).toBeGreaterThanOrEqual(10)
+  })
+
+  it.each(supportedLocales)("says 'soon' on a bullet exactly when the registry says planned (%s)", (locale) => {
+    for (const plan of getSiteCopy(locale).pricing.plans) {
+      for (const highlight of plan.highlights) {
+        if (highlight.capability === null || !isCapabilityKey(highlight.capability)) {
+          // An unlinked "soon" is a promise nothing can check; it has to name
+          // the capability it is waiting for.
+          expect(
+            highlight.soon,
+            `${plan.id}: "${highlight.text}" says soon without naming its capability`
+          ).toBe(false)
+          continue
+        }
+
+        expect(
+          highlight.soon,
+          `${plan.id}: "${highlight.text}" says soon=${highlight.soon}, registry says ` +
+            `${highlight.capability} is ${CAPABILITIES[highlight.capability].status}`
+        ).toBe(CAPABILITIES[highlight.capability].status === "planned")
+      }
+    }
+  })
+
+  it.each(supportedLocales)("never sells a capability on a card below its tier (%s)", (locale) => {
+    for (const plan of getSiteCopy(locale).pricing.plans) {
+      const cardPlan = CARD_PLAN[plan.id]
+      expect(cardPlan, `unknown plan card ${plan.id}`).toBeDefined()
+
+      for (const highlight of plan.highlights) {
+        if (highlight.capability === null || !isCapabilityKey(highlight.capability)) continue
+        const { minPlan } = CAPABILITIES[highlight.capability]
+
+        expect(
+          PLANS.indexOf(cardPlan) >= PLANS.indexOf(minPlan),
+          `${plan.id}: "${highlight.text}" sells ${highlight.capability}, which needs ${minPlan}`
+        ).toBe(true)
+      }
+    }
+  })
+
+  it("links the same bullets in every locale", () => {
+    const linksOf = (locale: (typeof supportedLocales)[number]) =>
+      getSiteCopy(locale).pricing.plans.map((plan) =>
+        plan.highlights.map((highlight) => highlight.capability)
+      )
+
+    for (const locale of supportedLocales) {
+      expect(linksOf(locale)).toEqual(linksOf("en"))
+    }
+  })
+})
+
 describe("native export is never gated", () => {
   // The product loop is: analyse → fix → get it back into the booth. Paywalling
   // the last step makes the first two pointless, so this is asserted rather than

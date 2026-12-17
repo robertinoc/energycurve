@@ -2220,6 +2220,32 @@
           ifNot: "Si el muro dice «Ver planes» o no nombra el día, el componente no recibió el caso PRO (<code>aiUpgrade = pro_plus</code>)."
         }
       ]
+    },
+    {
+      code: "COPY1612",
+      title: "Cuatro textos que decían algo que el producto no hace",
+      meta: "~15 min · necesita el deploy · COPY.2 necesita una cuenta PRO+ o PRO con un set de 10 temas o más",
+      why: "Armando el kit de redes y los artículos del 16/12 aparecieron cuatro textos que no coincidían con el producto: el aviso de «fuera de rango» citaba el rango del set entero (y le decía a un 8 que estaba fuera de 7–9,5), el orden sugerido se medía sin las duraciones reales y salía «set demasiado corto», la tarjeta de PRO+ marcaba B2B como «Pronto» cuatro meses después de lanzado, y el glosario decía que la curva muestra los breakdowns. Los tests cubren el texto; lo que no pueden ver es cómo se lee en la página.",
+      tests: [
+        {
+          code: "COPY.1", title: "La tarjeta de PRO+ ya no dice «Pronto» en B2B", sub: "<code>/pricing</code> y <code>/es/pricing</code>, en el celular también",
+          steps: ["Abrí <code>/pricing</code> y <code>/es/pricing</code>", "Mirá la tarjeta de PRO+ y la fila «Compartir un set con otro DJ» de la tabla", "Repetí en el celular (o en la PWA)"],
+          expect: "El punto de B2B dice «share a set with other DJs — they suggest changes and reorder it by turns, and don't need a plan» / «compartí un set con otros DJs — sugieren cambios y lo reordenan por turnos, sin necesitar plan», sin reloj ni «Soon»/«Pronto». Ninguna tarjeta muestra «Pronto»; en la tabla, sólo tonalidad y Energy Model v3 siguen en «Pronto».",
+          ifNot: "Si el texto largo rompe la tarjeta en el celular (se sale o empuja el botón), anotá el ancho de pantalla y una captura: se acorta el texto, no se vuelve a «Pronto»."
+        },
+        {
+          code: "COPY.2", title: "«Fuera de la curva» cita el punto ideal del tema, no el rango del set", sub: "Página de análisis",
+          steps: ["Abrí el análisis de un set que tenga avisos «Off the curve at this point» / «Fuera de la curva en este punto»", "Leé el texto y comparalo con la curva ideal en esa posición (pasá el mouse o el dedo por el punto)", "Si la cuenta no tiene playlists, el ejemplo del dashboard vacío muestra el mismo aviso"],
+          expect: "El texto dice la energía del tema, el valor de la curva ideal en ese punto y un rango angosto alrededor (por ejemplo «ideal 9.5, anything from 8.8 to 10»). El valor del tema queda fuera de ese rango. El marcador de la curva dice «OFF CURVE» / «FUERA DE CURVA».",
+          ifNot: "Si el valor del tema cae dentro del rango que cita el texto, copiá el texto entero y la curva (captura): es exactamente el bug que esto arregla."
+        },
+        {
+          code: "COPY.3", title: "El glosario ya no dice que la curva ve breakdowns", sub: "<code>/glossary/breakdown</code> y <code>/es/glosario/breakdown</code>",
+          steps: ["Abrí las dos páginas y leé el último párrafo"],
+          expect: "Dice que la curva tiene un número por tema y que un breakdown no aparece en ella; que se encuentra escuchando las transiciones o mirando la forma de onda.",
+          ifNot: "Si sigue diciendo «la curva lo muestra como forma», el deploy no tomó este cambio."
+        }
+      ]
     }
   ];
 

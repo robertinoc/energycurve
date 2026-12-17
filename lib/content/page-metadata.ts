@@ -255,7 +255,7 @@ export function pageMetadata(path: LocalizedPath, locale: SiteLocale) {
  */
 export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
   "/": "2026-12-08",
-  "/pricing": "2026-09-11",
+  "/pricing": "2026-12-16",
   // The hub lists a fourth tool since 30/09; the three older tools gained a
   // cross-link to it the same day.
   "/tools": "2026-09-30",

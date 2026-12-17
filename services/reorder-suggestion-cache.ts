@@ -30,7 +30,8 @@ import type { ResolvedTrackEnergy } from "@/types/analysis"
  * - each track's resolved energy, **every field**, serialised with sorted keys
  *   — not a hand-picked list, so a field added to `ResolvedTrackEnergy` later
  *   is in the key without anyone remembering to add it;
- * - genre, context, the set's own score, the declared shape, and the locale
+ * - genre, context, the set's own score, the declared shape, the track
+ *   lengths (the suggested order's timing is read from them), and the locale
  *   (the rationale is written in it);
  * - the engine version, so a deploy that changes scoring cannot be answered
  *   from before it. A deploy also restarts the process, which empties this.
@@ -66,6 +67,7 @@ export function suggestionCacheKey(input: {
   originalScore: number
   locale: SiteLocale
   targetShape: CurveShape | null
+  durationsSeconds?: ReadonlyArray<number | null> | null
 }): string {
   const canonical = JSON.stringify(
     stable({
@@ -76,6 +78,7 @@ export function suggestionCacheKey(input: {
       originalScore: input.originalScore,
       locale: input.locale,
       targetShape: input.targetShape,
+      durationsSeconds: input.durationsSeconds ?? null,
     })
   )
 
@@ -92,7 +95,8 @@ export function suggestReorderRemembered(
   context: PlaylistContext,
   originalScore: number,
   locale: SiteLocale,
-  targetShape: CurveShape | null = null
+  targetShape: CurveShape | null = null,
+  durationsSeconds: ReadonlyArray<number | null> | null = null
 ): ReorderSuggestion | null {
   const key = suggestionCacheKey({
     energies,
@@ -101,6 +105,7 @@ export function suggestReorderRemembered(
     originalScore,
     locale,
     targetShape,
+    durationsSeconds,
   })
 
   if (cache.has(key)) {
@@ -117,7 +122,8 @@ export function suggestReorderRemembered(
     context,
     originalScore,
     locale,
-    targetShape
+    targetShape,
+    durationsSeconds
   )
   cache.set(key, fresh)
 

@@ -117,8 +117,8 @@ Copiadas tal cual de `analysis.issues[].body` y `reorder.rationale` en el JSON.
 El test comprueba que cada una siga existiendo en la salida.
 
 <!-- motor-textual:inicio -->
-> El tema 10 queda en energía 5, fuera del rango 7–9.5 esperado para un set de main time.
-> Track 10 sits at energy 5, outside the 7–9.5 range expected for a main time set.
+> El tema 10 queda en energía 5. En ese punto de un set de main time la curva ideal está en 9.5, y cualquier valor entre 8.8 y 10 cuenta como dentro de la curva.
+> Track 10 sits at energy 5. At that point of a main time set the ideal curve is at 9.5, and anything from 8.8 to 10 counts as on the curve.
 > La energía cae 3 puntos entre los temas 9 y 10. Una caída así puede vaciar la pista.
 > Energy falls 3 points between tracks 9 and 10. Sudden drops like this can empty a dancefloor.
 > El último tema queda en energía 9, debajo del 9.5 esperado para este contexto. Los sets se recuerdan por cómo cierran.
@@ -133,14 +133,12 @@ El test comprueba que cada una siga existiendo en la salida.
 > Suggested order follows the ideal main time curve while keeping 8 of 10 transitions compatible on the Camelot wheel — smoother blends, key to key.
 <!-- motor-textual:fin -->
 
-**Dos problemas que el kit no cita a propósito.** El motor también marca los
-temas 6 y 8 como `context_range`, pero el texto que genera dice «El tema 8
-queda en energía 8, fuera del rango 7–9.5». 8 está dentro de 7–9.5. El
-problema existe: el tema 8 queda lejos del 9,5 que la curva ideal pide en ese
-punto. Lo que falla es la frase, que cita el rango de todo el set en vez del
-valor ideal de esa posición. Publicarla sería mostrar una contradicción. Queda
-anotado como hallazgo en el PR. No se corrige acá, porque es copy del producto
-y lo cambiaría otro PR.
+**Los temas 6 y 8.** El motor también los marca como `context_range`. Hasta
+el 16/12 la frase citaba el rango de todo el set («El tema 8 queda en energía
+8, fuera del rango 7–9.5», y 8 está dentro de 7–9.5), así que el kit no la
+citaba. El PR #353 la cambió: ahora cita el ideal de cada tema y su margen
+(9,1 con margen 8,4–9,8 en el 6; 9,5 con margen 8,8–10 en el 8), y ya se puede
+citar si hace falta. El kit sigue sin usarlas: con el tema 10 alcanza.
 
 ### Lo que el producto hace hoy (verificado contra el registro)
 
