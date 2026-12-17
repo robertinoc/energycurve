@@ -1,5 +1,12 @@
 # Vulnerabilidades de dependencias — triage del 20/10/2026
 
+> **Reemplazado el 16/12/2026 por [`dependencias-2026-12.md`](dependencias-2026-12.md)**,
+> que es el triage vigente. Lo que sigue es el registro de octubre: sus números
+> eran ciertos entonces. Desde el 22/10 se publicaron avisos nuevos contra
+> `next`, `zod`, `ws` y `fast-xml-parser` (producción volvió a 6 en `main`), y
+> el aviso de `braces` que explica cinco de las veinte altas de abajo **se
+> retiró** el 23/10.
+
 **Lote 20, tarea 9.** Alimenta la fase F7 (`spec-f7-pentest-remediacion.md`):
 lo que `npm audit` encuentra no es un pentest, pero es la parte de F7 que se
 puede cerrar sin uno.

@@ -30,6 +30,7 @@ export function SalesWall({
   locale,
   weight = "wall",
   ctaLabel,
+  upgrade,
   className,
 }: {
   wall: SalesWallId
@@ -40,6 +41,11 @@ export function SalesWall({
   weight?: "wall" | "strip"
   /** Overrides "See plans" when the wall has only one plan to offer. */
   ctaLabel?: string
+  /**
+   * The reader already pays and this wall's button changes their plan: the
+   * redirect opens Stripe's confirmation of that change instead of /pricing.
+   */
+  upgrade?: UpsellPlan
   className?: string
 }) {
   return (
@@ -66,7 +72,7 @@ export function SalesWall({
       {/* A plain <a>: the redirect counts the click, and a prefetch would count
           one nobody made. */}
       <a
-        href={salesWallHref(wall, locale)}
+        href={salesWallHref(wall, locale, upgrade)}
         className={cn(
           buttonVariants({ size: "sm", variant: weight === "wall" ? "default" : "outline" }),
           "w-fit shrink-0"

@@ -237,7 +237,7 @@ Vale declararlo en el data room de due-diligence en vez de que lo encuentre un
 comprador. El resto son 409 MIT, 27 ISC y 13 Apache-2.0. Sin AGPL ni GPL.
 
 ### S-10 · Quedan 18 vulnerabilidades transitivas
-**Severidad: alta desde el 16/12/2026. REABIERTO.**
+**Severidad: alta desde el 16/12/2026. CORREGIDO otra vez con #348.**
 
 Después de los dos bumps: 0 críticas, 7 altas, 8 moderadas, 3 bajas. Las que
 quedan son transitivas y casi todas del toolchain (browserslist, postcss,
@@ -252,8 +252,9 @@ saltear para shipear deja de leerse.
 > quedó en 0 (`dependencias-2026-10.md`). El 16/12 da 6: **1 crítica** (`next`
 > ≤ 16.4.4, RCE en optimización de imágenes con SVG), 3 altas (`zod`, `ws`,
 > `dompurify`) y 2 moderadas (`fast-xml-parser` ≤ 5.12.0, DoS cuadrático;
-> `semver`). Lo trabaja un PR paralelo de dependencias. Detalle y estado en
-> `remediation-register.md`, «Reabiertos».
+> `semver`). **Cerrado otra vez con #348**: `next` 16.4.6, `zod` 4.6.7,
+> `fast-xml-parser` 5.12.1, producción de nuevo en 0. Detalle en
+> `dependencias-2026-12.md`; estado en `remediation-register.md`, «Corregidos».
 
 ---
 

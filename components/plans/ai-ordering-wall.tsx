@@ -17,7 +17,10 @@ import { formatPeriodReset, nextPeriodStart } from "@/lib/product/usage"
  * The PRO account's wall also says, in so many words, that the limit is monthly,
  * the day it resets, and that paying for PRO again adds nothing — a customer
  * read the earlier version as "pay again for three more" and did (12/2026).
- * Its only button is PRO+.
+ * Its only button is PRO+, and it is one click to the upgrade: the redirect
+ * opens Stripe's confirmation of the change to the subscription they already
+ * have (falling back to /pricing when it can't), so the button says "Upgrade",
+ * not "See".
  */
 export function AiOrderingWall({
   upgrade,
@@ -64,6 +67,7 @@ export function AiOrderingWall({
       title={SALES_WALL_COPY.aiNoLimitTitle[locale]}
       body={body}
       ctaLabel={SALES_WALL_COPY.ctaProPlus[locale]}
+      upgrade={upgrade}
       locale={locale}
       className={className}
     />
