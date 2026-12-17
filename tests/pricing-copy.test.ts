@@ -107,10 +107,10 @@ describe("pricing copy", () => {
       expect(audio!.soon).toBeFalsy()
       expect(audio!.text).not.toMatch(/\bkey\b|tonalidad/i)
 
-      // The honesty signal stays on the cards: PRO+ still flags the co-building
-      // B2B vision as soon (only read-only sharing has shipped).
-      const proPlus = plans.find((plan) => plan.id === "proPlus")!
-      expect(proPlus.highlights.some((highlight) => highlight.soon)).toBe(true)
+      // This used to assert that PRO+ still flagged B2B as soon. b2b_sets shipped
+      // on 20 Aug 2026 (sharing plus turn-based reordering), so that assertion
+      // was pinning a false "soon" in place. Which bullets may say soon is now
+      // decided by the registry: tests/capabilities.test.ts, "card highlights".
 
       // The free plan promises nothing that isn't already shipped.
       const free = plans.find((plan) => plan.id === "free")!

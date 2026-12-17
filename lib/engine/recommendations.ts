@@ -1,6 +1,7 @@
 import {
   REORDER_HARMONY_V4,
   REORDER_MIN_IMPROVEMENT_V2,
+  SHAPE_FIT_RULES_V2,
   type CurveShape,
   type PlaylistContext,
   type SupportedGenre,
@@ -62,6 +63,13 @@ function buildTemplateParams(
     firstPosition > 0 && firstPosition <= target.length
       ? target[firstPosition - 1]
       : targetMax
+  // What the shape score lets through at this track: the ideal ± the tolerance
+  // band. context_range fires when a track falls outside *this*, not outside the
+  // whole set's min–max — quoting the set's range told a DJ that an 8 sat outside
+  // 7–9.5. Rounded inwards, so any value the copy calls "in range" really is.
+  const band = SHAPE_FIT_RULES_V2.toleranceBand
+  const idealMin = Math.max(0, Math.ceil((targetAtTrack - band) * 10 - 1e-9) / 10)
+  const idealMax = Math.min(10, Math.floor((targetAtTrack + band) * 10 + 1e-9) / 10)
 
   return {
     from: positions[0] ?? 0,
@@ -73,7 +81,9 @@ function buildTemplateParams(
     score,
     min: targetMin,
     max: targetMax,
-    ideal: targetAtTrack,
+    ideal: roundToOneDecimal(targetAtTrack),
+    idealMin,
+    idealMax,
     threshold: roundToOneDecimal(target[target.length - 1] ?? targetMax),
     context: CONTEXT_DISPLAY_NAMES[analysis.context][locale],
     trackCount: analysis.curve.length,
@@ -149,7 +159,15 @@ export function suggestReorder(
    * order optimized against the derived target — i.e. advice that undoes the
    * shape the DJ just declared.
    */
-  targetShape: CurveShape | null = null
+  targetShape: CurveShape | null = null,
+  /**
+   * Real track lengths in seconds, index-aligned with `energies` (null where the
+   * file carried none). Only the timing half of the suggested order's analysis
+   * reads them — set length is an info issue with zero penalty, so the score is
+   * the same either way. Without them an 11-track, 51-minute set was re-read as
+   * 11 × 3 minutes and the suggestion came back flagged "set too short".
+   */
+  durationsSeconds: ReadonlyArray<number | null> | null = null
 ): ReorderSuggestion | null {
   if (energies.length < 2) {
     return null
@@ -187,6 +205,9 @@ export function suggestReorder(
       source: entry.source,
       bpm: entry.bpm,
     })),
+    durationsSeconds: durationsSeconds
+      ? optimized.order.map((index) => durationsSeconds[index] ?? null)
+      : undefined,
   })
 
   const harmonyAfter = assessHarmony(

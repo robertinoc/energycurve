@@ -203,7 +203,14 @@ interface SiteCopySchema {
       price: LocalizedLabel
       annual: LocalizedLabel | null
       tagline: LocalizedLabel
-      highlights: { text: LocalizedLabel; soon?: boolean }[]
+      /**
+       * `capability` names the entry in lib/product/capabilities.ts a bullet
+       * sells, when it sells exactly one. tests/capabilities.test.ts then holds
+       * the bullet's `soon` to that entry's status, the same way it already holds
+       * the matrix rows — the B2B bullet said "soon" for four months after
+       * b2b_sets shipped because nothing linked the two.
+       */
+      highlights: { text: LocalizedLabel; soon?: boolean; capability?: string }[]
       live: boolean
       recommended?: boolean
       cta: LocalizedLabel
@@ -932,20 +939,26 @@ const siteCopy: SiteCopySchema = {
           es: "Mirá la curva de tu set y sentí la diferencia. Sin tarjeta y sin reloj de prueba.",
         },
         highlights: [
-          { text: { en: "3 active playlists", es: "3 playlists activas" } },
           {
+            capability: "active_playlists",
+            text: { en: "3 active playlists", es: "3 playlists activas" },
+          },
+          {
+            capability: "import_all_formats",
             text: {
               en: "Import from every format, including your audio files",
               es: "Import de todos los formatos, incluidos tus archivos de audio",
             },
           },
           {
+            capability: "analysis_core",
             text: {
               en: "Full analysis: 1–10 score, energy curve, issue markers",
               es: "Análisis completo: score de 1 a 10, curva de energía y marcadores",
             },
           },
           {
+            capability: "applied_fixes",
             text: {
               en: "Unlimited applied fixes",
               es: "Arreglos aplicados ilimitados",
@@ -954,6 +967,7 @@ const siteCopy: SiteCopySchema = {
           {
             // Native export stays free, permanently. It is the thing that makes
             // the tool usable at all, and paywalling it would break the loop.
+            capability: "native_export",
             text: {
               en: "Export to Rekordbox, Traktor, M3U8, CSV, and TXT — all of it, free",
               es: "Export a Rekordbox, Traktor, M3U8, CSV y TXT — todo, gratis",
@@ -981,6 +995,7 @@ const siteCopy: SiteCopySchema = {
             },
           },
           {
+            capability: "ai_ordering",
             text: {
               en: "3 AI orderings per month",
               es: "3 ordenamientos con IA por mes",
@@ -990,6 +1005,7 @@ const siteCopy: SiteCopySchema = {
             // Shipped for BPM — audio_analysis in lib/product/capabilities.ts is
             // status:"shipped" minPlan:"pro". Key detection stays "soon" in the
             // matrix (key_detection is still planned); this bullet must not claim it.
+            capability: "audio_analysis",
             text: {
               en: "Real BPM detected from your audio, in your browser — no tags needed",
               es: "BPM real detectado de tu audio, en tu navegador — sin necesidad de tags",
@@ -1000,12 +1016,14 @@ const siteCopy: SiteCopySchema = {
             // printable_set_sheet in lib/product/capabilities.ts, all status:"shipped"
             // minPlan:"pro", and the comparison matrix below already listed them as
             // included. These bullets were the last place still calling them "soon".
+            capability: "slot_aware_planning",
             text: {
               en: "Slot-aware planning — your curve mapped to the clock you actually play",
               es: "Planificación por horario de slot — tu curva mapeada al reloj real en que tocás",
             },
           },
           {
+            capability: "named_curve_shapes",
             text: {
               en: "Named curve shapes — warm-up, peak time, after-hours",
               es: "Curvas con nombre — warm-up, peak time, after-hours",
@@ -1037,25 +1055,32 @@ const siteCopy: SiteCopySchema = {
         highlights: [
           { text: { en: "Everything in PRO", es: "Todo lo de PRO" } },
           {
+            capability: "ai_ordering",
             text: {
               en: "Unlimited AI ordering",
               es: "Ordenamiento con IA ilimitado",
             },
           },
           {
+            // Shipped on 20 Aug 2026 (b2b_sets, status "shipped"): sharing plus
+            // turn-based reordering, not real-time co-editing — the wording says
+            // turns so nobody pays expecting two people editing at once. The
+            // collaborator needs no plan; only the person sharing pays.
+            capability: "b2b_sets",
             text: {
-              en: "B2B and B3B sets: invite other DJs to build one set together",
-              es: "Sets B2B y B3B: invitá a otros DJs a armar un set juntos",
+              en: "B2B and B3B sets: share a set with other DJs — they suggest changes and reorder it by turns, and don't need a plan",
+              es: "Sets B2B y B3B: compartí un set con otros DJs — sugieren cambios y lo reordenan por turnos, sin necesitar plan",
             },
-            soon: true,
           },
           {
+            capability: "residency_mode",
             text: {
               en: "Residency mode: never repeat what you played there last time",
               es: "Modo residencia: no repitas lo que tocaste la última vez",
             },
           },
           {
+            capability: "gig_mode",
             text: {
               en: "Gig Mode: offline performance view for the booth",
               es: "Gig Mode: vista de performance offline para la cabina",
@@ -1906,6 +1931,7 @@ export function getSiteCopy(locale: SiteLocale = "en") {
         highlights: plan.highlights.map((entry) => ({
           text: entry.text[locale],
           soon: entry.soon ?? false,
+          capability: entry.capability ?? null,
         })),
         live: plan.live,
         recommended: plan.recommended ?? false,

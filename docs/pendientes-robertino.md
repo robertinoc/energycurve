@@ -5,6 +5,10 @@ tabla ordenada por **lo que destraba**, no por antigüedad ni por número. El
 número de cada fila es su nombre, no su puesto: no se renumera, para no romper
 las referencias de otros documentos («fila 10», «fila 16», «fila 20»).
 
+**16/12/2026 (arreglos de textos del lote):** entra la **53**: la portada dice
+que EnergyCurve es «el único» que analiza el set entero, y desde el 07/12 hay dos
+competidores que dicen algo parecido. Propuesta de frase en el PR, sin aplicar.
+
 **16/12/2026:** entra la **51**: lo que queda del panel de admin en el
 registro de seguridad (variable de admins, MFA, HSTS y la CSP), todo de
 consola o de decisión. El resto del registro se resolvió por código en el
@@ -101,6 +105,7 @@ la estimación es floja, lo dice.
 | 9 | **Resend: confirmar la región del dominio** de envío | La última celda «sin confirmar» del mapa de transferencias | 5 min | 02/10 | `international-transfers.md` §2 |
 | 5 | **R9: elegir** A con 12, 24 o 36 meses, o C con fecha de revisión | La regla de cuentas inactivas y el párrafo de retención de la política, que hoy toma la opción C por omisión | La decisión. Después, ~2 h de código | 27/09 | `docs/compliance/r9-cuentas-inactivas.md` §8 |
 | 20 | **La palabra «AI»**: si el producto la quiere en su posicionamiento | Un hueco del mapa de keywords (`ai dj set planner free`) | La decisión | 27/09 | `docs/seo/keyword-map.md:251` |
+| 53 | **Decidir cómo dice la portada qué hace distinto EnergyCurve**: la sección de posicionamiento y el FAQ dicen que es «el único» que analiza el set entero. Propuesta en el PR del 16/12 (arreglos de textos), sin aplicar | Sacar una afirmación de exclusividad que ya no se sostiene: desde el 07/12 Mixed In Key Pro («Dynamic Playlist… fit by key and energy») y SetFlow («energy curves») dicen cosas parecidas (`docs/seo/competitor-facts-2026-12-07.md`) | ~5 min: elegir la frase propuesta, otra, o dejarla | 16/12/2026 | Dos lugares en `lib/content/site-copy.ts`: el texto de posicionamiento de la portada y la respuesta del FAQ «¿Reemplaza a Rekordbox o Mixed In Key?». Según las citas de ese documento, SetFlow puntúa sobre 100 el set que genera él y DJ.Studio ordena playlists; ninguno dice que lea el set que armó el DJ y diga qué cambiar. La propuesta se apoya en esa diferencia («el set que armaste vos»), sin «único» |
 
 ## Resuelto
 

@@ -77,6 +77,23 @@ describe("an edited set is never answered from memory", () => {
     expect(suggestReorder).toHaveBeenCalledTimes(2)
   })
 
+  it("recomputes when a track's length changes", () => {
+    // The suggested order's timing is read from the lengths (16/12/2026), so a
+    // re-tagged file must not get the old answer's minutes back.
+    const lengths = (last: number | null) => [300, 300, 300, 300, 300, 300, 300, last]
+    const remembered = (durations: (number | null)[] | null) =>
+      suggestReorderRemembered(set(), "techno", "main", 0, "en", null, durations)
+
+    remembered(lengths(300))
+    remembered(lengths(300))
+    expect(suggestReorder).toHaveBeenCalledTimes(1)
+
+    remembered(lengths(420))
+    remembered(lengths(null))
+    remembered(null)
+    expect(suggestReorder).toHaveBeenCalledTimes(4)
+  })
+
   it("recomputes when the order changes", () => {
     call()
     call(set().reverse())

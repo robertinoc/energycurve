@@ -416,14 +416,14 @@ Cumple dos funciones a la vez. Le da a la pista un respiro —nadie sostiene una
 
 Para el DJ es, además, el lugar más cómodo para mezclar. Con menos elementos sonando hay menos cosas que puedan chocar: un breakdown es donde dos temas se superponen sin pelearse, y es por eso que muchos [cue points](/es/glosario/cue-point) se marcan justo ahí.
 
-Al preparar un set conviene saber dónde caen los breakdowns de los temas que elegiste, no sólo qué energía tiene cada uno. Dos temas seguidos cuyos breakdowns quedan pegados dejan un pozo largo en el medio del set; ninguno de los dos está mal, la secuencia sí. Eso es algo que la [curva de energía](/es/glosario/curva-de-energia) muestra como forma y que escuchando tema por tema es difícil de ver.`,
+Al preparar un set conviene saber dónde caen los breakdowns de los temas que elegiste, no sólo qué energía tiene cada uno. Dos temas seguidos cuyos breakdowns quedan pegados dejan un pozo largo en el medio del set; ninguno de los dos está mal, la secuencia sí. Eso la [curva de energía](/es/glosario/curva-de-energia) no lo ve: tiene un número por tema, el resumen del tema entero, así que un breakdown no aparece en ella. Se encuentra escuchando las transiciones, o mirando la forma de onda de cada tema en tu software de DJ.`,
       en: `The breakdown is the part where a track comes apart: the kick leaves, sometimes the bass leaves, and what remains is the melodic or atmospheric material. The energy falls, and it falls because the track wants it to.
 
 It does two jobs at once. It gives the floor a breath — nobody sustains an hour of constant intensity — and it builds the tension that makes the next [drop](/glossary/drop) feel big. Without a breakdown there is no contrast, and without contrast a drop is just more volume.
 
 For the DJ it is also the most comfortable place to mix. With fewer elements sounding there is less that can collide: a breakdown is where two tracks overlap without fighting, which is why so many [cue points](/glossary/cue-point) get marked right there.
 
-When preparing a set it is worth knowing where the breakdowns fall in the tracks you picked, not only what energy each one carries. Two consecutive tracks whose breakdowns end up adjacent leave a long trough in the middle of the set; neither track is wrong, the sequence is. That is the kind of thing the [energy curve](/glossary/energy-curve) shows as a shape and that listening track by track makes hard to see.`,
+When preparing a set it is worth knowing where the breakdowns fall in the tracks you picked, not only what energy each one carries. Two consecutive tracks whose breakdowns end up adjacent leave a long trough in the middle of the set; neither track is wrong, the sequence is. The [energy curve](/glossary/energy-curve) won't show you this: it has one number per track, a summary of the whole track, so a breakdown never appears in it. You find it by listening to the transitions, or by reading each track's waveform in your DJ software.`,
     },
     see: ["drop", "build-up", "curva-de-energia"],
     match: { es: ["breakdowns", "breakdown"], en: ["breakdowns", "breakdown"] },

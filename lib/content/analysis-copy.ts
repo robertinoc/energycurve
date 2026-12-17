@@ -95,16 +95,16 @@ export const ISSUE_COPY: Record<IssueType, IssueCopy> = {
   },
   context_range: {
     title: {
-      en: "Outside the context range",
-      es: "Fuera del rango del contexto",
+      en: "Off the curve at this point",
+      es: "Fuera de la curva en este punto",
     },
     body: {
-      en: "Track {position} sits at energy {score}, outside the {min}–{max} range expected for a {context} set.",
-      es: "El tema {position} queda en energía {score}, fuera del rango {min}–{max} esperado para un set de {context}.",
+      en: "Track {position} sits at energy {score}. At that point of a {context} set the ideal curve is at {ideal}, and anything from {idealMin} to {idealMax} counts as on the curve.",
+      es: "El tema {position} queda en energía {score}. En ese punto de un set de {context} la curva ideal está en {ideal}, y cualquier valor entre {idealMin} y {idealMax} cuenta como dentro de la curva.",
     },
     recommendation: {
-      en: "Replace track {position} with something inside the {min}–{max} range, or reconsider the set's context.",
-      es: "Reemplazá el tema {position} por algo dentro del rango {min}–{max}, o reconsiderá el contexto del set.",
+      en: "Move track {position} to where the curve asks for its energy, or replace it with something between {idealMin} and {idealMax}. If this keeps happening, reconsider the set's context.",
+      es: "Mové el tema {position} adonde la curva pide su energía, o reemplazalo por algo entre {idealMin} y {idealMax}. Si se repite, reconsiderá el contexto del set.",
     },
   },
   context_high_peak: {
@@ -916,7 +916,7 @@ export const MARKER_LABELS: Record<string, LocalizedLabel> = {
   early_peak: { en: "PEAK AT {n}", es: "PICO EN EL {n}" },
   context_high_peak: { en: "PEAK AT {n}", es: "PICO EN EL {n}" },
   weak_ending: { en: "WEAK CLOSE", es: "CIERRE FLOJO" },
-  context_range: { en: "OUT OF RANGE", es: "FUERA DE RANGO" },
+  context_range: { en: "OFF CURVE", es: "FUERA DE CURVA" },
   no_progression: { en: "NO CLIMB", es: "SIN PROGRESIÓN" },
   too_many_rests: { en: "RESTS", es: "DESCANSOS" },
   no_climax: { en: "NO CLIMAX", es: "SIN CLÍMAX" },
@@ -1038,8 +1038,8 @@ export const FIX_COPY: Record<string, FixActionCopy> = {
       es: "Reacomodá este tema donde la curva pide su energía.",
     },
     why: {
-      en: "Where they sit now, they fall outside the context's range.",
-      es: "Donde están ahora quedan fuera del rango del contexto.",
+      en: "Where they sit now, they stray from what the curve asks for at that point.",
+      es: "Donde están ahora se alejan de lo que la curva pide en ese punto.",
     },
   },
   no_progression: {

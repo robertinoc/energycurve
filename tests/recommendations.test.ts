@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest"
 
 import { formatTemplate, ISSUE_COPY } from "@/lib/content/analysis-copy"
 import { analyzePlaylist } from "@/lib/engine/analysis"
+import { resolveTrackEnergies } from "@/lib/engine/energy-score"
 import {
   buildRecommendations,
   suggestReorder,
 } from "@/lib/engine/recommendations"
+import {
+  EXAMPLE_SET_CONTEXT,
+  EXAMPLE_SET_GENRE,
+  EXAMPLE_SET_TRACKS,
+} from "@/lib/product/example-set"
 import type { ResolvedTrackEnergy } from "@/types/analysis"
 
 function energies(scores: number[]): ResolvedTrackEnergy[] {
@@ -150,5 +156,96 @@ describe("suggestReorder", () => {
 
   it("returns null for fewer than two tracks", () => {
     expect(suggestReorder(energies([7]), "house", "main", 5, "en")).toBeNull()
+  })
+})
+
+/**
+ * Two bugs the 16/12/2026 batch found on the example set (lib/product/example-set.ts),
+ * pinned here on the same data so the preview can't regress.
+ */
+describe("the example set's advice says what the engine measured", () => {
+  const setEnergies = resolveTrackEnergies(
+    EXAMPLE_SET_TRACKS.map((track, index) => ({
+      position: index + 1,
+      bpm: track.bpm,
+      energy_score: track.energy,
+      genre: null,
+      musical_key: track.key,
+      perceived_db: null,
+    })),
+    EXAMPLE_SET_CONTEXT,
+    EXAMPLE_SET_GENRE
+  )
+  const durations = EXAMPLE_SET_TRACKS.map((track) => track.durationSeconds)
+  const analysis = analyzePlaylist({
+    curve: setEnergies.map((entry) => entry.score),
+    genre: EXAMPLE_SET_GENRE,
+    context: EXAMPLE_SET_CONTEXT,
+    trackMeta: setEnergies.map((entry) => ({ source: entry.source, bpm: entry.bpm })),
+    durationsSeconds: durations,
+    slot: null,
+  })
+
+  it.each(["en", "es"] as const)(
+    "never tells a track it is outside a range it sits inside (%s)",
+    (locale) => {
+      // It used to quote the whole ideal curve's min–max ("energy 8, outside
+      // the 7–9.5 range"), while the issue fires on the distance from the
+      // ideal at *that* track. The range quoted now is that track's own.
+      const flagged = buildRecommendations(analysis, locale).filter(
+        (rec) => rec.issue.type === "context_range"
+      )
+      expect(flagged.length).toBeGreaterThan(0)
+
+      for (const rec of flagged) {
+        const position = rec.issue.trackPositions[0]
+        const score = analysis.curve[position - 1]
+        const ideal = analysis.targetCurve[position - 1]
+        const numbers = [...rec.body.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]))
+        // position, score, ideal, low, high — in that order in both locales.
+        const [low, high] = numbers.slice(-2)
+
+        expect(low).toBeLessThanOrEqual(ideal)
+        expect(high).toBeGreaterThanOrEqual(ideal)
+        expect(score < low || score > high, `${rec.body}`).toBe(true)
+        expect(rec.body).toContain(String(Math.round(ideal * 10) / 10))
+      }
+    }
+  )
+
+  it("reads the suggested order with the set's real lengths", () => {
+    // 11 tracks, 51 minutes. Without the durations the suggested order was
+    // re-timed at 3 minutes a track (33) and flagged set_too_short.
+    expect(analysis.timing.totalMinutes).toBe(51)
+
+    const withLengths = suggestReorder(
+      setEnergies,
+      EXAMPLE_SET_GENRE,
+      EXAMPLE_SET_CONTEXT,
+      analysis.setScore,
+      "en",
+      null,
+      durations
+    )
+    const withoutLengths = suggestReorder(
+      setEnergies,
+      EXAMPLE_SET_GENRE,
+      EXAMPLE_SET_CONTEXT,
+      analysis.setScore,
+      "en"
+    )
+
+    expect(withLengths).not.toBeNull()
+    expect(withLengths!.suggestedAnalysis.timing.totalMinutes).toBe(51)
+    expect(
+      withLengths!.suggestedAnalysis.issues.map((issue) => issue.type)
+    ).not.toContain("set_too_short")
+
+    // Set length is an info issue with zero penalty: the lengths change what
+    // the suggestion says about timing, never its order or its score.
+    expect(withLengths!.suggestedOrder).toEqual(withoutLengths!.suggestedOrder)
+    expect(withLengths!.suggestedAnalysis.setScore).toBe(
+      withoutLengths!.suggestedAnalysis.setScore
+    )
   })
 })

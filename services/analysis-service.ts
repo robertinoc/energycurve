@@ -153,7 +153,10 @@ export async function getPlaylistAnalysis(
     playlist.context,
     analysis.setScore,
     locale,
-    targetShape
+    targetShape,
+    // Same lengths the analysis above read, so the suggested order's timing
+    // matches the set's instead of falling back to 3 minutes a track.
+    playlist.tracks.map((track) => track.duration_seconds)
   )
 
   // Wall 3 of step 3.1: did this analysis raise the score because the DJ
