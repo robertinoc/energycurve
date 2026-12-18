@@ -1,5 +1,6 @@
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker"
 import { FirstTouchCapture } from "@/components/analytics/first-touch"
+import { ConsentRecordReport } from "@/components/privacy/consent-record"
 import { TermTooltipDismiss } from "@/components/content/term-tooltip-dismiss"
 import { brandFontVariables } from "@/components/layout/fonts"
 import { ConsentBanner } from "@/components/privacy/consent-banner"
@@ -56,6 +57,11 @@ export function SiteHtml({
           way the dependency runs.
         */}
         <ConsentBanner />
+        {/*
+          The server's record of a signed-in person's answer (migration 0039):
+          account, date, answer, policy version. Nothing for signed-out pages.
+        */}
+        <ConsentRecordReport />
         {/* Escape for the glossary-term tooltips (WCAG 1.4.13, H-19). */}
         <TermTooltipDismiss />
       </body>

@@ -61,6 +61,9 @@ const OWNED = [
   { table: "feature_usage", by: "profile_id", label: "usage counters" },
   { table: "set_suggestions", by: "author_id", label: "suggestions authored" },
   { table: "privacy_requests", by: "profile_id", label: "privacy requests" },
+  // Migration 0039. Before it runs the read fails and counts as 0, which is
+  // true: there was nowhere to keep one.
+  { table: "analytics_consent_records", by: "profile_id", label: "consent answers" },
 ]
 
 /** Tables reached through the playlists, not through the profile. */

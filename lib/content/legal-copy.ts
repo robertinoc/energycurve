@@ -55,7 +55,8 @@ const UPDATED = {
  * reordering under performance of a contract (no consent to withdraw), the
  * first-touch paragraph, and the PostHog IP line once "Discard client IP data"
  * was switched on. Same month, so the date does not move; if this lands in
- * January, it does. Same reasoning as SUBPROCESSORS_UPDATED below: moving the
+ * January, it does. Also December 2026: the record of the analytics answer
+ * (migration 0039), in "What we collect" and in the legal bases. Same reasoning as SUBPROCESSORS_UPDATED below: moving the
  * shared date would tell readers the terms changed too.
  */
 const PRIVACY_UPDATED = {
@@ -103,6 +104,7 @@ const en: Record<LegalDocId, LegalDoc> = {
           "The content you create in the app: playlists, tracks, and their metadata (artist, title, BPM, key, energy).",
           "Basic product analytics (pages visited, features used) so we can improve the app.",
           "If you accept analytics, we also keep, with your account, where your first visit came from: the site or campaign that sent you (for example Instagram or Google), the public page you arrived on, and when. Never the full address you came from. We use it only to count, in aggregate, which channels bring people to EnergyCurve.",
+          "If you are signed in when you accept or decline analytics, we keep a record of that answer with your account: the date, whether you accepted or declined, and the version of this policy you answered under. No IP address and no browser details. It lets us show what you chose; it is in your data export and it is deleted with your account.",
         ],
       },
       {
@@ -138,6 +140,7 @@ const en: Record<LegalDocId, LegalDoc> = {
           "Keeping the service secure — rate limits, audit records of administrative actions, error reports: our legitimate interest in a product that is not trivially abused, balanced against the fact that none of it profiles you.",
           "The AI reordering suggestion: because you asked for it. It runs only when you press the button, only on that set, and sends only the details listed under \"Who processes it\" (performance of a contract).",
           "Product analytics and track lookup by title: your consent, given per feature. You can withdraw either at any time, and withdrawing is one click in the same place you gave it.",
+          "The record of your analytics answer: so we can show that you gave or refused consent, as the law requires of us (legal obligation).",
         ],
       },
       {
@@ -335,6 +338,7 @@ const es: Record<LegalDocId, LegalDoc> = {
           "El contenido que creás en la app: playlists, tracks y su metadata (artista, título, BPM, key, energía).",
           "Analítica básica de producto (páginas visitadas, funciones usadas) para mejorar la app.",
           "Si aceptás la analítica, guardamos además, con tu cuenta, de dónde llegó tu primera visita: el sitio o la campaña que te trajo (por ejemplo, Instagram o Google), la página pública por la que entraste y cuándo. Nunca la dirección completa de la que venías. Lo usamos sólo para contar, en conjunto, qué canales traen gente a EnergyCurve.",
+          "Si tenés la sesión iniciada cuando aceptás o rechazás la analítica, guardamos con tu cuenta un registro de esa respuesta: la fecha, si aceptaste o rechazaste, y la versión de esta política bajo la que respondiste. Sin dirección IP ni datos del navegador. Nos permite mostrar qué elegiste; sale en la exportación de tus datos y se borra con tu cuenta.",
         ],
       },
       {
@@ -370,6 +374,7 @@ const es: Record<LegalDocId, LegalDoc> = {
           "Mantener el servicio seguro — límites de uso, registro de acciones administrativas, reportes de error: nuestro interés legítimo en un producto que no sea trivialmente abusable, balanceado contra el hecho de que nada de eso te perfila.",
           "La sugerencia de reordenamiento con IA: porque la pediste. Corre sólo cuando apretás el botón, sólo sobre ese set, y manda sólo los datos que se listan en «Quién los procesa» (ejecución de un contrato).",
           "Analítica de producto y búsqueda de temas por título: tu consentimiento, dado por función. Podés retirar cualquiera de los dos cuando quieras, y retirarlo es un clic en el mismo lugar donde lo diste.",
+          "El registro de tu respuesta sobre la analítica: para poder mostrar que diste o negaste el consentimiento, como nos exige la ley (obligación legal).",
         ],
       },
       {

@@ -475,6 +475,11 @@ export const DASHBOARD_COPY = {
     time: { en: "Time", es: "Hora" },
     track: { en: "Track", es: "Tema" },
     key: { en: "Key", es: "Tono" },
+    keyEstimatedMark: { en: "estimated", es: "estimada" },
+    keyEstimatedNote: {
+      en: "* Key estimated from the audio, not read from your library.",
+      es: "* Tonalidad estimada a partir del audio, no leída de tu librería.",
+    },
     energy: { en: "Energy", es: "Energía" },
     notes: { en: "Notes", es: "Notas" },
     setNotes: { en: "Set notes", es: "Notas del set" },
@@ -867,8 +872,8 @@ export const DASHBOARD_COPY = {
     analyzeProgress: { en: "{done} of {total}", es: "{done} de {total}" },
     analyzeCancel: { en: "Stop", es: "Frenar" },
     analyzeDone: {
-      en: "{ok} of {total} now have a measured BPM.",
-      es: "{ok} de {total} ya tienen BPM medido.",
+      en: "{ok} of {total} measured. A BPM your tags already had stays as it is.",
+      es: "{ok} de {total} medidos. El BPM que ya traían los tags queda como está.",
     },
     analyzeFailed: {
       en: "{count} had no detectable beat — ambient or beatless material.",
@@ -1562,13 +1567,14 @@ export const DASHBOARD_COPY = {
 
   audioEnrich: {
     title: { en: "Measure the audio", es: "Medir el audio" },
-    // Only what the write does (applyMeasuredAudio). The key is filled in, not
-    // measured over: tag first, then our estimate, which agreed with Traktor on
-    // 35 % of 715 tracks (docs/key-accuracy-2026-12-07.md). "One in three" is
-    // that number, and it has to change if the number does.
+    // Only what the write does (applyMeasuredAudio). BPM and key are filled
+    // in, not measured over (BPM: decision of 17/12/2026; key: #326). The key:
+    // tag first, then our estimate, which agreed with Traktor on 35 % of 715
+    // tracks (docs/key-accuracy-2026-12-07.md). "One in three" is that number,
+    // and it has to change if the number does.
     intro: {
-      en: "Point at the folder with these tracks and we measure BPM and energy from the files. The key is only filled in where a track has none: from the file's own tag, or else our estimate, which agrees with Traktor on about one track in three. Keys you already had stay as they are; only one we estimated before gets redone. The audio never leaves your machine — only the numbers are saved. You review which file goes with which track before anything is written.",
-      es: "Apuntá a la carpeta con estos temas y medimos BPM y energía de los archivos. La tonalidad sólo se completa en los temas que no la tienen: con la etiqueta del archivo o, si no hay, con nuestra estimación, que coincide con Traktor en más o menos uno de cada tres temas. Las tonalidades que ya tenías quedan como están; sólo se rehace una que hayamos estimado nosotros. El audio nunca sale de tu máquina — sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
+      en: "Point at the folder with these tracks and we measure the energy of each file. BPM is only filled in where a track has none; a BPM you already had stays as it is. The key, too, is only filled in where a track has none: from the file's own tag, or else our estimate, which agrees with Traktor on about one track in three. Keys you already had stay as they are; only one we estimated before gets redone. The audio never leaves your machine, only the numbers are saved. You review which file goes with which track before anything is written.",
+      es: "Apuntá a la carpeta con estos temas y medimos la energía de cada archivo. El BPM sólo se completa en los temas que no lo tienen; el que ya tenías queda como está. La tonalidad también sólo se completa en los temas que no la tienen: con la etiqueta del archivo o, si no hay, con nuestra estimación, que coincide con Traktor en más o menos uno de cada tres temas. Las tonalidades que ya tenías quedan como están; sólo se rehace una que hayamos estimado nosotros. El audio nunca sale de tu máquina, sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
     },
     pickFolder: { en: "Choose folder", es: "Elegir carpeta" },
     reading: { en: "Reading tags", es: "Leyendo tags" },
@@ -1593,6 +1599,10 @@ export const DASHBOARD_COPY = {
     doneCount: {
       en: "{count} tracks updated",
       es: "{count} temas actualizados",
+    },
+    doneBpm: {
+      en: "· BPM added to {bpm}",
+      es: "· BPM agregado en {bpm}",
     },
     doneKeys: {
       en: "· key added to {keys}",

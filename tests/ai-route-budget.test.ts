@@ -72,3 +72,11 @@ describe("smart-order route budget", () => {
     )
   })
 })
+
+describe("the smart-order deadline (decision of 17/12/2026)", () => {
+  it("is 45 s: production from 08/12 to 17/12 took 7.9 s at most", () => {
+    const source = readFileSync("app/api/playlists/[id]/smart-order/route.ts", "utf8")
+
+    expect(source).toMatch(/SMART_ORDER_DEADLINE_MS\s*=\s*45_000\b/)
+  })
+})

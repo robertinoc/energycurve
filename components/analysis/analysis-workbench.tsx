@@ -190,6 +190,8 @@ export interface WorkbenchTrack {
   energyScore: number | null
   sourceUri: string | null
   musicalKey: string | null
+  /** `tracks.musical_key_source`: a detected key stays out of library exports. */
+  musicalKeySource?: string | null
   genre: string | null
   comment: string | null
   durationSeconds: number | null
@@ -740,6 +742,7 @@ export function AnalysisWorkbench({
           authoredEnergy: track.energyScore,
           sourceUri: track.sourceUri,
           musicalKey: track.musicalKey,
+          musicalKeySource: track.musicalKeySource ?? null,
           genre: track.genre,
           comment: track.comment,
           durationSeconds: track.durationSeconds,

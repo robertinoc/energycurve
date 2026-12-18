@@ -842,8 +842,10 @@ function importedTrackWrite(track: ImportedTrack) {
     energyScore: track.energy,
     sourceUri: track.sourceUri,
     musicalKey: track.key,
-    // From the DJ software's export (Rekordbox, Traktor, CSV): theirs.
-    musicalKeySource: "import" as const,
+    // From the DJ software's export (Rekordbox, Traktor, CSV): theirs. Unless
+    // the file itself says it is our estimate (EnergyCurve's CSV, "Key
+    // Estimated"): then it stays one, and keeps out of library exports.
+    musicalKeySource: track.keyEstimated ? ("detected" as const) : ("import" as const),
     genre: track.genre,
     comment: track.comment,
     durationSeconds: track.durationSeconds,
@@ -1578,6 +1580,7 @@ export interface EnrichAudioResult {
   written?: number
   /** Of `written`, the tracks whose key was filled in or replaced. */
   keysWritten?: number
+  bpmWritten?: number
   message?: string
 }
 
@@ -1621,7 +1624,7 @@ export async function applyMeasuredAudioAction(
   }
 
   try {
-    const { written, keysWritten } = await applyMeasuredAudio(
+    const { written, keysWritten, bpmWritten } = await applyMeasuredAudio(
       profile.id,
       parsed.data.playlistId,
       parsed.data.updates.map((update) => {
@@ -1647,7 +1650,7 @@ export async function applyMeasuredAudioAction(
     revalidatePath(`/dashboard/playlists/${parsed.data.playlistId}`)
     revalidatePath(`/dashboard/playlists/${parsed.data.playlistId}/analysis`)
 
-    return { ok: true, written, keysWritten }
+    return { ok: true, written, keysWritten, bpmWritten }
   } catch (error) {
     logError("playlist.audio_enrich_failed", error, {
       profileId: profile.id,

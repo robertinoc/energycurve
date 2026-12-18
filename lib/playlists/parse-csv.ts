@@ -189,6 +189,7 @@ function toImportedTrack(
     name: cellAt(cells, columns.name),
     bpm: parseBpm(cellAt(cells, columns.bpm) || null),
     key: cellAt(cells, columns.key) || null,
+    keyEstimated: /^(yes|true|1|s[ií])$/i.test(cellAt(cells, columns.keyEstimated)),
     genre: cellAt(cells, columns.genre) || null,
     energy,
     // Kept verbatim so a CSV that carries paths can still produce a native

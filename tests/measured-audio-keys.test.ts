@@ -236,13 +236,26 @@ describe("Measure the audio: nothing stored becomes null", () => {
     })
   })
 
-  it("still writes a measured BPM over a stored one, and leaves the key", async () => {
+  // Decision of 17/12/2026: the key's rule from #326, applied to the BPM. This
+  // test used to pin the opposite ("still writes a measured BPM over a stored
+  // one"); that behaviour is what the decision removed.
+  it("never writes a measured BPM over a stored one, and leaves the key", async () => {
     fake = createFakeSupabase(seed([{ bpm: 120, musical_key: "8A", musical_key_source: "import" }]))
 
     const result = await measure([measured(1, { bpm: 124, detectedKey: "C" })])
 
-    expect(result).toMatchObject({ ok: true, written: 1, keysWritten: 0 })
-    expect(track(1)).toMatchObject({ bpm: 124, musical_key: "8A", musical_key_source: "import" })
+    expect(result).toMatchObject({ ok: true, written: 0, keysWritten: 0, bpmWritten: 0 })
+    expect(track(1)).toMatchObject({ bpm: 120, musical_key: "8A", musical_key_source: "import" })
+  })
+
+  it("fills a BPM only where there was none, and says how many", async () => {
+    fake = createFakeSupabase(seed([{ bpm: null }, { bpm: 128 }]))
+
+    const result = await measure([measured(1, { bpm: 124 }), measured(2, { bpm: 131 })])
+
+    expect(result).toMatchObject({ ok: true, written: 1, bpmWritten: 1 })
+    expect(track(1).bpm).toBe(124)
+    expect(track(2).bpm).toBe(128)
   })
 })
 

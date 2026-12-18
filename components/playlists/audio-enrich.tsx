@@ -81,6 +81,7 @@ export function AudioEnrich({
   const [result, setResult] = useState<MatchResult | null>(null)
   const [written, setWritten] = useState(0)
   const [keysWritten, setKeysWritten] = useState(0)
+  const [bpmWritten, setBpmWritten] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   const pick = async (files: FileList | null) => {
@@ -197,6 +198,7 @@ export function AudioEnrich({
     let pending: MeasuredUpdate[] = []
     let saved = 0
     let keysSaved = 0
+    let bpmSaved = 0
     let flushFailed = false
 
     const flush = async () => {
@@ -210,6 +212,7 @@ export function AudioEnrich({
       if (applied.ok) {
         saved += applied.written ?? 0
         keysSaved += applied.keysWritten ?? 0
+        bpmSaved += applied.bpmWritten ?? 0
       } else {
         // Remembered rather than thrown: the remaining tracks can still be
         // measured and stored, and the count at the end is what the DJ reads.
@@ -224,9 +227,11 @@ export function AudioEnrich({
         pending.push({
           trackId: pair.trackId,
           bpm: measured.bpm,
-          // Both go up; the server prefers the tag and decides whether either
-          // may replace the key the track already has (it only fills empty
-          // keys, or replaces one we detected before).
+          // The BPM is only stored where the track has none: the server
+          // decides that in the write. Both keys go up; the server prefers the
+          // tag and decides whether either may replace the key the track
+          // already has (it only fills empty keys, or replaces one we
+          // detected before).
           detectedKey: measured.detectedKey,
           taggedKey: pair.taggedKey,
           // Null when the worker produced no feature pass; the BPM and key are
@@ -259,6 +264,7 @@ export function AudioEnrich({
 
     setWritten(saved)
     setKeysWritten(keysSaved)
+    setBpmWritten(bpmSaved)
     setPhase("done")
   }
 
@@ -294,6 +300,7 @@ export function AudioEnrich({
               <Check className="size-3.5" />
               {formatTemplate(COPY.doneCount[locale], { count: written })}
               <span className="text-white/50">
+                {formatTemplate(COPY.doneBpm[locale], { bpm: bpmWritten })}{" "}
                 {formatTemplate(COPY.doneKeys[locale], { keys: keysWritten })}
               </span>
             </span>

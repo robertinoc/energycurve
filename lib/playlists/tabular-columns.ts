@@ -24,6 +24,8 @@ export interface ColumnIndex {
   energy: number | null
   comment: number | null
   location: number | null
+  /** Our own CSV's "Key Estimated" column (17/12/2026). */
+  keyEstimated: number | null
 }
 
 /**
@@ -115,6 +117,8 @@ const HEADER_FIELDS: Record<string, keyof ColumnIndex> = {
   ruta: "location",
   archivo: "location",
   ubicacion: "location",
+  // Written by EnergyCurve's CSV export: the key is the detector's estimate.
+  keyestimated: "keyEstimated",
 }
 
 export function buildColumnIndex(headerCells: string[]): ColumnIndex {
@@ -129,6 +133,7 @@ export function buildColumnIndex(headerCells: string[]): ColumnIndex {
     energy: null,
     comment: null,
     location: null,
+    keyEstimated: null,
   }
 
   headerCells.forEach((cell, position) => {

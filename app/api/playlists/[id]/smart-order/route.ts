@@ -10,11 +10,18 @@ import { CONTEXT_DISPLAY_NAMES } from "@/lib/content/analysis-copy"
 import { analyzePlaylist } from "@/lib/engine/analysis"
 import { resolveTrackEnergies } from "@/lib/engine/energy-score"
 import { optimizeOrder, REORDER_MAX_TRACKS } from "@/lib/engine/reorder"
+import {
+  diagnoseOrder,
+  isRepairable,
+  repairOrder,
+  UNPARSED,
+  type AnswerDiagnosis,
+} from "@/lib/smart-order/answer"
 import { classifyFailure } from "@/lib/smart-order/classify-failure"
+import { withOneRetry, type AttemptOutcome } from "@/lib/smart-order/retry"
 import { smartOrderThinking } from "@/lib/smart-order/thinking"
 import {
   runSmartOrder,
-  type ClaudeCallOutcome,
   type SmartOrderResult,
 } from "@/lib/smart-order/run"
 import { logError, logInfo } from "@/lib/observability/logger"
@@ -92,13 +99,21 @@ const CLAUDE_TIMEOUT_MS = 40_000
  * whatever output was generated up to the cut), the DJ gets the heuristic
  * order with `reason: "timeout"`, and the stream still ends with `done`.
  *
- * The value comes from measurement (26/11/2026, claude-opus-5, low effort,
- * short track aliases): 80 tracks — the REORDER_MAX_TRACKS ceiling — answered
- * well under this, see the PR table. Margin to the 300s platform kill:
- * deadline + heuristic for 80 tracks (~2s measured) + quota/record writes
- * still leaves minutes to spare.
+ * 45 s since Robertino's decision of 17/12/2026 (was 120 s from #311). The
+ * data behind it, from production between 08/12 and 17/12, thinking off: 10
+ * orders made by the AI, typically 6.5 s, at most 7.9 s, sets of up to 67
+ * tracks. 45 s is over five times the slowest of those. Not measured in that
+ * configuration: 80 tracks, the REORDER_MAX_TRACKS ceiling (synthetic, with
+ * the earlier configuration: ~25 s).
+ *
+ * The deadline covers everything the AI gets, including the single retry
+ * after an answer that can't be repaired (see `orderWithRetry`): a retry only
+ * starts if enough of the 45 s is left for it.
+ *
+ * Margin to the 300 s platform kill: deadline + heuristic for 80 tracks (~2 s
+ * measured) + quota/record writes still leaves minutes to spare.
  */
-const SMART_ORDER_DEADLINE_MS = 120_000
+const SMART_ORDER_DEADLINE_MS = 45_000
 
 /** The model when `SMART_ORDER_MODEL` isn't set. Unchanged by the 02/12 decision. */
 const SMART_ORDER_DEFAULT_MODEL = "claude-opus-5"
@@ -265,7 +280,7 @@ async function claudeOrder(
    * stream rather than guessed from the clock. Fires each stage once.
    */
   onStage?: (stage: SmartOrderStage) => void
-): Promise<ClaudeCallOutcome> {
+): Promise<AttemptOutcome> {
   if (!process.env.ANTHROPIC_API_KEY) {
     return { ok: false, reason: "not_configured" }
   }
@@ -283,10 +298,10 @@ async function claudeOrder(
   const idOfAlias = new Map(tracks.map((track, index) => [String(index + 1), track.id]))
 
   /**
-   * No retry. The SDK retries timeouts, so one retry doubles the wall clock
-   * this route has already budgeted with SMART_ORDER_DEADLINE_MS. We already
-   * have a fallback; a second attempt inside the same request is strictly
-   * worse than using it.
+   * No SDK retry. The SDK retries timeouts and transport errors, and each of
+   * its retries would spend the deadline on the same failure. The one retry
+   * this route does make is ours, for an unusable answer only, and only when
+   * enough of the deadline is left (`withOneRetry`).
    */
   const client = new Anthropic({ maxRetries: 0 })
   const model = process.env.SMART_ORDER_MODEL || SMART_ORDER_DEFAULT_MODEL
@@ -419,8 +434,23 @@ async function claudeOrder(
 
   const text = response.content.find((block) => block.type === "text")?.text
 
+  // From here on every failure is an invalid answer, and each one says what
+  // was wrong with it, in counts (lib/smart-order/answer.ts).
+  const ids = tracks.map((track) => track.id)
+  const invalid = (diagnosis: AnswerDiagnosis): AttemptOutcome => {
+    logInfo("smart_order.invalid_answer", {
+      trackCount: tracks.length,
+      problem: diagnosis.problem,
+      missing: diagnosis.missing,
+      unknown: diagnosis.unknown,
+      duplicated: diagnosis.duplicated,
+    })
+
+    return { ok: false, reason: "invalid_answer", diagnosis, retryable: true }
+  }
+
   if (!text) {
-    return { ok: false, reason: "invalid_answer" }
+    return invalid(UNPARSED)
   }
 
   let parsed: {
@@ -434,7 +464,7 @@ async function claudeOrder(
   } catch {
     // Structured outputs make this close to impossible, which is exactly why it
     // must not be the branch that swallows every other failure.
-    return { ok: false, reason: "invalid_answer" }
+    return invalid(UNPARSED)
   }
 
   // The model answered in aliases; translate back to real ids before
@@ -446,11 +476,28 @@ async function claudeOrder(
       )
     : null
 
-  const ids = new Set(tracks.map((track) => track.id))
+  const idSet = new Set(ids)
+  const diagnosis = diagnoseOrder(order, ids)
+  let finalOrder: string[]
+  let repaired = false
 
-  // Discard the whole answer if any id is missing, duplicated, or unknown.
-  if (!isValidOrder(order, ids)) {
-    return { ok: false, reason: "invalid_answer" }
+  if (diagnosis === null && isValidOrder(order, idSet)) {
+    finalOrder = order
+  } else if (diagnosis && order && isRepairable(diagnosis, tracks.length)) {
+    // A small, deterministic slip (decision of 17/12/2026): drop repeats and
+    // unknown entries, place the missing tracks by the target curve, keep
+    // everything else where the AI put it. Marked, logged and recorded.
+    finalOrder = repairOrder(order, tracks, targetCurve)
+    repaired = true
+
+    logInfo("smart_order.answer_repaired", {
+      trackCount: tracks.length,
+      missing: diagnosis.missing,
+      unknown: diagnosis.unknown,
+      duplicated: diagnosis.duplicated,
+    })
+  } else {
+    return invalid(diagnosis ?? UNPARSED)
   }
 
   const breathers = Array.isArray(parsed.breathers)
@@ -458,15 +505,16 @@ async function claudeOrder(
         .map((alias) =>
           typeof alias === "string" ? idOfAlias.get(alias) : undefined
         )
-        .filter((id): id is string => typeof id === "string" && ids.has(id))
+        .filter((id): id is string => typeof id === "string" && idSet.has(id))
     : []
 
   return {
     ok: true,
     value: {
-      order,
+      order: finalOrder,
       rationale: typeof parsed.rationale === "string" ? parsed.rationale : "",
       breathers,
+      ...(repaired && diagnosis ? { repaired: true, diagnosis } : {}),
     },
   }
 }
@@ -668,16 +716,42 @@ export async function POST(
           total,
           orderId,
           deadlineMs: SMART_ORDER_DEADLINE_MS,
-          callClaude: (signal, onPlaced, onStage) =>
-            claudeOrder(
-              tracks,
-              genreName,
-              contextName,
-              analysis.targetCurve,
-              signal,
-              onPlaced,
-              onStage
-            ),
+          callClaude: (signal, onPlaced, onStage) => {
+            // One bar across both attempts: a retry starts placing from zero,
+            // and a bar that goes backwards reads as a bug.
+            let shown = 0
+            const placedOnce = (placed: number) => {
+              if (placed > shown) {
+                shown = placed
+                onPlaced(placed)
+              }
+            }
+
+            return withOneRetry(
+              () =>
+                claudeOrder(
+                  tracks,
+                  genreName,
+                  contextName,
+                  analysis.targetCurve,
+                  signal,
+                  placedOnce,
+                  onStage
+                ),
+              {
+                deadlineAt: Date.now() + SMART_ORDER_DEADLINE_MS,
+                signal,
+                onRetry: (diagnosis) => {
+                  logInfo("smart_order.retrying", {
+                    profileId: profile.id,
+                    playlistId: playlist.id,
+                    trackCount: total,
+                    problem: diagnosis?.problem ?? null,
+                  })
+                },
+              }
+            )
+          },
           cancelSignal: cancel.signal,
           onCancel: (elapsedMs) => {
             // Not a run record: the table says who made an order, and a
@@ -729,6 +803,9 @@ export async function POST(
               reason: result.reason ?? null,
               durationMs,
               trackCount: total,
+              attempts: result.attempts,
+              repaired: result.repaired ?? false,
+              diagnosis: result.diagnosis ?? null,
             })
 
             // A reason retrying won't fix (no credit, no key, key rejected,
@@ -752,6 +829,8 @@ export async function POST(
               reason: result.reason ?? null,
               trackCount: total,
               durationMs,
+              attempts: result.attempts ?? null,
+              repaired: result.repaired ?? false,
               quotaCharged: result.source === "claude",
             })
 

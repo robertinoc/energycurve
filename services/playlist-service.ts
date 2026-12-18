@@ -697,7 +697,11 @@ export async function updateTrack(
 /** One track's measured audio, as the enrichment flow produces it. */
 export interface TrackAudioUpdate {
   trackId: string
-  /** Null keeps the stored BPM: a failed measurement never blanks one. */
+  /**
+   * Fills the BPM only where the track has none (decision of 17/12/2026, the
+   * key's rule from #326 applied to tempo): a measured BPM never replaces one
+   * the track already has. Null offers nothing.
+   */
   bpm: number | null
   /** Null means nothing to offer, and the stored key stays as it is. */
   musicalKey: string | null
@@ -716,6 +720,8 @@ export interface MeasuredAudioOutcome {
   written: number
   /** Of those, the tracks whose key was filled in or replaced. */
   keysWritten: number
+  /** Of those, the tracks that had no BPM and got one. */
+  bpmWritten: number
 }
 
 /**
@@ -731,6 +737,9 @@ export interface MeasuredAudioOutcome {
  *
  * 1. **Nothing stored becomes null.** A null BPM, key or feature set in an
  *    update means "nothing measured", and the column is left out of the write.
+ * 1b. **A BPM is written only where the track has none** (17/12/2026). A tempo
+ *    from the DJ's software, the form, or an earlier run stays. Same mechanism
+ *    as the key: the condition is part of the UPDATE.
  * 2. **A key is written only where the stored one is empty, or is of a source
  *    this write may replace** (`replaceableKeySources`: a detected key, by
  *    measuring again). Keys from the DJ's software, their tags, the form, a
@@ -748,7 +757,7 @@ export async function applyMeasuredAudio(
   updates: readonly TrackAudioUpdate[]
 ): Promise<MeasuredAudioOutcome> {
   if (updates.length === 0) {
-    return { written: 0, keysWritten: 0 }
+    return { written: 0, keysWritten: 0, bpmWritten: 0 }
   }
 
   const playlist = await getOwnedPlaylist(profileId, playlistId)
@@ -760,18 +769,41 @@ export async function applyMeasuredAudio(
   const supabase = getSupabaseAdminClient()
   let written = 0
   let keysWritten = 0
+  let bpmWritten = 0
 
   for (const update of updates) {
-    const measured: { bpm?: number; audio_features?: Json } = {}
-    if (update.bpm !== null) measured.bpm = update.bpm
-    if (update.audioFeatures !== null) measured.audio_features = update.audioFeatures
-
     let landed = false
 
-    if (Object.keys(measured).length > 0) {
+    if (update.bpm !== null) {
+      // Its own UPDATE, conditioned on an empty BPM, so the features below
+      // still land on a track whose tempo is kept.
       const { data, error } = await supabase
         .from("tracks")
-        .update(measured)
+        .update({ bpm: update.bpm })
+        .eq("id", update.trackId)
+        .eq("playlist_id", playlistId)
+        .is("bpm", null)
+        .select("id")
+
+      if (error) {
+        logError("track.audio_apply_failed", error, {
+          profileId,
+          playlistId,
+          trackId: update.trackId,
+        })
+        continue
+      }
+
+      if ((data?.length ?? 0) > 0) {
+        bpmWritten += 1
+        landed = true
+      }
+    }
+
+    if (update.audioFeatures !== null) {
+      const { data, error } = await supabase
+        .from("tracks")
+        .update({ audio_features: update.audioFeatures })
         .eq("id", update.trackId)
         .eq("playlist_id", playlistId)
         .select("id")
@@ -788,7 +820,7 @@ export async function applyMeasuredAudio(
         continue
       }
 
-      landed = (data?.length ?? 0) > 0
+      landed = landed || (data?.length ?? 0) > 0
     }
 
     if (update.musicalKey && update.musicalKeySource) {
@@ -813,9 +845,15 @@ export async function applyMeasuredAudio(
     if (landed) written += 1
   }
 
-  logInfo("track.audio_applied", { profileId, playlistId, written, keysWritten })
+  logInfo("track.audio_applied", {
+    profileId,
+    playlistId,
+    written,
+    keysWritten,
+    bpmWritten,
+  })
 
-  return { written, keysWritten }
+  return { written, keysWritten, bpmWritten }
 }
 
 /**

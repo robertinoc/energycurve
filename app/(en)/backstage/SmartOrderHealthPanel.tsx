@@ -87,8 +87,8 @@ function seconds(ms: number): string {
 }
 
 /**
- * How long the AI takes, by set size — the data behind the deadline (120 s
- * since #311), which is a product call. Says so when nothing is measured yet
+ * How long the AI takes, by set size — the data behind the deadline (45 s
+ * since 17/12/2026; 120 s from #311 until then), which is a product call. Says so when nothing is measured yet
  * instead of showing zeros: rows from before migration 0036 carry no duration.
  */
 function TimingLine({ summary }: { summary: SmartOrderSummary }) {

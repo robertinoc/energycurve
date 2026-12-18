@@ -20,6 +20,8 @@ export interface SetSheetRow {
   name: string
   bpm: number | null
   camelot: string | null
+  /** The key is our detector's estimate: shown with a mark and a footnote. */
+  keyEstimated?: boolean
   energy: number
   /** Wall-clock minute this track lands on, when a slot was declared. */
   clockMinutes: number | null
@@ -144,6 +146,9 @@ export function SetSheet({
               </td>
               <td className="py-1.5 text-right tabular-nums">
                 {row.camelot ?? "—"}
+                {row.camelot && row.keyEstimated ? (
+                  <span aria-label={COPY.keyEstimatedMark[locale]}>*</span>
+                ) : null}
               </td>
               <td className="py-1.5 pr-1 text-right tabular-nums">
                 {row.energy}
@@ -153,6 +158,12 @@ export function SetSheet({
           ))}
         </tbody>
       </table>
+
+      {rows.some((row) => row.camelot && row.keyEstimated) ? (
+        <p className="mt-2 text-[11px] text-black/55">
+          {COPY.keyEstimatedNote[locale]}
+        </p>
+      ) : null}
 
       {description ? (
         <section className="mt-5 border-t border-black/15 pt-3">

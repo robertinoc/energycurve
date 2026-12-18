@@ -196,14 +196,19 @@ export function AudioFilesImport({
       } else {
         const detected = Math.round(result.bpm)
 
+        // A measured BPM only fills a track that has none (decision of
+        // 17/12/2026). Under "all", a file that already declares its tempo
+        // keeps it: what that pass is for is the features.
         setRows((current) =>
           current.map((entry) =>
             entry.id === row.id
-              ? {
-                  ...entry,
-                  analyzedBpm: detected,
-                  track: { ...entry.track, bpm: detected, audioFeatures },
-                }
+              ? entry.track.bpm === null
+                ? {
+                    ...entry,
+                    analyzedBpm: detected,
+                    track: { ...entry.track, bpm: detected, audioFeatures },
+                  }
+                : { ...entry, track: { ...entry.track, audioFeatures } }
               : entry
           )
         )

@@ -19,6 +19,7 @@
  */
 
 import { musicalKeyToTraktorValue } from "@/lib/music/camelot"
+import { isEstimatedKey } from "@/lib/playlists/key-source"
 import {
   getOwnAttribute,
   hasChildElement,
@@ -62,6 +63,13 @@ export interface ExportTrack {
   authoredEnergy?: number | null
   sourceUri: string | null
   musicalKey: string | null
+  /**
+   * Where `musicalKey` came from (`tracks.musical_key_source`). A "detected"
+   * key is an estimate: the CSV carries it with a "Key Estimated" mark, and the
+   * Rekordbox and Traktor files leave it out, so a guess never lands in the
+   * DJ's library as if it were theirs. Null or absent: exported as before.
+   */
+  musicalKeySource?: string | null
   genre: string | null
   comment: string | null
   durationSeconds: number | null
@@ -294,6 +302,8 @@ function toCsv(playlist: ExportPlaylist): string {
     "Energy",
     "Time",
     "Location",
+    // Last, so every reader that maps columns by position keeps working.
+    "Key Estimated",
   ].join(",")
   const rows = playlist.tracks.map((track) =>
     [
@@ -310,6 +320,9 @@ function toCsv(playlist: ExportPlaylist): string {
       (track.authoredEnergy !== undefined ? track.authoredEnergy : track.energyScore) ?? "",
       durationClock(track.durationSeconds),
       csvCell(track.sourceUri ?? ""),
+      // "yes" when the key is our detector's estimate, so the CSV shows it
+      // without passing it off as read, and a re-import keeps it an estimate.
+      track.musicalKey && isEstimatedKey(track.musicalKeySource) ? "yes" : "",
     ].join(",")
   )
   return [header, ...rows].join("\r\n") + "\r\n"
@@ -491,6 +504,15 @@ function rekordboxHeader(playlist: ExportPlaylist): {
   }
 }
 
+/**
+ * The key a file for the DJ's library may carry: the stored key, unless it is
+ * our estimate. Only synthesised entries need this; a preserved entry is the
+ * library's own and never held a detected key.
+ */
+function libraryKey(track: ExportTrack): string | null {
+  return isEstimatedKey(track.musicalKeySource) ? null : track.musicalKey
+}
+
 /** Rekordbox matches a collection track to a playlist reference by TrackID. */
 function rekordboxKey(track: ExportTrack): string {
   return track.sourceUri ?? `${track.position}-${track.artist}-${track.name}`
@@ -503,12 +525,13 @@ function synthesizedRekordboxTrack(
 ): string {
   const bpm = bpmFixed(track.bpm)
   const comment = trackComment(track.comment, track.energyScore, options)
+  const key = libraryKey(track)
   const attrs = [
     `TrackID="${trackId}"`,
     `Name="${xmlAttr(track.name)}"`,
     `Artist="${xmlAttr(track.artist)}"`,
     bpm ? `AverageBpm="${bpm}"` : "",
-    track.musicalKey ? `Tonality="${xmlAttr(track.musicalKey)}"` : "",
+    key ? `Tonality="${xmlAttr(key)}"` : "",
     track.genre ? `Genre="${xmlAttr(track.genre)}"` : "",
     track.durationSeconds != null ? `TotalTime="${track.durationSeconds}"` : "",
     track.sourceUri ? `Location="${xmlAttr(track.sourceUri)}"` : "",
@@ -705,10 +728,11 @@ function synthesizedTraktorEntry(
   const loc = splitTraktorLocation(traktorLocationKey(track))
   const comment = trackComment(track.comment, track.energyScore, options)
   const bpm = track.bpm == null ? null : track.bpm.toFixed(6)
+  const key = libraryKey(track)
   const infoAttrs = [
     track.genre ? `GENRE="${xmlAttr(track.genre)}"` : "",
     comment ? `COMMENT="${xmlAttr(comment)}"` : "",
-    track.musicalKey ? `KEY="${xmlAttr(track.musicalKey)}"` : "",
+    key ? `KEY="${xmlAttr(key)}"` : "",
     track.durationSeconds != null ? `PLAYTIME="${track.durationSeconds}"` : "",
   ]
     .filter(Boolean)
@@ -717,7 +741,7 @@ function synthesizedTraktorEntry(
   const tempo = bpm ? `<TEMPO BPM="${bpm}"/>` : ""
   // Traktor's Key COLUMN reads the numeric MUSICAL_KEY, not the INFO KEY
   // text — without this element exported keys were invisible in Traktor.
-  const keyValue = musicalKeyToTraktorValue(track.musicalKey)
+  const keyValue = musicalKeyToTraktorValue(key)
   const musicalKey =
     keyValue !== null ? `<MUSICAL_KEY VALUE="${keyValue}"/>` : ""
 

@@ -406,8 +406,22 @@ describe("every migration can be checked against a live database", () => {
       { table: "tracks", constraint: "tracks_musical_key_source_valid" },
     ])
 
+    // 0039 (consent records) and 0040 (answer checks on smart_order_runs),
+    // same idempotent pattern.
+    expect(byFile("0039").constraints).toEqual([
+      {
+        table: "analytics_consent_records",
+        constraint: "analytics_consent_records_decision_valid",
+      },
+    ])
+    expect(byFile("0040").constraints).toEqual([
+      { table: "smart_order_runs", constraint: "smart_order_runs_attempts_valid" },
+      { table: "smart_order_runs", constraint: "smart_order_runs_answer_problem_valid" },
+      { table: "smart_order_runs", constraint: "smart_order_runs_id_counts_nonnegative" },
+    ])
+
     const all = migrations.map((m) => deriveProbes(m.sql))
-    expect(all.flatMap((p) => p.constraints)).toHaveLength(13)
+    expect(all.flatMap((p) => p.constraints)).toHaveLength(17)
     expect(all.flatMap((p) => p.functions)).toHaveLength(3)
     expect(all.flatMap((p) => p.triggers)).toHaveLength(2)
   })
