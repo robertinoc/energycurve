@@ -2,6 +2,10 @@ import { gunzipSync } from "node:zlib"
 
 import { expect, test, type Page } from "@playwright/test"
 
+import { LOGO_HOME_LABEL } from "../lib/content/brand-copy"
+import { localizedPath, type LocalizedPath } from "../lib/content/locale-routing"
+import { isSetupRequiredScreen, LOGIN_NOT_CONFIGURED } from "./helpers/environment"
+
 /**
  * Rows of the manual test bench (docs/qa/banco-de-pruebas.html) that a browser
  * can answer on its own, without an account.
@@ -491,5 +495,232 @@ test.describe("the energy tool with analytics on (banco TOOL.3)", () => {
       .toBe(true)
 
     expect(leaks).toEqual([])
+  })
+})
+
+// --- B0212.3 · the logo's name, and <html lang> on a cookie page -------------
+
+/**
+ * Pages whose header is the logo in a link home. The marketing pages take
+ * their language from the URL; each has a Spanish twin.
+ */
+const LOGO_PAGES: LocalizedPath[] = [
+  "/",
+  "/pricing",
+  "/install",
+  "/energy-tags",
+  "/import-formats",
+  "/privacy",
+  "/blog",
+]
+
+test.describe("accessibility details from the 02/12 run (banco B0212.3)", () => {
+  for (const locale of ["en", "es"] as const) {
+    test(`B0212.3 · the logo link says «${LOGO_HOME_LABEL[locale]}» on every ${locale} page`, async ({
+      page,
+    }) => {
+      for (const path of LOGO_PAGES) {
+        const url = localizedPath(path, locale)
+        await page.goto(url)
+        // The link whose content is the logo's mark, wherever the header puts it.
+        const logo = page.locator('a:has(svg[aria-label="EnergyCurve mark"])').first()
+        await expect(logo, url).toHaveAccessibleName(LOGO_HOME_LABEL[locale])
+      }
+    })
+  }
+
+  for (const [cookie, lang] of [
+    ["es", "es"],
+    [null, "en"],
+  ] as const) {
+    test(`B0212.3 · /login ${cookie ? "with the Spanish cookie" : "with no cookie"} declares lang="${lang}"`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      // /login has no Spanish URL: it renders in the cookie's language under
+      // the English root layout, which serves lang="en". The dashboard does the
+      // same and is behind a login; tests/a11y-copy-b0212.test.ts holds it to
+      // the same component.
+      if (cookie) {
+        await context.addCookies([{ name: "energycurve_locale", value: cookie, url: baseURL ?? "" }])
+      }
+      await page.goto("/login")
+
+      expect(await isSetupRequiredScreen(page), LOGIN_NOT_CONFIGURED).toBe(false)
+      await expect(page.locator("html")).toHaveAttribute("lang", lang)
+    })
+  }
+})
+
+// --- COPY.1 · the PRO+ card in B2B -------------------------------------------
+
+test.describe("the PRO+ card (banco COPY.1)", () => {
+  const B2B = {
+    en: "share a set with other DJs — they suggest changes and reorder it by turns",
+    es: "compartí un set con otros DJs — sugieren cambios y lo reordenan por turnos",
+  }
+  // No leading \b: the badge sits right after the bullet's last word, so the
+  // text reads «…need a planSoon».
+  const SOON = { en: /Soon\b/, es: /Pronto\b/ }
+
+  for (const locale of ["en", "es"] as const) {
+    test(`COPY.1 · ${localizedPath("/pricing", locale)}: B2B is sold as shipped, no card says soon, nothing overflows`, async ({
+      page,
+    }) => {
+      await page.goto(localizedPath("/pricing", locale))
+
+      // A plan card: a section with the plan's h2 on top and its bullets.
+      const cards = page.locator("section:has(> div > h2):has(> ul)")
+      const proPlus = cards.filter({ has: page.getByRole("heading", { level: 2, name: "PRO+" }) })
+      await expect(proPlus).toHaveCount(1)
+
+      const b2b = proPlus.locator("li").filter({ hasText: B2B[locale] })
+      await expect(b2b).toHaveCount(1)
+      await expect(b2b).not.toContainText(SOON[locale])
+
+      // Every plan card: the plans are all live, so none may say soon.
+      await expect(cards).toHaveCount(3)
+      for (let i = 0; i < 3; i += 1) {
+        await expect(cards.nth(i), `card ${i + 1}`).not.toContainText(SOON[locale])
+      }
+
+      // The long bullet on a phone (mobile-safari runs this at 393 px).
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+      expect(overflow, "no sideways scroll").toBeLessThanOrEqual(0)
+    })
+  }
+})
+
+// --- Structured data and headers, as served ----------------------------------
+
+/** Every JSON-LD node the page ships, flattened out of its `@graph`. */
+async function jsonLdNodes(page: Page): Promise<Record<string, unknown>[]> {
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
+  return blocks.flatMap((text) => {
+    const parsed = JSON.parse(text) as Record<string, unknown>
+    return (parsed["@graph"] as Record<string, unknown>[] | undefined) ?? [parsed]
+  })
+}
+
+test.describe("what the server sends, read once (banco L19.3, B0212.6, REM.1)", () => {
+  test.beforeEach(({ browserName }) => {
+    test.skip(browserName !== "chromium", "Markup and headers, not rendering: one engine reads them.")
+  })
+
+  test("L19.3 · the home page names the site in a WebSite node, and /es does not repeat it", async ({
+    page,
+  }) => {
+    await page.goto("/")
+    const website = (await jsonLdNodes(page)).filter((node) => node["@type"] === "WebSite")
+    expect(website).toHaveLength(1)
+    expect(website[0]).toMatchObject({ name: "EnergyCurve", alternateName: "EnergyCurve DJ" })
+
+    await page.goto("/es")
+    expect((await jsonLdNodes(page)).some((node) => node["@type"] === "WebSite")).toBe(false)
+  })
+
+  for (const path of ["/energy-tags", "/import-formats"] as const) {
+    for (const locale of ["en", "es"] as const) {
+      test(`B0212.6 · ${localizedPath(path, locale)}: the TechArticle has an author and a publication date`, async ({
+        page,
+      }) => {
+        await page.goto(localizedPath(path, locale))
+        const article = (await jsonLdNodes(page)).find((node) => node["@type"] === "TechArticle")
+
+        expect(article, "a TechArticle").toBeDefined()
+        expect((article!.author as Record<string, unknown> | undefined)?.["@type"]).toBe("Organization")
+        expect(article!.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      })
+    }
+  }
+
+  for (const url of ["/glossary/breakdown", "/es/glosario/breakdown"]) {
+    test(`B0212.6 · ${url}: the DefinedTerm carries no inLanguage, its set does`, async ({ page }) => {
+      await page.goto(url)
+      const nodes = await jsonLdNodes(page)
+      const term = nodes.find((node) => node["@type"] === "DefinedTerm")
+
+      expect(term, "a DefinedTerm").toBeDefined()
+      expect(term).not.toHaveProperty("inLanguage")
+      const set = term!.inDefinedTermSet as Record<string, unknown> | undefined
+      expect(set?.["@type"]).toBe("DefinedTermSet")
+    })
+  }
+
+  test("REM.1 · the document comes with the reporting CSP and its Reporting-Endpoints", async ({
+    request,
+  }) => {
+    const response = await request.get("/")
+    const headers = response.headers()
+    const policy = headers["content-security-policy-report-only"] ?? ""
+
+    expect(policy).toMatch(/report-uri \/api\/csp-report(;|$)/)
+    const group = policy.match(/report-to ([\w-]+)/)?.[1]
+    expect(group, "a report-to group").toBeDefined()
+    expect(headers["reporting-endpoints"]).toBe(`${group}="/api/csp-report"`)
+  })
+})
+
+// --- L21.6 · the inbound-link census, over the build -------------------------
+
+test.describe("the inbound-link census (banco L21.6)", () => {
+  test("L21.6 · every page in the sitemap is linked from another page, and the Spanish guide from eight", async ({
+    request,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Server HTML only: no browser renders anything here.")
+    test.setTimeout(120_000)
+
+    // The method of scripts/inbound-links.mjs and docs/seo/enlazado-interno-2026-10.md:
+    // the sitemap, every page in it as the server sends it (no JavaScript),
+    // and for each internal path the DISTINCT pages that carry an <a href> to it.
+    const normalise = (href: string): string | null => {
+      try {
+        const url = new URL(href, "http://local.invalid")
+        if (url.hostname !== "local.invalid" && url.hostname !== "energycurve.app") return null
+        return url.pathname.replace(/\/$/, "") || "/"
+      } catch {
+        return null
+      }
+    }
+
+    const sitemap = await (await request.get("/sitemap.xml")).text()
+    const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (match) => new URL(match[1]).pathname.replace(/\/$/, "") || "/"
+    )
+    expect(pages.length, "the sitemap lists the site").toBeGreaterThanOrEqual(116)
+
+    const inbound = new Map<string, Set<string>>()
+    for (const page of pages) {
+      const response = await request.get(page)
+      expect(response.status(), page).toBe(200)
+      const body = (await response.text()).replace(/<script[\s\S]*?<\/script>/g, "")
+
+      for (const match of body.matchAll(/<a\b[^>]*href="([^"#?]+)[^"]*"/g)) {
+        const target = normalise(match[1])
+        // A page's link to itself (its own nav entry) is not an inbound link.
+        if (target && target !== page) {
+          if (!inbound.has(target)) inbound.set(target, new Set())
+          inbound.get(target)!.add(page)
+        }
+      }
+    }
+
+    const orphans = pages.filter((page) => (inbound.get(page)?.size ?? 0) === 0)
+    expect(orphans, "pages no other page links to").toEqual([])
+
+    // Lote 21, task 4: five Spanish articles link the pillar guide in their
+    // body, which took it from 3 inbound pages to 8.
+    expect(
+      inbound.get("/es/guia/curva-de-energia-en-un-set-de-dj")?.size ?? 0
+    ).toBeGreaterThanOrEqual(8)
+
+    // Weakly linked pages are reported, not failed: a new article starts with
+    // few links on purpose, and the document says which one is justified.
+    const weak = pages.filter((page) => (inbound.get(page)?.size ?? 0) <= 2)
+    test.info().annotations.push({ type: "pages with 1 or 2 inbound links", description: weak.join(", ") || "none" })
   })
 })

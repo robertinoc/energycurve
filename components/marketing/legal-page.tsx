@@ -12,6 +12,7 @@ import {
   localizedPath,
   type LocalizedPath,
 } from "@/lib/content/locale-routing"
+import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
 
 /** Each legal document's own URL, so the language toggle stays on this page. */
@@ -40,7 +41,7 @@ export function LegalPage({
     <main className="min-h-screen bg-[#08050F] text-white">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href={localizedPath("/", locale)} aria-label="EnergyCurve home">
+          <Link href={localizedPath("/", locale)} aria-label={LOGO_HOME_LABEL[locale]}>
             <EnergyCurveLogo tone="light" size="sm" kind="horizontal" />
           </Link>
           <div className="flex items-center gap-3">

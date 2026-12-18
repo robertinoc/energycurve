@@ -4,6 +4,7 @@ import { LockKeyhole } from "lucide-react"
 import { redirect } from "next/navigation"
 
 import { PasswordPolicyField } from "@/components/auth/password-policy-field"
+import { DocumentLang } from "@/components/layout/document-lang"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -51,6 +52,7 @@ export default async function ResetPasswordPage({
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#08050F] px-6 py-10 text-white">
+      <DocumentLang locale={locale} />
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-[-6rem] top-[-4rem] h-72 w-72 rounded-full bg-[#A24DE0]/24 blur-3xl" />
         <div className="absolute right-[-4rem] top-16 h-80 w-80 rounded-full bg-[#22D3EE]/16 blur-3xl" />
