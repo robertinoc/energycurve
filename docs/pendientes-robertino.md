@@ -21,13 +21,13 @@ del banco) y `CRON_SECRET` sigue puesto. Cambian la **6** (procedimiento escrito
 y la **9** (el DNS dice São Paulo). Entra la **55**: ImprovMX y la casilla de
 Gmail reciben los mails de la gente y no estaban declarados.
 
-**18/12/2026 (Sentry):** cambia la **8**: #360 (Sentry en la lista pública y
-en la política) se revirtió porque `SENTRY_DSN` no está en producción. La fila
-dice ahora la condición para volver a aplicarlo.
-
 **18/12/2026 (la IA y la curva del DJ):** entra la **58**: decidir si la
 ordenación con IA recibe la forma y la plantilla del DJ. La **54** corrige el
 número de su migración propuesta: 0041, porque la 0039 y la 0040 se usaron hoy.
+
+**18/12/2026 (Sentry):** cambia la **8**: #360 (Sentry en la lista pública y
+en la política) se revirtió porque `SENTRY_DSN` no está en producción. La fila
+dice ahora la condición para volver a aplicarlo.
 
 **18/12/2026 (resto de las decisiones de producto del 17/12):** sale la **37**
 (el plazo de la ordenación baja a 45 s, decidido con los datos de producción
