@@ -6,6 +6,7 @@ import {
   type SmartOrderRunsRead,
 } from "@/lib/backstage/smart-order-health"
 import { logError, logWarn } from "@/lib/observability/logger"
+import type { AnswerDiagnosis } from "@/lib/smart-order/answer"
 import type { SmartOrderFallbackReason } from "@/lib/smart-order/stream"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
 
@@ -24,29 +25,48 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server"
  * must not turn into a failed ordering. A failure is logged instead — and the
  * panel can't see it, which is the one gap this leaves.
  *
- * `durationMs` and `trackCount` need migration 0036. Until it runs, the write
- * is retried without them, so the record of who made the order — which the
- * alarm depends on — never waits on the newer columns.
+ * `durationMs` and `trackCount` need migration 0036; `attempts`, `repaired`
+ * and the answer diagnosis need 0040. Until each runs, the write is retried
+ * without its columns, newest first, so the record of who made the order —
+ * which the alarm depends on — never waits on the newer columns.
  */
 export async function recordSmartOrderRun(run: {
   source: "claude" | "fallback"
   reason: SmartOrderFallbackReason | null
   durationMs?: number
   trackCount?: number
+  attempts?: number
+  repaired?: boolean
+  diagnosis?: AnswerDiagnosis | null
 }): Promise<void> {
   const base = {
     source: run.source,
     reason: run.source === "claude" ? null : (run.reason ?? "error"),
   }
+  const timing = {
+    ...base,
+    duration_ms:
+      run.durationMs === undefined ? null : Math.max(0, Math.round(run.durationMs)),
+    track_count: run.trackCount ?? null,
+  }
+  // Counts only: nothing here names a track or a person.
+  const answer = {
+    ...timing,
+    attempts: run.attempts ?? null,
+    repaired: run.repaired ?? false,
+    answer_problem: run.diagnosis?.problem ?? null,
+    ids_missing: run.diagnosis?.missing ?? null,
+    ids_unknown: run.diagnosis?.unknown ?? null,
+    ids_duplicated: run.diagnosis?.duplicated ?? null,
+  }
 
   try {
     const client = getSupabaseAdminClient()
-    let { error } = await client.from("smart_order_runs").insert({
-      ...base,
-      duration_ms:
-        run.durationMs === undefined ? null : Math.max(0, Math.round(run.durationMs)),
-      track_count: run.trackCount ?? null,
-    })
+    let { error } = await client.from("smart_order_runs").insert(answer)
+
+    if (error && isMissingColumn(error)) {
+      ;({ error } = await client.from("smart_order_runs").insert(timing))
+    }
 
     if (error && isMissingColumn(error)) {
       ;({ error } = await client.from("smart_order_runs").insert(base))
@@ -62,13 +82,16 @@ export async function recordSmartOrderRun(run: {
 
 /**
  * Postgres says 42703 for an unknown column; PostgREST says PGRST204 when the
- * column isn't in its schema cache. Either way migration 0036 hasn't run here.
+ * column isn't in its schema cache. Either way migration 0036 or 0040 hasn't
+ * run here.
  */
 function isMissingColumn(error: { code?: unknown; message?: unknown }): boolean {
   return (
     error.code === "42703" ||
     error.code === "PGRST204" ||
-    /(duration_ms|track_count)/.test(String(error.message ?? ""))
+    /(duration_ms|track_count|attempts|repaired|answer_problem|ids_missing|ids_unknown|ids_duplicated)/.test(
+      String(error.message ?? "")
+    )
   )
 }
 

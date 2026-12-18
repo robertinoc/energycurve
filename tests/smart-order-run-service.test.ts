@@ -43,12 +43,24 @@ describe("recordSmartOrderRun", () => {
       reason: "unfunded",
       duration_ms: null,
       track_count: null,
+      attempts: null,
+      repaired: false,
+      answer_problem: null,
+      ids_missing: null,
+      ids_unknown: null,
+      ids_duplicated: null,
     })
     expect(insert).toHaveBeenNthCalledWith(2, {
       source: "claude",
       reason: null,
       duration_ms: null,
       track_count: null,
+      attempts: null,
+      repaired: false,
+      answer_problem: null,
+      ids_missing: null,
+      ids_unknown: null,
+      ids_duplicated: null,
     })
   })
 
@@ -74,24 +86,29 @@ describe("recording how long it took", () => {
       trackCount: 80,
     })
 
-    expect(insert).toHaveBeenCalledWith({
-      source: "claude",
-      reason: null,
-      duration_ms: 39_125,
-      track_count: 80,
-    })
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "claude",
+        reason: null,
+        duration_ms: 39_125,
+        track_count: 80,
+      })
+    )
   })
 
   it("still records who made the order before migration 0036 runs", async () => {
     // The alarm depends on source and reason; it must not wait on the newer
     // columns.
+    // Before 0036 there is no 0040 either: both newer inserts are refused.
+    const missing = {
+      error: {
+        code: "PGRST204",
+        message: "Could not find the 'duration_ms' column of 'smart_order_runs'",
+      },
+    }
     insert
-      .mockResolvedValueOnce({
-        error: {
-          code: "PGRST204",
-          message: "Could not find the 'duration_ms' column of 'smart_order_runs'",
-        },
-      })
+      .mockResolvedValueOnce(missing)
+      .mockResolvedValueOnce(missing)
       .mockResolvedValueOnce({ error: null })
 
     await recordSmartOrderRun({
@@ -101,7 +118,64 @@ describe("recording how long it took", () => {
       trackCount: 43,
     })
 
-    expect(insert).toHaveBeenNthCalledWith(2, { source: "fallback", reason: "timeout" })
+    expect(insert).toHaveBeenNthCalledWith(3, { source: "fallback", reason: "timeout" })
+    expect(logError).not.toHaveBeenCalled()
+  })
+})
+
+describe("recording what was wrong with the answer (migration 0040)", () => {
+  it("writes the attempts, the repair and the counts", async () => {
+    insert.mockResolvedValue({ error: null })
+
+    await recordSmartOrderRun({
+      source: "claude",
+      reason: null,
+      durationMs: 9_000,
+      trackCount: 56,
+      attempts: 1,
+      repaired: true,
+      diagnosis: { problem: "mismatch", missing: 1, unknown: 0, duplicated: 1 },
+    })
+
+    expect(insert).toHaveBeenCalledWith({
+      source: "claude",
+      reason: null,
+      duration_ms: 9_000,
+      track_count: 56,
+      attempts: 1,
+      repaired: true,
+      answer_problem: "mismatch",
+      ids_missing: 1,
+      ids_unknown: 0,
+      ids_duplicated: 1,
+    })
+  })
+
+  it("still records duration and set size before 0040 runs", async () => {
+    insert
+      .mockResolvedValueOnce({
+        error: {
+          code: "PGRST204",
+          message: "Could not find the 'attempts' column of 'smart_order_runs'",
+        },
+      })
+      .mockResolvedValueOnce({ error: null })
+
+    await recordSmartOrderRun({
+      source: "fallback",
+      reason: "invalid_answer",
+      durationMs: 8_000,
+      trackCount: 56,
+      attempts: 2,
+      diagnosis: { problem: "unparsed", missing: null, unknown: null, duplicated: null },
+    })
+
+    expect(insert).toHaveBeenNthCalledWith(2, {
+      source: "fallback",
+      reason: "invalid_answer",
+      duration_ms: 8_000,
+      track_count: 56,
+    })
     expect(logError).not.toHaveBeenCalled()
   })
 })

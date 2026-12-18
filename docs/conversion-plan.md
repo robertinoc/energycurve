@@ -280,8 +280,10 @@ Lo arreglaron dos PRs del mismo día:
   subió el tope de la función a 300 s y garantiza que todo pedido termine con
   un orden.
 
-La espera de hasta 120 s antes de caer al heurístico es una decisión de
-producto que quedó abierta en #311.
+La espera de hasta 120 s antes de caer al heurístico era una decisión de
+producto que quedó abierta en #311. **Decidida el 17/12/2026: 45 s**, con los
+datos de producción del 08/12 al 17/12 (sin pensamiento: 10 ordenaciones de la
+IA, típico 6,5 s, máximo 7,9 s, hasta 67 temas).
 
 **Lo que no se puede saber desde acá, y por eso no se estima:**
 

@@ -1,5 +1,6 @@
 import { withAuth } from "@workos-inc/authkit-nextjs"
 import type { Metadata } from "next"
+import { isEstimatedKey } from "@/lib/playlists/key-source"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { notFound, redirect } from "next/navigation"
@@ -121,6 +122,7 @@ export default async function SetSheetPage({
     name: track.name,
     bpm: track.bpm,
     camelot: energies[index]?.camelot ?? null,
+    keyEstimated: isEstimatedKey(track.musical_key_source),
     energy: energies[index]?.score ?? 0,
     clockMinutes: slot ? clockAt(index, playlist.tracks.length, slot) : null,
   }))

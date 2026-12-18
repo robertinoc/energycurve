@@ -713,6 +713,38 @@
       ]
     },
     {
+      code: "PROD18",
+      title: "El resto de las decisiones de producto del 17/12",
+      meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (fila 57)",
+      why: "Cinco decisiones del 17/12: la tonalidad estimada no va a los archivos de Rekordbox y Traktor, el BPM medido sólo completa, el registro del consentimiento con sesión, el plazo de 45 s y la reparación o el reintento de una respuesta inválida de la IA. Los tests cubren cada regla (<code>tests/export-estimated-key.test.ts</code>, <code>tests/measured-audio-keys.test.ts</code>, <code>tests/consent-record.test.ts</code>, <code>tests/smart-order-answer*.test.ts</code>). Lo que no ven: el archivo importado de verdad en Rekordbox o Traktor, la hoja impresa y la pantalla de espera.",
+      tests: [
+        {
+          code: "PROD18.1", title: "Tonalidad estimada: fuera de Rekordbox y Traktor, marcada en el CSV y la hoja", sub: "Local · un set con temas sin tonalidad, y la carpeta con sus archivos",
+          steps: ["En un set con temas sin tonalidad, usá «Medir el audio» con la carpeta de esos temas", "Exportá el set como Rekordbox (.xml), Traktor (.nml) y CSV", "Abrí la hoja del set"],
+          expect: "En el .xml, los temas cuya tonalidad salió de nuestra estimación no tienen <code>Tonality</code>; en el .nml no tienen <code>KEY</code> ni <code>MUSICAL_KEY</code>. Los que ya tenían tonalidad la conservan. El CSV muestra la tonalidad estimada y dice <code>yes</code> en la última columna, «Key Estimated». La hoja la muestra con un <code>*</code> y abajo dice «Tonalidad estimada a partir del audio, no leída de tu librería.»",
+          ifNot: "Si el .xml o el .nml traen la tonalidad estimada, captura del tema y de su fila en la base (<code>musical_key_source</code>)."
+        },
+        {
+          code: "PROD18.2", title: "Medir el audio no pisa un BPM", sub: "Local · un set importado de Rekordbox o Traktor, con BPM",
+          steps: ["Anotá el BPM de tres temas", "Usá «Medir el audio» con sus archivos", "Mirá los tres BPM y el resumen al terminar"],
+          expect: "Los tres BPM quedan iguales. El resumen dice «· BPM agregado en 0» si todos tenían BPM. El texto de arriba dice que el BPM sólo se completa en los temas que no lo tienen.",
+          ifNot: "Si un BPM cambió, anotá el de antes y el de después."
+        },
+        {
+          code: "PROD18.3", title: "El registro de tu respuesta sobre la analítica", sub: "Local contra dev, con la 0039 aplicada · con sesión iniciada",
+          steps: ["Con la sesión iniciada, abrí la Cookie Policy y cambiá tu respuesta: primero «no», después «sí»", "En la pestaña Network, mirá los <code>POST /api/privacy/consent-record</code>", "Descargá tus datos desde la cuenta"],
+          expect: "Dos POST que contestan <code>{\"outcome\":\"recorded\"}</code>. El export trae <code>analyticsConsent</code> con dos filas: fecha, <code>denied</code> y <code>granted</code>, y la versión de la política. Ninguna trae IP ni navegador. Sin sesión, el POST contesta 401 y no se guarda nada.",
+          ifNot: "Si contesta <code>not_migrated</code>, la 0039 no está aplicada en dev (fila 57)."
+        },
+        {
+          code: "PROD18.4", title: "La espera de la ordenación dice 45 segundos", sub: "Local · un set PRO, con <code>ANTHROPIC_API_KEY</code> de dev",
+          steps: ["Pedí una ordenación inteligente y leé la línea de la espera"],
+          expect: "Dice «Suele tardar unos 10 segundos; como máximo, 45 segundos.» Si pasa de 20 s, el aviso dice «Si a los 45 segundos no terminó, te dejamos un orden armado sin IA.»",
+          ifNot: "Si dice «2 minutos», el servidor que corre no tiene este cambio."
+        }
+      ]
+    },
+    {
       code: "PROD17",
       title: "Las decisiones de producto del 17/12",
       meta: "~20 min · PROD17.1 en producción después del deploy, sin cuenta · PROD17.2 en local contra dev, con una cuenta descartable nueva",
@@ -1913,9 +1945,9 @@
         },
         {
           code: "PLAZO.3", title: "El tope: 80 temas", sub: "El máximo que acepta la ruta (REORDER_MAX_TRACKS)",
-          machine: {"status":"mano","evidence":"80 temas con IA real: cuesta y tarda; el plazo de 120 s con datos reales es lo que se mide. Mismos tests que PLAZO.1, verdes.","date":"16/12/2026"},
+          machine: {"status":"mano","evidence":"80 temas con IA real: cuesta y tarda; el plazo (120 s hasta el 17/12, 45 s desde entonces) con datos reales es lo que se mide. Mismos tests que PLAZO.1, verdes.","date":"16/12/2026"},
           steps: ["Repetí PLAZO.1 con un set de 80 temas o más (con más de 80, la ruta ordena los primeros 80)", "Anotá los segundos", "Si alguna vez sale el cartel de que tardó demasiado, mirá qué orden quedó en la lista"],
-          expect: "Termina con «Reordenado con IA» en menos de dos minutos (medido sintético: ~25 s; el plazo corta a los 120 s). Si el plazo llegara a vencer, no aparece el cartel ámbar de error: llega igual un orden (el heurístico) con el cartel que explica que la IA tardó demasiado, y el botón dice «Ordenado sin IA».",
+          expect: "Termina con «Reordenado con IA» en menos de 45 segundos (medido sintético con la configuración anterior: ~25 s; el plazo corta a los 45 s desde el 17/12/2026). Si el plazo llegara a vencer, no aparece el cartel ámbar de error: llega igual un orden (el heurístico) con el cartel que explica que la IA tardó demasiado, y el botón dice «Ordenado sin IA».",
           ifNot: "Si vence el plazo con datos reales, anotá los segundos: el margen medido era de ~5× y algo lo comió. Si en vez del heurístico salió el cartel ámbar genérico o el de «se cortó antes de terminar», eso es el bug que esta sección existe para no repetir — captura y a revisar los logs de Vercel."
         },
         {

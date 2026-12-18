@@ -218,6 +218,7 @@ export default async function PlaylistAnalysisPage({
             energyScore: track.energy_score,
             sourceUri: track.source_uri,
             musicalKey: track.musical_key,
+            musicalKeySource: track.musical_key_source ?? null,
             genre: track.genre,
             comment: track.comment,
             durationSeconds: track.duration_seconds,

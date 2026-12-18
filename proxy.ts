@@ -139,6 +139,8 @@ export const config = {
     "/api/account/:path*",
     // The first touch is written onto the signed-in profile (lote 20).
     "/api/attribution/first-touch",
+    // The server's record of a signed-in person's analytics answer (0039).
+    "/api/privacy/consent-record",
     // A sales wall's button counts the click for the signed-in profile before
     // it redirects to /pricing (docs/conversion-plan.md, step 3.1).
     "/api/sales-wall",

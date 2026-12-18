@@ -75,6 +75,10 @@ describe("recording who made the order", () => {
       // deadline decision (migration 0036).
       durationMs: expect.any(Number),
       trackCount: 8,
+      // Migration 0040: one attempt, nothing repaired, no answer to diagnose.
+      attempts: 1,
+      repaired: false,
+      diagnosis: null,
     })
     expect(consumeQuota).not.toHaveBeenCalled()
   })

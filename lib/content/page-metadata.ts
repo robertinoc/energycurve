@@ -274,7 +274,9 @@ export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
   "/harmonic-mixing-cheat-sheet": "2026-09-27",
   // These four changed together on 11/09; since then each moves on its own.
   // Privacy: the activation emails and their legal bases, 17/12/2026.
-  "/privacy": "2026-12-17",
+  // 18/12: the consent record (0039). Also the policy version stored with
+  // each analytics answer (services/consent-record-service.ts).
+  "/privacy": "2026-12-18",
   "/terms": "2026-09-11",
   "/cookie-policy": "2026-09-11",
   "/subprocessors": "2026-12-17",

@@ -39,6 +39,8 @@ const PERSONAL_TABLES = [
   "playlists",
   "tracks",
   "privacy_requests",
+  // Migration 0039: the server's record of an analytics answer.
+  "analytics_consent_records",
 ] as const
 
 /**

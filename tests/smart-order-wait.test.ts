@@ -35,7 +35,7 @@ function render(props: Partial<Parameters<typeof SmartOrderWait>[0]>) {
       placed: 0,
       total: 43,
       startedAt: NOW - 5_000,
-      deadlineMs: 120_000,
+      deadlineMs: 45_000,
       onCancel: () => {},
       ...props,
     })
@@ -67,6 +67,9 @@ describe("the words around the wait", () => {
     expect(formatElapsed(114_524)).toBe("1:54")
     expect(formatLimit(120_000, "es")).toBe("2 minutos")
     expect(formatLimit(120_000, "en")).toBe("2 minutes")
+    // The deadline since 17/12/2026.
+    expect(formatLimit(45_000, "es")).toBe("45 segundos")
+    expect(formatLimit(45_000, "en")).toBe("45 seconds")
     expect(formatLimit(90_000, "es")).toBe("90 segundos")
     expect(formatLimit(90_000, "en")).toBe("90 seconds")
     expect(formatLimit(60_000, "es")).toBe("1 minuto")
@@ -124,7 +127,7 @@ describe("the waiting screen", () => {
     expect(markup).toContain(ANALYSIS_UI.smartWaitSending.es)
     expect(markup).toContain("0:05")
     expect(markup).not.toContain("aria-valuenow")
-    expect(markup).toContain("Suele tardar unos 10 segundos; como máximo, 2 minutos.")
+    expect(markup).toContain("Suele tardar unos 10 segundos; como máximo, 45 segundos.")
   })
 
   it("names the reasoning stage while the model thinks", () => {
@@ -157,7 +160,7 @@ describe("the waiting screen", () => {
     const markup = render({ stage: "writing", startedAt: NOW - LONG_WAIT_MS - 1_000 })
 
     expect(markup).toContain("Está tardando más de lo normal")
-    expect(markup).toContain("Si a los 2 minutos no terminó")
+    expect(markup).toContain("Si a los 45 segundos no terminó")
   })
 
   it("offers a way out at every stage", () => {

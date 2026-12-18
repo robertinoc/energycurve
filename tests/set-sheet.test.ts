@@ -148,3 +148,24 @@ describe("SetSheet", () => {
     expect(render()).toContain("bg-white")
   })
 })
+
+describe("SetSheet, estimated keys (decision of 17/12/2026)", () => {
+  const rows = [
+    { position: 1, artist: "A", name: "One", bpm: 122, camelot: "8A", keyEstimated: true, energy: 6, clockMinutes: null },
+    { position: 2, artist: "B", name: "Two", bpm: 124, camelot: "9A", energy: 7, clockMinutes: null },
+  ]
+
+  it("marks an estimated key and explains the mark, in both languages", () => {
+    const en = render({ rows })
+    const es = render({ rows, locale: "es" })
+
+    expect(en).toContain('8A<span aria-label="estimated">*</span>')
+    expect(en).not.toContain("9A<span")
+    expect(en).toContain("Key estimated from the audio, not read from your library.")
+    expect(es).toContain("Tonalidad estimada a partir del audio, no leída de tu librería.")
+  })
+
+  it("prints no footnote when no key is estimated", () => {
+    expect(render()).not.toContain("Key estimated")
+  })
+})

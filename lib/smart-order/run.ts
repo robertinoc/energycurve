@@ -1,3 +1,4 @@
+import type { AnswerDiagnosis } from "@/lib/smart-order/answer"
 import {
   type SmartOrderEvent,
   type SmartOrderFallbackReason,
@@ -35,11 +36,26 @@ export interface SmartOrderResult {
   source: "claude" | "fallback"
   /** Why the heuristic was used, when it was. */
   reason?: SmartOrderFallbackReason
+  /**
+   * Attempts the route made for this order: 1, or 2 when an answer that could
+   * not be repaired was retried (17/12/2026). Absent when the deadline or an
+   * error cut the attempt before it returned.
+   */
+  attempts?: number
+  /** The AI's order, with a small deterministic slip fixed (`answer.ts`). */
+  repaired?: boolean
+  /** What was wrong with the first invalid answer, in counts only. */
+  diagnosis?: AnswerDiagnosis
 }
 
 export type ClaudeCallOutcome =
   | { ok: true; value: Omit<SmartOrderResult, "source" | "reason"> }
-  | { ok: false; reason: SmartOrderFallbackReason }
+  | {
+      ok: false
+      reason: SmartOrderFallbackReason
+      attempts?: number
+      diagnosis?: AnswerDiagnosis
+    }
 
 export interface SmartOrderRunDeps {
   total: number
@@ -174,6 +190,8 @@ export async function runSmartOrder(
           ...deps.heuristic(),
           source: "fallback",
           reason: outcome.reason,
+          ...(outcome.attempts === undefined ? {} : { attempts: outcome.attempts }),
+          ...(outcome.diagnosis ? { diagnosis: outcome.diagnosis } : {}),
         }
       }
     } catch (error) {

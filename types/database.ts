@@ -51,6 +51,13 @@ export interface Database {
           reason: string | null
           duration_ms: number | null
           track_count: number | null
+          // Migration 0040: counts only, no personal data.
+          attempts: number | null
+          repaired: boolean | null
+          answer_problem: "unparsed" | "mismatch" | null
+          ids_missing: number | null
+          ids_unknown: number | null
+          ids_duplicated: number | null
         }
         Insert: {
           id?: string
@@ -59,6 +66,13 @@ export interface Database {
           reason?: string | null
           duration_ms?: number | null
           track_count?: number | null
+          // Migration 0040: counts only, no personal data.
+          attempts?: number | null
+          repaired?: boolean | null
+          answer_problem?: "unparsed" | "mismatch" | null
+          ids_missing?: number | null
+          ids_unknown?: number | null
+          ids_duplicated?: number | null
         }
         Update: {
           id?: string
@@ -67,6 +81,39 @@ export interface Database {
           reason?: string | null
           duration_ms?: number | null
           track_count?: number | null
+          // Migration 0040: counts only, no personal data.
+          attempts?: number | null
+          repaired?: boolean | null
+          answer_problem?: "unparsed" | "mismatch" | null
+          ids_missing?: number | null
+          ids_unknown?: number | null
+          ids_duplicated?: number | null
+        }
+        Relationships: []
+      }
+      // Migration 0039: the server's record of a signed-in person's analytics
+      // answer. Personal data: exported with the account, deleted with it.
+      analytics_consent_records: {
+        Row: {
+          id: string
+          profile_id: string
+          created_at: string
+          decision: "granted" | "denied"
+          policy_version: string
+        }
+        Insert: {
+          id?: string
+          profile_id: string
+          created_at?: string
+          decision: "granted" | "denied"
+          policy_version: string
+        }
+        Update: {
+          id?: string
+          profile_id?: string
+          created_at?: string
+          decision?: "granted" | "denied"
+          policy_version?: string
         }
         Relationships: []
       }

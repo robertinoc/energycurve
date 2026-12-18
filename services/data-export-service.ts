@@ -8,6 +8,7 @@ import {
 
 import { logInfo } from "@/lib/observability/logger"
 import { ExportIncompleteError } from "@/lib/privacy/export-incomplete"
+import { isMissingRelation } from "@/services/consent-record-service"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
 
 export { ExportIncompleteError }
@@ -66,6 +67,12 @@ export interface AccountExport {
   customGenres: Array<Record<string, unknown>>
   customContexts: Array<Record<string, unknown>>
   featureUsage: Array<Record<string, unknown>>
+  /**
+   * Each analytics answer given while signed in: date, accepted or declined,
+   * policy version (migration 0039). Empty before that migration runs, which
+   * is true: there was nowhere to keep one.
+   */
+  analyticsConsent: Array<Record<string, unknown>>
   collaborations: {
     /** Sets this person invited others to. */
     shared: Array<Record<string, unknown>>
@@ -115,6 +122,7 @@ export interface ExportCounts {
   customGenres: number
   customContexts: number
   featureUsage: number
+  analyticsConsent: number
   collaborationsShared: number
   suggestionsAuthored: number
 }
@@ -303,6 +311,44 @@ export async function buildAccountExport(
     return rows
   }
 
+  /**
+   * The analytics answers (migration 0039). Same paging, order and count as
+   * every other table, with one difference: before 0039 the table does not
+   * exist, and that reads as "no records" rather than failing the export,
+   * because it is the truth: nothing could have been kept.
+   */
+  const consentRecords = async () => {
+    const table = "analytics_consent_records"
+    const read = await fetchAllRows(
+      (from, to) =>
+        supabase
+          .from(table)
+          .select("*")
+          .eq("profile_id", profileId)
+          .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      { maxRows: EXPORT_MAX_ROWS }
+    )
+
+    if (read.error && isMissingRelation(read.error as { code?: unknown; message?: unknown })) {
+      return []
+    }
+
+    const rows = complete(table, read)
+
+    checkCount(
+      table,
+      rows,
+      await supabase
+        .from(table)
+        .select("*", { count: "exact", head: true })
+        .eq("profile_id", profileId)
+    )
+
+    return rows
+  }
+
   checkCount(
     "playlists",
     playlists,
@@ -312,8 +358,18 @@ export async function buildAccountExport(
       .eq("user_id", profileId)
   )
 
-  const [tracks, versions, collaborators, analyses, templates, genres, contexts, usage, authored] =
-    await Promise.all([
+  const [
+    tracks,
+    versions,
+    collaborators,
+    analyses,
+    templates,
+    genres,
+    contexts,
+    usage,
+    authored,
+    consent,
+  ] = await Promise.all([
       byPlaylist("tracks", ["position"]),
       byPlaylist("playlist_versions", ["id"]),
       byPlaylist("set_collaborators", ["id"]),
@@ -323,6 +379,7 @@ export async function buildAccountExport(
       byProfile("user_contexts", "user_id"),
       byProfile("feature_usage", "profile_id"),
       byProfile("set_suggestions", "author_id"),
+      consentRecords(),
     ])
 
   logInfo("account.data_exported", {
@@ -355,6 +412,7 @@ export async function buildAccountExport(
       customGenres: genres.length,
       customContexts: contexts.length,
       featureUsage: usage.length,
+      analyticsConsent: consent.length,
       collaborationsShared: collaborators.length,
       suggestionsAuthored: authored.length,
     },
@@ -366,6 +424,7 @@ export async function buildAccountExport(
     customGenres: clean(genres),
     customContexts: clean(contexts),
     featureUsage: clean(usage),
+    analyticsConsent: clean(consent),
     collaborations: {
       shared: clean(collaborators),
       // The playlist id of someone else's set stays: it is an opaque uuid, and

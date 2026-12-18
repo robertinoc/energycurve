@@ -21,6 +21,12 @@ export interface ImportedTrack {
   bpm: number | null
   /** Musical key as written by the software (e.g. "8A", "Am", "12d"). */
   key: string | null
+  /**
+   * True when the file says the key is an estimate: only EnergyCurve's own CSV
+   * says so ("Key Estimated" = yes). The key is then stored as detected, not as
+   * the DJ's, so a CSV round-trip cannot turn a guess into a trusted key.
+   */
+  keyEstimated?: boolean
   /** Genre tag from the track, verbatim (not yet mapped to SUPPORTED_GENRES). */
   genre: string | null
   /** Energy 1–10 when derivable from the track's tags; null otherwise. */

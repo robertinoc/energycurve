@@ -74,3 +74,16 @@ export function sourceForKey(
 ): MusicalKeySource | null {
   return musicalKey ? (source ?? null) : null
 }
+
+/**
+ * True when the stored key is our detector's estimate (decision of 17/12/2026,
+ * PR 2 point 4). An estimate is shown in the CSV and on the set sheet, marked
+ * as such, and never written into a file meant for the DJ's library: the
+ * Rekordbox XML and Traktor NML leave the key empty for it.
+ *
+ * Null (rows from before 0037) is not an estimate: those keys are handled as
+ * they always were.
+ */
+export function isEstimatedKey(source: string | null | undefined): boolean {
+  return source === "detected"
+}

@@ -587,3 +587,20 @@ password-only. Showing signups by method in the backstage is a proposal
 - Withdrawing analytics consent while signed in now erases the first touch
   already stored on the profile (`DELETE /api/attribution/first-touch`,
   `eraseFirstTouch`). Tests: `tests/first-touch-withdrawal.test.ts`.
+
+## Product decisions of 17 Dec 2026, second part
+
+**Status:** In a PR, not merged. Needs migrations 0039 and 0040 to do
+everything (works without them; pendientes row 57).
+
+- Consent record: a signed-in person's analytics answer is kept server side
+  (account, date, answer, policy version; no IP or user agent), exported as
+  `analyticsConsent` and deleted with the account. Policy and RoPA updated.
+- Exports: a detected (estimated) key stays out of Rekordbox XML and Traktor
+  NML; the CSV shows it with a "Key Estimated" column (and reads it back as an
+  estimate); the set sheet marks it with an asterisk and a footnote.
+- "Measure the audio" only fills a missing BPM; it never replaces one.
+- Smart ordering deadline: 120 s → 45 s.
+- Invalid AI answers: diagnosed in counts (log + `smart_order_runs`),
+  repaired when the slip is small (≤ 2 tracks or 5 %), otherwise retried once
+  inside the 45 s.

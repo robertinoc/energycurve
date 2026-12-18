@@ -711,8 +711,10 @@ export const ANALYSIS_UI = {
   },
   /**
    * From measurement, not a guess: with thinking off (02/12/2026), the
-   * 43-track MINITEL set took 7.9 s and 10.5 s. 80 tracks weren't measured in
-   * that configuration; the long-wait line covers a slower run.
+   * 43-track MINITEL set took 7.9 s and 10.5 s; in production from 08/12 to
+   * 17/12, 10 AI orders took 6.5 s typically and 7.9 s at most. 80 tracks
+   * weren't measured in that configuration; the long-wait line covers a
+   * slower run. {limit} is the server's deadline (45 s since 17/12/2026).
    */
   smartWaitExpectation: {
     en: "Usually about 10 seconds; at most {limit}.",
