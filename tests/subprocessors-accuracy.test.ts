@@ -40,8 +40,6 @@ const INTEGRATIONS = [
   { name: "PostHog", evidence: "NEXT_PUBLIC_POSTHOG_KEY" },
   { name: "GetSongBPM", evidence: "GETSONGBPM_API_KEY" },
   { name: "Anthropic", evidence: "ANTHROPIC_API_KEY, smart order" },
-  // Moved from AWAITING_DECISION when the page started naming it (H-20).
-  { name: "Sentry", evidence: "lib/observability/sentry.ts, SENTRY_DSN" },
 ] as const
 
 /** Named in the RoPA or in an env var, but not wired into any code path. */
@@ -51,22 +49,19 @@ const NOT_INTEGRATED = ["Crisp"] as const
  * Wired into the code, declared in the RoPA, and NOT yet on the public page,
  * because publishing it waits on a decision of Robertino's.
  *
- * Empty since Sentry moved to INTEGRATIONS (H-20). It waited here while
- * nobody knew whether `SENTRY_DSN` was set in production; on 17/12/2026 it was
- * not, and the change that names it on the page is meant to merge together
- * with setting it. A flow that does not exist is not declared (the Crisp
- * rule); one that does is. The paragraph is the audit's —
+ * Sentry (H-20, pendientes rows 8 and 52): the reporter sends error reports
+ * whenever `SENTRY_DSN` is set, and nobody has confirmed whether it is set in
+ * production. A flow that does not exist is not declared (the Crisp rule); one
+ * that does is. The audit of 16/12/2026 wrote the paragraph to publish —
  * `docs/compliance/auditoria-flujos-anthropic-sentry-2026-12.md` §5.1 P3.
  *
  * This list is a waiting room, not a hiding place: the day the page names one
  * of these, the last test below goes red and the entry has to move to
  * INTEGRATIONS.
  */
-const AWAITING_DECISION: ReadonlyArray<{
-  name: string
-  evidence: string
-  pending: string
-}> = []
+const AWAITING_DECISION = [
+  { name: "Sentry", evidence: "lib/observability/sentry.ts", pending: "H-20" },
+] as const
 
 const LOCALES: SiteLocale[] = ["en", "es"]
 

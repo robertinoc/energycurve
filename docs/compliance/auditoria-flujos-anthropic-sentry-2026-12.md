@@ -164,7 +164,11 @@ Robertino.
 
 ## 5. Correcciones propuestas
 
-### 5.1 Al texto legal publicado — **P1 (a) y P2 aplicadas el 17/12/2026; P3 aplicada con #360**
+### 5.1 Al texto legal publicado — **P1 (a) y P2 aplicadas el 17/12/2026; P3 aplicada con #360 y revertida el 18/12/2026**
+
+P3 se mergeó el 17/12 sin que hubiera `SENTRY_DSN` en producción, así que el
+texto declaraba un encargado que no recibe nada. Se revirtió el 18/12. Vuelve a
+aplicarse con las condiciones de la fila 8 de `docs/pendientes-robertino.md`.
 
 Van en `lib/content/legal-copy.ts`. Cambiarlas mueve `UPDATED` (o
 `SUBPROCESSORS_UPDATED`) y `PAGE_LAST_MODIFIED`. Fila **52** de
