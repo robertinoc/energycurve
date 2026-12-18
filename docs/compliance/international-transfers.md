@@ -178,7 +178,7 @@ contratos. El orden es por lo que desbloquean.
    | A dónde reenvía `hello@` y los demás alias | ImprovMX → dominio `energycurve.app` → Aliases. Anotar el destino (otro proveedor de mail, que también sería un destino) | 3 min |
    | Dónde guarda ImprovMX los mails y si tiene DPA | Su página legal o su panel de cuenta | 10 min |
    | Región de la base de dev | Supabase → proyecto `djoutoutkukpjrdgjqkb` → Project Settings → General | 1 min |
-   | Que «Discard client IP data» está prendido | PostHog → Settings → Project (ya es la fila 1) | 2 min |
+   | ~~Que «Discard client IP data» está prendido~~ | **Prendido el 17/12/2026** por Robertino (estaba apagado) | — |
    | Que la cuenta de Anthropic está bajo los Commercial Terms | console.anthropic.com → Settings de la organización (ya es la fila 7) | 5 min |
    | Ubicación de datos de WorkOS y Stripe | La página de subencargados o el DPA de cada uno, al aceptarlo (fila 7) | 10 min |
    | Sentry | Nada que mirar mientras no se active. Si se activa: el host del DSN dice `us` o `de` | — |

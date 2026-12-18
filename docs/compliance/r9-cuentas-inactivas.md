@@ -1,9 +1,16 @@
-# R9 · Cuentas inactivas: las opciones, sin la decisión
+# R9 · Cuentas inactivas: las opciones, y la decisión (C)
 
 **Proyecto 3 · Privacy & Compliance · R9 del gap assessment.** Fecha: 2026-09-27.
 Documento de decisión, no de diseño: acá están las salidas y lo que cuesta cada
-una, y **no hay una elegida**. La elección es de Robertino. Lo que sí hay es
-todo lo que hace falta para elegir sin volver a mirar el código.
+una.
+
+> **Decidido el 17/12/2026 por Robertino: opción C.** No se expira ninguna
+> cuenta por inactividad, y es una decisión, no una omisión. **Revisión en
+> junio de 2027**; la opción a evaluar entonces es **A con 24 meses** (aviso a
+> los 24 meses sin actividad y borrado con la gracia que ya existe). La
+> política no cambia: ya dice que la cuenta se guarda mientras exista. No hay
+> código que escribir. Lo que sigue abajo queda como el estudio que sirvió
+> para decidir, y como punto de partida para la revisión de junio.
 
 Complementa `gap-assessment.md` (fila R9) y `stagelink-crossread-2026-09.md`
 (§H-3), que ya nombran las tres familias de salida. Esto las baja a plazos,
@@ -216,9 +223,11 @@ horas.
 
 ---
 
-## 8. Lo que se le pide a Robertino
+## 8. Lo que se le pidió a Robertino
 
 Una línea: **A con 12, 24 o 36 meses; o C con fecha de revisión.** B no.
+**Contestada el 17/12/2026: C, con revisión en junio de 2027 y A con 24 meses
+como la opción a evaluar entonces.**
 
 Y dos cosas que no dependen de la línea: configurar `CRON_SECRET` en Vercel
 (sin eso ninguna opción que borre existe) y correr `scripts/verify-deletion.mjs`

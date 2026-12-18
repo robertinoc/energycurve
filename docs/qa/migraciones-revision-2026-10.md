@@ -134,3 +134,8 @@ drop policy if exists feature_usage_own_rows on public.feature_usage;
 
 y después volver a correr la consulta de `--sql`: la fila de la 0032 tiene que
 decir `applied`. Pendientes, fila 34.
+
+**Aplicada el 17/12/2026.** Robertino corrió la 0032 en el SQL Editor de
+producción ese día, junto con la 0038. La consulta de `--sql` posterior no
+se pegó en el repo: el `applied` de la 0032 es lo que informó Robertino, no
+una lectura de este documento.
