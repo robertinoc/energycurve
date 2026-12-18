@@ -11,6 +11,7 @@ import {
 } from "@/lib/auth/password-auth-helpers"
 import { persistWorkOSSession } from "@/lib/auth/password-auth"
 import { getSafeReturnTo } from "@/lib/auth/return-to"
+import { emailForLog } from "@/lib/observability/email-for-log"
 import { logInfo, logWarn } from "@/lib/observability/logger"
 import { consumeRateLimit } from "@/services/rate-limit-service"
 
@@ -80,7 +81,7 @@ export async function verifyEmailAction(formData: FormData) {
 
     const { profileId } = await persistWorkOSSession(authResponse, requestUrl)
     logInfo("auth.email_verified", {
-      email,
+      ...emailForLog(email),
       workosUserId: authResponse.user.id,
     })
 
@@ -98,7 +99,7 @@ export async function verifyEmailAction(formData: FormData) {
       freshChallenge?.pendingAuthenticationToken ?? pending
 
     logWarn("auth.email_verification_failed", {
-      email,
+      ...emailForLog(email),
       reason: error instanceof Error ? error.message : "Unknown verify error",
     })
 
@@ -131,7 +132,7 @@ export async function resendVerificationEmailAction(formData: FormData) {
   })
 
   if (!allowed) {
-    logWarn("auth.verification_resend_rate_limited", { email })
+    logWarn("auth.verification_resend_rate_limited", { ...emailForLog(email) })
     redirect(buildVerifyHref({ pending, email, returnTo, resent: true }))
   }
 
@@ -143,11 +144,11 @@ export async function resendVerificationEmailAction(formData: FormData) {
       await getWorkOS().userManagement.sendVerificationEmail({
         userId: user.id,
       })
-      logInfo("auth.verification_email_resent", { email })
+      logInfo("auth.verification_email_resent", { ...emailForLog(email) })
     }
   } catch (error) {
     logWarn("auth.verification_resend_failed", {
-      email,
+      ...emailForLog(email),
       reason: error instanceof Error ? error.message : "Unknown resend error",
     })
   }

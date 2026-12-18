@@ -63,7 +63,7 @@ máquina del DJ.
 | Runbook de restauración | ✅ `docs/runbooks/backup-restore.md`, desde el 21/09 | ❌ nunca corrido; la tabla de resultados está vacía | Banco A4.2 |
 | **Restauración real, RTO / RPO** | ❌ | ❌ **No existen.** Un backup que nunca se restauró es una hipótesis | Fila 10 de `docs/pendientes-robertino.md` |
 | Datos personales en logs | ✅ S-03 corregido: el contacto ya no copia nombre, dirección, mensaje ni IP; T5(b): sin query strings a PostHog (PR #182) | ✅ por test, en cada PR | Asana «Detectar datos personales en logs» |
-| Mails en los eventos de auth | ⚠️ siguen registrando la dirección | — | Decisión: depurar «no puedo entrar» contra minimizar. La alternativa es un hash estable |
+| Mails en los eventos de auth | ✅ desde el 18/12/2026: hash estable + dominio (`lib/observability/email-for-log.ts`); para depurar «no puedo entrar» se hashea la dirección que escribe la persona y se busca | ✅ `tests/auth-logs-no-email.test.ts`, que falla si una llamada de log en auth vuelve a llevar `email` | Los logs anteriores al deploy siguen teniendo direcciones hasta que Vercel los descarte (un día en Hobby) |
 | Sin datos de producción en dev | ✅ proyecto de Supabase propio | ✅ 06/10, según el traspaso (`node scripts/seed-scale.mjs status`: 9 perfiles); **no se corrió en este lote** | `docs/handoff-2026-09-17.md`, «Estado de hoy» |
 | Región de los datos | ✅ | ✅ Supabase `us-east-2`, consola, 20/09 (Robertino). La política decía «región UE»: el mapa de transferencias lo rehízo en el lote 16 | `docs/compliance/international-transfers.md` |
 

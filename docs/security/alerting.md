@@ -58,8 +58,9 @@ habría saltado con el primer puñado de peticiones.
 
 ### Qué se manda y qué no
 
-La metadata pasa por **lista blanca** antes de salir. El logger lleva direcciones
-de mail (`auth.password_reset_rate_limited` lleva una) y Sentry es un encargado
+La metadata pasa por **lista blanca** antes de salir. El logger llevaba direcciones
+de mail (`auth.password_reset_rate_limited` llevaba una; desde el 18/12/2026 los
+eventos de auth llevan hash y dominio) y Sentry es un encargado
 en EE.UU.: reenviar la metadata tal cual habría sido una fuga con la suite en
 verde. Hay dos tests, y uno lee los bytes que saldrían por el camino real.
 

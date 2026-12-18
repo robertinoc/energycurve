@@ -93,7 +93,7 @@ medido en esta auditoría.
 | Amenaza | Vector | Control esperado | Estado |
 |---|---|---|---|
 | Leer el set de otro | Id en la URL | Filtro por dueño | ✅ Con tests |
-| Datos personales en logs | Cualquier `logInfo` | Sin PII en claro | ⚠️ **Corregido** para el formulario de contacto (S-03); los eventos de auth siguen registrando direcciones de mail |
+| Datos personales en logs | Cualquier `logInfo` | Sin PII en claro | ✅ **Corregido** para el formulario de contacto (S-03) y, desde el 18/12/2026, para los eventos de auth: llevan `emailHash` (SHA-256 truncado) y `emailDomain`, no la dirección (`lib/observability/email-for-log.ts`, `tests/auth-logs-no-email.test.ts`) |
 | Fuga de la service-role key | Variable de entorno | Alcance por entorno + rotación | ⚠️ Sin vault ni runbook de rotación. Un compromiso es total |
 | Tokens en URLs hacia analytics | `?token=` en pageviews | No mandar query strings sensibles | ⚠️ Las páginas de reset y verificación llevan el token en la URL y PostHog captura `$current_url` |
 | Mail del colaborador expuesto | Invitación por mail | Consentimiento | ⚠️ La invitación no requiere aceptación |

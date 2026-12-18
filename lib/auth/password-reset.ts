@@ -20,6 +20,7 @@ import {
   isEmailDeliveryConfigured,
   sendTransactionalEmail,
 } from "@/lib/email/send-email"
+import { emailForLog } from "@/lib/observability/email-for-log"
 import { logError, logInfo, logWarn } from "@/lib/observability/logger"
 import { consumeRateLimit } from "@/services/rate-limit-service"
 
@@ -81,7 +82,7 @@ export async function forgotPasswordAction(formData: FormData) {
   if (!isEmailDeliveryConfigured()) {
     // Honest failure: without an email provider we cannot deliver the link,
     // so don't pretend we sent one.
-    logWarn("auth.password_reset_unavailable", { email })
+    logWarn("auth.password_reset_unavailable", { ...emailForLog(email) })
     redirect("/forgot-password?error=unavailable")
   }
 
@@ -92,7 +93,7 @@ export async function forgotPasswordAction(formData: FormData) {
   })
 
   if (!allowed) {
-    logWarn("auth.password_reset_rate_limited", { email })
+    logWarn("auth.password_reset_rate_limited", { ...emailForLog(email) })
     // Neutral response — same as success, to avoid enumeration.
     redirect("/forgot-password?sent=1")
   }
@@ -104,7 +105,7 @@ export async function forgotPasswordAction(formData: FormData) {
     logError(
       "auth.password_reset_missing_origin",
       new Error("Could not derive request origin"),
-      { email }
+      { ...emailForLog(email) }
     )
     redirect("/forgot-password?error=config")
   }
@@ -131,12 +132,12 @@ export async function forgotPasswordAction(formData: FormData) {
       html,
     })
 
-    logInfo("auth.password_reset_requested", { email })
+    logInfo("auth.password_reset_requested", { ...emailForLog(email) })
   } catch (error) {
     // Unknown emails land here — log it, but answer exactly like success so
     // the form can't be used to probe which accounts exist.
     logWarn("auth.password_reset_request_failed", {
-      email,
+      ...emailForLog(email),
       reason: error instanceof Error ? error.message : "Unknown reset error",
     })
   }

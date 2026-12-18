@@ -148,7 +148,7 @@ observable es ver una corrida en los logs: `borrado-de-cuenta-verificacion.md`.
 | Dónde | Qué se usa | Nota |
 |---|---|---|
 | PostHog | `profileId` | Nunca el email. No se guarda la IP: no viaja en el evento (`stripClientIp`, `before_send`, desde el 02/10/2026) y PostHog descarta la de la conexión (ajuste «Discard client IP data», **prendido el 17/12/2026**). **Hasta el 17/12/2026 el ajuste estaba apagado y PostHog pudo guardar la IP de la conexión** de cada evento; los eventos de antes de esa fecha pueden tenerla todavía, porque el ajuste no es retroactivo. |
-| Logs estructurados | `workosUserId`, `profileId` | `backstage.non_admin_attempt` loguea el id, no la dirección. |
+| Logs estructurados | `workosUserId`, `profileId`, `emailHash` + `emailDomain` | `backstage.non_admin_attempt` loguea el id, no la dirección. Los eventos de auth, desde el 18/12/2026, un SHA-256 truncado de la dirección y el dominio (`lib/observability/email-for-log.ts`). |
 | Audit log, pasada la ventana | uuid sin resolver | Queda la acción y el actor; el afectado deja de ser identificable. |
 | Stripe | id de cliente | Nombre y dirección viven allá, no acá. |
 
