@@ -5,6 +5,38 @@
 > canonical). Companion Asana import: `energycurve-roadmap-asana.csv`
 > (delivered separately, not committed).
 
+> **Status on 18 Dec 2026: read with these corrections.** The strategy (the
+> loop, the free native export, the tier rule) still holds. These facts in it
+> did not, and were checked against the code and the dated competitor reads:
+>
+> - **Prices.** The shipped prices are PRO US$9.99/mo · US$99/yr and PRO+
+>   US$19.99/mo · US$199/yr (`PLAN_PRICING` in `lib/product/plans.ts`, since
+>   the Stripe commit `fef5036` of 12 Aug 2026). The $5.99 / $11.99 in §6 never
+>   shipped; `docs/roadmap-status.md` already quoted $9.99 / $19.99. §6 is
+>   corrected below, revenue sketch included.
+> - **Applicable fixes are uncapped on every tier**, not 3/month on FREE
+>   (`applied_fixes` in `lib/product/capabilities.ts`, reason in
+>   `docs/plan-gating.md`).
+> - **Shipped since this was written** (all `shipped` in
+>   `lib/product/capabilities.ts`): real audio analysis (PRO, tempo; key
+>   detection is still `planned`), set version history, slot-aware planning,
+>   named curve shapes, planned vs played, printable set sheet, multi-set split
+>   (PRO); custom curve templates, residency mode, B2B/B3B sets, title lookup,
+>   Gig Mode, global library, set comparator, per-transition suggestions
+>   (PRO+). **Energy Model v3 is still `planned`.** The H1/H2 lists in §5 are
+>   history, not a to-do list.
+> - **"The only product".** Since #362 (merged 18 Dec 2026) the home page and
+>   FAQ no longer say EnergyCurve is the only one; they say it reads the set the
+>   DJ built. The "only product" sentence in §2 is the August reasoning, not
+>   copy to reuse.
+> - **Competitors (§2).** The current, quoted facts live in
+>   `docs/seo/competitor-facts-2026-12-07.md` and feed the `/compare` pages
+>   (SEO-E23). Since August: Mixed In Key is at version 12 and its price is not
+>   citable (the shop prices by the visitor's country); DJ.Studio sells
+>   US$99 / US$129 one-time licences and a US$29/mo subscription; SetFlow is
+>   £2.99 / £4.99 a month, with an annual price and a £3.99 Weekend Pass; Lexicon
+>   publishes US$10.49 / 20.99 / 249 / 499 but shows euros from Spain.
+
 ## 1. Vision
 
 EnergyCurve stops being "a playlist analyzer" and becomes **the DJ set
@@ -168,12 +200,12 @@ than a crippled demo. PRO earns its price on limits and on audio depth.
 Claude smart ordering is THE PRO+ driver (real marginal cost → protected
 margin). FREE must deliver the "aha": see your set's curve, feel the gap.
 
-| Capability | FREE | PRO $5.99/mo · $59/yr | PRO+ $11.99/mo · $119/yr |
+| Capability | FREE | PRO $9.99/mo · $99/yr | PRO+ $19.99/mo · $199/yr |
 |---|---|---|---|
 | Active playlists | 3 | Unlimited | Unlimited |
 | Import (all formats incl. audio files) | ✅ | ✅ | ✅ |
 | Analysis, score, curve, markers | ✅ | ✅ | ✅ |
-| Applicable fixes | 3/month | Unlimited | Unlimited |
+| Applicable fixes | Unlimited (3/month in the August draft) | Unlimited | Unlimited |
 | Export CSV/TXT | ✅ | ✅ | ✅ |
 | Export native (Rekordbox/Traktor/M3U8) | ✅ | ✅ | ✅ |
 | **Real audio analysis (browser)** | — | ✅ | ✅ |
@@ -215,12 +247,14 @@ the story carries itself.
 
 ### Pricing rationale
 
-- **$5.99 / $11.99** undercuts Lexicon (US$10.49 / US$20.99 as of 26 Sep 2026 — they were $9.99 / $19.99 when this was written) while staying serious;
-  we're the newer brand, price is our wedge. Annual ≈ 2 months free.
+- **$9.99 / $19.99** (shipped; the August draft said $5.99 / $11.99) sits just
+  under Lexicon (US$10.49 / US$20.99 as of 26 Sep 2026 — they were $9.99 /
+  $19.99 when this was written) while staying serious. Annual ≈ 2 months free.
 - **No lifetime** at launch (protects recurring revenue; MIK's $58-once (unverified — their shop prices by the visitor's country, see `docs/seo/competitor-facts-2026-09-26.md`) and
   Lexicon's lifetime anchor exists — US$249 Essential / US$499 Ultimate as of 26 Sep 2026, up from $199/$399 — revisit at month 6 with churn data).
 - Rough revenue sketch (paid users → MRR at 70/30 PRO/PRO+ mix):
-  100 → ~$780 · 500 → ~$3.9k · 2,000 → ~$15.6k.
+  100 → ~$1.3k · 500 → ~$6.5k · 2,000 → ~$26k at the shipped prices
+  ($12.99 average); the August draft's ~$780 / ~$3.9k / ~$15.6k used $5.99 / $11.99.
 
 ## 6b. Title lookup — shipped 20 Aug 2026
 
