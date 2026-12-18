@@ -68,15 +68,10 @@ const PRIVACY_UPDATED = {
  * Only the subprocessors page changed on 02/10/2026 — Vercel's and Supabase's
  * regions, verified that day — so only its date moves. Bumping the shared
  * `UPDATED` would have told readers the terms and the cookie policy changed too.
- *
- * December 2026: Sentry added (H-20), together with the privacy policy's list
- * of processors. Merge this only in the same moment `SENTRY_DSN` is set in
- * production — a processor that receives nothing is not declared (the Crisp
- * rule). If it lands in another month, move this date and PRIVACY_UPDATED.
  */
 const SUBPROCESSORS_UPDATED = {
-  en: "Last updated: December 2026",
-  es: "Última actualización: diciembre 2026",
+  en: "Last updated: October 2026",
+  es: "Última actualización: octubre 2026",
 }
 
 /**
@@ -124,7 +119,7 @@ const en: Record<LegalDocId, LegalDoc> = {
       {
         heading: "Who processes it",
         body: [
-          "WorkOS (authentication), Supabase (database), PostHog (product analytics), Resend (transactional email), Vercel (hosting), and Sentry (error reports). Each processes data only to provide their part of the service. Most are in the United States; the full list, with what each one receives, is on our Subprocessors page.",
+          "WorkOS (authentication), Supabase (database), PostHog (product analytics), Resend (transactional email), and Vercel (hosting). Each processes data only to provide their part of the service. Most are in the United States; the full list, with what each one receives, is on our Subprocessors page.",
           "Anthropic, when you ask for an AI-assisted ordering of a set. For that set it receives each track's title, artist, tempo and key, the energy score we computed for it, and the set's genre, context and target curve. Never your audio, your email or your account. Anthropic does not train its models on this data.",
           "GetSongBPM, only when you choose to look up a track by name. The artist and title are sent so they can return the BPM and key they hold for it. Never your audio — that feature exists precisely for tracks whose files you don't have.",
           "Stripe, if you subscribe to a paid plan. Stripe handles the payment and stores the card details; we never see your full card number. The charge is processed by StageLink LLC.",
@@ -252,7 +247,6 @@ const en: Record<LegalDocId, LegalDoc> = {
         body: [
           "Vercel Inc. (United States; our functions run in Washington, D.C.) — application hosting and runtime logs. Every request reaches us through Vercel, so it processes whatever a request contains.",
           "Supabase Inc. (United States; the database is in Ohio, region us-east-2) — the application database: your account record, your sets, your tracks, your analyses. Stores everything except payment details and authentication credentials.",
-          "Sentry (Functional Software, Inc.; United States) — error reports from our servers. Receives the name of the error, its message with email addresses removed, and internal ids such as your account id. Never your email, your IP address, your sets' contents or any audio.",
         ],
       },
       {
@@ -358,7 +352,7 @@ const es: Record<LegalDocId, LegalDoc> = {
       {
         heading: "Quién los procesa",
         body: [
-          "WorkOS (autenticación), Supabase (base de datos), PostHog (analítica de producto), Resend (email transaccional), Vercel (hosting) y Sentry (reportes de error). Cada uno procesa datos solo para brindar su parte del servicio. La mayoría están en Estados Unidos; la lista completa, con qué recibe cada uno, está en nuestra página de Sub-encargados.",
+          "WorkOS (autenticación), Supabase (base de datos), PostHog (analítica de producto), Resend (email transaccional) y Vercel (hosting). Cada uno procesa datos solo para brindar su parte del servicio. La mayoría están en Estados Unidos; la lista completa, con qué recibe cada uno, está en nuestra página de Sub-encargados.",
           "Anthropic, cuando pedís el ordenamiento de un set asistido por IA. De ese set recibe el título, el artista, el tempo y la tonalidad de cada tema, el puntaje de energía que calculamos, y el género, el contexto y la curva objetivo del set. Nunca tu audio, tu mail ni tu cuenta. Anthropic no entrena sus modelos con estos datos.",
           "GetSongBPM, sólo cuando elegís buscar un tema por nombre. Se manda el artista y el título para que devuelvan el BPM y la tonalidad que tengan. Nunca tu audio — esa función existe justamente para los temas de los que no tenés el archivo.",
           "Stripe, si contratás un plan pago. Stripe procesa el pago y guarda los datos de la tarjeta; nosotros nunca vemos el número completo. El cobro lo procesa StageLink LLC.",
@@ -486,7 +480,6 @@ const es: Record<LegalDocId, LegalDoc> = {
         body: [
           "Vercel Inc. (EE.UU.; nuestras funciones corren en Washington D.C.) — hosting de la aplicación y logs de ejecución. Todo request pasa por Vercel, así que trata lo que ese request contenga.",
           "Supabase Inc. (EE.UU.; la base está en Ohio, región us-east-2) — la base de datos: tu cuenta, tus sets, tus tracks, tus análisis. Guarda todo excepto los datos de pago y las credenciales de acceso.",
-          "Sentry (Functional Software, Inc.; EE.UU.) — reportes de error de nuestros servidores. Recibe el nombre del error, su mensaje sin direcciones de mail, e identificadores internos como el id de tu cuenta. Nunca tu mail, tu IP, el contenido de tus sets ni audio.",
         ],
       },
       {
