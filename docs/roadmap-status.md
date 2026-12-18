@@ -510,7 +510,11 @@ looks the way it does. Write-ups:
 
 ## Activation emails — built dark (16 Dec 2026)
 
-**Status:** In code, behind `ACTIVATION_EMAILS_ENABLED` (off). **17 Dec 2026:**
+**Status:** Live in production since 17 Dec 2026: Robertino set
+`ACTIVATION_EMAILS_ENABLED=true` in Vercel Production that day, after the
+policy PR was merged. `CRON_SECRET`, `RESEND_API_KEY` and `RESEND_FROM_EMAIL`
+exist in Production. The MAILS test-bench session (how the emails look in a
+real client) is still to be run. **17 Dec 2026:**
 Robertino approved the copy (no em dashes, no opening «¿») and the legal bases;
 the privacy policy (dated December 2026) and RoPA T10 now name both emails, in
 the PR from `claude/mails-activacion-politica`. Nothing is sent until that PR
@@ -587,3 +591,18 @@ password-only. Showing signups by method in the backstage is a proposal
 - Withdrawing analytics consent while signed in now erases the first touch
   already stored on the profile (`DELETE /api/attribution/first-touch`,
   `eraseFirstTouch`). Tests: `tests/first-touch-withdrawal.test.ts`.
+
+## Documentation decisions of 17 Dec 2026
+
+**Status:** Recorded in a docs-only PR, not merged.
+
+- R9, inactive accounts: option C. No account is expired, by decision; review
+  in June 2027, when the option to evaluate is A with 24 months.
+- H-23: the suggested order stays in the analysis page render. Review with more
+  than 20 simultaneous users or in June 2027.
+- PostHog retention: 1 year ("Default (1 year)", Free plan), read by Robertino
+  in the console on 17 Dec. RoPA completed.
+- Migrations 0032 and 0038 applied in production by Robertino on 17 Dec.
+- `ACTIVATION_EMAILS_ENABLED=true` in Vercel Production since 17 Dec.
+- PostHog organisation setting "Enable AI training on anonymized data" is on;
+  recorded as optional for Robertino to switch off. No action taken.

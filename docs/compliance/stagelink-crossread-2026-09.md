@@ -58,7 +58,7 @@ Cerrado con la migración `0030` y la tabla `privacy_requests`: cada pedido qued
 con su plazo almacenado, se ve en la página de cuenta con la fecha, y aparece en
 el panel ordenado por lo que vence antes.
 
-### H-3 · No hay política de cuentas inactivas — **ABIERTO, y es una decisión**
+### H-3 · No hay política de cuentas inactivas — **DECIDIDO el 17/12/2026: no se expira, con revisión en junio de 2027** (R9, opción C)
 
 StageLink tiene *"Manejo de cuentas inactivas — reglas de expiración"*.
 EnergyCurve **no tiene nada**: verificado buscando `inactiv`, `last_seen`,
@@ -180,7 +180,7 @@ Un *Data Inventory Sheet* aparte sería una segunda copia de lo mismo, sin el te
 | Definir políticas de retención | ✅ Cinco ventanas, cada una con el criterio de por qué ese número |
 | Implementar borrado automático | ⚠️ Escrito y **no corriendo**: falta `CRON_SECRET` |
 | Implementar anonimización | ✅ El audit log pierde el email a los 365 días; `billing_events` pierde el payload a los 90 |
-| **Manejo de cuentas inactivas** | **H-3 — abierto, y es una decisión** |
+| **Manejo de cuentas inactivas** | **H-3 — decidido el 17/12/2026:** no se expira ninguna cuenta, por decisión (R9, opción C); revisión en junio de 2027 con A a 24 meses |
 | **Manejo downgrade PRO+** | ⚠️ **Resuelto en el código y sin declarar** — ver §2 |
 
 ### Terceros y transferencias (9)

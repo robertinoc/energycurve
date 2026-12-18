@@ -114,6 +114,8 @@ revocación por set sin tabla nueva y sin romper nada en el camino.
 | `privacy_requests.details` + `requester_email` | 365 días **desde la resolución** | ✅ migración 0030 |
 | `playlist_versions` | **ninguna, a propósito** | ver abajo |
 | `tracks`, `playlists` | ninguna: es el contenido del usuario | por diseño |
+| Cuentas inactivas | ninguna: no se expiran | **por decisión** (R9, opción C, 17/12/2026); revisión en junio de 2027, con A a 24 meses como la opción a evaluar |
+| Eventos de PostHog | 1 año («Default (1 year)», plan Free) | ajuste de PostHog, no un barrido nuestro; leído por Robertino en la consola el 17/12/2026 |
 
 Todo corre en el mismo cron (`/api/cron/retention`), cada barrido en su propio
 `try` para que uno que falla no reporte como caído al que sí corrió.
@@ -192,7 +194,8 @@ proceso: son lo que hubiera evitado cada una de las brechas listadas arriba.
 | # | Qué | De quién |
 |---|---|---|
 | 1 | ~~`CRON_SECRET` en Vercel — sin eso ningún barrido corre~~ **Hecho** (seteado desde el 20/09; 401 sin bearer, re-leído el 17/12/2026) | Robertino |
-| 2 | Migraciones `0027` y `0028` sin aplicar | Robertino |
+| 2 | ~~Migraciones `0027` y `0028` sin aplicar~~ **Aplicadas** el 22/09/2026 en los dos proyectos (gap assessment, R2) | Robertino |
 | 3 | Decisión sobre `plan_cancellation_feedback`: usarlo o dejar de escribirlo | Robertino (toca billing) |
 | 4 | Decisión sobre el link público: opt-in con revocación por set, o dejarlo como está y documentarlo en la política | Robertino (decisión de producto) |
 | 5 | Aceptación explícita de invitaciones a colaborar | Robertino (decisión de producto) |
+| 6 | En la organización de PostHog está prendido «Enable AI training on anonymized data» (visto por Robertino el 17/12/2026). Sin acción por ahora: es un ajuste que se puede apagar en la configuración de la organización. Este documento no dice qué hace PostHog con eso más allá del nombre del ajuste | Robertino (opcional) |
