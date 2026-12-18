@@ -43,7 +43,7 @@ Estado: ✅ cumple · ⚠️ parcial · ❌ brecha · ⬜ depende de una acción
 | 5(1)(b) | Limitación de finalidad | ✅ | Finalidad por tratamiento en el RoPA |
 | 5(1)(c) | Minimización | ⚠️ | Dos hallazgos: blobs de `analyses` (resuelto), `plan_cancellation_feedback` (decisión pendiente) |
 | 5(1)(d) | Exactitud | ❌ | **No hay rectificación self-serve.** Ni nombre ni mail se pueden editar |
-| 5(1)(e) | Limitación de conservación | ⚠️ | **Cinco** ventanas implementadas, y el cron que las corre tiene su `CRON_SECRET` desde el 20/09/2026 (401 sin él; leído otra vez el 16/12). ⚠️ y no ✅ porque **una corrida con filas borradas no se vio**: hasta el 16/12 esta celda decía «ninguna corre», tres meses después de que dejara de ser cierto. Una (`rate_limit_buckets`, 1 día, migración 0029) es housekeeping y no lleva obligación detrás — las otras cuatro sí. La quinta es `privacy_requests.details` (365 días **desde la resolución**, migración 0030) |
+| 5(1)(e) | Limitación de conservación | ⚠️ | **Cinco** ventanas implementadas, y el cron que las corre tiene su `CRON_SECRET` desde el 20/09/2026 (401 sin él; leído otra vez el 16/12). ⚠️ y no ✅ porque **una corrida con filas borradas no se vio**: hasta el 16/12 esta celda decía «ninguna corre», tres meses después de que dejara de ser cierto. Una (`rate_limit_buckets`, 1 día, migración 0029) es housekeeping y no lleva obligación detrás — las otras cuatro sí. La quinta es `privacy_requests.details` (365 días **desde la resolución**, migración 0030). Las cuentas inactivas no se expiran, **por decisión** (R9, opción C, 17/12/2026; revisión en junio de 2027) |
 | 5(1)(f) | Integridad y confidencialidad | ✅ | Art. 32, abajo |
 | 5(2) | Responsabilidad proactiva | ✅ | Este dossier, y con tests que lo verifican |
 | 6 | Base legal | ✅ | Declarada al usuario, por tratamiento: contrato, obligación legal, interés legítimo y consentimiento |
@@ -169,7 +169,7 @@ solo lado es un reloj que se pasa en silencio.
 | R6 | Probar una restauración de backup | Art. 32 | 1 tarde |
 | ~~R7~~ | ~~Decidir: borrado self-serve~~ | Art. 17 | **Decidido y construido el 22/09/2026.** Lo que quedaba de esta fila era `CRON_SECRET` (R1), hecho el 20/09: sin eso el pedido se registraba y **nada lo ejecutaba**, que es el peor de los tres estados posibles porque a la persona se le dio una fecha. El panel muestra los pedidos vencidos en rojo justamente para que eso no sea invisible |
 | R8 | Decidir: link público opt-in | Art. 25 | decisión |
-| R9 | **Decidir: política de cuentas inactivas.** Hueco encontrado el 22/09/2026 cruzando el plan de privacidad de StageLink, que tiene el ítem y el de EnergyCurve no. Hoy una cuenta que nadie tocó en tres años conserva su mail, sus sets, sus locales y sus franjas indefinidamente, y la finalidad que justificaba guardarlos dejó de existir en un punto que nadie definió. Las tres salidas están en `stagelink-crossread-2026-09.md` §H-3; la recomendada es avisar a los 24 meses y borrar a los 30 días, que ahora **reusa el borrado con gracia** en vez de necesitar maquinaria nueva | 5(1)(e) | decisión + ~2 h |
+| ~~R9~~ | ~~Decidir: política de cuentas inactivas~~ | 5(1)(e) | **Decidido el 17/12/2026: opción C.** No se expira ninguna cuenta por inactividad, por decisión y no por omisión; la política ya dice «mientras exista la cuenta» y no cambia. Revisión en junio de 2027, con A a 24 meses (aviso y borrado con gracia) como la opción a evaluar. `r9-cuentas-inactivas.md` |
 
 ### Estado real de las migraciones, medido y no asumido
 

@@ -61,10 +61,10 @@ que resolver **antes** de escribir el arreglo.
 | H-20 | Sentry recibe datos y no figura en la lista pública de subencargados | Compliance | **Robertino** | Pendiente |
 | H-21 | La lista de playlists del menú lateral cuenta mal desde 1.000 temas en total | Bug silencioso | — | ✅ lote 17 · validar (L17.2) |
 | H-22 | Seis defectos más del mismo origen, encontrados al arreglar: el export repetía temas y no entraba en una respuesta de Vercel, la librería y los sets compartidos, sets de más de 1.000 temas, y un reordenamiento que falla y traba el set | Bugs silenciosos y uno ruidoso | — | ✅ lote 17 · validar (L17.1, L17.3–L17.6) |
-| H-23 | En el pico, la CPU se va en el orden sugerido de la página de análisis, calculado en cada render | Rendimiento | Claude propone · **Robertino decide** | La mitad sin decisión ✅ lote 18 (memorizada) · sacarla del render espera a Robertino (L18.2) |
+| H-23 | En el pico, la CPU se va en el orden sugerido de la página de análisis, calculado en cada render | Rendimiento | Claude propone · **Robertino decide** | La mitad sin decisión ✅ lote 18 (memorizada) · **decidido el 17/12/2026: se queda en el render**; revisión con más de 20 usuarios simultáneos o en junio de 2027 |
 | H-24 | La página de precios de Serato ya no dice lo del hardware que desbloquea DJ Pro, y `/compare/best-dj-software` se lo atribuye | Deriva de fuente | Claude | Atribución ✅ lote 21 · la fecha espera la relectura (L21.2) |
 | H-25 | Un plan activo sin fecha de renovación muestra «Se renueva el .» | Bug de copy | — (Robertino autorizó el arreglo) | ✅ lote 22 · validar con la cuenta de cortesía |
-| H-26 | La migración 0032 nunca corrió en producción: sigue la política muerta `feature_usage_own_rows` | **Esquema · producción** | **Robertino** (una línea en el SQL Editor) | Encontrado en el lote 22 · sin arreglar a propósito · `docs/qa/migraciones-revision-2026-10.md` |
+| H-26 | La migración 0032 nunca corrió en producción: sigue la política muerta `feature_usage_own_rows` | **Esquema · producción** | **Robertino** (una línea en el SQL Editor) | Encontrado en el lote 22 · ✅ **aplicada por Robertino en producción el 17/12/2026** · `docs/qa/migraciones-revision-2026-10.md` |
 
 ---
 
@@ -538,8 +538,13 @@ Medido contra dev con la misma mezcla de 10 usuarios: el dashboard pasó de
 **15,0 s a 1,4 s** de p95 y la CPU media de 94 % a 38 %. **Es el mejor caso**:
 los diez pedían el mismo set. La primera vista de cada set sigue costando el
 cálculo entero (911 ms en el arnés para 60 temas), así que sacarla del render
-sigue siendo lo que resolvería el caso general, y sigue siendo decisión de
-Robertino. Validar: L18.2, en `docs/qa/pendiente-banco-lote-18.md`.
+sigue siendo lo que resolvería el caso general. Validar: L18.2, en
+`docs/qa/pendiente-banco-lote-18.md`.
+
+**Decidido el 17/12/2026 por Robertino: el orden sugerido se queda en el render
+de la página de análisis.** No se saca ni se pasa a calcular cuando se pide.
+Con el tráfico de hoy, la memoria por set alcanza. **Se revisa cuando haya más
+de 20 usuarios simultáneos, o en junio de 2027**, lo que llegue primero.
 
 ## H-9 · Sin crédito en la cuenta de Anthropic
 
@@ -623,6 +628,9 @@ Supabase; la app usa la service role). Lo que está mal es que el esquema de
 producción muestra un control de dueño que no existe. Detalle y arreglo:
 `docs/qa/migraciones-revision-2026-10.md`. Sin arreglar en el lote 22, a
 propósito: el lote averigua.
+
+**Cerrado el 17/12/2026:** Robertino aplicó la 0032 en producción ese día,
+junto con la 0038.
 
 ## Menores, salidos de los logs
 

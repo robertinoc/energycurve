@@ -85,8 +85,9 @@ de `docs/qa/carga-2026-10.md`:
   usuarios. **Es el mejor caso**: los diez pedían el mismo set, así que la
   sugerencia se calculó una sola vez. La primera vista de cada set sigue
   costando el cálculo entero.
-- Sacar la sugerencia del render es lo que movería el caso general, y es una
-  decisión de producto pendiente.
+- Sacar la sugerencia del render es lo que movería el caso general. **Decidido
+  el 17/12/2026: se queda en el render**, con revisión con más de 20 usuarios
+  simultáneos o en junio de 2027.
 
 ### La suite E2E
 

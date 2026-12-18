@@ -625,7 +625,7 @@
     {
       code: "MAILS",
       title: "Los mails de activación, antes de prenderlos",
-      meta: "~35 min · sin cuenta para MAILS.1 · MAILS.2 y MAILS.3 en dev, con Resend y el flag prendidos sólo ahí · MAILS.4 y MAILS.5 en producción, después del deploy del PR de la política (17/12) y antes de prender el flag",
+      meta: "~35 min · sin cuenta para MAILS.1 · MAILS.2 y MAILS.3 en dev, con Resend y el flag prendidos sólo ahí · MAILS.4 y MAILS.5 en producción. Ojo: el flag ya está prendido en Production desde el 17/12, así que MAILS.4 y MAILS.5 se corren con los mails saliendo de verdad",
       why: "La bienvenida y el recordatorio a los 3 días están en el código y apagados con <code>ACTIVATION_EMAILS_ENABLED</code>. Que apagado no salga nada, que cada uno salga una sola vez y en el idioma de <code>preferred_locale</code> lo afirman <code>tests/activation-emails.test.ts</code> y <code>tests/activation-email-service.test.ts</code>, con Resend simulado. Lo que ningún test ve: cómo se ven en un cliente de correo de verdad, y si el botón te deja en el formulario de importar después de pasar por el login.",
       tests: [
         {
