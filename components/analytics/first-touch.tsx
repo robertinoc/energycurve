@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 
 import { touchFromVisit, type FirstTouch } from "@/lib/attribution/first-touch"
 import {
@@ -95,15 +95,60 @@ export async function reportFirstTouch(
 }
 
 /**
+ * True only when analytics consent goes from allowed to not allowed in this
+ * page: the moment somebody withdraws. Not on a first answer of "no", not on
+ * the "unset" a page starts with, and not on a refusal that was already there —
+ * none of those can have stored anything on a profile.
+ */
+export function isConsentWithdrawal(
+  previous: ConsentState | null,
+  next: ConsentState
+): boolean {
+  return (
+    previous !== null && analyticsAllowed(previous) && !analyticsAllowed(next)
+  )
+}
+
+/**
+ * Asks the server to erase the first touch already on the profile (decision of
+ * 17/12/2026, pendientes row 30). Fire and forget, with `keepalive` so a
+ * withdrawal made just before closing the tab still arrives. Without a session
+ * the server answers 401 and nothing happens, which is correct: there is no
+ * profile to clean from a signed-out page.
+ */
+export async function requestFirstTouchErasure(
+  send: typeof fetch = fetch
+): Promise<"sent" | "failed"> {
+  try {
+    await send("/api/attribution/first-touch", {
+      method: "DELETE",
+      keepalive: true,
+    })
+
+    return "sent"
+  } catch {
+    return "failed"
+  }
+}
+
+/**
  * Mounted once in the root layout, beside the analytics tracker. Renders
  * nothing. Stores the arrival when — and only when — analytics is granted, and
- * removes anything stored the moment it is not.
+ * removes anything stored the moment it is not. On a withdrawal it also asks
+ * the server to erase what the profile already holds.
  */
 export function FirstTouchCapture() {
   const consent = useConsent()
+  const previous = useRef<ConsentState | null>(null)
 
   useEffect(() => {
     syncFirstTouchWithConsent(consent)
+
+    if (isConsentWithdrawal(previous.current, consent)) {
+      void requestFirstTouchErasure()
+    }
+
+    previous.current = consent
   }, [consent])
 
   return null

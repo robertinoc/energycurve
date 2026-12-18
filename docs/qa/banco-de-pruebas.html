@@ -713,6 +713,26 @@
       ]
     },
     {
+      code: "PROD17",
+      title: "Las decisiones de producto del 17/12",
+      meta: "~20 min · PROD17.1 en producción después del deploy, sin cuenta · PROD17.2 en local contra dev, con una cuenta descartable nueva",
+      why: "Dos decisiones de Robertino del 17/12: la portada y el FAQ dejan de decir «el único», y retirar la analítica con la sesión iniciada borra el primer contacto del perfil. <code>tests/positioning-no-exclusivity.test.ts</code> y <code>tests/first-touch-withdrawal.test.ts</code> cubren el texto, la detección del retiro y la ruta. Lo que no ven: la página servida, y el retiro hecho de verdad desde el banner en un navegador.",
+      tests: [
+        {
+          code: "PROD17.1", title: "La portada y el FAQ sin «el único»", sub: "Producción · <code>/</code> y <code>/es</code> · computadora y celular",
+          steps: ["Abrí <code>/es</code> y bajá hasta «No reemplaza tu software de DJ»", "Abrí el FAQ y la pregunta «¿EnergyCurve reemplaza a Rekordbox o a Mixed In Key?»", "Repetí en <code>/</code> (inglés)"],
+          expect: "La sección dice «EnergyCurve lee el set que armaste vos y te muestra dónde crece el momentum, dónde las transiciones pierden impacto y qué temas mover.» El FAQ dice «EnergyCurve lee el set que armaste vos, como un todo, y te dice qué cambiar.» En ningún lado aparece «el único» ni «the only one». En el celular se lee sin scroll horizontal.",
+          ifNot: "Si sigue «el único», el deploy no llegó. Si el texto cambió pero se corta o se ve raro en el celular, captura."
+        },
+        {
+          code: "PROD17.2", title: "Retirar la analítica borra el primer contacto", sub: "Local contra dev · cuenta descartable nueva (el primer contacto sólo se guarda en las primeras 24 h)",
+          steps: ["En una ventana privada, entrá a <code>http://localhost:3000/?utm_source=instagram</code> y aceptá la analítica en el banner", "Registrate con una dirección tuya con <code>+e2e</code> y entrá al dashboard", "En el backstage local, mirá esa cuenta: tiene que figurar con origen Instagram", "Volvé a la app con la misma sesión, abrí la Cookie Policy y cambiá tu respuesta a «no»", "Recargá el backstage y mirá la misma cuenta", "Al terminar, pedí el borrado de la cuenta descartable"],
+          expect: "Después del paso 4 la cuenta figura sin origen (desconocido). En la pestaña Network del paso 4 hay un <code>DELETE /api/attribution/first-touch</code> que contesta <code>{\"outcome\":\"erased\"}</code>.",
+          ifNot: "Si el DELETE contesta 401, la sesión no estaba iniciada en esa pestaña. Si no aparece ningún DELETE, anotá desde qué pantalla retiraste: el borrado sólo sale en la transición de «sí» a otra cosa en la misma página. La base de dev es compartida: no cambies fechas a mano."
+        }
+      ]
+    },
+    {
       code: "J",
       title: "Lo que salió del feedback de Jordi",
       meta: "~45 min · necesita las cuentas de prueba y un NML real",

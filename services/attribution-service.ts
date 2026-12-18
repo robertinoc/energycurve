@@ -54,3 +54,46 @@ export async function recordFirstTouch(
 
   return (data ?? []).length > 0 ? "recorded" : "not_recorded"
 }
+
+export type FirstTouchErasure = "erased" | "nothing_to_erase"
+
+/**
+ * Erases the first touch from a profile, because its owner withdrew the
+ * analytics consent it was collected under (Robertino's decision of 17/12/2026,
+ * pendientes row 30).
+ *
+ * All seven columns, `first_touch_recorded_at` included. Keeping the timestamp
+ * would leave the backstage counting this person as "has a first touch" with no
+ * source, and the touch itself is what was withdrawn. The cost is that, if the
+ * person accepts again inside the signup window, a new touch can be written —
+ * which is a fresh consent, so that is the right outcome rather than a leak.
+ *
+ * Filtered on `first_touch_recorded_at` so a withdrawal by somebody who never
+ * had one writes nothing and says so.
+ */
+export async function eraseFirstTouch(
+  profileId: string
+): Promise<FirstTouchErasure> {
+  const supabase = getSupabaseAdminClient()
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({
+      first_touch_source: null,
+      first_touch_medium: null,
+      first_touch_campaign: null,
+      first_touch_referrer: null,
+      first_touch_landing: null,
+      first_touch_at: null,
+      first_touch_recorded_at: null,
+    })
+    .eq("id", profileId)
+    .not("first_touch_recorded_at", "is", null)
+    .select("id")
+
+  if (error) {
+    throw new Error("Unable to erase the first touch.")
+  }
+
+  return (data ?? []).length > 0 ? "erased" : "nothing_to_erase"
+}

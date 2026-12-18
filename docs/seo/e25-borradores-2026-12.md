@@ -25,7 +25,7 @@ aprobación y la de envío van en `docs/seo/mentions-log.md`, no acá.
 - **Sin cifras sin fuente, sin testimonios, sin «el único».** Ninguna pieza
   trae usuarios, precisión, porcentajes ni citas de DJs. Tampoco la frase del
   FAQ de la landing de que EnergyCurve «es el único» que analiza el set
-  entero: desde la relectura del 07/12 (`competitor-facts-2026-12-07.md`)
+  entero (la landing y el FAQ dejaron de decirla el 17/12/2026, fila 53): desde la relectura del 07/12 (`competitor-facts-2026-12-07.md`)
   Mixed In Key Pro sugiere el tema siguiente por tonalidad y energía, y SetFlow
   dice que entrega el set «scored out of 100». En un medio la va a leer gente
   que usa esas herramientas.

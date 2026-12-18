@@ -586,8 +586,8 @@ const siteCopy: SiteCopySchema = {
       es: "No reemplaza tu software de DJ. Lee qué está haciendo tu set.",
     },
     body: {
-      en: "Mixed In Key tells you what each track is. Rekordbox and Traktor store and play them. EnergyCurve is the only one that analyzes the set as a whole — where momentum builds, where transitions lose impact, and why some nights land harder than others — and hands you the moves that fix it.",
-      es: "Mixed In Key te dice qué es cada tema. Rekordbox y Traktor los guardan y los reproducen. EnergyCurve es el único que analiza el set completo — dónde crece el momentum, dónde las transiciones pierden impacto y por qué algunas noches pegan más que otras — y te da los movimientos que lo arreglan.",
+      en: "Mixed In Key tells you what each track is. Rekordbox and Traktor store and play them. EnergyCurve reads the set you built and shows you where momentum builds, where transitions lose impact, and which tracks to move.",
+      es: "Mixed In Key te dice qué es cada tema. Rekordbox y Traktor los guardan y los reproducen. EnergyCurve lee el set que armaste vos y te muestra dónde crece el momentum, dónde las transiciones pierden impacto y qué temas mover.",
     },
   },
   suite: {
@@ -695,8 +695,8 @@ const siteCopy: SiteCopySchema = {
           es: "¿EnergyCurve reemplaza a Rekordbox o a Mixed In Key?",
         },
         a: {
-          en: "No — EnergyCurve doesn’t replace Rekordbox or Mixed In Key, it sits between them. Mixed In Key tells you what each track is; Rekordbox stores and plays them. EnergyCurve is the only one that analyzes the set as a whole — its narrative arc — and tells you what to change. It works alongside whatever you already use.",
-          es: "No: EnergyCurve no reemplaza a Rekordbox ni a Mixed In Key, se ubica entre los dos. Mixed In Key te dice qué es cada tema; Rekordbox los guarda y los reproduce. EnergyCurve es el único que analiza el set como un todo — su arco narrativo — y te dice qué cambiar. Funciona junto a lo que ya uses.",
+          en: "No: EnergyCurve doesn’t replace Rekordbox or Mixed In Key, it sits between them. Mixed In Key tells you what each track is; Rekordbox stores and plays them. EnergyCurve reads the set you built, as a whole, and tells you what to change. It works alongside whatever you already use.",
+          es: "No: EnergyCurve no reemplaza a Rekordbox ni a Mixed In Key, se ubica entre los dos. Mixed In Key te dice qué es cada tema; Rekordbox los guarda y los reproduce. EnergyCurve lee el set que armaste vos, como un todo, y te dice qué cambiar. Funciona junto a lo que ya uses.",
         },
       },
       {

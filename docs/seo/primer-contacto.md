@@ -58,10 +58,22 @@ recibir un origen a posteriori por volver a visitar el sitio.
 | Nunca contestó | Nada | Desconocido |
 | «No», o Do Not Track | Nada (y se borra si había algo) | Desconocido |
 | «Sí» | El contacto, hasta registrarse | El contacto |
-| «Sí» y después «no» | Se borra lo que esperaba | **Lo ya escrito queda** — ver abajo |
+| «Sí» y después «no» (o «cambiar mi respuesta») | Se borra lo que esperaba | **Se borra**, si el retiro pasa con la sesión iniciada (desde el 17/12/2026). Sin sesión queda, y se va al borrar la cuenta |
 
 No hay vuelta alternativa, a propósito: ni cookie, ni deducirlo del request de
 registro, ni del referrer del servidor.
+
+**El retiro, desde el 17/12/2026** (decisión de Robertino, fila 30 de
+pendientes). Cuando el consentimiento pasa de «sí» a otra cosa en una página,
+`FirstTouchCapture` manda un `DELETE /api/attribution/first-touch`, y el
+servidor borra las siete columnas del perfil de esa sesión
+(`eraseFirstTouch`). Sólo en esa transición: un «no» de entrada o un «no» que
+ya estaba no manda nada, porque no pudo haber guardado nada. Sin sesión, la
+ruta contesta 401 y el perfil no se toca: desde una página sin sesión no hay a
+qué perfil llegar. Tampoco cubre el retiro hecho en otro navegador, ni que
+alguien prenda Do Not Track después de aceptar: eso se nota recién en la
+próxima carga, sin transición que mirar. Tests:
+`tests/first-touch-withdrawal.test.ts`.
 
 ## Cuándo el camino largo se corta
 
@@ -88,8 +100,9 @@ navegador sí recuerda, o como desconocida, en estos casos:
   es nuevo, el consentimiento es el mismo de la analítica; la frase propuesta
   está en `docs/pendientes-robertino.md` y **no se aplicó**, como toda
   corrección de la política.
-- **Qué pasa con lo ya escrito cuando alguien retira el consentimiento.** Hoy se
-  borra lo que espera en el navegador y no lo que ya está en el perfil (que sí
-  se va al borrar la cuenta, y sale en el export de datos).
+- ~~**Qué pasa con lo ya escrito cuando alguien retira el consentimiento.**~~
+  **Decidido el 17/12/2026:** se borra también del perfil cuando el retiro pasa
+  con sesión iniciada. Implementado en el PR de producto de ese día (ver
+  «Consentimiento»).
 - **Aplicar la migración 0034** en dev y en producción. Hasta entonces la ruta
   contesta 503 y el tablero dice que la medición no empezó.
