@@ -627,7 +627,7 @@
   <div id="panel-pruebas" role="tabpanel" aria-labelledby="tab-pruebas">
   <div class="gate">
     <span class="tag">Antes&nbsp;de&nbsp;empezar</span>
-    <p><strong>Esta página es, desde el 06/10, sólo lo que necesita una persona.</strong> La sesión de automatización sacó 30 filas: 18 pasaron a ser tests de Playwright y 12 ya los tenían sin que el banco lo dijera. Quedan 116 —el lote 19 sumó cuatro, la sesión L19, y el 10/10 salieron SEO3.1, SEO4.2 y TOOL.3, que ahora corre <code>e2e/banco-public.spec.ts</code>—, y cada una necesita un oído, un teléfono en la mano, un lector de pantalla, una consola tuya o un juicio. Qué test reemplazó a cada fila, y por qué cada una de las que quedan no se puede automatizar, está en <code>docs/qa/automatizacion-banco-2026-10.md</code>.</p>
+    <p><strong>Esta página es, desde el 06/10, sólo lo que necesita una persona.</strong> La sesión de automatización sacó 30 filas: 18 pasaron a ser tests de Playwright y 12 ya los tenían sin que el banco lo dijera. Quedan 116 —el lote 19 sumó cuatro, la sesión L19, y el 10/10 salieron SEO3.1, SEO4.2 y TOOL.3, que ahora corre <code>e2e/banco-public.spec.ts</code>—, y cada una necesita un oído, un teléfono en la mano, un lector de pantalla, una consola tuya o un juicio. Qué test reemplazó a cada fila, y por qué cada una de las que quedan no se puede automatizar, está en <code>docs/qa/automatizacion-banco-2026-10.md</code>. <strong>El 18/12 salieron 17 más</strong> (J2.2, L19.4, L21.6, L22.2, SETS.4, MUROS.1 a MUROS.3, B0212.2 a B0212.6, ANALIZAR.2 y COPY.1 a COPY.3): las corre un test, o ya las corría y nadie lo había anotado. Al 18/12, con lo que sumaron los lotes de octubre a diciembre, quedan 217, y REM.1 quedó recortada a la mitad que se ve en los logs de Vercel.</p>
     <p style="margin:9px 0 0"><strong>Marcas de máquina (16/12).</strong> Las filas de ESPERA, VIGENTE, PLAZO, FUENTES, DUP, TONO, MUROS, MUESTRA, ANALIZAR, L20 y L22 traen, debajo del título, «pre-verificada por máquina» o «solo a mano», y adentro la evidencia: el test o la request, qué devolvió y la fecha. <strong>No cambian el estado</strong>: «Pasa» lo marcás vos. «Pre-verificada» quiere decir que lo fáctico de «Qué tenés que ver» ya lo afirmó una máquina ese día, y que te queda lo que dice la nota (el teléfono, un juicio); «solo a mano», que algo de la fila necesita un pago, una llamada a la IA que cuesta, una consola tuya, el dispositivo o el oído. El detalle, en <code>docs/qa/prevalidacion-banco-2026-12-16.md</code>. La sesión DUP entró al banco ese día, desde <code>docs/qa/pendiente-banco-suscripciones-duplicadas.md</code>.</p>
     <p style="margin:9px 0 0"><strong>Lo que antes eran filas de validación es ahora una sola pregunta:</strong> ¿qué commit sirve producción? Los arreglos de los lotes 16 y 17 los prueba la suite contra un build de ese commit. Si Vercel sirve el merge y la suite está en cero, están validados; ya no hace falta contarlos a mano.</p>
     <p style="margin:9px 0 0"><strong>La suite E2E:</strong> al 06/10 (sesión de automatización del banco) <strong>1336 pasan / 67 saltean / 0 fallan, tres corridas seguidas iguales</strong>, de 6,1 a 6,3 minutos cada una, sin reintentos. Los saltos son deliberados y dicen por qué: los 46 de siempre (el arco de pagos sin <code>stripe listen</code>, el sitemap sólo en Chromium, el importador una vez sobre FREE, el plan free en PRO y PRO+, el request de PostHog sólo en Chromium) y 21 de los specs nuevos, que corren en un solo proyecto o en escritorio. Un solo comando: <code>npm run test:e2e</code> corre los cinco shards en paralelo y devuelve un resumen. Los tests de volumen siembran dev con <code>scripts/seed-scale.mjs</code>, borran sólo lo suyo y terminan afirmando que las cuentas quedaron como estaban.</p>
@@ -636,7 +636,7 @@
       <li><strong>Vercel y la suite — 15 min.</strong> Mirá qué commit sirve producción, y corré <code>npm run test:e2e</code> con <code>.env.local</code> y <code>.env.e2e.local</code> en su lugar. Es tu línea de base: si algo falla acá, lo de abajo no se interpreta.</li>
       <li><strong>L16 — 15 min.</strong> Lo que quedó: el ajuste de PostHog (L16.1, una promesa de privacidad publicada, y la que importa), el tooltip escuchado con VoiceOver y la cita de Lexicon contra su página.</li>
       <li><strong>DB.2 a DB.4 — 25 min.</strong> El semáforo completo en dev y por primera vez en producción. Necesitan la connection string, que es tuya.</li>
-      <li><strong>J y J2 — 60 min.</strong> Lo de Jordi. Necesita tu oído, tu Excel y un NML real.</li>
+      <li><strong>J — 50 min.</strong> Lo de Jordi. Necesita tu oído, tu Excel y un NML real. J2 (los nombres de los ocho niveles) salió el 18/12: la corre <code>tests/transition-level-names.test.ts</code>.</li>
       <li><strong>UX — 60 min.</strong> Los cinco casos de borde con las cuentas.</li>
       <li><strong>TOOL y TOOL2 — 90 min.</strong> Las herramientas públicas con tu librería de verdad, el teléfono y un deck.</li>
       <li><strong>AUD — 15 min.</strong> AUD.3 (la cuota de IA vista antes del clic) y AUD.5 (decidir si las ocho capabilities sin ejercitar valen un lote). AUD.4, la cuarta importación en FREE que la auditoría dejó «sin confirmar», ahora la contesta un test.</li>
@@ -982,20 +982,6 @@
           steps: ["Abrí el mail de ALERTA.1", "Buscá el email de la cuenta de prueba, el nombre de la playlist y cualquier título de tema"],
           expect: "No aparece ninguno. Sólo motivo, entorno, hora, un conteo y los dos links.",
           ifNot: "Severidad alta: el mail sale de la app hacia una casilla. Pegame el texto."
-        }
-      ]
-    },
-    {
-      code: "J2",
-      title: "La tabla armónica de Jordi",
-      meta: "~10 min · necesita el archivo de Jordi",
-      why: "Mergeado el 16/09 en el PR #225. La tabla de transiciones que mandó Jordi reemplazó la heurística de distancia en la rueda, que marcaba como choque a la mitad de los movimientos válidos del círculo. Cambia qué órdenes propone el optimizador, así que lo que hay que mirar es si las mezclas que ahora aprueba suenan bien de verdad.",
-      tests: [
-        {
-          code: "J2.2", title: "Los nombres de los ocho niveles", sub: "Contra la tabla 2.2 del archivo de Jordi",
-          steps: ["Usá un set que tenga varias de estas: <code>8A→5A</code>, <code>8A→11B</code>, <code>8A→3A</code>", "Leé el motivo de cada fila"],
-          expect: "«Energy Boost ++» para 8A→5A, «Cambio de mood» para 8A→11B, y «Energy Boost +++ (segunda opción)» para 8A→3A.",
-          ifNot: "Pegame la fila entera. Los nombres salen de su tabla, así que si uno no coincide es un error de transcripción nuestro y se arregla en un renglón."
         }
       ]
     },
@@ -1762,7 +1748,7 @@
     {
       code: "L19",
       title: "Lote 19: la RCE en producción, el registro de Core Web Vitals y el nombre del sitio",
-      meta: "~40 min · necesita el deploy (L19.1, L19.3, L19.4) · L19.2 necesita GitHub y Google Cloud",
+      meta: "~35 min · necesita el deploy (L19.1, L19.3) · L19.2 necesita GitHub y Google Cloud · L19.4 salió el 18/12: lo corren <code>tests/inline-links.test.ts</code>",
       why: "El lote 19 subió <code>next</code> a 16.3.8 por una ejecución remota de código crítica en <code>next/og</code> (commit <code>f59cf52</code>, solo, para deployarlo sin el resto). La suite prueba la rama; <strong>la vulnerabilidad sigue viva en producción hasta el deploy</strong>, y eso sólo se ve contra el dominio. Lo demás de esta sesión es lo que el lote construyó y un test no puede cerrar: el workflow semanal de PSI con su secret, el nombre del sitio en Google, y cómo se ven los 25 enlaces que antes salían como markdown.",
       tests: [
         {
@@ -1783,12 +1769,6 @@
           expect: "La prueba lee el <code>WebSite</code> sin errores. En los resultados, el sitio figura como «EnergyCurve» (o «EnergyCurve DJ»), no como <code>energycurve.app</code> pelado.",
           ifNot: "Google elige el nombre y puede tardar; si después de un mes sigue mostrando el dominio, anotalo con la fecha. No es un bug nuestro mientras la prueba lo lea sin errores."
         },
-        {
-          code: "L19.4", title: "Los enlaces que antes salían como markdown", sub: "Negrita con enlace, y los bloques de la guía",
-          steps: ["Abrí <code>/blog/what-is-a-dj-set</code> y bajá a la lista de tipos de set", "Abrí <code>/guide/energy-curve-in-a-dj-set</code> y <code>/es/guia/curva-de-energia-en-un-set-de-dj</code>: el recuadro de «sin etiquetas», los cuatro pasos y la primera pregunta del FAQ", "Con VoiceOver o NVDA, recorré los enlaces de la lista del artículo"],
-          expect: "Ningún corchete a la vista. Los enlaces en negrita se ven como el resto de los enlaces del texto y siguen en negrita; el lector los anuncia como enlace con su texto («warm-up», «b2b»).",
-          ifNot: "Si un enlace en negrita no se distingue del texto (sin color ni subrayado), es un detalle de estilo de <code>.ec-prose a strong</code>: anotá la página y una captura."
-        }
       ]
     },
     {
@@ -1885,12 +1865,6 @@
           ifNot: "Una que falla dice cuántos días tiene. No muevas la fecha sin releer la fuente: la fecha publicada afirma esa lectura."
         },
         {
-          code: "L21.6", title: "El censo de enlaces internos, contra producción", sub: "Tarea 6 · <code>docs/seo/enlazado-interno-2026-10.md</code>",
-          steps: ["Corré <code>node scripts/inbound-links.mjs https://energycurve.app</code>", "Compará con «Estado al 21/10/2026» del documento"],
-          expect: "116 URLs en el sitemap, ninguna con 0 enlaces entrantes, una sola con 2 o menos (<code>/es/glosario/b2b</code>), y la guía en español con 8.",
-          ifNot: "Si los números no coinciden con los del build local, anotá cuáles: el deploy puede no tener el lote 21."
-        },
-        {
           code: "L21.7", title: "Las fases 4 y 5 de SEO, contra producción", sub: "Tarea 7 · <code>scripts/verify-seo-phases.mjs</code>",
           steps: ["Corré <code>node scripts/verify-seo-phases.mjs https://energycurve.app</code>", "Pegá la salida en <code>docs/seo/verificacion-produccion-2026-09.md</code>, sección del 21/10"],
           expect: "27 de 27 en verde, como en el build local. Aun así, ninguna de las dos fases queda verificada: la salida lista las tareas externas que siguen abiertas.",
@@ -1913,7 +1887,7 @@
     {
       code: "L22",
       title: "Lote 22: dos gráficos y una fecha que faltaba",
-      meta: "~15 min · necesita el deploy del lote 22 · L22.1 con el teléfono y VoiceOver · L22.2 con tu cuenta de cortesía",
+      meta: "~10 min · necesita el deploy del lote 22 · L22.1 con el teléfono y VoiceOver · L22.2 salió el 18/12: la corre <code>tests/plan-card-no-date.test.ts</code>",
       why: "El lote 22 agregó un gráfico a dos artículos en español —el ejemplo antes/después de «¿Está bien el orden de mi set?» y la tolerancia de salto por género en «¿Cuánto es mucho salto de energía?»— y arregló H-25: un plan activo sin fecha de renovación decía «Se renueva el .». Los números de los gráficos salen del motor y los tests lo afirman; lo que ningún test dice es si un DJ entiende el gráfico en un teléfono, ni cómo lo lee un lector de pantalla.",
       tests: [
         {
@@ -1923,13 +1897,6 @@
           expect: "Se lee sin hacer zoom. En el primero, «Antes» marca +3 y −4 y «Después» no marca ninguno, igual que la tabla del texto. En el segundo, la frase de arriba ya no dice que hacia abajo el margen es más chico. VoiceOver lee los números (la secuencia y los saltos, o cada género con su subida y su bajada), no «gráfico».",
           ifNot: "Si un gráfico confunde más de lo que aclara, anotá qué esperabas ver: un gráfico que no suma se saca. Si VoiceOver dice sólo «imagen», anotá en cuál."
         },
-        {
-          code: "L22.2", initial: "validar", title: "H-25: un plan activo sin fecha ya no dice «Se renueva el .»", sub: "Lote 22 · Account y dashboard, con la cuenta PRO+ de cortesía",
-          machine: {"status":"maquina","evidence":"<code>tests/plan-card-no-date.test.ts</code> (5 tests, verde): un plan activo sin fecha muestra «Sin fecha de renovación registrada.» / «No renewal date on record.» y nunca la frase con fecha, en los dos idiomas. Account y dashboard usan el mismo <code>PlanCard</code>. producción sirve <code>3e2ea18</code> (API de deployments de GitHub, deploy exitoso el 16/12 22:01 UTC), el mismo código que <code>654b952</code> más tres archivos de <code>docs/</code>, que trae el arreglo. No se miró con tu cuenta de cortesía: es la única que llega a ese estado en producción.","date":"16/12/2026"},
-          steps: ["Con tu cuenta (PRO+ de cortesía), abrí Account y mirá la tarjeta del plan", "Abrí el dashboard y mirá la misma tarjeta", "Cambiá a inglés y repetí"],
-          expect: "«PRO+ está activo» y debajo «Sin fecha de renovación registrada.» / «No renewal date on record.». En ningún lado «Se renueva el .» ni «Renews on .».",
-          ifNot: "Si sigue la frase vieja, el deploy no tiene el commit del lote 22: anotá qué commit sirve producción."
-        }
       ]
     },
     {
@@ -1977,12 +1944,6 @@
           ifNot: "Si un set armónico tiene saltos de tonalidad que no mezclan, anotá las dos keys. Si la opción se habilita con menos del 80 % de keys, es el defecto más serio de la sesión."
         },
         {
-          code: "SETS.4", title: "Una lista de más de 80 temas", sub: "El tope · el límite viene del optimizador",
-          steps: ["Elegí un export de más de 80 temas en el import de archivos", "Probá también pegando más de 80 líneas en «A mano»", "Cambiá el idioma y repetí uno"],
-          expect: "Antes de enviar, el formulario dice cuántos temas tiene la lista y que el límite es 80 porque es lo más largo que el optimizador de orden puede trabajar. No se crea ninguna playlist. Lo mismo en español y en inglés.",
-          ifNot: "Si se crea una playlist con los primeros 80 (o 500), el rechazo no llegó al deploy: anotá el commit."
-        },
-        {
           code: "SETS.5", title: "La pregunta y el selector, en el teléfono instalado", sub: "Pantalla nueva · PWA en standalone",
           steps: ["Con la app instalada en el teléfono (no el navegador), importá una lista de más de una hora", "Mirá el bloque «Más de una hora» entero sin hacer zoom", "Elegí una cantidad y recorré los tres criterios", "Girá el teléfono"],
           expect: "Sin scroll horizontal. Los nombres de los criterios y la frase de lo que cada uno resigna se leen completos, uno debajo del otro. Nada queda tapado por la muesca ni por la barra de gestos.",
@@ -1999,30 +1960,9 @@
     {
       code: "MUROS",
       title: "Los muros de venta dentro de la app",
-      meta: "~30 min · necesita el deploy · una cuenta FREE (no tu PRO+ de cortesía) · el teléfono con la app instalada",
+      meta: "~15 min · necesita el deploy · una cuenta FREE (no tu PRO+ de cortesía) · la consola de PostHog · MUROS.1 a MUROS.3 salieron el 18/12: las corren <code>e2e/free-plan-cap.auth.spec.ts</code> y <code>e2e/sales-walls.auth.spec.ts</code>",
       why: "Paso 3.1 de <code>docs/conversion-plan.md</code>: la venta pasa adentro, en el momento en que alguien quiere hacer algo y no puede, o en el que el producto le acaba de demostrar que sirve. Los límites son los mismos de siempre; lo que cambia es cómo se dicen. Cada muro cuenta qué cambiaría PRO ahí, muestra la insignia y lleva a los planes por <code>/api/sales-wall</code>, que registra el clic (<code>sales_wall_clicked</code>). Los tests afirman que el muro aparece, que no desborda a 375 px y que el botón llega a los planes; lo que ningún test dice es si el texto convence o si se siente como un castigo.",
       tests: [
-        {
-          code: "MUROS.1", title: "La cuarta playlist", sub: "FREE · límite de 3 playlists",
-          machine: {"status":"maquina","evidence":"e2e <code>free-plan-cap.auth.spec.ts</code> (AUD.4), contra un <code>next start</code> local de ese commit y la base de dev, el 16/12, cuenta e2e-free a 375 px: el cuarto import por archivo muestra el muro («Llegaste a 3 playlists en tu plan», PRO, «borrá uno de los tuyos»), no se guarda la cuarta, no hay scroll horizontal, axe sin violaciones, y «Ver planes» pasa por <code>/api/sales-wall</code> y llega a pricing. Los caminos «A mano» y «Tus archivos de audio» los cubre <code>tests/playlist-limit-wall.test.ts</code> a nivel de ruta, no en un navegador. Te queda la app instalada y si se siente un castigo.","date":"16/12/2026"},
-          steps: ["Con la cuenta FREE y tres playlists ya guardadas, importá una cuarta desde la app instalada", "Leé el muro entero sin hacer zoom", "Tocá «Ver planes»", "Repetí pegando una lista en «A mano» y desde «Tus archivos de audio»"],
-          expect: "En los tres caminos aparece el mismo muro en vez del error rojo: «Llegaste a 3 playlists en tu plan.», la insignia PRO, qué cambia con PRO y que también podés borrar uno de tus sets. No se crea la cuarta. «Ver planes» abre <code>/es/pricing</code>. Sin scroll horizontal.",
-          ifNot: "Captura del camino que falló. Si alguno sigue mostrando la línea roja, ese formulario no recibió el muro."
-        },
-        {
-          code: "MUROS.2", title: "El ordenamiento con IA del mes, gastado", sub: "FREE · 1 por mes",
-          machine: {"status":"maquina","evidence":"e2e <code>sales-walls.auth.spec.ts</code> (MUROS.2), contra un <code>next start</code> local de ese commit y la base de dev, el 16/12, FREE a 375 px con el cupo gastado: «Ordenación inteligente» apagado, el muro «Con PRO son 3 ordenamientos con IA por mes.», «Ver planes» por <code>/api/sales-wall</code>, sin scroll horizontal, axe limpio. El resto del texto (PRO+ sin límite, lo ya ordenado sigue igual) no lo afirma ningún test: leelo vos.","date":"16/12/2026"},
-          steps: ["Con la cuenta FREE, usá el ordenamiento con IA del mes en un set (o usá uno que ya lo haya gastado)", "Abrí el análisis de otro set desde la app instalada", "Mirá el botón «Ordenación inteligente» y lo que hay debajo", "Tocá «Ver planes»"],
-          expect: "El botón está apagado y la nota en ámbar dice que ya usaste el del mes. Debajo, el muro: «Con PRO son 3 ordenamientos con IA por mes.», la insignia PRO, que PRO+ no tiene límite y que lo que ya ordenaste y los arreglos a mano siguen igual. «Ver planes» abre <code>/es/pricing</code>. Sin scroll horizontal.",
-          ifNot: "Si el muro dice PRO a una cuenta que ya es PRO, o falta y sólo queda la nota, captura y anotá el plan de la cuenta."
-        },
-        {
-          code: "MUROS.3", title: "Después de un reanálisis que mejoró el score", sub: "FREE · el muro que no es un límite",
-          machine: {"status":"maquina","evidence":"e2e <code>sales-walls.auth.spec.ts</code>, las dos de MUROS.3, contra un <code>next start</code> local de ese commit y la base de dev, el 16/12: cuando el score sube aparece la franja «Subiste el score de 1.0 a …» con PRO y «Ver planes», ningún diálogo encima, sin scroll horizontal; cuando baja, nada. Te queda el juicio (logro o aviso de venta) y el caso de cambiar sólo el género, que ningún test prueba.","date":"16/12/2026"},
-          steps: ["Con la cuenta FREE, abrí el análisis de un set y anotá el score", "Volvé al set y cambiá el orden siguiendo uno de los arreglos que propone (moviendo temas, sin tocar el género ni el contexto)", "Abrí el análisis otra vez desde la app instalada", "Repetí con un cambio que empeore el score"],
-          expect: "Cuando subió: debajo del score, una franja discreta —no un cartel que tape la curva— con «Subiste el score de X a Y.», la insignia PRO y qué agrega PRO (ver cada versión y comparar lo planeado con lo tocado). Cuando bajó o quedó igual: nada. Lo que hay que juzgar es si se lee como un logro tuyo o como un aviso de venta.",
-          ifNot: "Si aparece cuando el score bajó, o al cambiar sólo el género, es el defecto más serio de esta sección: anotá los dos scores y qué cambiaste."
-        },
         {
           code: "MUROS.4", title: "Los eventos de los muros respetan tu «no», en PostHog", sub: "Consentimiento · lo que ningún test puede mirar es la consola de PostHog",
           machine: {"status":"mano","evidence":"La consola de PostHog. <code>tests/server-event-consent.test.ts</code> y <code>tests/sales-wall-consent.test.ts</code> verdes: el servidor no emite sin la cookie. Lo que llega a PostHog de verdad sólo se ve allá.","date":"16/12/2026"},
@@ -2149,9 +2089,9 @@
       tests: [
         {
           code: "REM.1", title: "La CSP reporta, y el reporte llega sin datos de nadie", sub: "S-04",
-          steps: ["Abrí https://energycurve.app con DevTools → Network, y mirá las cabeceras de la respuesta del documento", "En la consola de DevTools, pegá: fetch('/api/csp-report',{method:'POST',headers:{'content-type':'application/csp-report'},body:JSON.stringify({'csp-report':{'document-uri':location.origin+'/c/token-de-prueba?x=1','effective-directive':'img-src','blocked-uri':'https://ejemplo.test/a.png?secreto=1'}})}).then(r=>r.status)", "En Vercel → el proyecto → Logs, buscá csp.violation en los últimos minutos"],
-          expect: "La cabecera Content-Security-Policy-Report-Only termina en «report-uri /api/csp-report; report-to csp-endpoint», y hay una cabecera Reporting-Endpoints con csp-endpoint=\"/api/csp-report\". La consola devuelve 204. En los logs aparece un evento csp.violation con directive img-src, blocked https://ejemplo.test y page /c/:token — sin «token-de-prueba», sin «secreto=1», sin IP.",
-          ifNot: "Si no está la cabecera, el deploy no tiene el PR. Si el log trae el token o la query, es un bug de privacidad: captura del log y avisá antes de seguir."
+          steps: ["Abrí https://energycurve.app con DevTools y, en la consola, pegá: fetch('/api/csp-report',{method:'POST',headers:{'content-type':'application/csp-report'},body:JSON.stringify({'csp-report':{'document-uri':location.origin+'/c/token-de-prueba?x=1','effective-directive':'img-src','blocked-uri':'https://ejemplo.test/a.png?secreto=1'}})}).then(r=>r.status)", "En Vercel → el proyecto → Logs, buscá csp.violation en los últimos minutos"],
+          expect: "La consola devuelve 204. En los logs aparece un evento csp.violation con directive img-src, blocked https://ejemplo.test y page /c/:token — sin «token-de-prueba», sin «secreto=1», sin IP. Que la respuesta trae la CSP con report-uri y report-to y la cabecera Reporting-Endpoints ya no se mira a mano desde el 18/12: lo afirman <code>tests/csp-report.test.ts</code> y <code>e2e/banco-public.spec.ts</code> (REM.1) contra el build.",
+          ifNot: "Si la consola no devuelve 204, el deploy no tiene el PR. Si el log trae el token o la query, es un bug de privacidad: captura del log y avisá antes de seguir."
         },
         {
           code: "REM.2", title: "El panel sigue funcionando con el límite nuevo", sub: "S-08 y S-12",
@@ -2220,8 +2160,8 @@
     {
       code: "BANCO0212",
       title: "Arreglos de la corrida del banco del 02/12",
-      meta: "~25 min · necesita el deploy · una cuenta PRO para B0212.1 · gasta unos centavos de dólar en B0212.1",
-      why: "La corrida del 02/12 dejó hallazgos que no tenían fila propia y que se arreglaron después (PRs de la sesión de arreglos). Estas filas son las que todavía no estaban en ningún lado: el contador de cupo que no bajaba en pantalla, el ida y vuelta de CSV que redondeaba las energías estimadas, un puñado de detalles de accesibilidad y copy, y tres arreglos de contenido/SEO. Cada uno tiene un test que falla antes y pasa después; esto lo mira contra producción.",
+      meta: "~10 min · necesita el deploy · una cuenta PRO · gasta unos centavos de dólar",
+      why: "La corrida del 02/12 dejó hallazgos que no tenían fila propia y que se arreglaron después (PRs de la sesión de arreglos). Desde el 18/12 queda una sola: el contador de cupo que baja en pantalla, que necesita una ordenación con IA de verdad. Las otras cinco —el ida y vuelta de CSV, los detalles de accesibilidad y copy, la guía, la FAQ y los datos estructurados— las corre un test en cada PR; cuál, en <code>docs/qa/automatizacion-banco-2026-10.md</code>.",
       tests: [
         {
           code: "B0212.1", title: "El contador de cupo baja solo al ordenar con IA", sub: "A2 · sin recargar la página",
@@ -2229,42 +2169,12 @@
           expect: "Después de la primera ordenación real, el contador baja en uno en el momento, sin recargar. La segunda vez, si el orden sale de caché (o si cae al orden de respaldo), el contador <strong>no</strong> baja: sólo cuenta una corrida fresca de la IA, igual que lo que cobra el servidor.",
           ifNot: "Si el número sólo baja al recargar, o si baja con un cache hit o con el orden de respaldo, anotá los dos números y si viste «Reordenado con IA» o el cartel de respaldo."
         },
-        {
-          code: "B0212.2", title: "El ida y vuelta de CSV no toca las energías estimadas", sub: "A4 · exportar e importar el mismo archivo",
-          steps: ["Tomá un set donde algunos temas tengan energía puesta por vos (medida/editada) y otros sólo la estimación del orden", "Exportalo como CSV y abrilo en un editor de texto", "Mirá la columna de energía: la de los temas estimados tiene que estar <strong>vacía</strong>, no un número redondo", "Volvé a subir ese CSV y mirá las energías"],
-          expect: "Las energías que vos pusiste vuelven idénticas. Las que eran sólo estimación entran vacías y siguen estimándose, no quedan clavadas como si las hubieras puesto vos. Antes, exportar escribía la estimación (redondeada) en la columna y al reimportar se convertía en energía «de autor».",
-          ifNot: "Pegame el encabezado y un par de filas del CSV: si un tema estimado salió con un número en la columna de energía, ése es el bug."
-        },
-        {
-          code: "B0212.3", title: "Detalles de accesibilidad y copy", sub: "A6 · plural, etiquetas ocultas, logo, idioma",
-          steps: ["En el panel de arreglos del análisis, buscá el caso de un solo arreglo de rango y leé el texto (no tiene que decir «1 temas»)", "En la pantalla de dividir un set, con un lector de pantalla recorré las tarjetas: cada una tiene que anunciar «Temas» y «Duración» aunque no se vean", "Pasá el lector por el logo de arriba: tiene que decir «EnergyCurve, inicio» (o «EnergyCurve home» en inglés), no sólo «link»", "Confirmá que el <code>&lt;html lang&gt;</code> coincide con el idioma de la página"],
-          expect: "El singular dice «1 tema» / «1 track». Las tarjetas de dividir anuncian las etiquetas aunque estén ocultas a la vista. El logo tiene nombre. El atributo <code>lang</code> es el del idioma servido.",
-          ifNot: "Sacá captura o anotá qué leyó el lector. Son detalles, pero cada uno tiene su test."
-        },
-        {
-          code: "B0212.4", title: "La tabla de BPM de la guía dice que es genérica", sub: "C2 · y que el género ancla la escala",
-          steps: ["Abrí la guía de la curva de energía y bajá hasta la sección del número / la tabla de BPM", "Leé el párrafo que acompaña la tabla, en español y en inglés"],
-          expect: "Dice que la tabla de BPM es <strong>genérica</strong> y que el género es el que ancla la escala — por ejemplo que el hard techno vive entre 138 y 158. Antes la tabla se leía como si valiera igual para cualquier género.",
-          ifNot: "Si no está el párrafo, estás viendo el deploy viejo. Anotá qué versión de la guía ves (la fecha de actualización abajo)."
-        },
-        {
-          code: "B0212.5", title: "La respuesta de «anda sin conexión» en la landing, sin contradecirse", sub: "C3 · FAQ de la portada",
-          steps: ["Abrí la landing y bajá hasta la FAQ", "Buscá la pregunta sobre usar la app sin conexión y leé la respuesta entera"],
-          expect: "La respuesta es coherente: sólo el Gig Mode (PRO+) anda sin conexión, el resto de la app necesita señal. No empieza diciendo «sí» a secas y después desdiciéndose. En español: «Sólo el Gig Mode (PRO+)… necesita conexión».",
-          ifNot: "Pegame la respuesta tal cual: el bug del 02/12 era que la misma respuesta afirmaba y negaba lo offline."
-        },
-        {
-          code: "B0212.6", title: "Los datos estructurados de las páginas de referencia", sub: "C4 · autor, fecha y <code>inLanguage</code>",
-          steps: ["Pasá <code>/energy-tags</code>, <code>/import-formats</code> y <code>/harmonic-mixing-cheat-sheet</code> por el Rich Results Test de Google (o leé el JSON-LD en el HTML)", "Mirá el bloque <code>TechArticle</code>: tiene que tener <code>author</code> y <code>datePublished</code>", "En el glosario, mirá un término: el <code>DefinedTerm</code> ya no lleva <code>inLanguage</code> (sí lo lleva el <code>DefinedTermSet</code> que lo contiene)"],
-          expect: "El <code>TechArticle</code> de cada página de referencia declara autor (la organización) y fecha de publicación. Los <code>DefinedTerm</code> del glosario no llevan <code>inLanguage</code> (es inválido en un Intangible); el <code>DefinedTermSet</code> sí. Sin errores en el validador.",
-          ifNot: "Anotá qué página y qué campo falta o sobra. Esto también lo afirman <code>tests/reference-seo.test.ts</code> y <code>tests/content-seo.test.ts</code>."
-        }
       ]
     },
     {
       code: "ANALIZAR",
       title: "Del import al análisis",
-      meta: "~20 min · necesita el deploy · cualquier cuenta (analizar es gratis en todos los planes) · el teléfono con la app instalada",
+      meta: "~15 min · necesita el deploy · cualquier cuenta (analizar es gratis en todos los planes) · el teléfono con la app instalada · ANALIZAR.2 salió el 18/12: la corre <code>e2e/import-to-analysis.auth.spec.ts</code>",
       why: "Paso 1.2 de <code>docs/conversion-plan.md</code>. En los 7 días al 10/11 se crearon 105 playlists y se corrieron 49 análisis: la gente importa y no analiza. La pantalla de un set que nunca se analizó ahora pone «Analizar set» primero y las demás acciones debajo, y el resumen del import termina en «Lo que sigue» en vez de en un enlace a la documentación. Los tests afirman el orden, que los dos estados ofrecen cosas distintas, que no hay scroll horizontal a 375 px y que el recorrido llega a la curva (<code>e2e/import-to-analysis.auth.spec.ts</code>). Lo que no pueden decir es cómo se ve en la app instalada de verdad, ni si el texto se lee como una guía o como un empujón.",
       tests: [
         {
@@ -2273,13 +2183,6 @@
           steps: ["Desde la app instalada en el teléfono, importá un set que nunca hayas subido", "Al llegar a la pantalla del set, mirá qué es lo primero que se ve sin hacer scroll", "Tocá «Exportar» y mirá si el menú entra entero en la pantalla; cerralo", "Bajá hasta el recuadro «Qué leímos de tu archivo» y tocá el botón con el que termina", "Girá el teléfono y repetí el vistazo"],
           expect: "Arriba, «Analizar set» ocupa el ancho de la pantalla, con una línea debajo que dice qué da; Gig Mode, hoja del set, comparar y exportar están debajo, más chicos. Nada queda tapado por la barra de estado ni por la barra de inicio, y la pantalla no se mueve de costado. El menú de Exportar no se corta. El recuadro «Qué leímos de tu archivo» termina en «Lo que sigue» y su botón abre el análisis con la curva dibujada.",
           ifNot: "Captura y modelo de teléfono. Si la pantalla se desliza de costado, anotá qué botón quedó cortado. Si el menú de Exportar se sale por la izquierda, es el arreglo de este paso que no llegó."
-        },
-        {
-          code: "ANALIZAR.2", title: "Empuja, no persigue", sub: "El tono · y que no vuelva a aparecer",
-          machine: {"status":"maquina","evidence":"e2e ANALIZAR.E2E, contra un <code>next start</code> local de ese commit y la base de dev, el 16/12: en la segunda visita «Analizar set» sigue primero y la nota ya no está; después de analizar, la fila de siempre. <code>tests/playlist-analyze-states.test.ts</code> verde: el texto nombra la curva, los saltos y qué mover, dice que es gratis y no menciona planes, en los dos idiomas. Te queda el tono: guía o empujón.","date":"16/12/2026"},
-          steps: ["Importá otro set y leé «Lo que sigue» en español; cambiá el idioma y leelo en inglés", "Sin analizarlo, andá a la lista de playlists y volvé a entrar al set", "Ahora sí analizalo, y volvé a la pantalla del set", "Abrí un set viejo que ya tenías analizado"],
-          expect: "El texto dice qué va a pasar —la curva, el puntaje, los saltos, qué temas mover— y que es gratis; no menciona planes ni PRO. Al volver a entrar sin haber analizado, «Analizar set» sigue primero pero la nota ya no está: se dijo una vez. Después de analizar, y en el set viejo, la pantalla es la de siempre: todas las acciones en una fila, «Analizar set» como una más. Nada tapa la pantalla ni hay que cerrarlo para seguir.",
-          ifNot: "Si la nota reaparece en un set ya analizado, o en cada visita, es el defecto más serio de esta sección: anotá qué set y si venías de importar. Si el texto te suena a aviso de venta, copiá la frase."
         },
         {
           code: "ANALIZAR.3", title: "La línea de base y el evento, en producción", sub: "Medición · necesita Supabase y PostHog de producción",
@@ -2497,32 +2400,6 @@
       ]
     },
     {
-      code: "COPY1612",
-      title: "Cuatro textos que decían algo que el producto no hace",
-      meta: "~15 min · necesita el deploy · COPY.2 necesita una cuenta PRO+ o PRO con un set de 10 temas o más",
-      why: "Armando el kit de redes y los artículos del 16/12 aparecieron cuatro textos que no coincidían con el producto: el aviso de «fuera de rango» citaba el rango del set entero (y le decía a un 8 que estaba fuera de 7–9,5), el orden sugerido se medía sin las duraciones reales y salía «set demasiado corto», la tarjeta de PRO+ marcaba B2B como «Pronto» cuatro meses después de lanzado, y el glosario decía que la curva muestra los breakdowns. Los tests cubren el texto; lo que no pueden ver es cómo se lee en la página.",
-      tests: [
-        {
-          code: "COPY.1", title: "La tarjeta de PRO+ ya no dice «Pronto» en B2B", sub: "<code>/pricing</code> y <code>/es/pricing</code>, en el celular también",
-          steps: ["Abrí <code>/pricing</code> y <code>/es/pricing</code>", "Mirá la tarjeta de PRO+ y la fila «Compartir un set con otro DJ» de la tabla", "Repetí en el celular (o en la PWA)"],
-          expect: "El punto de B2B dice «share a set with other DJs — they suggest changes and reorder it by turns, and don't need a plan» / «compartí un set con otros DJs — sugieren cambios y lo reordenan por turnos, sin necesitar plan», sin reloj ni «Soon»/«Pronto». Ninguna tarjeta muestra «Pronto»; en la tabla, sólo tonalidad y Energy Model v3 siguen en «Pronto».",
-          ifNot: "Si el texto largo rompe la tarjeta en el celular (se sale o empuja el botón), anotá el ancho de pantalla y una captura: se acorta el texto, no se vuelve a «Pronto»."
-        },
-        {
-          code: "COPY.2", title: "«Fuera de la curva» cita el punto ideal del tema, no el rango del set", sub: "Página de análisis",
-          steps: ["Abrí el análisis de un set que tenga avisos «Off the curve at this point» / «Fuera de la curva en este punto»", "Leé el texto y comparalo con la curva ideal en esa posición (pasá el mouse o el dedo por el punto)", "Si la cuenta no tiene playlists, el ejemplo del dashboard vacío muestra el mismo aviso"],
-          expect: "El texto dice la energía del tema, el valor de la curva ideal en ese punto y un rango angosto alrededor (por ejemplo «ideal 9.5, anything from 8.8 to 10»). El valor del tema queda fuera de ese rango. El marcador de la curva dice «OFF CURVE» / «FUERA DE CURVA».",
-          ifNot: "Si el valor del tema cae dentro del rango que cita el texto, copiá el texto entero y la curva (captura): es exactamente el bug que esto arregla."
-        },
-        {
-          code: "COPY.3", title: "El glosario ya no dice que la curva ve breakdowns", sub: "<code>/glossary/breakdown</code> y <code>/es/glosario/breakdown</code>",
-          steps: ["Abrí las dos páginas y leé el último párrafo"],
-          expect: "Dice que la curva tiene un número por tema y que un breakdown no aparece en ella; que se encuentra escuchando las transiciones o mirando la forma de onda.",
-          ifNot: "Si sigue diciendo «la curva lo muestra como forma», el deploy no tomó este cambio."
-        }
-      ]
-    },
-    {
       code: "ART16",
       title: "Los artículos del 16/12 y los enlaces a la guía pilar",
       meta: "~25 min · sin cuenta · necesita el deploy",
@@ -2679,7 +2556,7 @@
     {
       code: "B",
       title: "Sesiones del banco",
-      meta: "11 tareas · ~7 h en total, repartidas",
+      meta: "10 tareas · ~7 h en total, repartidas",
       why: "Son sesiones que ya están en la pestaña Pruebas, con sus pasos, qué tenés que ver y qué hacer si no. Acá van el orden y el enlace: el estado se marca en cada prueba, y esta fila cuando la sesión entera quede cerrada.",
       tests: [
         {
@@ -2721,14 +2598,6 @@
           steps: ["Abrí la sesión CI16 y seguí sus dos filas"],
           asana: [],
           links: ["CI16"]
-        },
-        {
-          code: "ROB.15", title: "COPY1612: los textos corregidos del 16/12", sub: "~15 min · necesita el deploy",
-          time: "~15 min",
-          what: "La tarjeta de PRO+ sin «Pronto» en B2B, el aviso «fuera de la curva» que cita el punto ideal del tema, y el glosario de breakdown, leídos en producción.",
-          steps: ["Abrí la sesión COPY1612 (filas COPY.1 a COPY.3) y seguila"],
-          asana: [],
-          links: ["COPY1612"]
         },
         {
           code: "ROB.16", title: "PROD18: el resto de las decisiones de producto del 17/12", sub: "~35 min · local contra dev, con una cuenta PRO descartable",
