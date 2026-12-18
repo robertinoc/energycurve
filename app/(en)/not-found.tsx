@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { DocumentLang } from "@/components/layout/document-lang"
 import { NotFoundContent } from "@/components/layout/not-found-content"
 import { getRequestLocale } from "@/lib/server-locale"
 
@@ -33,5 +34,12 @@ export const metadata: Metadata = { title: "Page not found" }
  * from static to dynamic", which is a 500 where a 404 belongs.
  */
 export default async function NotFound() {
-  return <NotFoundContent locale={await getRequestLocale()} />
+  const locale = await getRequestLocale()
+
+  return (
+    <>
+      <DocumentLang locale={locale} />
+      <NotFoundContent locale={locale} />
+    </>
+  )
 }

@@ -7,6 +7,7 @@ import {
 } from "@/components/dashboard/dashboard-shell"
 import { FirstTouchReport } from "@/components/analytics/first-touch"
 import { BillingAlertStrip } from "@/components/dashboard/billing-alert-strip"
+import { DocumentLang } from "@/components/layout/document-lang"
 import { AuthProvider } from "@/components/providers/auth-provider"
 import { signOutAndReturnTo } from "@/lib/auth/sign-out"
 import { logWorkOSRuntimeError } from "@/lib/auth/workos-runtime"
@@ -115,6 +116,8 @@ export default async function DashboardLayout({
 
   return (
     <AuthProvider>
+      {/* <html lang> follows the cookie's language (banco B0212.3). */}
+      <DocumentLang locale={locale} />
       <DashboardShell
         displayName={displayName}
         email={user.email}

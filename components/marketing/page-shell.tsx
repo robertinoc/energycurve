@@ -9,6 +9,7 @@ import {
   useSiteLocale,
   type LocaleToggleTarget,
 } from "@/components/marketing/use-site-locale"
+import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import { localizedPath } from "@/lib/content/locale-routing"
 import type { SiteLocale } from "@/lib/content/site-copy"
 
@@ -62,7 +63,7 @@ export function PageShell({
           <div className="flex items-center justify-between gap-4">
             <Link
               href={localizedPath("/", locale)}
-              aria-label={locale === "es" ? "EnergyCurve, inicio" : "EnergyCurve home"}
+              aria-label={LOGO_HOME_LABEL[locale]}
             >
               <EnergyCurveLogo tone="light" size="sm" kind="horizontal" />
             </Link>

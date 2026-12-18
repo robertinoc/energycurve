@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react"
 
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
+import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import { localizedPath } from "@/lib/content/locale-routing"
 import { cn } from "@/lib/utils"
 
@@ -121,7 +122,11 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
 
       <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-16 pt-12">
         <div className="flex items-center justify-between gap-4">
-          <Link href={localizedPath("/", locale)} className="w-fit">
+          <Link
+            href={localizedPath("/", locale)}
+            className="w-fit"
+            aria-label={LOGO_HOME_LABEL[locale]}
+          >
             <EnergyCurveLogo kind="horizontal" size="md" tone="light" />
           </Link>
           {/* Reachable from a shared /es link, where there is no landing page

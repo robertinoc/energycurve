@@ -6,6 +6,7 @@ import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
 import { FAQ } from "@/components/content/blocks"
 import { LanguageToggle } from "@/components/marketing/language-toggle"
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
+import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import { localizedPath } from "@/lib/content/locale-routing"
 import { getSiteCopy, type SiteLocale } from "@/lib/content/site-copy"
 
@@ -64,7 +65,11 @@ export function InstallGuide({ locale }: { locale: SiteLocale }) {
 
       <div className="relative mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 pb-16 pt-12">
         <div className="flex items-center justify-between gap-4">
-          <Link href={localizedPath("/", locale)} className="w-fit">
+          <Link
+            href={localizedPath("/", locale)}
+            className="w-fit"
+            aria-label={LOGO_HOME_LABEL[locale]}
+          >
             <EnergyCurveLogo kind="horizontal" size="md" tone="light" />
           </Link>
           <LanguageToggle locale={locale} onChange={changeLocale} />

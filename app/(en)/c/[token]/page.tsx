@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { DocumentLang } from "@/components/layout/document-lang"
 import { buttonVariants } from "@/components/ui/button"
 import { DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
 import { formatTemplate } from "@/lib/content/analysis-copy"
@@ -129,6 +130,7 @@ export default async function PublicCurvePage({
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-16">
+      <DocumentLang locale={locale} />
       <header className="space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
           {copy.eyebrow[locale]}

@@ -7,6 +7,7 @@ import { ChevronDown, Menu, X, type LucideIcon } from "lucide-react"
 import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
 import { CTAButton } from "@/components/marketing/cta-button"
 import { LanguageToggle } from "@/components/marketing/language-toggle"
+import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import { SiteLocale } from "@/lib/content/site-copy"
 import { cn } from "@/lib/utils"
 
@@ -294,7 +295,7 @@ export function LandingNavbar({
         )}
       >
         <div className="flex items-center justify-between gap-3">
-          <a href="#top" className="shrink-0">
+          <a href="#top" className="shrink-0" aria-label={LOGO_HOME_LABEL[locale]}>
             <EnergyCurveLogo tone="light" size="md" kind="horizontal" priority />
           </a>
 

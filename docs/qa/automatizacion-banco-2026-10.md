@@ -322,6 +322,120 @@ Un detalle que salió de escribirlo, no un defecto: `e2e/tools.spec.ts` revisa
 porque ahí no hay consentimiento y PostHog no manda nada; si alguna vez ese
 test acepta las cookies, tendría que decodificar como lo hace este.
 
+## Segunda tanda, 18/12: 17 filas más
+
+**Rama `claude/banco-automatizar-1812`, base `9e4ff07` (merge del #372).** La
+misma regla que el 06/10: sale del banco la fila cuya parte fáctica la corre un
+test en cada PR; la que tiene una mitad humana queda, recortada a esa mitad.
+Esta vez sí se tocó código de producto, porque dos filas mostraron un defecto
+de verdad (abajo, «Lo que hubo que arreglar»).
+
+**De 234 filas quedan 217.** Salen 17; REM.1 queda recortada.
+
+### Fila → test
+
+| Fila | Test que la corre ahora | Estado al escribirlo |
+|---|---|---|
+| J2.2 | `tests/transition-level-names.test.ts` (nuevo): lee la tabla de columnas de `docs/feedback-2026-09-16-jordi-harmony-table.md` y compara, para cada destino desde 8A, el nombre del nivel y el motivo que imprime la lista de transiciones, en los dos idiomas; fija 5A = «Energy Boost ++», 11B = «Cambio de mood» y 3A = «Energy Boost +++ (segunda opción)» | Ya estaba bien |
+| L19.4 | `tests/inline-links.test.ts` (existente): un enlace dentro de negrita y los bloques de la guía salen como `<a>` | Ya estaba bien |
+| L21.6 | `e2e/banco-public.spec.ts`, «L21.6 · every page in the sitemap is linked from another page…» (nuevo): el censo de `scripts/inbound-links.mjs`, sobre el build y no sobre producción. Afirma que todas las URLs del sitemap (≥116) responden 200, que ninguna queda sin enlaces entrantes y que la guía en español tiene ≥8; las que tienen 2 o menos salen como anotación, no como fallo | Ya estaba bien. Que producción sirva ese build es la pregunta única de «qué commit sirve producción» |
+| L22.2 | `tests/plan-card-no-date.test.ts` (existente) | Ya estaba bien |
+| SETS.4 | `tests/manual-create-limit.test.ts` (nuevo): el panel «A mano» con 81 líneas pegadas muestra el aviso antes de enviar y deja el botón apagado; con 80, nada. EN y ES. El import por archivo ya lo cubría `tests/split-import.test.ts`, y el rechazo del servidor `tests/import-limit.test.ts` | Ya estaba bien |
+| MUROS.1 | `e2e/free-plan-cap.auth.spec.ts` (existente, AUD.4) y `tests/playlist-limit-wall.test.ts` | Ya estaba bien |
+| MUROS.2 | `e2e/sales-walls.auth.spec.ts` (existente) y `tests/sales-wall-copy.test.ts` (nuevo: el resto del texto del muro, «PRO+ no tiene límite» y «lo que ya ordenaste queda como está», que ningún test leía) | Ya estaba bien |
+| MUROS.3 | `e2e/sales-walls.auth.spec.ts` (existente) y `tests/score-gain.test.ts`, «switching the genre or the context moved the number, not the set» (el caso de cambiar sólo el género) | Ya estaba bien |
+| ANALIZAR.2 | `e2e/import-to-analysis.auth.spec.ts` (ANALIZAR.E2E) y `tests/playlist-analyze-states.test.ts` (existentes) | Ya estaba bien |
+| B0212.2 | `tests/export.test.ts`, «writes authored energy only, so estimates round-trip as estimates» (existente) | Ya estaba bien |
+| B0212.3 | `tests/analysis-copy.test.ts` (singular, existente), `tests/a11y-copy-b0212.test.ts` (nuevo) y `e2e/banco-public.spec.ts` «B0212.3 · …» (nuevo: el nombre accesible del enlace del logo en 14 páginas públicas, y `<html lang>` en `/login` con la cookie en español) | **Estaba mal en dos cosas; arreglado** |
+| B0212.4 | `tests/content-seo.test.ts`, «the energy-curve guide says its BPM table is generic and genre anchors the scale» (existente) | Ya estaba bien |
+| B0212.5 | `tests/reference-seo.test.ts`, «the landing's offline FAQ answer» (existente) | Ya estaba bien |
+| B0212.6 | `tests/reference-seo.test.ts` y `tests/content-seo.test.ts` (existentes), más `e2e/banco-public.spec.ts` «B0212.6 · …» (nuevo: el JSON-LD tal como lo sirve el build) | Ya estaba bien |
+| COPY.1 | `tests/capabilities.test.ts` (existente) y `e2e/banco-public.spec.ts` «COPY.1 · …» (nuevo: ninguna tarjeta de `/pricing` y `/es/pricing` dice Soon/Pronto, el renglón de B2B dice lo que se vende, y no hay scroll horizontal a 390 px) | Ya estaba bien |
+| COPY.2 | `tests/recommendations.test.ts` (existente: los números) y `tests/off-curve-copy.test.ts` (nuevo: el texto cita el punto ideal del tema y su banda, nunca `{min}`/`{max}` del set) | Ya estaba bien |
+| COPY.3 | `tests/glossary-breakdown-claim.test.ts` (nuevo): la entrada «breakdown» en EN y ES dice que la curva no lo ve, y ninguna entrada del glosario afirma que la curva muestra breakdowns, drops o build-ups | Ya estaba bien |
+
+Las sesiones **J2** y **COPY1612** quedaron vacías y salen con sus filas; la
+tarea ROB.15 del segundo tab, que era «correr COPY1612», sale con ellas.
+
+### Recortadas y las que quedan
+
+- **REM.1** queda, recortada a los logs de Vercel: que la respuesta trae la CSP
+  con `report-uri` y `report-to` y la cabecera `Reporting-Endpoints` lo afirman
+  `tests/csp-report.test.ts` y `e2e/banco-public.spec.ts` «REM.1 · …» contra el
+  build. Que el reporte llegue a Vercel sin token, query ni IP sólo se ve en la
+  consola.
+- **L19.3** queda entera: el nodo `WebSite` ya lo afirmaban `tests/seo.test.ts`
+  y ahora también el e2e «L19.3 · …», pero la fila es el Rich Results Test y el
+  nombre que muestra Google, que son externos.
+- **SENTRY.1** queda: la lógica del scrub la cubren `tests/sentry-no-pii.test.ts`
+  y `tests/sentry-reporter.test.ts`; la fila es mirar la consola de Sentry.
+- **L21.5** queda: releer las fuentes de una comparación es humano. Ver abajo.
+
+### Lo que se pierde al sacar MUROS y ANALIZAR.2
+
+Las cuatro decían, en su evidencia del 16/12, que a la persona le quedaba un
+juicio: si el muro de MUROS.3 se lee como logro o como aviso de venta, y si el
+texto de ANALIZAR.2 guía o empuja. Y se corrían desde la app instalada en el
+teléfono. Salen igual porque lo pidió el dueño del banco; si ese juicio importa,
+se vuelve a agregar como una sola fila de tono, sin los pasos que ya corre la
+máquina.
+
+### Lo que hubo que arreglar (B0212.3)
+
+1. **El enlace del logo se llamaba «EnergyCurve mark ENERGYCURVE»** en la
+   landing, `/pricing` e `/install` (los dos idiomas, porque no tenía
+   `aria-label`), y «EnergyCurve home», en inglés, en las páginas en español de
+   legales, `/es/energy-tags` y `/es/import-formats`. Ahora todos los enlaces
+   que envuelven el logo usan `LOGO_HOME_LABEL` (`lib/content/brand-copy.ts`),
+   los del dashboard también.
+2. **`<html lang>` decía `en` en español** en todo lo que vive bajo el layout
+   raíz en inglés y toma el idioma de la cookie: dashboard, login, signup,
+   reset-password, el set compartido y el 404. Leer la cookie en el layout raíz
+   volvería dinámicas todas las páginas, así que `DocumentLang`
+   (`components/layout/document-lang.tsx`) lo corrige en el cliente y lo
+   devuelve al salir.
+
+### Cómo se vio cada uno en rojo
+
+- **Unitarios:** con un mutante por fila (script en el scratchpad de la
+  sesión, que respalda, muta, corre y restaura). Rojos los 25: J2.2 (nombre,
+  mapeo y segunda opción), COPY.3 (EN y ES), SETS.4 (botón y aviso), B0212.3
+  (dt de la página de sets, logo escrito a mano, logo sin etiqueta, lang en el
+  dashboard, lang que no se restaura, singular), B0212.4, B0212.5, B0212.6,
+  B0212.2, COPY.1, COPY.2 (rango del set en vez del punto ideal, y el copy
+  viejo), L19.3, L19.4, REM.1, L22.2 y MUROS.2.
+- **E2E:** un build de `origin/main` sin los arreglos, con defectos inyectados
+  (B2B marcado `soon`, `WebSite` cambiado a `WebPage`, sin `author` en el
+  TechArticle, `inLanguage` de vuelta en el DefinedTerm, sin
+  `Reporting-Endpoints`, `/es/glosario/b2b` fuera del índice del glosario).
+  De 21 tests, 19 fallaron; los dos que pasaron son
+  `/login` sin cookie, que es el control (los 9 que saltean corren sólo en Chromium). La primera vuelta encontró que el
+  test de COPY.1 no veía el «Soon» pegado a la última palabra del renglón
+  («…need a planSoon»): se corrigió la regex y se volvió a ver en rojo.
+
+### L21.5: la edad de las comparaciones, fuera del gate
+
+`tests/comparison-review-age.test.ts` ya es seguro en cualquier zona horaria
+(cuenta días en UTC) y acepta `REVIEW_TODAY`. No entra al CI de cada PR a
+propósito: fallaría solo, un día cualquiera, en un PR que no tocó nada, y el
+repo ya rechazó gates que dependen de la fecha. La propuesta, sin aplicar
+porque toca workflows: una Action semanal (`schedule`) que corra
+`CHECK_REVIEW_AGE=1 npx vitest run tests/comparison-review-age.test.ts` y, si
+falla, abra un issue. Rojo en el horario, nunca en un PR. Queda para que lo
+apruebe el dueño de los minutos de CI.
+
+### Verificación
+
+| | |
+|---|---|
+| `npx tsc --noEmit -p .` | limpio |
+| `npx eslint` sobre los archivos tocados | limpio |
+| `npm run build` con el entorno de CI | pasa |
+| `npx vitest run` | **263 archivos, 4067 pasan · 6 saltean · 0 fallan** |
+| E2E públicos (chromium, webkit, mobile-safari; firefox no está instalado en esta máquina) | La suite pública entera: **1002 pasan · 33 saltean · 0 fallan** sobre el build con los arreglos. Después de los últimos cambios al spec, `e2e/banco-public.spec.ts` solo: **79 pasan · 23 saltean · 0 fallan** |
+| E2E con cuentas | **no se corrieron**: la base de dev es compartida |
+| El banco | 234 → 217 filas, 65 → 63 sesiones, 40 → 39 tareas; el script parsea, sin códigos repetidos ni enlaces de tareas a filas que no existen |
+
 ## La base de dev, que es compartida
 
 Los proyectos `auth-*` comparten la base de dev y corren en serie, en un shard

@@ -18,6 +18,7 @@ import {
 import { LocaleToggle } from "@/components/analysis/locale-toggle"
 import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
 import { SessionEmail } from "@/components/dashboard/session-email"
+import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import { DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { cn } from "@/lib/utils"
@@ -118,7 +119,11 @@ export function DashboardShell({
   const sidebarBody = (
     <div className="flex h-full flex-col gap-6 p-4">
       <div className="flex items-center justify-between">
-        <Link href="/dashboard" onClick={() => setDrawerOpen(false)}>
+        <Link
+          href="/dashboard"
+          onClick={() => setDrawerOpen(false)}
+          aria-label={LOGO_HOME_LABEL[locale]}
+        >
           <EnergyCurveLogo tone="light" size="sm" kind="horizontal" />
         </Link>
         <button
@@ -240,7 +245,7 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         {/* Mobile top bar */}
         <div className="flex items-center justify-between bg-[#0C0917] px-4 pb-1.5 pt-3 lg:hidden">
-          <Link href="/dashboard">
+          <Link href="/dashboard" aria-label={LOGO_HOME_LABEL[locale]}>
             <EnergyCurveLogo tone="light" size="sm" kind="horizontal" />
           </Link>
           <button
