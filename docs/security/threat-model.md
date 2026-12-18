@@ -93,8 +93,8 @@ medido en esta auditoría.
 | Amenaza | Vector | Control esperado | Estado |
 |---|---|---|---|
 | Leer el set de otro | Id en la URL | Filtro por dueño | ✅ Con tests |
-| Datos personales en logs | Cualquier `logInfo` | Sin PII en claro | ⚠️ **Corregido** para el formulario de contacto (S-03); los eventos de auth siguen registrando direcciones de mail |
-| Fuga de la service-role key | Variable de entorno | Alcance por entorno + rotación | ⚠️ Sin vault ni runbook de rotación. Un compromiso es total |
+| Datos personales en logs | Cualquier `logInfo` | Sin PII en claro | ✅ **Corregido** para el formulario de contacto (S-03) y, desde el 18/12/2026, para los eventos de auth: llevan `emailHash` (SHA-256 truncado) y `emailDomain`, no la dirección (`lib/observability/email-for-log.ts`, `tests/auth-logs-no-email.test.ts`) |
+| Fuga de la service-role key | Variable de entorno | Alcance por entorno + rotación | ⚠️ Runbook de rotación desde el 21/09 (`docs/runbooks/secret-rotation.md`), nunca ensayado. Sin vault: los secretos viven sólo en Vercel. Un compromiso es total |
 | Tokens en URLs hacia analytics | `?token=` en pageviews | No mandar query strings sensibles | ⚠️ Las páginas de reset y verificación llevan el token en la URL y PostHog captura `$current_url` |
 | Mail del colaborador expuesto | Invitación por mail | Consentimiento | ⚠️ La invitación no requiere aceptación |
 
@@ -127,9 +127,11 @@ Es el único camino a la base de datos. RLS está activo con cero políticas, lo
 es denegar-por-defecto para `anon`, pero esa llave **saltea RLS por diseño**. No
 hay segunda barrera: si se filtra, se lee y se escribe todo, de todos.
 
-Mitigación existente: `import "server-only"` en el único módulo que la usa, y
-nada de cliente de navegador. Mitigación ausente: vault, rotación, y cualquier
-alerta que note un acceso desde fuera de Vercel.
+Mitigación existente: `import "server-only"` en el único módulo que la usa,
+nada de cliente de navegador, y el procedimiento de rotación
+(`docs/runbooks/secret-rotation.md`, escrito el 21/09 y nunca corrido).
+Mitigación ausente: vault, una rotación ensayada, y cualquier alerta que note un
+acceso desde fuera de Vercel.
 
 ### 2. Un bug de export vuelve a destruir librerías
 

@@ -58,8 +58,9 @@ habría saltado con el primer puñado de peticiones.
 
 ### Qué se manda y qué no
 
-La metadata pasa por **lista blanca** antes de salir. El logger lleva direcciones
-de mail (`auth.password_reset_rate_limited` lleva una) y Sentry es un encargado
+La metadata pasa por **lista blanca** antes de salir. El logger llevaba direcciones
+de mail (`auth.password_reset_rate_limited` llevaba una; desde el 18/12/2026 los
+eventos de auth llevan hash y dominio) y Sentry es un encargado
 en EE.UU.: reenviar la metadata tal cual habría sido una fuga con la suite en
 verde. Hay dos tests, y uno lee los bytes que saldrían por el camino real.
 
@@ -253,7 +254,11 @@ Decisión de Robertino en los tres casos.
 3. **Un endpoint propio + cron** que consulte y notifique. Más barato en dinero y
    más caro en todo lo demás; no lo recomiendo para un equipo de una persona.
 
-Mientras tanto, el mínimo honesto que ya existe: el monitor de uptime sobre
-`/api/health` (con la salvedad de que ese endpoint tardó hasta **3.57 s** en
-producción — ver `docs/qa/performance-baseline-2026-09.md` — así que el timeout
-tiene que estar por encima de 4 s o va a reportar caídas que no son).
+Mientras tanto, lo único que el repo tiene sobre `/api/health` es
+`.github/workflows/keep-supabase-alive.yml`: lunes y jueves, `curl --max-time 30`,
+y falla si no es 200. Su timeout está bien, pero dos veces por semana no es un
+monitor de uptime: existe para que Supabase no pause el proyecto. Si hay un
+monitor externo, su configuración no está en el repo (revisado el 18/12/2026);
+el timeout que se le ponga tiene que estar por encima de 4 s, porque el endpoint
+tardó hasta **3.57 s** en producción (`docs/qa/performance-baseline-2026-09.md`)
+y por debajo va a reportar caídas que no son.

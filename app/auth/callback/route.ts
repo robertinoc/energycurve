@@ -7,6 +7,7 @@ import { DEFAULT_RETURN_TO, getSafeReturnTo } from "@/lib/auth/return-to"
 import { signupMethodFromWorkOS } from "@/lib/auth/signup-method"
 import { isWorkOSConfigured } from "@/lib/config/infrastructure-status"
 import { logWorkOSRuntimeError } from "@/lib/auth/workos-runtime"
+import { emailForLog } from "@/lib/observability/email-for-log"
 import { logError } from "@/lib/observability/logger"
 import { scheduleWelcomeEmail } from "@/services/activation-email-service"
 import { syncProfileFromWorkOSUserWithCreation } from "@/services/profile-service"
@@ -77,7 +78,7 @@ const authHandler = handleAuth({
     } catch (error) {
       logError("auth.callback_profile_sync_failed", error, {
         workosUserId: user.id,
-        email: user.email,
+        ...emailForLog(user.email),
       })
     }
   },

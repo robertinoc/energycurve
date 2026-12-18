@@ -53,7 +53,7 @@ ninguna dirección — que es distinto de listarlo como pendiente.
 | 4 | Backups: contenido, retención, PITR, y **una restauración probada** | Nunca se ejecutó |
 | 5 | `BACKSTAGE_ADMIN_EMAILS` en Vercel | Hoy producción corre con el fallback del código |
 | 6 | `AUTH_REQUIRE_EMAIL_VERIFICATION` | Confirmar su valor en producción |
-| 7 | Monitor de uptime sobre `/api/health` | Con timeout **> 4 s**: el endpoint llegó a tardar 3,57 s |
+| 7 | Monitor de uptime sobre `/api/health` | Con timeout **> 4 s**: el endpoint llegó a tardar 3,57 s. En el repo sólo está el ping de `keep-supabase-alive.yml` (dos veces por semana, `--max-time 30`), que no es un monitor; si existe uno externo, no está documentado (18/12/2026) |
 | 8 | Dashboards de KPI en PostHog | Los eventos ya se emiten |
 | 9 | Google Search Console | El código está listo (`GOOGLE_SITE_VERIFICATION`, sitemap, robots); falta reclamar el dominio |
 | 10 | DPAs con los ocho encargados | `docs/compliance/international-transfers.md` §4 |

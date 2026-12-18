@@ -86,7 +86,7 @@
   /* Text */
   --ec-text: #f5f2fc;
   --ec-text-muted: #aca4c4;
-  --ec-text-dim: #6e6788;
+  --ec-text-dim: #867f9e; /* was #6e6788 (3.26–3.81:1); same hue, AA 4.5:1 on all four surfaces */
 
   /* Lines */
   --ec-border: rgba(255, 255, 255, 0.08);

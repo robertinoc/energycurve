@@ -18,6 +18,7 @@ import {
 } from "@/lib/auth/password-policy"
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
 import { buildReturnToHref, getSafeReturnTo } from "@/lib/auth/return-to"
+import { emailForLog } from "@/lib/observability/email-for-log"
 import { logError, logInfo, logWarn } from "@/lib/observability/logger"
 import { scheduleWelcomeEmail } from "@/services/activation-email-service"
 import {
@@ -46,7 +47,7 @@ async function getAuthTelemetryContext(email: string) {
   const headersStore = await headers()
 
   return {
-    email,
+    ...emailForLog(email),
     userAgent: headersStore.get("user-agent") ?? null,
     forwardedHost: headersStore.get("x-forwarded-host") ?? headersStore.get("host"),
     forwardedProto: headersStore.get("x-forwarded-proto") ?? null,
@@ -69,7 +70,7 @@ export async function persistWorkOSSession(
     )
   } catch (error) {
     logError("auth.session_persist_failed", error, {
-      email: authResponse.user.email,
+      ...emailForLog(authResponse.user.email),
       workosUserId: authResponse.user.id,
     })
 
@@ -97,7 +98,7 @@ export async function persistWorkOSSession(
     return { profileId: profile.id }
   } catch (error) {
     logWarn("auth.profile_sync_deferred", {
-      email: authResponse.user.email,
+      ...emailForLog(authResponse.user.email),
       workosUserId: authResponse.user.id,
       reason:
         error instanceof Error ? error.message : "Unknown profile sync error",
@@ -113,7 +114,7 @@ export async function loginWithPasswordAction(formData: FormData) {
   const password = getFormValue(formData, "password")
 
   if (!email || !password) {
-    logWarn("auth.login_missing_fields", { email: email || null, returnTo })
+    logWarn("auth.login_missing_fields", { ...emailForLog(email), returnTo })
     redirect(`${buildReturnToHref("/login", returnTo)}&error=missing_fields`)
   }
 
@@ -121,7 +122,7 @@ export async function loginWithPasswordAction(formData: FormData) {
 
   if (!requestUrl) {
     logError("auth.login_missing_callback_url", new Error("Missing callback URL"), {
-      email,
+      ...emailForLog(email),
       returnTo,
     })
     redirect(`${buildReturnToHref("/login", returnTo)}&error=config`)
@@ -149,7 +150,7 @@ export async function loginWithPasswordAction(formData: FormData) {
       suspended = Boolean(profile?.suspended_at)
     } catch (lookupError) {
       logWarn("auth.suspension_check_skipped", {
-        email,
+        ...emailForLog(email),
         workosUserId: authResponse.user.id,
         reason:
           lookupError instanceof Error
@@ -164,13 +165,13 @@ export async function loginWithPasswordAction(formData: FormData) {
 
     await persistWorkOSSession(authResponse, requestUrl)
     logInfo("auth.login_succeeded", {
-      email,
+      ...emailForLog(email),
       workosUserId: authResponse.user.id,
       returnTo,
     })
   } catch (error) {
     if (error instanceof SuspendedAccountLoginError) {
-      logWarn("auth.login_blocked_suspended", { email, returnTo })
+      logWarn("auth.login_blocked_suspended", { ...emailForLog(email), returnTo })
       redirect(
         `${buildReturnToHref("/login", returnTo)}&error=account_suspended`
       )
@@ -179,7 +180,7 @@ export async function loginWithPasswordAction(formData: FormData) {
     const challenge = extractEmailVerificationChallenge(error)
 
     if (challenge) {
-      logInfo("auth.login_verification_pending", { email, returnTo })
+      logInfo("auth.login_verification_pending", { ...emailForLog(email), returnTo })
       redirect(
         `/verify-email?pending=${encodeURIComponent(
           challenge.pendingAuthenticationToken
@@ -209,12 +210,12 @@ export async function signupWithPasswordAction(formData: FormData) {
   const confirmPassword = getFormValue(formData, "confirmPassword")
 
   if (!email || !password || !confirmPassword) {
-    logWarn("auth.signup_missing_fields", { email: email || null, returnTo })
+    logWarn("auth.signup_missing_fields", { ...emailForLog(email), returnTo })
     redirect(`${buildReturnToHref("/signup", returnTo)}&error=missing_fields`)
   }
 
   if (password !== confirmPassword) {
-    logWarn("auth.signup_password_mismatch", { email, returnTo })
+    logWarn("auth.signup_password_mismatch", { ...emailForLog(email), returnTo })
     redirect(
       `${buildReturnToHref("/signup", returnTo)}&error=password_mismatch`
     )
@@ -224,7 +225,7 @@ export async function signupWithPasswordAction(formData: FormData) {
   // specific reason, instead of spending a WorkOS round trip to be told the
   // same thing. WorkOS remains the authority on everything else.
   if (password.length < PASSWORD_MIN_LENGTH) {
-    logWarn("auth.signup_password_too_short", { email, returnTo })
+    logWarn("auth.signup_password_too_short", { ...emailForLog(email), returnTo })
     redirect(
       `${buildReturnToHref("/signup", returnTo)}&error=password_too_short` +
         `&${PASSWORD_MIN_LENGTH_PARAM}=${PASSWORD_MIN_LENGTH}`
@@ -235,7 +236,7 @@ export async function signupWithPasswordAction(formData: FormData) {
 
   if (!requestUrl) {
     logError("auth.signup_missing_callback_url", new Error("Missing callback URL"), {
-      email,
+      ...emailForLog(email),
       returnTo,
     })
     redirect(`${buildReturnToHref("/signup", returnTo)}&error=config`)
@@ -268,7 +269,7 @@ export async function signupWithPasswordAction(formData: FormData) {
 
     const { profileId } = await persistWorkOSSession(authResponse, requestUrl)
     logInfo("auth.signup_succeeded", {
-      email,
+      ...emailForLog(email),
       workosUserId: authResponse.user.id,
       returnTo,
       emailVerifiedBypass: !requireEmailVerification,
@@ -281,7 +282,7 @@ export async function signupWithPasswordAction(formData: FormData) {
     const challenge = extractEmailVerificationChallenge(error)
 
     if (challenge) {
-      logInfo("auth.signup_verification_pending", { email, returnTo })
+      logInfo("auth.signup_verification_pending", { ...emailForLog(email), returnTo })
       redirect(
         `/verify-email?pending=${encodeURIComponent(
           challenge.pendingAuthenticationToken

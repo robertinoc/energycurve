@@ -583,7 +583,7 @@ password-only. Showing signups by method in the backstage is a proposal
 
 ## Product decisions of 17 Dec 2026
 
-**Status:** In a PR, not merged.
+**Status:** Merged on 18 Dec 2026 (#362, 10:40 UTC).
 
 - Home positioning and the Rekordbox / Mixed In Key FAQ answer no longer say
   EnergyCurve is "the only one"; they say it reads the set the DJ built
@@ -611,8 +611,8 @@ in dev and production the same day, by Robertino.
 
 ## Suggested order scored against the set's own target (B22, 18 Dec 2026)
 
-**Status:** In a PR, not merged. Decided by Robertino on 18 Dec (proposal B
-of #353).
+**Status:** Merged on 18 Dec 2026 (#366, 11:33 UTC). Decided by Robertino on
+18 Dec (proposal B of #353).
 
 - The deterministic suggested order now aims at, and is scored against, the
   declared shape or the saved template, the same target as the set's own
