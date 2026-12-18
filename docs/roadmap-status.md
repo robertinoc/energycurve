@@ -620,6 +620,18 @@ of #353).
 - Changes `suggested_score` (shape or template sets) and `suggested_order`
   (template sets), stored in `analyses`. Not shown on a screen today.
 
+## AI ordering aims at the DJ's curve (18 Dec 2026)
+
+**Status:** In a PR, not merged. Decided by Robertino on 18 Dec (pendientes
+row 58; proposal items 3.1–3.5).
+
+- The AI ordering route resolves the target with the same gated function as
+  the analysis (`services/dj-target-service.ts`): template on PRO+, shape on
+  PRO, otherwise genre and context. The model's `ideal_curve`, the fallback,
+  the answer repair and the answer cache all use it.
+- Not changed: the prompt's rule 4 ("end on a strong, high-energy closer");
+  pendientes row 59.
+
 ## Documentation decisions of 17 Dec 2026
 
 **Status:** Recorded; merged on 18 Dec 2026 (#363).

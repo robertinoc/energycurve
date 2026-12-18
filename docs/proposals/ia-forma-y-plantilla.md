@@ -1,11 +1,12 @@
 # La ordenación con IA y la curva del DJ: forma y plantilla
 
-18/12/2026. **Es una propuesta: no está aplicada.** Toca el modelo de la
-ordenación (la curva que recibe la IA y, en la opción 3.6, una regla del
-prompt), así que decide Robertino (fila 58 de `docs/pendientes-robertino.md`).
-`tests/smart-order-target-today.test.ts` fija cada afirmación de la sección 1
-contra la ruta real: si alguien cambia la ruta sin tocar este documento, el
-test se pone rojo.
+18/12/2026. **3.1 a 3.5, aplicados el mismo 18/12 por decisión de Robertino
+(fila 58).** 3.6 (la regla 4 del prompt) sigue sin aplicar: fila 59 de
+`docs/pendientes-robertino.md`. La sección 1 describe la ruta **antes** del
+cambio; `tests/smart-order-target.test.ts` fija la versión aplicada de cada
+punto (la IA recibe la curva del DJ, el plan B también, con gating, y el caché
+la incluye). La función compartida es `resolveDjTarget`, en
+`services/dj-target-service.ts`.
 
 Sale de #366 (B22), que hizo que el orden sugerido por el motor apunte a la
 forma o la plantilla del set. La ordenación con IA quedó afuera de ese cambio,
@@ -13,7 +14,7 @@ y al mirarla el problema resultó más grande que «no lee la plantilla».
 
 ---
 
-## 1. Qué pasa hoy
+## 1. Qué pasaba hasta el 18/12/2026
 
 Todo en `app/api/playlists/[id]/smart-order/route.ts`.
 
