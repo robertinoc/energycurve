@@ -715,7 +715,7 @@
     {
       code: "PROD18",
       title: "El resto de las decisiones de producto del 17/12",
-      meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (fila 57)",
+      meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (aplicada el 18/12; era la fila 57)",
       why: "Cinco decisiones del 17/12: la tonalidad estimada no va a los archivos de Rekordbox y Traktor, el BPM medido sólo completa, el registro del consentimiento con sesión, el plazo de 45 s y la reparación o el reintento de una respuesta inválida de la IA. Los tests cubren cada regla (<code>tests/export-estimated-key.test.ts</code>, <code>tests/measured-audio-keys.test.ts</code>, <code>tests/consent-record.test.ts</code>, <code>tests/smart-order-answer*.test.ts</code>). Lo que no ven: el archivo importado de verdad en Rekordbox o Traktor, la hoja impresa y la pantalla de espera.",
       tests: [
         {
@@ -734,7 +734,7 @@
           code: "PROD18.3", title: "El registro de tu respuesta sobre la analítica", sub: "Local contra dev, con la 0039 aplicada · con sesión iniciada",
           steps: ["Con la sesión iniciada, abrí la Cookie Policy y cambiá tu respuesta: primero «no», después «sí»", "En la pestaña Network, mirá los <code>POST /api/privacy/consent-record</code>", "Descargá tus datos desde la cuenta"],
           expect: "Dos POST que contestan <code>{\"outcome\":\"recorded\"}</code>. El export trae <code>analyticsConsent</code> con dos filas: fecha, <code>denied</code> y <code>granted</code>, y la versión de la política. Ninguna trae IP ni navegador. Sin sesión, el POST contesta 401 y no se guarda nada.",
-          ifNot: "Si contesta <code>not_migrated</code>, la 0039 no está aplicada en dev (fila 57)."
+          ifNot: "Si contesta <code>not_migrated</code>, la 0039 no está aplicada en la base que usa tu local (en dev se aplicó el 18/12)."
         },
         {
           code: "PROD18.4", title: "La espera de la ordenación dice 45 segundos", sub: "Local · un set PRO, con <code>ANTHROPIC_API_KEY</code> de dev",

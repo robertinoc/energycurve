@@ -24,7 +24,9 @@ Gmail reciben los mails de la gente y no estaban declarados.
 **18/12/2026 (resto de las decisiones de producto del 17/12):** sale la **37**
 (el plazo de la ordenación baja a 45 s, decidido con los datos de producción
 del 08/12 al 17/12). Entra la **57**: aplicar las migraciones 0039 (registro
-del consentimiento) y 0040 (qué tenía mal una respuesta de la IA).
+del consentimiento) y 0040 (qué tenía mal una respuesta de la IA). El mismo
+18/12 sale la **57**: el PR mergeado (#364) y las dos migraciones aplicadas
+por Robertino en dev y en producción.
 
 **17/12/2026 (decisiones de documentación de Robertino):** salen la **5**
 (R9: opción C, no se expira ninguna cuenta, revisión en junio de 2027), la
@@ -115,7 +117,6 @@ la estimación es floja, lo dice.
 
 | # | Qué | Qué destraba | Tu costo | Esperando desde | Detalle |
 |---|---|---|---|---|---|
-| 57 | **Aplicar las migraciones 0039 y 0040**, en ese orden, primero en dev (`djoutoutkukpjrdgjqkb`) y después en producción (`iwzkzybzadsmnwilcity`): pegar cada archivo entero de `supabase/migrations/` en el SQL Editor, y correr la consulta de `node scripts/migration-status.mjs --sql`, que tiene que decir `applied` en las dos. **0039** crea `analytics_consent_records` (el registro de la respuesta sobre la analítica); **0040** agrega a `smart_order_runs` los intentos, si se reparó y qué tenía mal la respuesta, en números | Que el registro del consentimiento empiece a guardarse y que una respuesta inválida de la IA diga qué tenía mal. **Sin ellas la app funciona igual** (lo afirman los tests): el registro no guarda nada, el export lo lista vacío y `smart_order_runs` se escribe sin las columnas nuevas. Mergear antes de aplicar es seguro; aplicar antes de mergear, también | ~5 min por base | 18/12 | PR de producto del 18/12; `supabase/migrations/0039_analytics_consent_records.sql`, `0040_smart_order_answer_checks.sql` |
 | 43 | **Verificar los mails de activación, ya prendidos.** `ACTIVATION_EMAILS_ENABLED=true` está en Vercel Production **desde el 17/12/2026** (lo prendió Robertino, después del merge del PR de la política), y `CRON_SECRET`, `RESEND_API_KEY` y `RESEND_FROM_EMAIL` existen en Production. Falta: correr la sesión MAILS del banco (MAILS.1 a MAILS.5; MAILS.4 y MAILS.5 ahora con los mails saliendo de verdad) y mirar en los logs de Vercel el primer `activation_email.reminders` con mails enviados. Sigue anotado, sin resolver: la oposición al recordatorio hoy es responder el mail, la respuesta llega a la casilla de `RESEND_FROM_EMAIL` y nada la registra | Pasar de «prendido» a «verificado»: que la bienvenida y el recordatorio se vean bien en un cliente de correo y que el botón deje en el formulario de importar. Es la fase 1 de `docs/conversion-plan.md` (activación) | ~35 min banco MAILS + 5 min de logs | 16/12 | Banco MAILS; `lib/email/activation-emails.ts`; `docs/compliance/ropa.md` T10; `docs/runbooks/operations.md` |
 | 44 | **Mirar que el portal de Stripe en live deja cambiar de plan** (banco UPG.3, solo mirar) y **correr UPG.1–UPG.2 en modo test** con la app local. En UPG.3: «cambiar de plan» habilitado, los cuatro precios de PRO y PRO+, prorrateo `create_prorations`. Si algo falta, `node scripts/create-portal-config.mjs` con la clave live lo deja así (decisión tuya; no se corrió) | Que un PRO suba a PRO+ solo, en un clic desde el muro de ordenaciones agotadas, sin trabajo a mano. El código ya está (PR de la rama `claude/upgrade-pro-plus`) y se probó contra Stripe test por API, pero nadie miró el portal de live ni apretó Confirm en un navegador. Si live no deja cambiar de plan, la app cae a la portada del portal: no rompe nada, pero el cliente no puede subir solo | ~5 min UPG.3 + ~20 min UPG.1–2 | 16/12 | `docs/qa/banco-de-pruebas.html`, sesión UPG; `docs/billing.md` |
 | 50 | **Mergear y desplegar el PR de dependencias** (`claude/dependencias-2026-12`), y después pasar la sesión `DEPS12` del banco. De paso, **prender las alertas de Dependabot** en GitHub → Settings → Code security (sólo las alertas, no las PRs automáticas) | Producción corre `next` 16.3.8, con nueve avisos publicados desde el 22/10 (dos críticos; el que aplica de verdad es un DoS en server actions), más `zod`, `ws` y `fast-xml-parser`. Con el PR, `npm audit --omit=dev` vuelve a 0. Hoy las alertas están apagadas (HTTP 403) y estos avisos se encontraron dos meses tarde | ~15 min (revisar, mergear, login y una importación de XML en producción) + 2 min las alertas | 16/12 | `docs/security/dependencias-2026-12.md` |
@@ -153,6 +154,14 @@ la estimación es floja, lo dice.
 | 56 | **Opcional: apagar «Enable AI training on anonymized data»** en la configuración de la organización de PostHog. Robertino lo vio prendido el 17/12/2026 y decidió no tocarlo por ahora | Nada se rompe si queda prendido. Queda anotado para que sea una elección y no un default que nadie miró. No se sabe qué hace PostHog con eso más allá del nombre del ajuste | 2 min, si se decide | 17/12 | `docs/compliance/ropa.md` T5, Configuración; `docs/compliance/privacy-by-design.md` §6 |
 
 ## Resuelto
+
+**Resuelta el 18/12/2026, con lo que corrió Robertino:**
+
+- **57 · migraciones 0039 y 0040.** Aplicadas en dev y en producción el
+  18/12, después del merge de #364. Desde ahí se guarda el registro de la
+  respuesta sobre la analítica (`analytics_consent_records`) y
+  `smart_order_runs` dice qué tenía mal una respuesta de la IA, si se reparó y
+  si se reintentó. Para confirmarlo: `node scripts/migration-status.mjs --sql`.
 
 **Decidida el 17/12/2026 por Robertino; aplicada en el PR de producto del
 18/12:**

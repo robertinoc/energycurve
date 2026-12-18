@@ -594,8 +594,8 @@ password-only. Showing signups by method in the backstage is a proposal
 
 ## Product decisions of 17 Dec 2026, second part
 
-**Status:** In a PR, not merged. Needs migrations 0039 and 0040 to do
-everything (works without them; pendientes row 57).
+**Status:** Merged on 18 Dec 2026 (#364). Migrations 0039 and 0040 applied
+in dev and production the same day, by Robertino.
 
 - Consent record: a signed-in person's analytics answer is kept server side
   (account, date, answer, policy version; no IP or user agent), exported as
