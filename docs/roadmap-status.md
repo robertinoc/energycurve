@@ -623,15 +623,18 @@ in dev and production the same day, by Robertino.
 
 ## AI ordering aims at the DJ's curve (18 Dec 2026)
 
-**Status:** In a PR, not merged. Decided by Robertino on 18 Dec (pendientes
-row 58; proposal items 3.1–3.5).
+**Status:** Merged on 18 Dec 2026 (#368, 12:28 UTC). Decided by Robertino on
+18 Dec (pendientes row 58; proposal items 3.1–3.5). Rule 4 of the prompt
+(row 59, item 3.6): in a PR, not merged.
 
 - The AI ordering route resolves the target with the same gated function as
   the analysis (`services/dj-target-service.ts`): template on PRO+, shape on
   PRO, otherwise genre and context. The model's `ideal_curve`, the fallback,
   the answer repair and the answer cache all use it.
-- Not changed: the prompt's rule 4 ("end on a strong, high-energy closer");
-  pendientes row 59.
+- Rule 4 of the prompt, decided on 18 Dec: from "end on a strong, high-energy
+  closer" to "end where the ideal curve ends (a strong, high-energy closer when
+  it ends high)". The note beside the AI result says the same, EN and ES. Not
+  tested with real calls before shipping; banco PROD20.1 checks it by hand.
 
 ## Documentation decisions of 17 Dec 2026
 

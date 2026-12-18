@@ -503,13 +503,14 @@ export const ANALYSIS_UI = {
   },
   /**
    * What the AI weighed, next to the result. The score measures the energy
-   * curve only; the model is also asked for key compatibility, breathers, a
-   * strong closer and no artist twice in a row — so it can trade a little
+   * curve only; the model is also asked for key compatibility, breathers, an
+   * ending where the curve ends (rule 4 since 18/12/2026; it used to be
+   * "a strong closer" always) and no artist twice in a row — so it can trade a little
    * curve for a better mix, and that is on purpose.
    */
   smartPrioritiesNote: {
-    en: "The AI balances the energy curve with keys that mix, one or two breathers, a strong closer and no artist twice in a row. The score measures only the curve, so it can land a little lower on purpose.",
-    es: "La IA equilibra la curva de energía con tonalidades que mezclen, uno o dos respiros, un cierre fuerte y que no se repita artista seguido. El score mide sólo la curva, así que puede quedar un poco más abajo a propósito.",
+    en: "The AI balances the energy curve with keys that mix, one or two breathers, an ending where the curve ends and no artist twice in a row. The score measures only the curve, so it can land a little lower on purpose.",
+    es: "La IA equilibra la curva de energía con tonalidades que mezclen, uno o dos respiros, un cierre donde termina la curva y que no se repita artista seguido. El score mide sólo la curva, así que puede quedar un poco más abajo a propósito.",
   },
   observationLabel: { en: "Observation", es: "Observación" },
   decidedCounter: {

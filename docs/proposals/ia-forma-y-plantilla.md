@@ -1,8 +1,9 @@
 # La ordenación con IA y la curva del DJ: forma y plantilla
 
 18/12/2026. **3.1 a 3.5, aplicados el mismo 18/12 por decisión de Robertino
-(fila 58).** 3.6 (la regla 4 del prompt) sigue sin aplicar: fila 59 de
-`docs/pendientes-robertino.md`. La sección 1 describe la ruta **antes** del
+(fila 58).** 3.6 (la regla 4 del prompt), aplicado también el 18/12 por
+decisión de Robertino (fila 59), sin la prueba previa en dev que proponía la
+sección 5: se mira a mano en la sesión PROD20 del banco. La sección 1 describe la ruta **antes** del
 cambio; `tests/smart-order-target.test.ts` fija la versión aplicada de cada
 punto (la IA recibe la curva del DJ, el plan B también, con gating, y el caché
 la incluye). La función compartida es `resolveDjTarget`, en

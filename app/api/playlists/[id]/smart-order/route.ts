@@ -354,7 +354,10 @@ async function claudeOrder(
         "2) maximize harmonically compatible consecutive transitions on the " +
         "Camelot wheel (same key, ±1 hour, or relative major/minor); " +
         "3) place 1-2 deliberate breathers (short energy dips) mid-set; " +
-        "4) end on a strong, high-energy closer; " +
+        // Rule 4 follows the curve's end since 18/12/2026 (pendientes row 59):
+        // the curve can be the DJ's own and end low (landing, after hours, a
+        // falling template), and "always a high closer" contradicted it.
+        "4) end where the ideal curve ends (a strong, high-energy closer when it ends high); " +
         "5) never place two tracks by the same artist back to back. " +
         "Return every track id exactly once.",
       messages: [

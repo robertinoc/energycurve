@@ -820,13 +820,13 @@
     {
       code: "PROD20",
       title: "La ordenación con IA apunta a la curva del DJ (fila 58)",
-      meta: "~15 min · en local contra dev, con <code>ANTHROPIC_API_KEY</code> de dev · dos o tres ordenaciones (~4 ¢ cada una) · una cuenta PRO y, para PROD20.2, una PRO+ descartable",
+      meta: "~20 min · en local contra dev, con <code>ANTHROPIC_API_KEY</code> de dev · cinco o seis ordenaciones (~4 ¢ cada una) · una cuenta PRO y, para PROD20.2, una PRO+ descartable",
       why: "Desde el 18/12 la IA recibe la forma o la plantilla del DJ, con gating, y la pantalla puntúa su orden contra esa misma curva. Antes recibía siempre la curva de género y contexto. Los tests fijan qué curva se manda (<code>tests/smart-order-target.test.ts</code>); lo que no ven es qué hace la IA real con una curva que baja.",
       tests: [
         {
           code: "PROD20.1", title: "Con landing, la IA arma un orden que baja al final", sub: "Local contra dev · cuenta PRO · un set de 10 a 20 temas",
           steps: ["En el set, elegí la forma «Landing» y abrí el análisis", "Anotá el puntaje", "Pedí una ordenación inteligente y esperá el resultado"],
-          expect: "El orden que vuelve baja la energía hacia el final y el puntaje en pantalla mejora o queda igual. Si el cierre queda arriba, anotalo: es la regla 4 del prompt (fila 59), que sigue pidiendo un cierre fuerte.",
+          expect: "El orden que vuelve baja la energía hacia el final y el puntaje en pantalla mejora o queda igual. Desde el 18/12 la regla 4 del prompt pide terminar donde termina la curva (fila 59): si el cierre queda arriba igual, es lo que hay que anotar. Debajo del resultado, la nota dice «un cierre donde termina la curva». Repetilo dos o tres veces: la IA no responde siempre lo mismo.",
           ifNot: "Si el puntaje baja con respecto al set, captura del antes y el después y la forma elegida."
         },
         {
