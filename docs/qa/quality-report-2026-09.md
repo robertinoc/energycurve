@@ -102,7 +102,7 @@ en cinco shards. Su número de hoy está en el traspaso, sección del lote 18.
 | F5-01 | Mapeo universal no monótono | **Abierto**. Constantes congeladas; sigue siendo decisión de producto |
 | F2-01 | El orden con IA cae al heurístico sin que nadie se entere | **A medias**: desde H-10 el usuario ve por qué cayó; no hay alerta si la proporción se da vuelta. La cuenta de Anthropic sigue sin crédito (H-9), así que hoy cae siempre |
 | F4-01 | Limitador de tasa en memoria | **Cerrado**: `services/rate-limit-service.ts` usa la función `consume_rate_limit` de Postgres |
-| F4-02 | `--ec-text-dim` mide 3,81:1 | **Abierto**: el token sigue en `#6e6788`; 3,81:1 sobre el fondo, calculado hoy |
+| F4-02 | `--ec-text-dim` mide 3,81:1 | **Cerrado el 18/12**: el token pasó de `#6e6788` a `#867f9e` (mismo tono, más claro): 5,34:1 sobre el fondo y 4,56:1 sobre la tarjeta elevada, antes 3,81 y 3,26. Lo fija `tests/text-dim-contrast.test.ts`. El brand kit y las imágenes de `docs/social/` siguen con el valor viejo |
 | F0-01 | Migración 0021 sin aplicar en dev | **Cerrado**: el 02/10 dev tenía las 32 (`scripts/seed-scale.mjs status`) |
 | F2-02 | `isTrustedOrigin` acepta pedidos sin cabeceras | **Abierto**: `lib/http/trusted-origin.ts` sigue devolviendo `true` sin `Origin` ni `Referer` |
 | F1-01 | No hay formatter | **Abierto**: no hay configuración de Prettier en el repo |
