@@ -267,8 +267,14 @@ export const RESULT_OUTPUTS_V1 = [
  * perceived-loudness as an energy signal, and a harmonic (Camelot) objective
  * in the reorder optimizer. The set score's meaning is unchanged — harmony
  * only shapes the suggested order.
+ * v5 (B22, 18/12/2026, #353 B): the suggested order aims at and is scored
+ * against the set's own target: a declared shape, or a saved template (which
+ * the optimizer never received before). The set score is unchanged; what
+ * changes is `suggested_order` for template sets and `suggested_score` for
+ * shape and template sets. Bumped so the next analysis of an unchanged set
+ * records a fresh snapshot instead of keeping the old suggestion.
  */
-export const CURRENT_ANALYSIS_ALGORITHM_VERSION = 4
+export const CURRENT_ANALYSIS_ALGORITHM_VERSION = 5
 
 export interface GenreBpmProfile {
   /** BPM that maps to energy 3 for this genre. */
