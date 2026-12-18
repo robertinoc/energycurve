@@ -93,7 +93,8 @@ por método» por cohorte semanal, y el mismo cruce que ya hace por fuente
 (primer análisis, primer pago) sale por método sin otra fuente.
 
 Migración propuesta (**no está aplicada ni existe como archivo** en
-`supabase/migrations/`; sería la 0039):
+`supabase/migrations/`; sería la 0041, porque la 0039 y la 0040 se usaron el
+18/12/2026 para otra cosa):
 
 ```sql
 -- Cómo se creó la cuenta. Escrito una vez, al crearla. Sin backfill:
