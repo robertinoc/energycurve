@@ -68,10 +68,16 @@ const PRIVACY_UPDATED = {
  * Only the subprocessors page changed on 02/10/2026 — Vercel's and Supabase's
  * regions, verified that day — so only its date moves. Bumping the shared
  * `UPDATED` would have told readers the terms and the cookie policy changed too.
+ *
+ * December 2026: Sentry was listed on 17/12 (#360) and taken off on 18/12
+ * (revert), because `SENTRY_DSN` is not set and a processor that receives
+ * nothing is not declared (the Crisp rule). The page did change in December,
+ * twice, so the date says December rather than going back to October. To list
+ * Sentry again, see pendientes row 8.
  */
 const SUBPROCESSORS_UPDATED = {
-  en: "Last updated: October 2026",
-  es: "Última actualización: octubre 2026",
+  en: "Last updated: December 2026",
+  es: "Última actualización: diciembre 2026",
 }
 
 /**

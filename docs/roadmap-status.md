@@ -564,8 +564,9 @@ password-only. Showing signups by method in the backstage is a proposal
   unconfirmed.
 - Migrations 0036–0038: present in dev (read-only check); 0038 applied in
   production by Robertino on 17 Dec.
-- Sentry on the public subprocessor list (H-20): prepared in a separate,
-  unmerged PR, to merge only if Sentry is switched on.
+- Sentry on the public subprocessor list (H-20): merged on 17 Dec (#360)
+  without `SENTRY_DSN` in production, and reverted on 18 Dec. To re-apply
+  only together with the DSN, the DPA and the region (pendientes row 8).
 
 ## Legal decisions of 17 Dec 2026 — published text
 

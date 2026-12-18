@@ -279,7 +279,8 @@ export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
   "/privacy": "2026-12-18",
   "/terms": "2026-09-11",
   "/cookie-policy": "2026-09-11",
-  "/subprocessors": "2026-10-02",
+  // 18/12: Sentry off again (revert of #360). Listed 17/12, so the page changed.
+  "/subprocessors": "2026-12-18",
 }
 
 /** The `lastmod` for one page, as a Date. */
