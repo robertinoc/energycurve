@@ -562,3 +562,14 @@ password-only. Showing signups by method in the backstage is a proposal
   production by Robertino on 17 Dec.
 - Sentry on the public subprocessor list (H-20): prepared in a separate,
   unmerged PR, to merge only if Sentry is switched on.
+
+## Product decisions of 17 Dec 2026
+
+**Status:** In a PR, not merged.
+
+- Home positioning and the Rekordbox / Mixed In Key FAQ answer no longer say
+  EnergyCurve is "the only one"; they say it reads the set the DJ built
+  (approved wording). Guarded by `tests/positioning-no-exclusivity.test.ts`.
+- Withdrawing analytics consent while signed in now erases the first touch
+  already stored on the profile (`DELETE /api/attribution/first-touch`,
+  `eraseFirstTouch`). Tests: `tests/first-touch-withdrawal.test.ts`.

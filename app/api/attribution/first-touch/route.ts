@@ -3,9 +3,13 @@ import { NextResponse } from "next/server"
 
 import { sanitizeFirstTouch } from "@/lib/attribution/first-touch"
 import { isSuspended, SUSPENDED_RESPONSE } from "@/lib/auth/suspension"
+import { isTrustedOrigin } from "@/lib/http/trusted-origin"
 import { logError, logInfo } from "@/lib/observability/logger"
-import { recordFirstTouch } from "@/services/attribution-service"
-import { syncProfileFromWorkOSUser } from "@/services/profile-service"
+import { eraseFirstTouch, recordFirstTouch } from "@/services/attribution-service"
+import {
+  getProfileByWorkOSUserId,
+  syncProfileFromWorkOSUser,
+} from "@/services/profile-service"
 
 export const dynamic = "force-dynamic"
 
@@ -82,6 +86,56 @@ export async function POST(request: Request) {
     return NextResponse.json({ outcome })
   } catch (error) {
     logError("attribution.first_touch_failed", error)
+
+    return NextResponse.json({ error: "unavailable" }, { status: 503 })
+  }
+}
+
+/**
+ * Erases the signed-in person's first touch, because they withdrew analytics
+ * consent (decision of 17/12/2026, pendientes row 30).
+ *
+ * Called by `FirstTouchCapture` only on the transition from "granted" to
+ * anything else, in the browser where the withdrawal happened. Without a
+ * session it answers 401 and there is nothing to erase from here: the browser
+ * copy is already gone by then (`forgetFirstTouch`), and a profile can only be
+ * reached through its own session.
+ *
+ * Looks the profile up rather than syncing it: a withdrawal must never be the
+ * thing that creates an account row. Suspension does not block it either —
+ * erasing what someone withdrew is owed to them whatever their account state.
+ */
+export async function DELETE(request: Request) {
+  // A write behind a session, so the same origin check as the other ones
+  // (S-12). The worst a forged request could do here is erase the person's own
+  // analytics data, but "harmless today" is how S-12 started.
+  if (!isTrustedOrigin(request)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  }
+
+  const { user } = await withAuth()
+
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  }
+
+  try {
+    const profile = await getProfileByWorkOSUserId(user.id)
+
+    if (!profile) {
+      return NextResponse.json({ outcome: "nothing_to_erase" })
+    }
+
+    const outcome = await eraseFirstTouch(profile.id)
+
+    logInfo("attribution.first_touch_erased", {
+      profileId: profile.id,
+      outcome,
+    })
+
+    return NextResponse.json({ outcome })
+  } catch (error) {
+    logError("attribution.first_touch_erase_failed", error)
 
     return NextResponse.json({ error: "unavailable" }, { status: 503 })
   }
