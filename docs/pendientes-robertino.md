@@ -21,6 +21,11 @@ del banco) y `CRON_SECRET` sigue puesto. Cambian la **6** (procedimiento escrito
 y la **9** (el DNS dice São Paulo). Entra la **55**: ImprovMX y la casilla de
 Gmail reciben los mails de la gente y no estaban declarados.
 
+**18/12/2026 (regla 4 del prompt):** sale la **59**: Robertino decidió que la
+ordenación con IA termine donde termina la curva ideal (un cierre fuerte sólo
+cuando la curva termina arriba). Aplicada sin la prueba previa en dev: queda
+para mirar en el banco, PROD20.1.
+
 **18/12/2026 (la IA con la curva del DJ, aplicada):** sale la **58**: la
 ordenación con IA recibe la forma y la plantilla del DJ, con gating, igual que
 el análisis (3.1 a 3.5 de la propuesta). Entra la **59**: la regla 4 del prompt
@@ -130,7 +135,6 @@ la estimación es floja, lo dice.
 
 | # | Qué | Qué destraba | Tu costo | Esperando desde | Detalle |
 |---|---|---|---|---|---|
-| 59 | **Decidir la regla 4 del prompt de la ordenación con IA** (3.6 de la propuesta). Hoy dice «terminar con un cierre fuerte y de alta energía», y desde el 18/12 la IA recibe la curva del DJ, que puede terminar abajo (landing, after hours, una plantilla que baja). Propuesta: «terminar donde termina la curva ideal (un cierre fuerte cuando termina arriba)». Cambia el comportamiento del modelo: probarlo antes en dev con ~10 llamadas reales (~40 ¢) | Que la IA no reciba dos órdenes opuestas cuando la curva del DJ termina abajo | ~5 min decidir; ~1 h la prueba y el cambio | 18/12 | `docs/proposals/ia-forma-y-plantilla.md` (3.6) |
 | 43 | **Verificar los mails de activación, ya prendidos.** `ACTIVATION_EMAILS_ENABLED=true` está en Vercel Production **desde el 17/12/2026** (lo prendió Robertino, después del merge del PR de la política), y `CRON_SECRET`, `RESEND_API_KEY` y `RESEND_FROM_EMAIL` existen en Production. Falta: correr la sesión MAILS del banco (MAILS.1 a MAILS.5; MAILS.4 y MAILS.5 ahora con los mails saliendo de verdad) y mirar en los logs de Vercel el primer `activation_email.reminders` con mails enviados. Sigue anotado, sin resolver: la oposición al recordatorio hoy es responder el mail, la respuesta llega a la casilla de `RESEND_FROM_EMAIL` y nada la registra | Pasar de «prendido» a «verificado»: que la bienvenida y el recordatorio se vean bien en un cliente de correo y que el botón deje en el formulario de importar. Es la fase 1 de `docs/conversion-plan.md` (activación) | ~35 min banco MAILS + 5 min de logs | 16/12 | Banco MAILS; `lib/email/activation-emails.ts`; `docs/compliance/ropa.md` T10; `docs/runbooks/operations.md` |
 | 44 | **Mirar que el portal de Stripe en live deja cambiar de plan** (banco UPG.3, solo mirar) y **correr UPG.1–UPG.2 en modo test** con la app local. En UPG.3: «cambiar de plan» habilitado, los cuatro precios de PRO y PRO+, prorrateo `create_prorations`. Si algo falta, `node scripts/create-portal-config.mjs` con la clave live lo deja así (decisión tuya; no se corrió) | Que un PRO suba a PRO+ solo, en un clic desde el muro de ordenaciones agotadas, sin trabajo a mano. El código ya está (PR de la rama `claude/upgrade-pro-plus`) y se probó contra Stripe test por API, pero nadie miró el portal de live ni apretó Confirm en un navegador. Si live no deja cambiar de plan, la app cae a la portada del portal: no rompe nada, pero el cliente no puede subir solo | ~5 min UPG.3 + ~20 min UPG.1–2 | 16/12 | `docs/qa/banco-de-pruebas.html`, sesión UPG; `docs/billing.md` |
 | 50 | **Mergear y desplegar el PR de dependencias** (`claude/dependencias-2026-12`), y después pasar la sesión `DEPS12` del banco. De paso, **prender las alertas de Dependabot** en GitHub → Settings → Code security (sólo las alertas, no las PRs automáticas) | Producción corre `next` 16.3.8, con nueve avisos publicados desde el 22/10 (dos críticos; el que aplica de verdad es un DoS en server actions), más `zod`, `ws` y `fast-xml-parser`. Con el PR, `npm audit --omit=dev` vuelve a 0. Hoy las alertas están apagadas (HTTP 403) y estos avisos se encontraron dos meses tarde | ~15 min (revisar, mergear, login y una importación de XML en producción) + 2 min las alertas | 16/12 | `docs/security/dependencias-2026-12.md` |
@@ -177,7 +181,14 @@ la estimación es floja, lo dice.
   género y contexto si no. La reciben la IA (`ideal_curve`), el plan B, la
   reparación de respuestas y la clave del caché. Sin forma ni plantilla, el
   payload sale igual que antes. Tests: `tests/smart-order-target.test.ts`.
-  Queda la regla 4 del prompt: fila 59.
+  Mergeada el 18/12 (#368).
+- **59 · la regla 4 del prompt.** Decisión de Robertino: «que termine donde
+  termina la curva». El prompt de sistema dice ahora «end where the ideal
+  curve ends (a strong, high-energy closer when it ends high)», y la nota que
+  acompaña al resultado con IA dice «un cierre donde termina la curva» (EN y
+  ES). No se hizo la prueba con ~10 llamadas reales que proponía la propuesta
+  (no se llama a la API de Anthropic desde estas sesiones): se mira a mano en
+  PROD20.1. Tests: `tests/smart-order-target.test.ts`.
 
 **Resuelta el 18/12/2026, con lo que corrió Robertino:**
 

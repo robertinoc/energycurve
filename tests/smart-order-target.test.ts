@@ -167,6 +167,35 @@ describe("the AI is told the DJ's curve", () => {
   })
 })
 
+describe("rule 4 follows the curve's end (row 59)", () => {
+  const system = () => (calls[0] as unknown as { system: string }).system
+
+  it("asks to end where the ideal curve ends, not always on a high closer", async () => {
+    await order()
+
+    expect(system()).toContain("4) end where the ideal curve ends (a strong, high-energy closer when it ends high);")
+    expect(system()).not.toContain("end on a strong, high-energy closer")
+  })
+
+  it("the note beside the result says the same, in both languages", async () => {
+    const { ANALYSIS_UI } = await import("@/lib/content/analysis-copy")
+    const note = ANALYSIS_UI.smartPrioritiesNote
+
+    expect(note.en).toContain("an ending where the curve ends")
+    expect(note.es).toContain("un cierre donde termina la curva")
+    expect(note.en + note.es).not.toMatch(/strong closer|cierre fuerte/)
+  })
+
+  it("a landing curve does end low, so the two orders no longer contradict", async () => {
+    playlist.target_template_id = null
+    billing.plan = "pro"
+    await order()
+
+    const curve = sentIdealCurve()
+    expect(curve[curve.length - 1]).toBeLessThan(Math.max(...curve))
+  })
+})
+
 describe("the fallback aims at the same curve", () => {
   it("passes the shape and the template to the optimizer", async () => {
     // A refusal is not retried: straight to the heuristic.
