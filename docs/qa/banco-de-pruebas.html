@@ -661,6 +661,32 @@
       ]
     },
     {
+      code: "LEG17",
+      title: "Las decisiones legales del 17/12, publicadas",
+      meta: "~10 min · producción, después del deploy del PR de textos legales · sin cuenta · computadora y celular",
+      why: "Tres cambios de texto legal que decidió Robertino el 17/12: la IA bajo ejecución de un contrato, el párrafo del primer contacto y la frase de la IP de PostHog. <code>tests/legal-decisions-2026-12-17.test.ts</code> fija las palabras; lo que no ve es la página servida después del deploy.",
+      tests: [
+        {
+          code: "LEG17.1", title: "La IA ya no figura como consentimiento", sub: "<code>/privacy</code> y <code>/es/privacy</code>",
+          steps: ["Abrí <code>/privacy</code> y buscá «Why we are allowed to process it»", "Hacé lo mismo en <code>/es/privacy</code>, «Por qué podemos tratarlos»", "Buscá la sección «Who processes it» / «Quién los procesa», el párrafo de Anthropic"],
+          expect: "Hay un párrafo propio para la sugerencia con IA que termina en «(performance of a contract)» / «(ejecución de un contrato)». El de consentimiento nombra sólo la analítica y la búsqueda por título. El párrafo de Anthropic nombra título, artista, tempo, tonalidad, energía, género, contexto y curva objetivo.",
+          ifNot: "Si la IA sigue en el párrafo de consentimiento, el deploy no llegó: mirá la fecha de la página y el estado del deploy en Vercel."
+        },
+        {
+          code: "LEG17.2", title: "El primer contacto está en la política", sub: "<code>/privacy</code> y <code>/es/privacy</code>, «What we collect» / «Qué recopilamos»",
+          steps: ["Leé la sección «What we collect» / «Qué recopilamos» en los dos idiomas"],
+          expect: "Después de la analítica básica aparece «If you accept analytics, we also keep…» / «Si aceptás la analítica, guardamos además…», con el ejemplo de Instagram o Google y «Never the full address» / «Nunca la dirección completa».",
+          ifNot: "Captura de la sección y el idioma."
+        },
+        {
+          code: "LEG17.3", title: "La frase de la IP en sub-encargados", sub: "<code>/subprocessors</code> y <code>/es/subprocessors</code>",
+          steps: ["Buscá la línea de PostHog en los dos idiomas", "Buscá la línea de Anthropic"],
+          expect: "PostHog: «…it still reaches PostHog with each request… and PostHog discards it instead of storing it» / «…igual le llega a PostHog con cada pedido… y PostHog la descarta en vez de guardarla». Anthropic nombra lo mismo que la política y dice que los temas van numerados por posición.",
+          ifNot: "Si la línea de PostHog sigue terminando en «before they leave your browser.», el deploy no llegó."
+        }
+      ]
+    },
+    {
       code: "BORR",
       title: "El borrado de cuenta, visto pasar",
       meta: "~30 min · BORR.1 y BORR.2 en producción, sólo mirar · BORR.3 en local contra dev, con una cuenta descartable",

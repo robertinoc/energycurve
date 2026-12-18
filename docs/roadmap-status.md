@@ -563,6 +563,20 @@ password-only. Showing signups by method in the backstage is a proposal
 - Sentry on the public subprocessor list (H-20): prepared in a separate,
   unmerged PR, to merge only if Sentry is switched on.
 
+## Legal decisions of 17 Dec 2026 — published text
+
+**Status:** Merged on 18 Dec 2026 (#361; merging was Robertino's approval).
+
+- AI reordering moved from consent to performance of a contract in the
+  privacy policy; the Anthropic line, in the policy and on `/subprocessors`,
+  names everything the 16/12 audit found going out.
+- First-touch paragraph published (approved wording, EN and ES).
+- PostHog "Discard client IP data" switched on on 17 Dec 2026; it was off
+  until then, so PostHog may have kept the connection IP before that date.
+  The subprocessors line and the data export say so; recorded in the RoPA and
+  `docs/compliance/privacy-by-design.md`.
+- Tests: `tests/legal-decisions-2026-12-17.test.ts`.
+
 ## Product decisions of 17 Dec 2026
 
 **Status:** In a PR, not merged.

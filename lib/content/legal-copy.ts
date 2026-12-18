@@ -51,7 +51,11 @@ const UPDATED = {
 /**
  * Only the privacy policy changed on 17/12/2026: the activation emails (a
  * welcome on signup and one reminder) and their legal bases, approved by
- * Robertino that day. Same reasoning as SUBPROCESSORS_UPDATED below: moving the
+ * Robertino that day. A second round the same day, also his decisions: the AI
+ * reordering under performance of a contract (no consent to withdraw), the
+ * first-touch paragraph, and the PostHog IP line once "Discard client IP data"
+ * was switched on. Same month, so the date does not move; if this lands in
+ * January, it does. Same reasoning as SUBPROCESSORS_UPDATED below: moving the
  * shared date would tell readers the terms changed too.
  */
 const PRIVACY_UPDATED = {
@@ -98,6 +102,7 @@ const en: Record<LegalDocId, LegalDoc> = {
           "Account details you provide when you sign up (name and email), handled by our authentication provider WorkOS.",
           "The content you create in the app: playlists, tracks, and their metadata (artist, title, BPM, key, energy).",
           "Basic product analytics (pages visited, features used) so we can improve the app.",
+          "If you accept analytics, we also keep, with your account, where your first visit came from: the site or campaign that sent you (for example Instagram or Google), the public page you arrived on, and when. Never the full address you came from. We use it only to count, in aggregate, which channels bring people to EnergyCurve.",
         ],
       },
       {
@@ -118,7 +123,7 @@ const en: Record<LegalDocId, LegalDoc> = {
         heading: "Who processes it",
         body: [
           "WorkOS (authentication), Supabase (database), PostHog (product analytics), Resend (transactional email), Vercel (hosting), and Sentry (error reports). Each processes data only to provide their part of the service. Most are in the United States; the full list, with what each one receives, is on our Subprocessors page.",
-          "Anthropic, when you use AI-assisted set ordering. Only the track metadata described above is sent — never your audio. Anthropic does not train its models on this data.",
+          "Anthropic, when you ask for an AI-assisted ordering of a set. For that set it receives each track's title, artist, tempo and key, the energy score we computed for it, and the set's genre, context and target curve. Never your audio, your email or your account. Anthropic does not train its models on this data.",
           "GetSongBPM, only when you choose to look up a track by name. The artist and title are sent so they can return the BPM and key they hold for it. Never your audio — that feature exists precisely for tracks whose files you don't have.",
           "Stripe, if you subscribe to a paid plan. Stripe handles the payment and stores the card details; we never see your full card number. The charge is processed by StageLink LLC.",
         ],
@@ -131,7 +136,8 @@ const en: Record<LegalDocId, LegalDoc> = {
           "Emails about your account (password resets, receipts, payment problems, and the welcome when you sign up): they are part of running the account you asked for (performance of a contract).",
           "The one reminder we send if your account still has no set a few days after you sign up: our legitimate interest in you getting to use what you signed up for. It is sent once, it does not mention plans or prices, and you can object to it by replying to it.",
           "Keeping the service secure — rate limits, audit records of administrative actions, error reports: our legitimate interest in a product that is not trivially abused, balanced against the fact that none of it profiles you.",
-          "Product analytics, the AI reordering suggestion, and track lookup by title: your consent, given per feature. You can withdraw any of them at any time, and withdrawing is one click in the same place you gave it.",
+          "The AI reordering suggestion: because you asked for it. It runs only when you press the button, only on that set, and sends only the details listed under \"Who processes it\" (performance of a contract).",
+          "Product analytics and track lookup by title: your consent, given per feature. You can withdraw either at any time, and withdrawing is one click in the same place you gave it.",
         ],
       },
       {
@@ -262,9 +268,9 @@ const en: Record<LegalDocId, LegalDoc> = {
       {
         heading: "Optional, and only if you turn them on",
         body: [
-          "PostHog Inc. (United States) — product analytics. Loads only after you accept in the cookie banner, and never if your browser sends Do Not Track. Identifies you by an internal account id, never by email, and we strip your IP address from the analytics events before they leave your browser.",
+          "PostHog Inc. (United States) — product analytics. Loads only after you accept in the cookie banner, and never if your browser sends Do Not Track. Identifies you by an internal account id, never by email. We strip your IP address from the analytics events before they leave your browser; it still reaches PostHog with each request, as it does any website, and PostHog discards it instead of storing it.",
           "GetSongBPM (United States) — track title and tempo lookup. Used only on sets where you explicitly enable it, and it receives only artist and title. We have no data processing agreement with them, which is why it is off by default and asked for per set.",
-          "Anthropic PBC (United States) — the AI reordering suggestion. Receives track titles, artists, tempos and keys for the set being reordered when you ask for a suggestion. It never receives your email, your account, or any audio.",
+          "Anthropic PBC (United States) — the AI reordering suggestion. Receives, for the set being reordered and only when you ask: each track's title, artist, tempo and key, the energy score we computed for it, and the set's genre, context and target curve. Tracks are numbered by position, not by our ids. It never receives your email, your account, or any audio, and its terms forbid training on this data.",
         ],
       },
       {
@@ -328,6 +334,7 @@ const es: Record<LegalDocId, LegalDoc> = {
           "Los datos de cuenta que ingresás al registrarte (nombre y email), gestionados por nuestro proveedor de autenticación WorkOS.",
           "El contenido que creás en la app: playlists, tracks y su metadata (artista, título, BPM, key, energía).",
           "Analítica básica de producto (páginas visitadas, funciones usadas) para mejorar la app.",
+          "Si aceptás la analítica, guardamos además, con tu cuenta, de dónde llegó tu primera visita: el sitio o la campaña que te trajo (por ejemplo, Instagram o Google), la página pública por la que entraste y cuándo. Nunca la dirección completa de la que venías. Lo usamos sólo para contar, en conjunto, qué canales traen gente a EnergyCurve.",
         ],
       },
       {
@@ -348,7 +355,7 @@ const es: Record<LegalDocId, LegalDoc> = {
         heading: "Quién los procesa",
         body: [
           "WorkOS (autenticación), Supabase (base de datos), PostHog (analítica de producto), Resend (email transaccional), Vercel (hosting) y Sentry (reportes de error). Cada uno procesa datos solo para brindar su parte del servicio. La mayoría están en Estados Unidos; la lista completa, con qué recibe cada uno, está en nuestra página de Sub-encargados.",
-          "Anthropic, cuando usás el ordenamiento de sets asistido por IA. Sólo se envía la metadata de los tracks descrita arriba — nunca tu audio. Anthropic no entrena sus modelos con estos datos.",
+          "Anthropic, cuando pedís el ordenamiento de un set asistido por IA. De ese set recibe el título, el artista, el tempo y la tonalidad de cada tema, el puntaje de energía que calculamos, y el género, el contexto y la curva objetivo del set. Nunca tu audio, tu mail ni tu cuenta. Anthropic no entrena sus modelos con estos datos.",
           "GetSongBPM, sólo cuando elegís buscar un tema por nombre. Se manda el artista y el título para que devuelvan el BPM y la tonalidad que tengan. Nunca tu audio — esa función existe justamente para los temas de los que no tenés el archivo.",
           "Stripe, si contratás un plan pago. Stripe procesa el pago y guarda los datos de la tarjeta; nosotros nunca vemos el número completo. El cobro lo procesa StageLink LLC.",
         ],
@@ -361,7 +368,8 @@ const es: Record<LegalDocId, LegalDoc> = {
           "Los emails sobre tu cuenta (restablecer la contraseña, recibos, problemas con un pago y la bienvenida cuando te registrás): son parte de operar la cuenta que pediste (ejecución de un contrato).",
           "El único recordatorio que mandamos si a los pocos días de registrarte tu cuenta todavía no tiene ningún set: nuestro interés legítimo en que puedas usar lo que pediste. Se manda una sola vez, no menciona planes ni precios, y podés oponerte respondiéndolo.",
           "Mantener el servicio seguro — límites de uso, registro de acciones administrativas, reportes de error: nuestro interés legítimo en un producto que no sea trivialmente abusable, balanceado contra el hecho de que nada de eso te perfila.",
-          "Analítica de producto, la sugerencia de reordenamiento con IA, y la búsqueda de tracks por título: tu consentimiento, dado por función. Podés retirar cualquiera cuando quieras, y retirarlo es un clic en el mismo lugar donde lo diste.",
+          "La sugerencia de reordenamiento con IA: porque la pediste. Corre sólo cuando apretás el botón, sólo sobre ese set, y manda sólo los datos que se listan en «Quién los procesa» (ejecución de un contrato).",
+          "Analítica de producto y búsqueda de temas por título: tu consentimiento, dado por función. Podés retirar cualquiera de los dos cuando quieras, y retirarlo es un clic en el mismo lugar donde lo diste.",
         ],
       },
       {
@@ -492,9 +500,9 @@ const es: Record<LegalDocId, LegalDoc> = {
       {
         heading: "Opcionales, y solo si los activás vos",
         body: [
-          "PostHog Inc. (EE.UU.) — analítica de producto. Carga solo después de que aceptes en el banner, y nunca si tu navegador manda Do Not Track. Te identifica con un id interno de cuenta, nunca con tu mail, y le removemos tu dirección IP a los eventos de analítica antes de que salgan de tu navegador.",
+          "PostHog Inc. (EE.UU.) — analítica de producto. Carga solo después de que aceptes en el banner, y nunca si tu navegador manda Do Not Track. Te identifica con un id interno de cuenta, nunca con tu mail. Le removemos tu dirección IP a los eventos de analítica antes de que salgan de tu navegador; igual le llega a PostHog con cada pedido, como a cualquier sitio, y PostHog la descarta en vez de guardarla.",
           "GetSongBPM (EE.UU.) — búsqueda de título y tempo. Se usa solo en los sets donde lo activás explícitamente, y recibe únicamente artista y título. No tenemos acuerdo de tratamiento de datos con ellos, y por eso viene apagado y se pide set por set.",
-          "Anthropic PBC (EE.UU.) — la sugerencia de reordenamiento con IA. Recibe títulos, artistas, tempos y tonalidades del set que estás reordenando, cuando pedís una sugerencia. Nunca recibe tu mail, tu cuenta, ni audio.",
+          "Anthropic PBC (EE.UU.) — la sugerencia de reordenamiento con IA. Recibe, del set que se reordena y sólo cuando lo pedís: título, artista, tempo y tonalidad de cada tema, el puntaje de energía que calculamos, y el género, el contexto y la curva objetivo del set. Los temas van numerados por posición, no con nuestros ids. Nunca recibe tu mail, tu cuenta ni audio, y sus condiciones le prohíben entrenar con estos datos.",
         ],
       },
       {

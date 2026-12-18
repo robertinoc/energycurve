@@ -294,7 +294,7 @@ una decisión, no del repo.
   de lo corregido. Fase F7, de Robertino o de terceros.
 - **D1 de la auditoría de flujos** (`../compliance/auditoria-flujos-anthropic-sentry-2026-12.md`),
   peso «Alto», es una discrepancia de **texto legal** (la base legal de la IA),
-  no un hallazgo de seguridad. Fila 52, decisión de Robertino.
+  no un hallazgo de seguridad. **Decidida el 17/12/2026** (opción a, fila 52): la política la pone ahora bajo ejecución de un contrato.
 
 **Dos datos nuevos del 17/12 que achican §7**, leídos con `vercel env ls
 production` (sólo nombres): `BACKSTAGE_ADMIN_EMAILS` **está** en Production, que
