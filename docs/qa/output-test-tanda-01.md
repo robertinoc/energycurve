@@ -54,7 +54,7 @@ que resolver **antes** de escribir el arreglo.
 | H-14 | La comparación publica el precio del paquete «+ Cloud Option» como si fuera el plan de Rekordbox | **Bug de contenido** | — | ✅ lote 20 · validar (L20.1) |
 | H-15 | ~~Tres~~ **Una** cita de Lexicon ya no era literal en su sitio | Deriva de fuente | — | ✅ lote 16 · validar (L16.4) |
 | H-16 | Dos textos mandan a un botón «Manage billing» que se llama «Manage subscription» | Bug de copy | Robertino decide | ✅ lote 21 (Robertino lo autorizó) · validar en producción (L21.3) |
-| H-17 | La promesa «no guardamos tu IP» se apoya en una opción de PostHog que no hace nada | **Privacidad · alta** | **Robertino** (ajuste + aprobar la frase) | Código ✅ lote 16 · el resto espera a Robertino (L16.1) |
+| H-17 | La promesa «no guardamos tu IP» se apoya en una opción de PostHog que no hace nada | **Privacidad · alta** | **Robertino** (ajuste + aprobar la frase) | Código ✅ lote 16 · ajuste prendido el 17/12/2026 (**estaba apagado hasta ese día**) · frase publicada en el PR de decisiones legales del 17/12 |
 | H-18 | Dos artículos en inglés enlazan el mismo término de glosario dos veces | Bug menor | — | ✅ lote 16 · validar (L16.2) |
 | H-19 | El tooltip de término no se cierra con Escape (WCAG 1.4.13) | Accesibilidad · media | — | ✅ lote 16 · validar (L16.3) |
 | — | IMP.1: una playlist recién importada se ve vacía, y si fallan los temas queda vacía | Bug | — | ✅ lote 16 · validar (L16.5) |
@@ -295,6 +295,8 @@ en la cola porque es copy de billing y la regla de esta ronda es no tocar
 billing sin que lo decidas.
 
 ## H-17 · «No guardamos tu IP» se apoya en una opción que no hace nada
+
+**CERRADO el 17/12/2026, con una salvedad que no se borra.** Robertino prendió «Discard client IP data» en el proyecto 398680 de PostHog el 17/12/2026. **Estaba apagado hasta ese día:** entre el banner de consentimiento (11/09) y el 17/12, PostHog pudo guardar la IP de la conexión de cada evento de quien aceptó la analítica, y el banner decía «nunca graba tu IP». El ajuste no es retroactivo. La frase de la política se publicó en el PR de decisiones legales del 17/12; el banner no cambia (con el ajuste prendido, dice la verdad); el export dice desde cuándo.
 
 **MITAD DE CÓDIGO IMPLEMENTADA — lote 16, 02/10.** El `ip: false` muerto salió
 y en su lugar `before_send: stripClientIp` (`lib/analytics/posthog-privacy.ts`)
