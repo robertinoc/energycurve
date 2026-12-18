@@ -127,7 +127,7 @@ información profesional que un competidor podría querer.
 
 | | |
 |---|---|
-| **Datos** | Por tema: título, artista, BPM, tonalidad y la energía que calcula el motor; los temas van numerados por posición, no con su uuid. Del set: la etiqueta del género, la del contexto (en inglés) y la curva objetivo. Más un prompt de sistema fijo. Enviado a Anthropic. Campo por campo, con archivo y línea: `auditoria-flujos-anthropic-sentry-2026-12.md` §1 (16/12/2026) |
+| **Datos** | Por tema: título, artista, BPM, tonalidad y la energía que calcula el motor; los temas van numerados por posición, no con su uuid. Del set: la etiqueta del género, la del contexto (en inglés) y la curva objetivo (desde el 18/12/2026, la que eligió el DJ si eligió una: la forma o los puntos de su plantilla, nunca el nombre de la plantilla). Más un prompt de sistema fijo. Enviado a Anthropic. Campo por campo, con archivo y línea: `auditoria-flujos-anthropic-sentry-2026-12.md` §1 (16/12/2026) |
 | **Qué no sale** | Ningún uuid (tema, playlist, perfil), ni `metadata.user_id`, ni mail, nombre o id de WorkOS, ni el nombre del set, la descripción, el local, la franja horaria, los comentarios de los temas o la ruta del archivo (`source_uri`, `source_payload`, `source_header`), ni audio, ni la IP del DJ (llama el servidor). `tests/anthropic-payload-shape.test.ts` corre la ruta real con el SDK espiado y falla si sale un campo nuevo o alguno de estos |
 | **Cuándo** | Sólo cuando el DJ aprieta «Ordenación inteligente», sobre ese set, sin respuesta en caché y con cupo. El caché es en memoria del proceso y su clave no lleva título ni artista |
 | **Base legal** | Ejecución de un contrato: el usuario pide el reordenamiento |

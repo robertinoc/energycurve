@@ -818,6 +818,32 @@
       ]
     },
     {
+      code: "PROD20",
+      title: "La ordenación con IA apunta a la curva del DJ (fila 58)",
+      meta: "~15 min · en local contra dev, con <code>ANTHROPIC_API_KEY</code> de dev · dos o tres ordenaciones (~4 ¢ cada una) · una cuenta PRO y, para PROD20.2, una PRO+ descartable",
+      why: "Desde el 18/12 la IA recibe la forma o la plantilla del DJ, con gating, y la pantalla puntúa su orden contra esa misma curva. Antes recibía siempre la curva de género y contexto. Los tests fijan qué curva se manda (<code>tests/smart-order-target.test.ts</code>); lo que no ven es qué hace la IA real con una curva que baja.",
+      tests: [
+        {
+          code: "PROD20.1", title: "Con landing, la IA arma un orden que baja al final", sub: "Local contra dev · cuenta PRO · un set de 10 a 20 temas",
+          steps: ["En el set, elegí la forma «Landing» y abrí el análisis", "Anotá el puntaje", "Pedí una ordenación inteligente y esperá el resultado"],
+          expect: "El orden que vuelve baja la energía hacia el final y el puntaje en pantalla mejora o queda igual. Si el cierre queda arriba, anotalo: es la regla 4 del prompt (fila 59), que sigue pidiendo un cierre fuerte.",
+          ifNot: "Si el puntaje baja con respecto al set, captura del antes y el después y la forma elegida."
+        },
+        {
+          code: "PROD20.2", title: "Con una plantilla propia, la IA la sigue", sub: "Local contra dev · cuenta PRO+ descartable",
+          steps: ["Guardá una plantilla que arranque arriba y termine abajo, y elegila en el set", "Pedí una ordenación inteligente"],
+          expect: "El orden sigue la plantilla (arriba al principio, abajo al final) y el puntaje en pantalla mejora o queda igual.",
+          ifNot: "Captura de la plantilla, del orden y del puntaje."
+        },
+        {
+          code: "PROD20.3", title: "Cambiar la forma pide un orden nuevo", sub: "Local contra dev · cuenta PRO · el mismo set de PROD20.1",
+          steps: ["Después de PROD20.1, cambiá la forma a «Warm-up»", "Pedí otra ordenación inteligente"],
+          expect: "La espera vuelve a aparecer (se llama a la IA de nuevo) y el orden es otro. Antes del 18/12 devolvía al instante el orden armado para landing.",
+          ifNot: "Si vuelve al instante con el mismo orden, el servidor que corre no tiene este cambio."
+        }
+      ]
+    },
+    {
       code: "PROD19",
       title: "El orden sugerido se mide contra la forma del set (B22)",
       meta: "~10 min · en local contra dev, con una cuenta PRO descartable",

@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { buildTargetCurve } from "@/lib/engine/target-curve"
 
 /**
- * What the AI ordering does today with the DJ's declared shape and saved
- * template, pinned so `docs/proposals/ia-forma-y-plantilla.md` can't drift
- * from the code. Every expectation here is a claim the proposal makes about
- * the current route. If the proposal is applied, these flip on purpose: rewrite
- * them as the new behaviour, and update the proposal (or mark it applied) in
- * the same change.
+ * The AI ordering aims at the curve the DJ chose (decision of 18/12/2026,
+ * pendientes row 58; docs/proposals/ia-forma-y-plantilla.md, items 3.1–3.5).
+ *
+ * Before, this file pinned the opposite: the AI was told the genre and context
+ * curve, the fallback got an ungated shape and no template, and the cache
+ * ignored the shape. Each test below is the applied version of one of those.
  */
 
 const TRACKS = 12
@@ -21,7 +21,7 @@ const playlist = {
   target_shape: "landing" as string | null,
   target_template_id: "template-1" as string | null,
 }
-const billing = { plan: "pro_plus", status: "active" }
+const billing: { plan: string; status: string } = { plan: "pro_plus", status: "active" }
 const getCurveTemplate = vi.fn(async () => ({ id: "template-1", anchors: [[0, 9], [1, 3]] }))
 
 const actualAnalysis = await vi.importActual<typeof import("@/lib/engine/analysis")>(
@@ -123,58 +123,105 @@ beforeEach(() => {
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key-not-real")
 })
 
-describe("today, the AI is told the derived curve", () => {
-  it("analyzes the set with no shape and no template", async () => {
+const TEMPLATE = [
+  [0, 9],
+  [1, 3],
+] as const
+
+describe("the AI is told the DJ's curve", () => {
+  it("a PRO+ template wins over the shape, as in the analysis", async () => {
     await order()
 
+    expect(getCurveTemplate).toHaveBeenCalledWith("profile-1", "template-1")
     const input = analyzePlaylist.mock.calls[0][0]
-    expect(input.targetShape ?? null).toBeNull()
-    expect(input.targetAnchors ?? null).toBeNull()
+    expect(input.targetShape).toBe("landing")
+    expect(input.targetAnchors).toEqual(TEMPLATE)
+    expect(sentIdealCurve()).toEqual(
+      buildTargetCurve(TRACKS, "main", "techno", "landing", TEMPLATE)
+    )
   })
 
-  it("sends the genre and context curve as ideal_curve, not the landing one", async () => {
-    await order()
-
-    expect(sentIdealCurve()).toEqual(buildTargetCurve(TRACKS, "main", "techno"))
-    expect(sentIdealCurve()).not.toEqual(buildTargetCurve(TRACKS, "main", "techno", "landing"))
-  })
-
-  it("never reads the saved template", async () => {
+  it("a PRO shape: the landing curve, and no template read", async () => {
+    billing.plan = "pro"
     await order()
 
     expect(getCurveTemplate).not.toHaveBeenCalled()
+    expect(sentIdealCurve()).toEqual(buildTargetCurve(TRACKS, "main", "techno", "landing"))
+    expect(sentIdealCurve()).not.toEqual(buildTargetCurve(TRACKS, "main", "techno"))
+  })
+
+  it("FREE: the genre and context curve, as in its analysis", async () => {
+    billing.plan = "free"
+    await order()
+
+    expect(getCurveTemplate).not.toHaveBeenCalled()
+    expect(sentIdealCurve()).toEqual(buildTargetCurve(TRACKS, "main", "techno"))
+  })
+
+  it("no shape and no template: the same curve as before", async () => {
+    playlist.target_shape = null
+    playlist.target_template_id = null
+    await order()
+
+    expect(sentIdealCurve()).toEqual(buildTargetCurve(TRACKS, "main", "techno"))
   })
 })
 
-describe("today, the fallback aims at the shape but not the template", () => {
-  it("passes the shape and no anchors to the optimizer", async () => {
+describe("the fallback aims at the same curve", () => {
+  it("passes the shape and the template to the optimizer", async () => {
     // A refusal is not retried: straight to the heuristic.
     await order()
 
     const [, , , shape, anchors] = optimizeOrder.mock.calls[0]
     expect(shape).toBe("landing")
-    expect(anchors ?? null).toBeNull()
+    expect(anchors).toEqual(TEMPLATE)
   })
 
-  it("does so on FREE too: the shape is not gated in this route", async () => {
+  it("gates the shape: FREE gets neither", async () => {
     billing.plan = "free"
     await order()
 
-    expect(optimizeOrder.mock.calls[0][3]).toBe("landing")
+    const [, , , shape, anchors] = optimizeOrder.mock.calls[0]
+    expect(shape).toBeNull()
+    expect(anchors).toBeNull()
   })
 })
 
-describe("today, the answer cache ignores the shape", () => {
-  it("answers a changed shape with the order made for the old one", async () => {
-    const ids = Array.from({ length: TRACKS }, (_, i) => String(i + 1))
+describe("the answer cache follows the curve", () => {
+  const ids = Array.from({ length: TRACKS }, (_, i) => String(i + 1))
+
+  it("asks again when the shape changes", async () => {
+    billing.plan = "pro"
+    playlist.target_template_id = null
     answers.push({ order: ids, rationale: "ok", breathers: [] })
-    await order("playlist-cache")
+    answers.push({ order: ids, rationale: "ok", breathers: [] })
+    await order("playlist-cache-shape")
     expect(calls).toHaveLength(1)
 
     playlist.target_shape = "warm_up"
-    const second = await order("playlist-cache")
+    await order("playlist-cache-shape")
+
+    expect(calls).toHaveLength(2)
+  })
+
+  it("answers from memory when nothing about the curve changed", async () => {
+    billing.plan = "pro"
+    playlist.target_template_id = null
+    answers.push({ order: ids, rationale: "ok", breathers: [] })
+    await order("playlist-cache-same")
+    const second = await order("playlist-cache-same")
 
     expect(calls).toHaveLength(1)
     expect(second.find((event) => event.type === "done")?.source).toBe("claude")
+  })
+
+  it("asks again when the template's points change", async () => {
+    answers.push({ order: ids, rationale: "ok", breathers: [] })
+    answers.push({ order: ids, rationale: "ok", breathers: [] })
+    await order("playlist-cache-template")
+    getCurveTemplate.mockResolvedValueOnce({ id: "template-1", anchors: [[0, 9], [1, 6]] })
+    await order("playlist-cache-template")
+
+    expect(calls).toHaveLength(2)
   })
 })

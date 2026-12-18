@@ -3,10 +3,7 @@ import "server-only"
 import { after } from "next/server"
 
 import { computeAnalysisInputHash } from "@/lib/analytics/analysis-hash"
-import {
-  CURRENT_ANALYSIS_ALGORITHM_VERSION,
-  parseCurveShape,
-} from "@/lib/product/strategy"
+import { CURRENT_ANALYSIS_ALGORITHM_VERSION } from "@/lib/product/strategy"
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
@@ -23,7 +20,7 @@ import {
 import { suggestReorderRemembered } from "@/services/reorder-suggestion-cache"
 import { logError, logInfo } from "@/lib/observability/logger"
 import { resolveSlot } from "@/lib/engine/slot"
-import { getCurveTemplate } from "@/services/curve-template-service"
+import { resolveDjTarget } from "@/services/dj-target-service"
 import { can } from "@/lib/product/capabilities"
 import { getProfileBilling } from "@/services/billing-service"
 import { getOwnedPlaylistWithTracks } from "@/services/playlist-service"
@@ -114,20 +111,14 @@ export async function getPlaylistAnalysis(
     ? declaredSlot
     : null
 
-  // Same split as the slot: picking a shape is free and stays on the record, but
-  // scoring against it is the PRO capability. An unentitled set falls back to the
-  // derived target and scores exactly as it did before.
-  const targetShape = can(billing.plan, billing.status, "named_curve_shapes")
-    ? parseCurveShape(playlist.target_shape)
-    : null
-
-  // A saved template is the DJ's own shape, so it outranks a built-in name.
-  // Gated separately: named shapes are PRO, saving your own is PRO+.
-  const template =
-    playlist.target_template_id &&
-    can(billing.plan, billing.status, "custom_curve_templates")
-      ? await getCurveTemplate(profileId, playlist.target_template_id)
-      : null
+  // Same split as the slot: picking a shape or saving a template is free and
+  // stays on the record, but scoring against them is what the plan pays for.
+  // Shared with the AI ordering route, so both aim at the same curve.
+  const { targetShape, targetAnchors } = await resolveDjTarget(
+    profileId,
+    playlist,
+    billing
+  )
 
   const analysis = analyzePlaylist({
     curve: energies.map((entry) => entry.score),
@@ -142,7 +133,7 @@ export async function getPlaylistAnalysis(
     durationsSeconds: playlist.tracks.map((track) => track.duration_seconds),
     slot,
     targetShape,
-    targetAnchors: template?.anchors ?? null,
+    targetAnchors,
   })
   const recommendations = buildRecommendations(analysis, locale)
   // Remembered, not recomputed per render (H-23): the same set gets the same
@@ -159,7 +150,7 @@ export async function getPlaylistAnalysis(
     playlist.tracks.map((track) => track.duration_seconds),
     // Same target too (B22): the suggestion aims at, and is scored against,
     // the curve the set itself was scored against.
-    template?.anchors ?? null
+    targetAnchors
   )
 
   // Wall 3 of step 3.1: did this analysis raise the score because the DJ
@@ -249,7 +240,7 @@ export async function getPlaylistAnalysis(
       durationsSeconds: playlist.tracks.map((track) => track.duration_seconds),
       slot,
       targetShape,
-      targetAnchors: template?.anchors ?? null,
+      targetAnchors,
     },
   }
 }

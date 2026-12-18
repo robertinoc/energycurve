@@ -21,6 +21,11 @@ del banco) y `CRON_SECRET` sigue puesto. Cambian la **6** (procedimiento escrito
 y la **9** (el DNS dice São Paulo). Entra la **55**: ImprovMX y la casilla de
 Gmail reciben los mails de la gente y no estaban declarados.
 
+**18/12/2026 (la IA con la curva del DJ, aplicada):** sale la **58**: la
+ordenación con IA recibe la forma y la plantilla del DJ, con gating, igual que
+el análisis (3.1 a 3.5 de la propuesta). Entra la **59**: la regla 4 del prompt
+(3.6), que sigue sin tocar.
+
 **18/12/2026 (la IA y la curva del DJ):** entra la **58**: decidir si la
 ordenación con IA recibe la forma y la plantilla del DJ. La **54** corrige el
 número de su migración propuesta: 0041, porque la 0039 y la 0040 se usaron hoy.
@@ -121,7 +126,7 @@ la estimación es floja, lo dice.
 
 | # | Qué | Qué destraba | Tu costo | Esperando desde | Detalle |
 |---|---|---|---|---|---|
-| 58 | **Decidir si la ordenación con IA usa la curva del DJ** (forma elegida y plantilla guardada). Hoy la IA recibe siempre la curva de género y contexto; el plan B recibe la forma, sin gating y sin plantilla; el caché no distingue la forma. Opción recomendada: 3.1 a 3.5 de la propuesta (deterministas, sin migración). Aparte, 3.6: cambiar la regla 4 del prompt («cerrar arriba»), probada antes en dev con ~10 llamadas (~40 ¢) | Que el orden de la IA apunte a la curva contra la que la pantalla lo puntúa. En el set de ejemplo con landing, lo mejor que puede dar hoy es 6.7 (igual que el set); apuntando a landing, 9.3 | ~5 min decidir; ~½ día de código | 18/12 | `docs/proposals/ia-forma-y-plantilla.md`; `tests/smart-order-target-today.test.ts` |
+| 59 | **Decidir la regla 4 del prompt de la ordenación con IA** (3.6 de la propuesta). Hoy dice «terminar con un cierre fuerte y de alta energía», y desde el 18/12 la IA recibe la curva del DJ, que puede terminar abajo (landing, after hours, una plantilla que baja). Propuesta: «terminar donde termina la curva ideal (un cierre fuerte cuando termina arriba)». Cambia el comportamiento del modelo: probarlo antes en dev con ~10 llamadas reales (~40 ¢) | Que la IA no reciba dos órdenes opuestas cuando la curva del DJ termina abajo | ~5 min decidir; ~1 h la prueba y el cambio | 18/12 | `docs/proposals/ia-forma-y-plantilla.md` (3.6) |
 | 43 | **Verificar los mails de activación, ya prendidos.** `ACTIVATION_EMAILS_ENABLED=true` está en Vercel Production **desde el 17/12/2026** (lo prendió Robertino, después del merge del PR de la política), y `CRON_SECRET`, `RESEND_API_KEY` y `RESEND_FROM_EMAIL` existen en Production. Falta: correr la sesión MAILS del banco (MAILS.1 a MAILS.5; MAILS.4 y MAILS.5 ahora con los mails saliendo de verdad) y mirar en los logs de Vercel el primer `activation_email.reminders` con mails enviados. Sigue anotado, sin resolver: la oposición al recordatorio hoy es responder el mail, la respuesta llega a la casilla de `RESEND_FROM_EMAIL` y nada la registra | Pasar de «prendido» a «verificado»: que la bienvenida y el recordatorio se vean bien en un cliente de correo y que el botón deje en el formulario de importar. Es la fase 1 de `docs/conversion-plan.md` (activación) | ~35 min banco MAILS + 5 min de logs | 16/12 | Banco MAILS; `lib/email/activation-emails.ts`; `docs/compliance/ropa.md` T10; `docs/runbooks/operations.md` |
 | 44 | **Mirar que el portal de Stripe en live deja cambiar de plan** (banco UPG.3, solo mirar) y **correr UPG.1–UPG.2 en modo test** con la app local. En UPG.3: «cambiar de plan» habilitado, los cuatro precios de PRO y PRO+, prorrateo `create_prorations`. Si algo falta, `node scripts/create-portal-config.mjs` con la clave live lo deja así (decisión tuya; no se corrió) | Que un PRO suba a PRO+ solo, en un clic desde el muro de ordenaciones agotadas, sin trabajo a mano. El código ya está (PR de la rama `claude/upgrade-pro-plus`) y se probó contra Stripe test por API, pero nadie miró el portal de live ni apretó Confirm en un navegador. Si live no deja cambiar de plan, la app cae a la portada del portal: no rompe nada, pero el cliente no puede subir solo | ~5 min UPG.3 + ~20 min UPG.1–2 | 16/12 | `docs/qa/banco-de-pruebas.html`, sesión UPG; `docs/billing.md` |
 | 50 | **Mergear y desplegar el PR de dependencias** (`claude/dependencias-2026-12`), y después pasar la sesión `DEPS12` del banco. De paso, **prender las alertas de Dependabot** en GitHub → Settings → Code security (sólo las alertas, no las PRs automáticas) | Producción corre `next` 16.3.8, con nueve avisos publicados desde el 22/10 (dos críticos; el que aplica de verdad es un DoS en server actions), más `zod`, `ws` y `fast-xml-parser`. Con el PR, `npm audit --omit=dev` vuelve a 0. Hoy las alertas están apagadas (HTTP 403) y estos avisos se encontraron dos meses tarde | ~15 min (revisar, mergear, login y una importación de XML en producción) + 2 min las alertas | 16/12 | `docs/security/dependencias-2026-12.md` |
@@ -159,6 +164,16 @@ la estimación es floja, lo dice.
 | 56 | **Opcional: apagar «Enable AI training on anonymized data»** en la configuración de la organización de PostHog. Robertino lo vio prendido el 17/12/2026 y decidió no tocarlo por ahora | Nada se rompe si queda prendido. Queda anotado para que sea una elección y no un default que nadie miró. No se sabe qué hace PostHog con eso más allá del nombre del ajuste | 2 min, si se decide | 17/12 | `docs/compliance/ropa.md` T5, Configuración; `docs/compliance/privacy-by-design.md` §6 |
 
 ## Resuelto
+
+**Decidida y aplicada el 18/12/2026:**
+
+- **58 · la IA con la curva del DJ.** La ruta de la ordenación con IA calcula
+  la curva con `resolveDjTarget` (`services/dj-target-service.ts`), la misma
+  función que usa el análisis: plantilla si es PRO+, forma si es PRO, curva de
+  género y contexto si no. La reciben la IA (`ideal_curve`), el plan B, la
+  reparación de respuestas y la clave del caché. Sin forma ni plantilla, el
+  payload sale igual que antes. Tests: `tests/smart-order-target.test.ts`.
+  Queda la regla 4 del prompt: fila 59.
 
 **Resuelta el 18/12/2026, con lo que corrió Robertino:**
 

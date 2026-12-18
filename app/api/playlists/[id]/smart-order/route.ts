@@ -29,8 +29,6 @@ import { isSuspended, SUSPENDED_RESPONSE } from "@/lib/auth/suspension"
 import { consumeRateLimit } from "@/services/rate-limit-service"
 import {
   GENRE_LABELS,
-  parseCurveShape,
-  type CurveShape,
   type PlaylistContext,
   type SupportedGenre,
 } from "@/lib/product/strategy"
@@ -43,6 +41,7 @@ import {
 } from "@/lib/smart-order/stream"
 import { getOwnedPlaylistWithTracks } from "@/services/playlist-service"
 import { getProfileBilling } from "@/services/billing-service"
+import { resolveDjTarget, type DjTarget } from "@/services/dj-target-service"
 import { consumeQuota, readQuota } from "@/services/usage-service"
 import { consumeSmartOrderCancellation } from "@/services/smart-order-cancel-service"
 import { recordSmartOrderRun } from "@/services/smart-order-run-service"
@@ -125,10 +124,17 @@ function cacheKey(
   playlistId: string,
   tracks: { id: string; bpm: number | null; key: string | null; energy: number }[],
   genre: string,
-  context: string
+  context: string,
+  /**
+   * The curve the AI is asked to follow. In the key since 18/12/2026: before,
+   * changing the set's shape and asking again returned the order made for
+   * the old shape, without calling the model. The curve itself rather than
+   * shape and template ids, so editing a template's points changes it too.
+   */
+  targetCurve: number[]
 ): string {
   const hash = createHash("sha1")
-    .update(JSON.stringify({ tracks, genre, context }))
+    .update(JSON.stringify({ tracks, genre, context, targetCurve }))
     .digest("hex")
   return `${playlistId}:${hash}`
 }
@@ -186,13 +192,20 @@ function heuristicOrder(
   energies: ResolvedTrackEnergy[],
   genre: SupportedGenre,
   context: PlaylistContext,
-  shape: CurveShape | null
+  /** The DJ's curve, gated: the same one the AI was told to follow. */
+  target: DjTarget
 ): SmartOrderResult {
   if (energies.length > REORDER_MAX_TRACKS) {
     return ascendingEnergyOrder(tracks)
   }
 
-  const optimized = optimizeOrder(energies, genre, context, shape)
+  const optimized = optimizeOrder(
+    energies,
+    genre,
+    context,
+    target.targetShape,
+    target.targetAnchors
+  )
 
   return {
     order: optimized.order.map((index) => tracks[index].id),
@@ -577,7 +590,6 @@ export async function POST(
   // closure below is past TypeScript's reach.
   const genre: SupportedGenre = playlist.genre
   const context: PlaylistContext = playlist.context
-  const shape: CurveShape | null = parseCurveShape(playlist.target_shape)
 
   const energies = resolveTrackEnergies(
     playlist.tracks,
@@ -594,6 +606,29 @@ export async function POST(
     position: track.position,
   }))
 
+  // Read before the cache, not only for the quota below: the curve the AI is
+  // asked to follow depends on the plan (a shape is PRO, a template PRO+),
+  // and that curve is part of the cache key. Reading the plan charges nothing.
+  const billing = await getProfileBilling(profile.id)
+  const target = await resolveDjTarget(profile.id, playlist, billing)
+
+  // Ideal curve from the same engine that scores the set, against the curve
+  // the DJ chose (decision of 18/12/2026, pendientes row 58): the screen
+  // scores the AI's order against it, so the AI has to aim at it. Until then
+  // this analysis got neither shape nor template, and the AI was always told
+  // the genre and context curve.
+  const analysis = analyzePlaylist({
+    curve: tracks.map((track) => track.energy),
+    genre: playlist.genre,
+    context: playlist.context,
+    trackMeta: energies.map((entry) => ({
+      source: entry.source,
+      bpm: entry.bpm,
+    })),
+    targetShape: target.targetShape,
+    targetAnchors: target.targetAnchors,
+  })
+
   const key = cacheKey(
     playlist.id,
     tracks.map(({ id, bpm, key: musicalKey, energy }) => ({
@@ -603,7 +638,8 @@ export async function POST(
       energy,
     })),
     playlist.genre,
-    playlist.context
+    playlist.context,
+    analysis.targetCurve
   )
   const cached = cache.get(key)
 
@@ -622,7 +658,6 @@ export async function POST(
 
   // The only quota that maps to real money per use. Read before calling Claude
   // so an over-limit user is refused instead of billed-for-and-refused.
-  const billing = await getProfileBilling(profile.id)
   const aiLimit = quotaFor(billing.plan, billing.status, "ai_ordering")
   const quota = await readQuota(profile.id, "ai_ordering", aiLimit)
 
@@ -662,17 +697,6 @@ export async function POST(
       { status: 402 }
     )
   }
-
-  // Ideal curve from the same engine that scores the set.
-  const analysis = analyzePlaylist({
-    curve: tracks.map((track) => track.energy),
-    genre: playlist.genre,
-    context: playlist.context,
-    trackMeta: energies.map((entry) => ({
-      source: entry.source,
-      bpm: entry.bpm,
-    })),
-  })
 
   const contextName =
     CONTEXT_DISPLAY_NAMES[playlist.context]?.en ?? playlist.context
@@ -763,7 +787,7 @@ export async function POST(
               elapsedMs,
             })
           },
-          heuristic: () => heuristicOrder(tracks, energies, genre, context, shape),
+          heuristic: () => heuristicOrder(tracks, energies, genre, context, target),
           classify: classifyFailure,
           afterResult: async (result, { durationMs }) => {
             // The Vercel case the in-process cancel can't catch. When the DJ
