@@ -713,6 +713,20 @@
       ]
     },
     {
+      code: "PROD19",
+      title: "El orden sugerido se mide contra la forma del set (B22)",
+      meta: "~10 min · en local contra dev, con una cuenta PRO descartable",
+      why: "Desde el 18/12 el orden que sugiere el motor apunta a la forma o la plantilla del set y se puntúa contra ella (#353 B). No se ve en ninguna pantalla: queda guardado en el historial y sale en la exportación. Los tests lo fijan (<code>tests/suggested-order-target.test.ts</code>); esto es mirar el dato guardado de verdad.",
+      tests: [
+        {
+          code: "PROD19.1", title: "El puntaje sugerido guardado usa la forma", sub: "Local contra dev · un set que todavía no está en orden",
+          steps: ["En un set, elegí la forma «Warm-up» y abrí el análisis", "Descargá tus datos desde la cuenta", "Buscá en <code>analyses</code> la fila más nueva de ese set"],
+          expect: "<code>algorithm_version</code> es 5. Si hay <code>suggested_score</code>, es el puntaje del orden sugerido contra warm-up: comparable con <code>set_score</code> de la misma fila, que también se mide contra warm-up.",
+          ifNot: "Si <code>algorithm_version</code> sigue en 4, el servidor que corre no tiene este cambio."
+        }
+      ]
+    },
+    {
       code: "PROD18",
       title: "El resto de las decisiones de producto del 17/12",
       meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (aplicada el 18/12; era la fila 57)",

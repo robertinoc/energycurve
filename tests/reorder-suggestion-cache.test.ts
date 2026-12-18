@@ -77,6 +77,19 @@ describe("an edited set is never answered from memory", () => {
     expect(suggestReorder).toHaveBeenCalledTimes(2)
   })
 
+  it("recomputes when the template changes (B22)", () => {
+    const remembered = (anchors: [number, number][] | null) =>
+      suggestReorderRemembered(set(), "techno", "main", 0, "en", null, null, anchors)
+
+    remembered([[0, 3], [1, 9]])
+    remembered([[0, 3], [1, 9]])
+    expect(suggestReorder).toHaveBeenCalledTimes(1)
+
+    remembered([[0, 3], [1, 8]])
+    remembered(null)
+    expect(suggestReorder).toHaveBeenCalledTimes(3)
+  })
+
   it("recomputes when a track's length changes", () => {
     // The suggested order's timing is read from the lengths (16/12/2026), so a
     // re-tagged file must not get the old answer's minutes back.

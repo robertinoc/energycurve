@@ -156,7 +156,10 @@ export async function getPlaylistAnalysis(
     targetShape,
     // Same lengths the analysis above read, so the suggested order's timing
     // matches the set's instead of falling back to 3 minutes a track.
-    playlist.tracks.map((track) => track.duration_seconds)
+    playlist.tracks.map((track) => track.duration_seconds),
+    // Same target too (B22): the suggestion aims at, and is scored against,
+    // the curve the set itself was scored against.
+    template?.anchors ?? null
   )
 
   // Wall 3 of step 3.1: did this analysis raise the score because the DJ

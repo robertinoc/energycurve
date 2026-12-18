@@ -4,6 +4,7 @@ import { createHash } from "node:crypto"
 
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { suggestReorder, type ReorderSuggestion } from "@/lib/engine/recommendations"
+import type { TargetAnchors } from "@/lib/engine/reorder"
 import {
   CURRENT_ANALYSIS_ALGORITHM_VERSION,
   type CurveShape,
@@ -68,6 +69,7 @@ export function suggestionCacheKey(input: {
   locale: SiteLocale
   targetShape: CurveShape | null
   durationsSeconds?: ReadonlyArray<number | null> | null
+  targetAnchors?: TargetAnchors | null
 }): string {
   const canonical = JSON.stringify(
     stable({
@@ -79,6 +81,8 @@ export function suggestionCacheKey(input: {
       locale: input.locale,
       targetShape: input.targetShape,
       durationsSeconds: input.durationsSeconds ?? null,
+      // Editing a template changes the target, so it changes the answer.
+      targetAnchors: input.targetAnchors ?? null,
     })
   )
 
@@ -96,7 +100,8 @@ export function suggestReorderRemembered(
   originalScore: number,
   locale: SiteLocale,
   targetShape: CurveShape | null = null,
-  durationsSeconds: ReadonlyArray<number | null> | null = null
+  durationsSeconds: ReadonlyArray<number | null> | null = null,
+  targetAnchors: TargetAnchors | null = null
 ): ReorderSuggestion | null {
   const key = suggestionCacheKey({
     energies,
@@ -106,6 +111,7 @@ export function suggestReorderRemembered(
     locale,
     targetShape,
     durationsSeconds,
+    targetAnchors,
   })
 
   if (cache.has(key)) {
@@ -123,7 +129,8 @@ export function suggestReorderRemembered(
     originalScore,
     locale,
     targetShape,
-    durationsSeconds
+    durationsSeconds,
+    targetAnchors
   )
   cache.set(key, fresh)
 

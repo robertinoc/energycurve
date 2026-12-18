@@ -609,6 +609,17 @@ in dev and production the same day, by Robertino.
   repaired when the slip is small (≤ 2 tracks or 5 %), otherwise retried once
   inside the 45 s.
 
+## Suggested order scored against the set's own target (B22, 18 Dec 2026)
+
+**Status:** In a PR, not merged. Decided by Robertino on 18 Dec (proposal B
+of #353).
+
+- The deterministic suggested order now aims at, and is scored against, the
+  declared shape or the saved template, the same target as the set's own
+  score. Engine version 4 → 5.
+- Changes `suggested_score` (shape or template sets) and `suggested_order`
+  (template sets), stored in `analyses`. Not shown on a screen today.
+
 ## Documentation decisions of 17 Dec 2026
 
 **Status:** Recorded; merged on 18 Dec 2026 (#363).

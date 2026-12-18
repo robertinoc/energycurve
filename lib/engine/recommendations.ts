@@ -24,6 +24,7 @@ import {
   harmonyApplies,
   optimizeOrder,
   REORDER_MAX_TRACKS,
+  type TargetAnchors,
 } from "@/lib/engine/reorder"
 import type {
   DetectedIssue,
@@ -167,7 +168,15 @@ export function suggestReorder(
    * the same either way. Without them an 11-track, 51-minute set was re-read as
    * 11 × 3 minutes and the suggestion came back flagged "set too short".
    */
-  durationsSeconds: ReadonlyArray<number | null> | null = null
+  durationsSeconds: ReadonlyArray<number | null> | null = null,
+  /**
+   * The DJ's own saved curve (a PRO+ template), which outranks `targetShape`
+   * the same way it does in the set's own analysis. Without it the optimizer
+   * aimed at the built-in target while the set it was trying to beat had been
+   * scored against the template: the "is it worth suggesting" check compared
+   * two different curves (decision of 18/12/2026, #353 B).
+   */
+  targetAnchors: TargetAnchors | null = null
 ): ReorderSuggestion | null {
   if (energies.length < 2) {
     return null
@@ -180,7 +189,7 @@ export function suggestReorder(
   }
 
   const useHarmony = harmonyApplies(energies)
-  const optimized = optimizeOrder(energies, genre, context, targetShape)
+  const optimized = optimizeOrder(energies, genre, context, targetShape, targetAnchors)
   const energyImprovement = optimized.score - originalScore
 
   const harmonyBefore = assessHarmony(energies.map((entry) => entry.camelot))
@@ -208,6 +217,12 @@ export function suggestReorder(
     durationsSeconds: durationsSeconds
       ? optimized.order.map((index) => durationsSeconds[index] ?? null)
       : undefined,
+    // Scored against the curve it was built for (B22, #353 B). Until 18/12/2026
+    // this analysis got neither, so a suggestion aimed at a declared shape or a
+    // template was scored against the derived target, and `suggested_score`
+    // was not comparable with the set's own score.
+    targetShape,
+    targetAnchors,
   })
 
   const harmonyAfter = assessHarmony(

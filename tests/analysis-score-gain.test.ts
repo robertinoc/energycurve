@@ -58,6 +58,7 @@ vi.mock("@/lib/supabase/server", () => {
 })
 
 const { getPlaylistAnalysis } = await import("@/services/analysis-service")
+const { CURRENT_ANALYSIS_ALGORITHM_VERSION } = await import("@/lib/product/strategy")
 
 /** An earlier analysis of the same set, in another order, with this score. */
 function earlier(setScore: number) {
@@ -67,7 +68,8 @@ function earlier(setScore: number) {
     curve: [9, 4, 8, 5, 7, 6, 8, 6],
     genre: "house",
     context: "main",
-    algorithm_version: 4,
+    // The running engine's version: a gain only counts within one version.
+    algorithm_version: CURRENT_ANALYSIS_ALGORITHM_VERSION,
     created_at: "2026-11-01T12:00:00Z",
   }
 }

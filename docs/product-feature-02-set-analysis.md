@@ -235,6 +235,30 @@ same explainability contract.
     correction without a genre (universal bands have no band to judge
     against).
 
+### V5 (B22) — the suggested order answers to the set's own target
+
+Decided by Robertino on 18/12/2026 (proposal B of #353).
+`CURRENT_ANALYSIS_ALGORITHM_VERSION` 4 → 5.
+
+22. **One target for the set and its suggestion (B22)** — `suggestReorder`
+    passes the declared shape **and** the saved template (`targetAnchors`)
+    to the optimizer and to the analysis of the order it suggests. Before:
+    a declared shape reached the optimizer but the suggested order was
+    scored against the derived target; a template reached neither, so the
+    "worth suggesting" gate compared a score against the template with one
+    against the derived curve. The set's own score is unchanged. What
+    changes: `suggested_score` for sets with a shape or a template, and
+    `suggested_order` for sets with a template. Neither is shown on a
+    screen today (the analysis screen scores its fixes with the same
+    options already); both are stored in `analyses` and go out in the data
+    export. On the example set (11 tracks): no shape 9.1 → 9.1; warm-up
+    8.7 → 5.0 (the set itself scores 3.4 against warm-up); peak time
+    9.1 → 9.0; after hours 8.1 → 9.2; journey 8.8 → 9.4; landing 6.5 → 9.3
+    (before, the suggestion scored below the 6.7 of the set it improves).
+    On 746 random synthetic sets: median 1.3 points, 90 % within 3.4.
+    Not changed: the AI ordering route's fallback still passes only the
+    shape (it reads no template at all).
+
 ## Key Files
 
 - `lib/engine/energy-score.ts` — BPM → energy (genre-aware + universal
