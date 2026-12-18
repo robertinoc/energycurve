@@ -504,6 +504,88 @@
     max-width: 72ch;
   }
 
+  /* ---------- tabs: Pruebas / Tareas pendientes de Robert ---------- */
+
+  /* Sticky so the way back is always one click away after a link to a
+     prueba scrolls the page far down. */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+    padding: 8px 0;
+    background: var(--ground);
+  }
+
+  .tab {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--raised);
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .tab:hover { border-color: var(--slate); color: var(--text); }
+  .tab:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+  .tab[aria-selected="true"] { background: var(--text); color: var(--ground); border-color: transparent; }
+  .tab-n { margin-left: 7px; font-variant-numeric: tabular-nums; opacity: 0.7; }
+
+  .gate.gate-rob { border-left-color: var(--violet); background: var(--violet-soft); }
+  .gate.gate-rob .tag { color: var(--violet); }
+
+  .task-what {
+    margin: 0;
+    font-size: 14px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: var(--violet-soft);
+  }
+
+  .task-time { margin: 0; font-size: 14px; }
+
+  .task-asana { margin: 0; padding-left: 19px; font-size: 14px; }
+  .task-asana .asana-note { color: var(--text-faint); }
+
+  .task-what code, .task-asana code, .row-title code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12.5px;
+    background: var(--sunken);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .gotos { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .goto {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--violet);
+    background: var(--violet-soft);
+    color: var(--violet);
+    cursor: pointer;
+  }
+
+  .goto:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+  .goto-st { font-weight: 400; color: var(--text-dim); }
+
+  .flash { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 7px; }
+
+  /* A link lands the row below the sticky tabs, not under them. */
+  .row, .session { scroll-margin-top: 64px; }
+
   [hidden] { display: none !important; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -514,6 +596,8 @@
     .wrap { padding: 26px 15px 70px; }
     .row-head { grid-template-columns: auto 1fr; }
     .row-head .pill { grid-column: 2; justify-self: start; }
+    .tab { padding: 7px 9px; font-size: 10.5px; letter-spacing: 0.02em; }
+    .tab-n { margin-left: 4px; }
   }
 </style>
 
@@ -523,14 +607,24 @@
       <h1>Banco de Pruebas</h1>
       <p class="standfirst">Las pruebas manuales de EnergyCurve que no puede correr un test: las que necesitan una consola, un oído, o una tarjeta. Ordenadas por lo que desbloquean.</p>
     </div>
-    <div class="stamp">
+    <div class="stamp" id="stamp-pruebas">
       <strong id="tally-total">167</strong>
       pruebas · 5 proyectos
     </div>
+    <div class="stamp" id="stamp-rob" hidden>
+      <strong id="tally-rob">40</strong>
+      tareas · 4 grupos
+    </div>
   </header>
+
+  <div class="tabs" role="tablist" aria-label="Qué mirar">
+    <button class="tab" type="button" role="tab" id="tab-pruebas" data-tab="pruebas" aria-selected="true" aria-controls="panel-pruebas">Pruebas<span class="tab-n" id="tab-n-pruebas"></span></button>
+    <button class="tab" type="button" role="tab" id="tab-rob" data-tab="rob" aria-selected="false" aria-controls="panel-rob" tabindex="-1">Tareas pendientes de Robert<span class="tab-n" id="tab-n-rob"></span></button>
+  </div>
 
   <div class="tally" id="tally"></div>
 
+  <div id="panel-pruebas" role="tabpanel" aria-labelledby="tab-pruebas">
   <div class="gate">
     <span class="tag">Antes&nbsp;de&nbsp;empezar</span>
     <p><strong>Esta página es, desde el 06/10, sólo lo que necesita una persona.</strong> La sesión de automatización sacó 30 filas: 18 pasaron a ser tests de Playwright y 12 ya los tenían sin que el banco lo dijera. Quedan 116 —el lote 19 sumó cuatro, la sesión L19, y el 10/10 salieron SEO3.1, SEO4.2 y TOOL.3, que ahora corre <code>e2e/banco-public.spec.ts</code>—, y cada una necesita un oído, un teléfono en la mano, un lector de pantalla, una consola tuya o un juicio. Qué test reemplazó a cada fila, y por qué cada una de las que quedan no se puede automatizar, está en <code>docs/qa/automatizacion-banco-2026-10.md</code>.</p>
@@ -557,6 +651,17 @@
   </div>
 
   <main id="sessions"></main>
+  </div>
+
+  <div id="panel-rob" role="tabpanel" aria-labelledby="tab-rob" hidden>
+    <div class="gate gate-rob">
+      <span class="tag">Tareas&nbsp;pendientes&nbsp;de&nbsp;Robert</span>
+      <p><strong>Lo que espera algo tuyo fuera del código, en cuatro grupos y en este orden:</strong> las rápidas, las sesiones del banco, las consolas y el roadmap de 2027. Cada fila dice qué hacer, los pasos cortos, cuánto lleva y su tarea de Asana con el nombre exacto, o «sin tarea en Asana».</p>
+      <p style="margin:9px 0 0">Si la tarea ya es una prueba de la otra pestaña, no se repiten sus pasos: el botón de «En Pruebas» te lleva a ella y muestra su estado. El estado y las notas de estas filas se guardan igual que los de las pruebas, en el mismo almacén, con códigos ROB, y no suman al contador de pruebas. «Pasa» se llama acá «Hecha».</p>
+      <p style="margin:9px 0 0">Armado el 18/12/2026 desde <code>docs/pendientes-robertino.md</code>, <code>docs/roadmap-status.md</code>, las sesiones del banco y Asana (sólo leído).</p>
+    </div>
+    <div id="rob-sessions"></div>
+  </div>
 
   <footer>
     <p>El estado y las notas se guardan solos y los leo desde acá para actualizar Asana. El JSON de etiquetas de A8 y la evidencia de cada prueba viven donde siempre — esto registra qué se probó y qué pasó, no reemplaza el artefacto.</p>
@@ -2419,11 +2524,482 @@
     }
   ];
 
+  // The second tab: what waits on Robertino, outside the code. Same row shape
+  // as the bench where it can be (code, title, sub, steps), plus what to do,
+  // the time, the exact Asana task (or «sin tarea en Asana») and links to the
+  // bench rows or sessions it already is. Status and notes go to the same
+  // `tests` collection, keyed ROB.n, and never enter the pruebas count.
+  var ROB_GROUPS = [
+    {
+      code: "A",
+      title: "Rápidas: 15 minutos o menos",
+      meta: "9 tareas · consolas y decisiones cortas",
+      why: "Cada una entra en un rato y destraba algo. Donde la tarea ya es una prueba del banco, el botón de «En Pruebas» te lleva a ella y muestra su estado: los pasos están ahí, no se repiten acá.",
+      tests: [
+        {
+          code: "ROB.1", title: "Revisar en Vercel <code>SMART_ORDER_MODEL</code>, <code>WORKOS_COOKIE_DOMAIN</code> y <code>BACKSTAGE_ADMIN_EMAILS</code>", sub: "~10 min · Vercel y el celular · el backstage no abre en el celular",
+          time: "~10 min",
+          what: "Confirmar tres variables de producción y, con eso, por qué el backstage no te abre en el celular. El 17/12, <code>vercel env ls production</code> (sólo nombres) dijo que <code>BACKSTAGE_ADMIN_EMAILS</code> está y que <code>WORKOS_COOKIE_DOMAIN</code> está sólo en Production. De <code>SMART_ORDER_MODEL</code> no hay dato: si no está, la ordenación usa <code>claude-opus-5</code>.",
+          steps: [
+            "Vercel → proyecto → Settings → Environment Variables",
+            "<code>SMART_ORDER_MODEL</code>: anotá si está y qué modelo dice. Si apunta a otro modelo que el default, mirá PLAZO.4: la ruta sólo apaga el pensamiento en los modelos que lo aceptan",
+            "<code>WORKOS_COOKIE_DOMAIN</code>: sólo en Production, nunca en Preview (<code>docs/runbooks/backstage-acceso.md</code> §3 y §5)",
+            "<code>BACKSTAGE_ADMIN_EMAILS</code>: que tenga exactamente el mail con el que entrás desde el celular",
+            "En el celular, abrí <code>energycurve.app/backstage</code> (la puerta que siempre funciona) y después <code>backstage.energycurve.app</code>, y anotá qué hace cada una"
+          ],
+          asana: [],
+          links: ["SESION.3", "A2.7"]
+        },
+        {
+          code: "ROB.2", title: "Cargar el secret <code>PAGESPEED_API_KEY</code> en GitHub", sub: "~10 min · Google Cloud y GitHub · SEO-E31",
+          time: "~10 min",
+          what: "Que el registro semanal de Core Web Vitals mida de verdad. Sin la key, el workflow se saltea desde el 16/12 y un run verde no es una medición: <code>docs/seo/cwv-log.md</code> sigue sin filas.",
+          steps: [
+            "Seguí L19.2: la key sale de Google Cloud (PageSpeed Insights API, restringida a esa API) y va como secret del repo con el nombre exacto <code>PAGESPEED_API_KEY</code>",
+            "Actions → «Core Web Vitals log» → Run workflow",
+            "Mirá que en <code>main</code> aparezca la primera fila de <code>docs/seo/cwv-log.md</code>"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E31 — Weekly PSI API log for 6 URLs [external]"]],
+          links: ["L19.2"]
+        },
+        {
+          code: "ROB.3", title: "Marcar los key events en PostHog", sub: "~15 min · tu cuenta de PostHog · SEO-E28",
+          time: "~15 min",
+          what: "Marcar <code>content_cta_click</code>, <code>signup</code> y <code>analysis_completed</code> como key events y armar el embudo: es lo que falta para ver si el contenido convierte. Ojo al leerlo: los <code>signup</code> anteriores al arreglo del 17/12 cuentan sólo las altas con contraseña (<code>docs/conversion-plan.md</code>, paso 0.3).",
+          steps: [
+            "Seguí SEO4.6",
+            "Pegá la captura o el enlace del embudo en el hilo de SEO-E28 en Asana"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E28 — Content CTAs + PostHog funnel [code]"]],
+          links: ["SEO4.6"]
+        },
+        {
+          code: "ROB.4", title: "Mergear el PR que aplica la fila 58 (IA con forma y plantilla)", sub: "~15 min · decidido el 18/12 · lo está aplicando otra sesión",
+          time: "~15 min",
+          what: "Ya no hay que decidir: el 18/12 decidiste que la ordenación con IA apunte a la forma elegida y a la plantilla guardada del DJ (fila 58 de <code>docs/pendientes-robertino.md</code>; propuesta en <code>docs/proposals/ia-forma-y-plantilla.md</code>). Lo que queda es revisar y mergear el PR que lo aplica.",
+          steps: [
+            "Abrí el PR que aplica la fila 58 y leé su resumen",
+            "Mirá que el CI esté verde",
+            "Si incluye el cambio de la regla 4 del prompt (3.6 de la propuesta), esa parte se prueba antes en dev con ~10 llamadas (~40 ¢)",
+            "Mergealo y, después del deploy, pedí una ordenación en un set con forma elegida"
+          ],
+          asana: [],
+          links: []
+        },
+        {
+          code: "ROB.5", title: "Etiquetar el enlace desde stagelink.art", sub: "~15 min el enlace · el post del blog, aparte · SEO-E26",
+          time: "~15 min el enlace; el post en el blog de StageLink no entra en 15 minutos",
+          what: "El enlace ya existe: el 18/12, la portada de stagelink.art enlaza dos veces a <code>https://energycurve.app</code> («Meet EnergyCurve» y el pie), pero sin la etiqueta de <code>docs/seo/utm-convention.md</code>. La otra mitad de SEO-E26 es el post «cómo planifican sets los DJs» en el blog de StageLink.",
+          steps: [
+            "En stagelink.art, cambiá el enlace del pie a <code>https://energycurve.app/?utm_source=stagelink&amp;utm_medium=crosspromo&amp;utm_campaign=footer-suite</code> (la fila «El pie de StageLink, hacia EnergyCurve» de <code>docs/seo/utm-convention.md</code>)",
+            "Para el de «Meet EnergyCurve», misma fuente y medio, con una campaña propia",
+            "Decidí cuándo va el post del blog; F45.4 tiene el resto de E26"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E26 — Cross-link from StageLink (footer/resources + blog post) [external]"], ["EnergyCurve: 0. Desarrollo", "Enlace desde stagelink.art con texto descriptivo", "cerrada en Asana"]],
+          links: ["F45.4"]
+        },
+        {
+          code: "ROB.6", title: "Revisar el tono de <code>/compare/setflow</code>", sub: "~10 min · sin cuenta · SEO-E23",
+          time: "~10 min",
+          what: "Leer la comparación con SetFlow como si fueras de SetFlow. Es la más cercana y la que más fácil se vuelve injusta: el riesgo de estas páginas no es un dato, es el tono.",
+          steps: [
+            "Seguí CMP.1",
+            "Si una frase suena a que siempre ganamos nosotros, copiala en la nota de CMP.1"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E23 — Comparison pages /compare/{mixed-in-key,dj-studio,setflow,lexicon} EN+ES [code+content]", "cerrada en Asana"]],
+          links: ["CMP.1"]
+        },
+        {
+          code: "ROB.7", title: "Revisar la credencial de la app SupaAdmin", sub: "~10 min, sin confirmar · en el repo no hay nada sobre esta app",
+          time: "~10 min, sin confirmar",
+          what: "Saber con qué credencial entra SupaAdmin y si hace falta que sea ésa. Ni el repo ni Asana dicen nada de esta app, así que los pasos son una guía, no un procedimiento verificado. Si por el nombre es un cliente de Supabase (sin confirmar), lo que importa es a qué proyecto apunta y con qué clave.",
+          steps: [
+            "Abrí la app y mirá a qué proyecto se conecta: dev (<code>djoutoutkukpjrdgjqkb</code>) o producción (<code>iwzkzybzadsmnwilcity</code>)",
+            "Mirá qué tipo de clave usa. Si es la service-role de producción, decidí si hace falta: esa clave saltea el RLS",
+            "Si la credencial no está en <code>docs/runbooks/secret-rotation.md</code>, avisá para sumarla",
+            "En la nota, anotá sólo el tipo de clave y el proyecto, nunca la clave"
+          ],
+          asana: [],
+          links: []
+        },
+        {
+          code: "ROB.8", title: "Apagar «AI training» en PostHog (opcional)", sub: "~2 min · configuración de la organización de PostHog · fila 56",
+          time: "~2 min, si se decide",
+          what: "El 17/12 viste prendido «Enable AI training on anonymized data» en la organización de PostHog y decidiste no tocarlo por ahora. Nada se rompe si queda; está acá para que sea una elección y no un default que nadie miró.",
+          steps: [
+            "En PostHog, abrí la configuración de la organización (no la del proyecto)",
+            "Buscá «Enable AI training on anonymized data»",
+            "Apagalo o dejalo, y anotá cuál en la nota",
+            "Si lo apagás, avisá para sacar la fila 56 y anotarlo en <code>docs/compliance/ropa.md</code> (T5)"
+          ],
+          asana: [],
+          links: []
+        },
+        {
+          code: "ROB.9", title: "Decidir si se borran las IP anteriores al 17/12", sub: "~10 min decidir · PostHog",
+          time: "~10 min decidir; si es borrar, el procedimiento va aparte",
+          what: "«Discard client IP data» estuvo apagado en PostHog desde el banner (11/09) hasta el 17/12, así que los eventos de ese período de quien aceptó la analítica pueden tener la IP de la conexión. El ajuste no es retroactivo. La alternativa a borrar es dejarlos vencer: con la retención de 1 año que leíste el 17/12, los eventos anteriores al 17/12/2026 dejan de estar a más tardar el 17/12/2027.",
+          steps: [
+            "Leé §H-17 de <code>docs/qa/output-test-tanda-01.md</code> y la fila T5 del RoPA (<code>docs/compliance/ropa.md</code>)",
+            "En PostHog, abrí un evento anterior al 17/12 y mirá si guarda la IP",
+            "Decidí: dejarlos vencer, o borrar",
+            "Si es borrar, no lo hagas desde la consola sin el procedimiento escrito: un borrado en PostHog no se deshace"
+          ],
+          asana: [["EnergyCurve: 3. Privacy & Compliance", "H-17 · «No guardamos tu IP» se apoya en una opción que no hace nada", "cerrada en Asana"]],
+          links: []
+        }
+      ]
+    },
+    {
+      code: "B",
+      title: "Sesiones del banco",
+      meta: "11 tareas · ~7 h en total, repartidas",
+      why: "Son sesiones que ya están en la pestaña Pruebas, con sus pasos, qué tenés que ver y qué hacer si no. Acá van el orden y el enlace: el estado se marca en cada prueba, y esta fila cuando la sesión entera quede cerrada.",
+      tests: [
+        {
+          code: "ROB.10", title: "TONO.1: cinco temas a oído", sub: "~30 min · tu biblioteca y algo que dé notas",
+          time: "~30 min",
+          what: "Escuchar cinco temas donde Traktor y el detector no coinciden y decir quién acierta la tonalidad. Sin esto no hay número honesto para sacar la detección de tonalidad de «Soon».",
+          steps: ["Abrí TONO.1 y seguí sus cinco temas", "Anotá en la nota de TONO.1 quién acertó en cada uno"],
+          asana: [["EnergyCurve: 0. Desarrollo", "Decidir el default de tonalidad y probar 5 temas a oído"]],
+          links: ["TONO.1"]
+        },
+        {
+          code: "ROB.11", title: "L20: de dónde viene cada usuario", sub: "~60 min · necesita el deploy y el backstage",
+          time: "~60 min",
+          what: "Las siete filas del lote 20: el primer contacto en un registro de verdad, el tablero de adquisición y Free → Pro contra Stripe. El 16/12, L20.1 y L20.7 dieron lo esperado por máquina; L20.2 a L20.6 siguen a mano.",
+          steps: ["Abrí la sesión L20 y seguila en orden", "Cuando las siete estén marcadas, cerrá la tarea de Asana"],
+          asana: [["EnergyCurve: 0. Desarrollo", "Correr la sesión L20 del banco de pruebas (7 filas)"]],
+          links: ["L20"]
+        },
+        {
+          code: "ROB.12", title: "UPG: de PRO a PRO+ desde la app", sub: "~25 min · modo test de Stripe y el portal de live, sólo mirar",
+          time: "~25 min",
+          what: "UPG.1 y UPG.2 en modo test con <code>stripe listen</code>, y UPG.3 en el portal de Stripe en live, sólo mirar. Si live no deja cambiar de plan, la app cae a la portada del portal: no rompe nada, pero el cliente no puede subir solo.",
+          steps: ["Abrí la sesión UPG y empezá por UPG.3 (cinco minutos, sólo mirar)", "Después UPG.1 y UPG.2 con la app local"],
+          asana: [],
+          links: ["UPG"]
+        },
+        {
+          code: "ROB.13", title: "DEPS12: Next 16.4.6 en producción", sub: "~10 min · producción · tu cuenta y un XML o NML",
+          time: "~10 min + 2 min las alertas",
+          what: "El PR de dependencias está mergeado (#348). Falta lo que la suite no corre: entrar con email y con Google, e importar una lista real, en producción.",
+          steps: ["Abrí la sesión DEPS12 y seguí sus dos filas", "De paso: GitHub → Settings → Code security, prendé las alertas de Dependabot (sólo las alertas, no las PR automáticas)"],
+          asana: [],
+          links: ["DEPS12"]
+        },
+        {
+          code: "ROB.14", title: "CI16: las fuentes servidas desde el repo", sub: "~10 min · el teléfono y la computadora",
+          time: "~10 min",
+          what: "Las tipografías ya no se bajan de Google Fonts. En el build se verificó que son las mismas; falta mirarlas en Safari del iPhone y en la PWA sin red.",
+          steps: ["Abrí la sesión CI16 y seguí sus dos filas"],
+          asana: [],
+          links: ["CI16"]
+        },
+        {
+          code: "ROB.15", title: "COPY1612: los textos corregidos del 16/12", sub: "~15 min · necesita el deploy",
+          time: "~15 min",
+          what: "La tarjeta de PRO+ sin «Pronto» en B2B, el aviso «fuera de la curva» que cita el punto ideal del tema, y el glosario de breakdown, leídos en producción.",
+          steps: ["Abrí la sesión COPY1612 (filas COPY.1 a COPY.3) y seguila"],
+          asana: [],
+          links: ["COPY1612"]
+        },
+        {
+          code: "ROB.16", title: "PROD18: el resto de las decisiones de producto del 17/12", sub: "~35 min · local contra dev, con una cuenta PRO descartable",
+          time: "~35 min",
+          what: "La tonalidad estimada fuera de Rekordbox y Traktor, el BPM medido que no pisa uno que ya estaba, el registro de tu respuesta sobre la analítica (la 0039, aplicada el 18/12) y la espera de 45 segundos.",
+          steps: ["Abrí la sesión PROD18 y seguí sus cuatro filas"],
+          asana: [],
+          links: ["PROD18"]
+        },
+        {
+          code: "ROB.17", title: "PROD19: el orden sugerido contra la forma del set", sub: "~10 min · local contra dev, con una cuenta PRO descartable",
+          time: "~10 min",
+          what: "Desde el 18/12 el orden que sugiere el motor apunta a la forma o la plantilla del set y se puntúa contra ella (B22). No se ve en ninguna pantalla: se mira en la exportación de tus datos.",
+          steps: ["Seguí PROD19.1"],
+          asana: [],
+          links: ["PROD19.1"]
+        },
+        {
+          code: "ROB.18", title: "MAILS.4 y MAILS.5: los mails de activación, ya prendidos", sub: "~15 min · producción · los mails salen de verdad desde el 17/12",
+          time: "~15 min + 5 min de logs",
+          what: "Con <code>ACTIVATION_EMAILS_ENABLED</code> prendido en Production desde el 17/12: que la política publicada nombre los dos mails, y que un alta con Google llegue a PostHog como <code>signup</code>. MAILS.1 a MAILS.3 son la otra mitad de la fila 43.",
+          steps: [
+            "Seguí MAILS.4 y después MAILS.5",
+            "En los logs de Vercel, buscá el primer <code>activation_email.reminders</code> con mails enviados"
+          ],
+          asana: [],
+          links: ["MAILS.4", "MAILS.5"]
+        },
+        {
+          code: "ROB.19", title: "Fricción con un usuario real", sub: "Una persona y ~30 min · Auditoría360",
+          time: "Una persona y ~30 min",
+          what: "Mirar a alguien que nunca usó el producto hacer el recorrido de una cuenta vacía, cronometrado, desde el registro hasta su primera curva. Es el hallazgo que más probablemente explique por qué la mayoría de los registrados tiene 0 o 1 playlist.",
+          steps: [
+            "Conseguí a alguien que nunca haya entrado a EnergyCurve",
+            "Seguí A5.4: cuenta vacía, cronómetro, y anotá cada vez que dude qué hacer",
+            "El criterio completo está en <code>docs/qa/spec-auditoria360-f1-producto-ux.md</code>"
+          ],
+          asana: [["EnergyCurve: 4. Auditoria360", "Evaluar fricción en flujos críticos con usuario real"]],
+          links: ["A5.4"]
+        },
+        {
+          code: "ROB.20", title: "Sesión de etiquetado por oído", sub: "3 × 60 min · el arnés en <code>/backstage/audio-spike</code>",
+          time: "3 × 60 min",
+          what: "Puntuar a oído la energía de los 60 temas de <code>_POOL</code>, con tres anclas, y medir tu propia consistencia. Son las etiquetas reales que le faltan al Energy Model v3: <code>ENERGY_MODEL_V3</code> sigue en <code>null</code> a propósito hasta que las haya. Según Asana, la misma sesión destraba también las pruebas de tonalidad.",
+          steps: ["Abrí la sesión A8 y seguí A8.1, A8.2 y A8.3 en tres sentadas"],
+          asana: [["EnergyCurve: 0. Desarrollo", "Sesión de etiquetado por oído sobre una carpeta taggeada"]],
+          links: ["A8"]
+        }
+      ]
+    },
+    {
+      code: "C",
+      title: "Consolas",
+      meta: "10 tareas · tus accesos · ~8 h repartidas, sin confirmar",
+      why: "Lo que sólo vos podés hacer porque los accesos son tuyos. Varias cierran tareas de Seguridad y de Privacy en Asana.",
+      tests: [
+        {
+          code: "ROB.21", title: "Validar el borrado real de punta a punta", sub: "~25 min · local contra dev, nunca producción · Privacy",
+          time: "~20 min + ~5 min de logs",
+          what: "Ver que borrar una cuenta borra de verdad: <code>scripts/verify-deletion.mjs</code> contra una cuenta descartable en local contra dev, y una corrida del cron de retención en los logs de Vercel. El procedimiento paso a paso está en <code>docs/compliance/borrado-de-cuenta-verificacion.md</code> §3.",
+          steps: ["Abrí la sesión BORR: BORR.3 es el script, BORR.1 y BORR.2 son mirar producción", "Cuando BORR.3 dé limpio, cerrá la tarea de Asana con la salida del script"],
+          asana: [["EnergyCurve: 3. Privacy & Compliance", "⏸ Validar borrado real end-to-end (herramienta lista, falta correrla)"]],
+          links: ["BORR"]
+        },
+        {
+          code: "ROB.22", title: "Firmar y verificar los DPAs", sub: "~2 h, la mayoría autoservicio · Privacy",
+          time: "~2 h (Anthropic: ~5 min)",
+          what: "Aceptar y verificar el DPA de Vercel, Supabase, WorkOS, Stripe, PostHog, Resend y Anthropic. Anthropic ya se leyó el 16/12: su DPA va en los Commercial Terms y falta sólo confirmar en la consola que la cuenta está bajo esos términos. Sentry, sólo si se activa (fila 8).",
+          steps: [
+            "Seguí A7.2, proveedor por proveedor",
+            "Anthropic primero: console.anthropic.com, confirmá los términos de la cuenta",
+            "El detalle de lo leído: <code>docs/compliance/auditoria-flujos-anthropic-sentry-2026-12.md</code> §6"
+          ],
+          asana: [["EnergyCurve: 3. Privacy & Compliance", "Firmar/verificar DPAs con todos los encargados"]],
+          links: ["A7.2"]
+        },
+        {
+          code: "ROB.23", title: "Probar backup y restauración", sub: "1 a 2 h, sin confirmar · Supabase · Seguridad",
+          time: "1 a 2 h, sin confirmar: nunca se corrió",
+          what: "Inventariar los backups de Supabase (frecuencia, retención, si PITR está prendido) y restaurar uno a un proyecto descartable, cronometrado. Un backup que nunca se restauró es una hipótesis.",
+          steps: ["Seguí A4.1 y después A4.2", "El procedimiento: <code>docs/runbooks/backup-restore.md</code>"],
+          asana: [["EnergyCurve: 2. Auditoria de Seguridad", "Probar backups cifrados y restauración real"]],
+          links: ["A4"]
+        },
+        {
+          code: "ROB.24", title: "Auditar cloud e IAM", sub: "~1 h · Vercel, Supabase, WorkOS y Stripe · Seguridad",
+          time: "~1 h",
+          what: "Quién tiene acceso y con qué rol, qué tokens e integraciones hay y qué variables tiene cada entorno. Es el criterio que falta de la fase F4 de Seguridad: hoy no se puede afirmar quién puede leer la service-role key ni hacer un deploy.",
+          steps: ["Seguí A6.1", "Las preguntas a contestar están en <code>docs/security/spec-f4-infraestructura-cloud.md</code>, «Prompt de validación»"],
+          asana: [["EnergyCurve: 2. Auditoria de Seguridad", "Auditar configuración de cloud e IAM (mínimo privilegio)"]],
+          links: ["A6.1"]
+        },
+        {
+          code: "ROB.25", title: "Search Console y la corrida de visibilidad en IA", sub: "~80 min · Search Console y los cinco motores · SEO-E27 y SEO-E04",
+          time: "~25 min de Search Console + ~55 min de los cinco motores",
+          what: "La revisión mensual. La mitad de máquina de diciembre está hecha (<code>docs/seo/revision-mensual-2026-12.md</code>: 0 huérfanas, sitemap sano); lo tuyo dice «sin dato», con el paso exacto de cada pantalla y cada motor.",
+          steps: [
+            "Abrí <code>docs/seo/revision-mensual-2026-12.md</code> y completá cada «sin dato»",
+            "Search Console: las pantallas de <code>docs/seo/runbook-revision-mensual.md</code>",
+            "Los cinco motores: la tabla de <code>docs/seo/ai-visibility-tracker.md</code>",
+            "Dejá la nota en Asana, en SEO-E27"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E27 — Monthly AI-visibility run + GSC review (first Monday) [external]"], ["EnergyCurve: 5. SEO Plan", "SEO-E04 — AI-visibility tracker (5 EN + 5 ES prompts × 5 engines) [external]"]],
+          links: ["F45.4"]
+        },
+        {
+          code: "ROB.26", title: "SEO-E03: las diez búsquedas de la línea de base", sub: "~1 h · Search Console abierto",
+          time: "~1 h",
+          what: "Repetir las diez búsquedas de agosto para compararlas. <code>docs/seo-aeo-baseline-2026-09.md</code> no existe todavía; el método es el de <code>docs/seo-aeo-baseline-2026-08.md</code>.",
+          steps: [
+            "Abrí <code>docs/seo-aeo-baseline-2026-08.md</code> y repetí sus diez búsquedas",
+            "En cada una: si aparece EnergyCurve, en qué puesto, y qué competidores (SetFlow, Mixgraph, HarmonySet, Phaso, DJ.Studio)",
+            "Guardá el resultado con la fecha y avisá para commitearlo"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E03 — Re-run the SEO/AEO baseline (10 queries + competitors) [external]"]],
+          links: []
+        },
+        {
+          code: "ROB.27", title: "Phase 0, 4 y 5 «verified live»", sub: "~10 min marcar · lo demás depende de otras filas",
+          time: "~10 min, cuando estén las filas de abajo",
+          what: "Las tres tareas de hito del plan SEO siguen abiertas. La fase 0 tiene en verde los punteros al plan (22/09) y le faltan SEO-E03 y SEO-E04 (ROB.26 y ROB.25). Las fases 4 y 5 dieron 27 de 27 verdes en la mitad de código el 08/12; les falta lo externo: E22 (ROB.34), E25 (ROB.33), E26 (ROB.5), E27 (ROB.25), E28 (ROB.3) y E31 (ROB.2).",
+          steps: [
+            "Cuando ROB.25 y ROB.26 estén, marcá «Phase 0 verified live»",
+            "Para 4 y 5, mirá cuántas de esas filas quedan; la lista con dueño está en <code>docs/seo/verificacion-produccion-2026-09.md</code>, «Lo que falta para cerrar cada fase»",
+            "Para repetir la mitad de código: <code>node scripts/verify-seo-phases.mjs https://energycurve.app</code>"
+          ],
+          asana: [["EnergyCurve: 5. SEO Plan", "Phase 0 verified live"], ["EnergyCurve: 5. SEO Plan", "Phase 4 verified live"], ["EnergyCurve: 5. SEO Plan", "Phase 5 verified live"]],
+          links: []
+        },
+        {
+          code: "ROB.28", title: "Prueba de punta a punta con <code>stripe listen</code>", sub: "~20 min · el CLI de Stripe · modo test siempre",
+          time: "~20 min",
+          what: "Correr el arco de pagos con el listener puesto. Sin <code>stripe listen</code> el spec saltea en vez de correr, y un checkout puede cobrarse con la cuenta quedando en FREE sin que nada avise: la entitlement la da sólo el webhook.",
+          steps: ["Seguí PAY.1", "Con la terminal de <code>stripe listen</code> todavía abierta, podés seguir con ROB.12 (UPG)"],
+          asana: [],
+          links: ["PAY.1"]
+        },
+        {
+          code: "ROB.29", title: "Protección de los previews en Vercel", sub: "~15 min · Vercel",
+          time: "~15 min",
+          what: "Saber si un deploy de preview abre sin sesión. Es una de las preguntas de la fase F4 de Seguridad que sólo se contestan en la consola de Vercel (<code>docs/security/spec-f4-infraestructura-cloud.md</code>).",
+          steps: [
+            "Vercel → proyecto → Settings → Deployment Protection: anotá qué protección tienen los previews",
+            "En una ventana privada, abrí la URL del deploy de preview más nuevo",
+            "Anotá si abre la app o pide entrar a Vercel",
+            "Si abre sin sesión, decidí si se protege"
+          ],
+          asana: [["EnergyCurve: 2. Auditoria de Seguridad", "Auditar configuración de cloud e IAM (mínimo privilegio)", "es parte de esa tarea"]],
+          links: []
+        },
+        {
+          code: "ROB.30", title: "Branch protection en <code>main</code>", sub: "~15 min · GitHub · una decisión",
+          time: "~15 min",
+          what: "<code>main</code> no tiene branch protection ni rulesets (<code>docs/ci.md</code>, 16/12): que un rojo frene un merge es una convención, no una regla. Decidir si se activa y qué se exige.",
+          steps: [
+            "Leé el principio de <code>docs/ci.md</code>",
+            "Si la activás: GitHub → Settings → Branches (o Rules), una regla para <code>main</code> con los checks de <code>ci.yml</code> como requeridos",
+            "No marques «Supabase Preview» como requerido: falla del lado de Supabase y nada del repo lo arregla",
+            "No exijas aprobaciones: sos el único que mergea, y GitHub no deja aprobar un PR propio"
+          ],
+          asana: [],
+          links: []
+        }
+      ]
+    },
+    {
+      code: "D",
+      title: "Roadmap 2027 (no bloquean)",
+      meta: "10 tareas · ninguna frena nada de hoy",
+      why: "Lo que está en Asana para el año que viene. Están acá para que no se pierdan y para que, cuando arranques una, el primer paso esté escrito. Donde hay material en el repo, la fila lo nombra.",
+      tests: [
+        {
+          code: "ROB.31", title: "YouTube", sub: "~20 min revisar los guiones · grabar, aparte",
+          time: "~20 min la revisión; grabar, sin estimar",
+          what: "Videos que analizan curvas de sets. Hay dos guiones escritos el 16/12 sobre tu set de ejemplo (<code>docs/youtube/guiones-set-de-ejemplo.md</code>), sin grabar.",
+          steps: ["Seguí YOUTUBE.1: leé en voz alta los dos guiones con cronómetro", "YOUTUBE.2: decidí sobre la fuente pública de tracklists (RA)"],
+          asana: [["EnergyCurve: 0. Desarrollo", "YouTube: videos analizando curvas de sets conocidos"]],
+          links: ["YOUTUBE"]
+        },
+        {
+          code: "ROB.32", title: "Instagram, TikTok y Facebook", sub: "~25 min revisar el kit · publicar, aparte",
+          time: "~25 min la revisión; publicar, sin estimar",
+          what: "Carruseles y reels de curvas. El kit de seis semanas (seis carruseles de Instagram y seis posts de LinkedIn, <code>docs/social/kit-social-6-semanas.md</code>) está armado y sin publicar. Para TikTok y Facebook no hay material todavía.",
+          steps: ["Seguí SOCIAL.1 y SOCIAL.2", "Decidí si TikTok y Facebook entran en 2027 o salen de la tarea"],
+          asana: [["EnergyCurve: 0. Desarrollo", "Instagram, TikTok y Facebook: carruseles y reels de curvas"]],
+          links: ["SOCIAL"]
+        },
+        {
+          code: "ROB.33", title: "Reddit y las menciones", sub: "Leer y aprobar borradores · SEO-E25",
+          time: "~1 h de lectura, sin confirmar",
+          what: "Tres propuestas de artículo y diez respuestas para r/DJs, r/Beatmatch y grupos en español, todas «BORRADOR SIN APROBAR» en <code>docs/seo/e25-borradores-2026-12.md</code>. No sale nada sin tu OK.",
+          steps: ["Seguí F45.5: aprobá, corregí o descartá cada pieza", "Antes de publicar una respuesta, leé las reglas vigentes del subreddit o del grupo"],
+          asana: [["EnergyCurve: 5. SEO Plan", "SEO-E25 — Mentions program: DJ media guest posts + community answers (drafts only until approved) [external]"], ["EnergyCurve: 0. Desarrollo", "Reddit: participar en r/DJs y r/Beatmatch", "cerrada en Asana"]],
+          links: ["F45.5"]
+        },
+        {
+          code: "ROB.34", title: "Directorios y perfiles de la entidad", sub: "~2 h y media · SEO-E22",
+          time: "~2 h y media (~30 min de capturas y ~2 h de carga); algunos sitios revisan cada alta y pueden tardar días",
+          what: "Crear los perfiles de Product Hunt, AlternativeTo, Crunchbase (bajo StageLink LLC), X, TikTok y Wikidata, y completar el de Instagram. El texto de cada uno ya está escrito y al día (16/12) en <code>docs/seo/entidad-perfiles.md</code>; el <code>sameAs</code> final está comentado en <code>lib/seo.ts</code>.",
+          steps: ["Seguí F45.3", "Wikidata conviene después de la primera mención en un medio (ROB.33)", "Pasá las URLs para cargarlas en el <code>sameAs</code>"],
+          asana: [["EnergyCurve: 5. SEO Plan", "⏸ SEO-E22 — Entidad: alternateName + sameAs (trabado: faltan perfiles)"], ["EnergyCurve: 0. Desarrollo", "Directorios: Product Hunt, AlternativeTo y directorios de IA", "cerrada en Asana"]],
+          links: ["F45.3"]
+        },
+        {
+          code: "ROB.35", title: "Alianzas con escuelas de DJ", sub: "Sin estimar · en español",
+          time: "Sin estimar",
+          what: "Alianzas con escuelas de DJ en español. No hay material en el repo todavía: el primer paso es elegir con quién y qué se les ofrece.",
+          steps: [
+            "Elegí dos o tres escuelas para empezar",
+            "Decidí qué se les ofrece; si toca precios o planes, va en la sesión de pricing (ROB.39)",
+            "Anotá en Asana a quién se le escribió y cuándo"
+          ],
+          asana: [["EnergyCurve: 0. Desarrollo", "Alianzas con escuelas de DJ en español"]],
+          links: []
+        },
+        {
+          code: "ROB.36", title: "Testimonio de Jordi", sub: "Un mensaje · lo demás depende de él",
+          time: "~15 min el pedido",
+          what: "Pedirle a Jordi, el DJ alfa cuyo feedback armó la tabla armónica, un testimonio o un artículo invitado. Hoy el contenido no usa testimonios (las reglas de los borradores de E25 los excluyen): uno real, con su permiso por escrito, sería el primero.",
+          steps: [
+            "Antes de pedirlo, leé «What we owe Jordi» en <code>docs/feedback-2026-09-16-jordi-harmony-table.md</code>: hay cosas pendientes de decirle",
+            "Pedile el texto, y su OK por escrito para publicarlo con su nombre",
+            "Cuando esté, decidí dónde va (portada, blog o perfiles)"
+          ],
+          asana: [["EnergyCurve: 0. Desarrollo", "Testimonio o artículo invitado de Jordi"]],
+          links: []
+        },
+        {
+          code: "ROB.37", title: "Partnership con Beatport o Lexicon", sub: "Un mail · meses de espera",
+          time: "~30 min el primer mail; lo que tarda es la contraparte",
+          what: "Es lo único que queda del horizonte H3 del roadmap (<code>docs/roadmap-status.md</code>): un mail y meses de espera, no código.",
+          steps: ["Decidí con cuál empezás", "Buscá su contacto de partnerships o integraciones", "Mandá el primer mail y anotá la fecha en Asana"],
+          asana: [["EnergyCurve: 0. Desarrollo", "Partnership Beatport / Lexicon", "subtarea de «🟥 [EPIC] Integraciones y partnerships (H3)»"]],
+          links: []
+        },
+        {
+          code: "ROB.38", title: "Pentest y re-test", sub: "Semanas de calendario · Seguridad",
+          time: "Pedir presupuestos, ~1 h; el resto son semanas de la contraparte",
+          what: "No hubo pentest (<code>docs/security/remediation-register.md</code>). Contratarlo destraba las tareas de Seguridad que dependen de él; después viene el re-test de lo que se remedió.",
+          steps: ["Seguí A7.1: presupuesto a dos o tres, alcance aplicación e infraestructura, y una fecha", "Con el informe, el re-test va contra el registro de remediaciones"],
+          asana: [["EnergyCurve: 2. Auditoria de Seguridad", "Ejecutar pentest de aplicación e infraestructura"], ["EnergyCurve: 2. Auditoria de Seguridad", "Re-test de verificación de las remediaciones"]],
+          links: ["A7.1"]
+        },
+        {
+          code: "ROB.39", title: "Matriz de planes, en una sesión de pricing", sub: "Una sesión · nada de precios se toca fuera de ella",
+          time: "Una sesión, sin estimar",
+          what: "Revisar la matriz de planes con datos de uso. Precios, límites y el plan FREE sólo cambian en esa sesión, con números delante.",
+          steps: [
+            "Juntá los números del backstage: Free → Pro y las ordenaciones con IA usadas por plan",
+            "Leé la fila 46 de <code>docs/pendientes-robertino.md</code>: hoy no se puede saber cuánto cuesta un PRO+",
+            "Agendá la sesión"
+          ],
+          asana: [["EnergyCurve: 0. Desarrollo", "Revisar la matriz de planes con datos de uso", "subtarea de «🟥 [EPIC] v3 — Secuencia de lanzamiento de planes»"]],
+          links: []
+        },
+        {
+          code: "ROB.40", title: "Contacto a las cuentas que nunca usaron el producto", sub: "Una decisión y un texto",
+          time: "~30 min decidir y aprobar el texto",
+          what: "Escribirles a las cuentas que se registraron y nunca crearon un set. El plan de conversión contó 67 en su foto (<code>docs/conversion-plan.md</code> §2); el número de hoy lo da el backstage. No es el paso 4.1 del plan, que es el mail a los 48 que corrieron un análisis.",
+          steps: [
+            "Sacá del backstage cuántas son hoy",
+            "Antes de mandar nada, decidí con qué base legal: la política publicada cubre la bienvenida y un recordatorio (MAILS.4), no un mail nuevo",
+            "Si se manda, el texto lo aprobás vos"
+          ],
+          asana: [],
+          links: []
+        }
+      ]
+    }
+  ];
+
   var STATUS_LABEL = {};
   STATUSES.forEach(function (s) { STATUS_LABEL[s.v] = s.label; });
 
   var state = {};
   var dbRef = null;
+  var activeTab = "pruebas";
+
+  // ROB rows are tasks, not tests: «Pasa» reads «Hecha» there. Same values in
+  // the store, so a row means the same thing to whoever reads the collection.
+  var ROB_LABEL = { pass: "Hecha", validar: "Falta verificar" };
+
+  function isRob(code) {
+    return String(code).indexOf("ROB.") === 0;
+  }
+
+  function labelOf(code, v) {
+    return (isRob(code) && ROB_LABEL[v]) || STATUS_LABEL[v];
+  }
+
+  function allRobTasks() {
+    var out = [];
+    ROB_GROUPS.forEach(function (g) {
+      g.tests.forEach(function (t) { out.push(t); });
+    });
+    return out;
+  }
 
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -2451,7 +3027,8 @@
 
   function renderTally() {
     var counts = { pending: 0, running: 0, pass: 0, fail: 0, blocked: 0, validar: 0 };
-    allTests().forEach(function (t) {
+    var rob = activeTab === "rob";
+    (rob ? allRobTasks() : allTests()).forEach(function (t) {
       var s = statusOf(t.code);
       if (counts[s] === undefined) counts[s] = 0;
       counts[s]++;
@@ -2460,10 +3037,13 @@
     var el = document.getElementById("tally");
     el.innerHTML = STATUSES.map(function (s) {
       return '<div class="tally-cell"><span class="n s-' + s.v + '">' +
-        (counts[s.v] || 0) + '</span><span class="k">' + s.label + "</span></div>";
+        (counts[s.v] || 0) + '</span><span class="k">' + (rob ? labelOf("ROB.", s.v) : s.label) + "</span></div>";
     }).join("");
 
     document.getElementById("tally-total").textContent = allTests().length;
+    document.getElementById("tally-rob").textContent = allRobTasks().length;
+    document.getElementById("tab-n-pruebas").textContent = allTests().length;
+    document.getElementById("tab-n-rob").textContent = allRobTasks().length;
   }
 
   // A row can carry what a machine already checked: machine = {status, evidence,
@@ -2523,7 +3103,7 @@
   function render() {
     document.getElementById("sessions").innerHTML = SESSIONS.map(function (s) {
       return '' +
-        '<section class="session">' +
+        '<section class="session" id="session-' + s.code + '">' +
           '<div class="session-head">' +
             '<span class="session-code">' + s.code + "</span>" +
             "<h2>" + s.title + "</h2>" +
@@ -2534,7 +3114,126 @@
         "</section>";
     }).join("");
 
+    renderRob();
     renderTally();
+  }
+
+  /* ---------- the ROB tab ---------- */
+
+  var TEST_BY_CODE = {};
+  var SESSION_BY_CODE = {};
+  SESSIONS.forEach(function (s) {
+    SESSION_BY_CODE[s.code] = s;
+    s.tests.forEach(function (t) { TEST_BY_CODE[t.code] = t; });
+  });
+
+  // What a link to the Pruebas tab shows beside its code: the row's status, or
+  // how much of the session passed. It moves with the store, like the pills.
+  function gotoStatus(code) {
+    if (TEST_BY_CODE[code]) return STATUS_LABEL[statusOf(code)];
+    var s = SESSION_BY_CODE[code];
+    if (!s) return "no está en Pruebas";
+    var pass = s.tests.filter(function (t) { return statusOf(t.code) === "pass"; }).length;
+    return pass + " de " + s.tests.length + " pasan";
+  }
+
+  function updateGotos() {
+    document.querySelectorAll("[data-goto-st]").forEach(function (el) {
+      el.textContent = gotoStatus(el.getAttribute("data-goto-st"));
+    });
+  }
+
+  function renderRobRow(t) {
+    var st = statusOf(t.code);
+    var notes = (state[t.code] && state[t.code].notes) || "";
+    var asana = t.asana.length ? t.asana.map(function (a) {
+      return "<li><strong>" + esc(a[0]) + "</strong> · «" + esc(a[1]) + "»" +
+        (a[2] ? ' <span class="asana-note">(' + esc(a[2]) + ")</span>" : "") + "</li>";
+    }).join("") : "<li>sin tarea en Asana</li>";
+    var links = t.links.length ?
+      '<p class="block-label">En Pruebas</p>' +
+      '<p class="gotos">' + t.links.map(function (c) {
+        return '<button class="goto" type="button" data-goto="' + c + '">' + c +
+          ' · <span class="goto-st" data-goto-st="' + c + '">' + gotoStatus(c) + "</span></button>";
+      }).join("") + "</p>" : "";
+
+    return '' +
+      '<article class="row" data-status="' + st + '" id="row-' + t.code + '">' +
+        '<button class="row-head" type="button" aria-expanded="false" aria-controls="body-' + t.code + '">' +
+          '<span class="code">' + t.code + "</span>" +
+          "<span><span class=\"row-title\">" + t.title + "</span>" +
+            '<span class="row-sub">' + t.sub + "</span></span>" +
+          '<span class="pill s-' + st + '">' + labelOf(t.code, st) + "</span>" +
+        "</button>" +
+        '<div class="row-body" id="body-' + t.code + '" hidden>' +
+          '<p class="block-label">Qué hacer</p>' +
+          '<p class="task-what">' + t.what + "</p>" +
+          '<p class="block-label">Pasos</p>' +
+          '<ol class="steps">' + t.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>" +
+          '<p class="block-label">Tiempo</p>' +
+          '<p class="task-time">' + t.time + "</p>" +
+          '<p class="block-label">Asana</p>' +
+          '<ul class="task-asana">' + asana + "</ul>" +
+          links +
+          '<div class="controls">' +
+            '<div class="segmented" role="group" aria-label="Estado de ' + t.code + '">' +
+              STATUSES.map(function (s) {
+                return '<button class="seg" type="button" data-code="' + t.code + '" data-v="' + s.v +
+                  '" aria-pressed="' + (s.v === st) + '">' + labelOf(t.code, s.v) + "</button>";
+              }).join("") +
+            "</div>" +
+            '<textarea data-code="' + t.code + '" placeholder="Qué hiciste, qué decidiste, qué quedó…">' + esc(notes) + "</textarea>" +
+            '<span class="saved" data-saved="' + t.code + '"></span>' +
+          "</div>" +
+        "</div>" +
+      "</article>";
+  }
+
+  function renderRob() {
+    document.getElementById("rob-sessions").innerHTML = ROB_GROUPS.map(function (g) {
+      return '' +
+        '<section class="session" id="group-' + g.code + '">' +
+          '<div class="session-head">' +
+            '<span class="session-code">' + g.code + "</span>" +
+            "<h2>" + g.title + "</h2>" +
+            '<span class="session-meta">' + g.meta + "</span>" +
+          "</div>" +
+          '<p class="session-why">' + g.why + "</p>" +
+          '<div class="rows">' + g.tests.map(renderRobRow).join("") + "</div>" +
+        "</section>";
+    }).join("");
+  }
+
+  function setTab(name) {
+    activeTab = name === "rob" ? "rob" : "pruebas";
+    document.querySelectorAll(".tab").forEach(function (b) {
+      var on = b.dataset.tab === activeTab;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    document.getElementById("panel-pruebas").hidden = activeTab !== "pruebas";
+    document.getElementById("panel-rob").hidden = activeTab !== "rob";
+    document.getElementById("stamp-pruebas").hidden = activeTab !== "pruebas";
+    document.getElementById("stamp-rob").hidden = activeTab !== "rob";
+    renderTally();
+  }
+
+  // A link from a ROB row: switch to Pruebas, open the row (or land on the
+  // session) and mark it for a moment so the eye finds it.
+  function goTo(code) {
+    setTab("pruebas");
+    var row = document.getElementById("row-" + code);
+    var target = row || document.getElementById("session-" + code);
+    if (!target) return;
+    if (row) {
+      var head = row.querySelector(".row-head");
+      head.setAttribute("aria-expanded", "true");
+      document.getElementById(head.getAttribute("aria-controls")).hidden = false;
+      head.focus({ preventScroll: true });
+    }
+    target.scrollIntoView({ block: "start" });
+    target.classList.add("flash");
+    window.setTimeout(function () { target.classList.remove("flash"); }, 1800);
   }
 
   function refreshRow(code) {
@@ -2546,12 +3245,13 @@
 
     var pill = row.querySelector(".pill");
     pill.className = "pill s-" + st;
-    pill.textContent = STATUS_LABEL[st];
+    pill.textContent = labelOf(code, st);
 
     row.querySelectorAll(".seg").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.v === st));
     });
 
+    updateGotos();
     renderTally();
   }
 
@@ -2589,6 +3289,18 @@
   var timers = {};
 
   document.addEventListener("click", function (e) {
+    var tab = e.target.closest(".tab");
+    if (tab) {
+      setTab(tab.dataset.tab);
+      return;
+    }
+
+    var go = e.target.closest(".goto");
+    if (go) {
+      goTo(go.dataset.goto);
+      return;
+    }
+
     var head = e.target.closest(".row-head");
     if (head) {
       var body = document.getElementById(head.getAttribute("aria-controls"));
@@ -2606,6 +3318,15 @@
       refreshRow(code);
       persist(code);
     }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tab = e.target.closest && e.target.closest(".tab");
+    if (!tab || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    var next = tab.dataset.tab === "rob" ? "pruebas" : "rob";
+    setTab(next);
+    document.getElementById("tab-" + next).focus();
+    e.preventDefault();
   });
 
   document.addEventListener("input", function (e) {
