@@ -72,6 +72,11 @@ Cada una se verificó inyectando el defecto que dice prevenir. Cinco mutaciones
 como blanco válido, y origen chequeado antes que la sesión— produjeron entre 1 y
 3 fallos cada una. Ninguna pasó inadvertida.
 
+La fila de `GET /api/backstage/analytics/summary` la fija desde el 18/12
+`tests/backstage-analytics-summary-route.test.ts`: 401 igual para anónimo y DJ
+sin consultar PostHog, período desconocido cae a `7d`, y los errores de PostHog
+no se filtran en la respuesta.
+
 ---
 
 ## 3. Lo que la fase encontró
