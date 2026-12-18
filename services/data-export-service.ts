@@ -377,7 +377,7 @@ export async function buildAccountExport(
     heldElsewhere: [
       "WorkOS holds your name, your password and your sign-in history. Ask us and we will retrieve it.",
       "Stripe holds your billing details, invoices and payment history, under its own retention rules.",
-      "PostHog holds product-usage events keyed to your account id, with your IP address disabled.",
+      "PostHog holds product-usage events keyed to your account id. Since 17 December 2026 it discards your IP address when an event arrives; events recorded before that date may include the IP address of the connection they came from.",
       "Audio files never leave your device, so we hold none.",
     ],
   }

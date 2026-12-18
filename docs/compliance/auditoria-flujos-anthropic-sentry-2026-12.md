@@ -117,10 +117,10 @@ Ordenadas por lo que pesan.
 
 | # | Dónde | Qué dice | Qué hace el código | Peso |
 |---|---|---|---|---|
-| D1 | Política, «Why we are allowed to process it» (`legal-copy.ts:116` en, `:343` es) | La sugerencia de reordenamiento con IA va bajo **consentimiento**, «dado por función», y retirarlo es «un clic en el mismo lugar donde lo diste» | **No hay consentimiento ni lugar para retirarlo.** La llamada se hace cuando el DJ aprieta el botón; no hay interruptor ni aviso de que los datos van a un tercero. El RoPA (T9) dice **ejecución de un contrato**. Dos bases distintas para lo mismo, y la publicada promete un mecanismo que no existe | **Alto** — promesa pública incumplida |
+| D1 | Política, «Why we are allowed to process it» (`legal-copy.ts:116` en, `:343` es) | La sugerencia de reordenamiento con IA va bajo **consentimiento**, «dado por función», y retirarlo es «un clic en el mismo lugar donde lo diste» | **No hay consentimiento ni lugar para retirarlo.** La llamada se hace cuando el DJ aprieta el botón; no hay interruptor ni aviso de que los datos van a un tercero. El RoPA (T9) dice **ejecución de un contrato**. Dos bases distintas para lo mismo, y la publicada promete un mecanismo que no existe | **Alto** — promesa pública incumplida. **Cerrada el 17/12/2026**: Robertino eligió P1 (a); la política dice ahora «ejecución de un contrato» |
 | D2 | Política, «Who processes it», y página de subencargados | No nombran a **Sentry** | Sentry recibe reportes con `profileId` si el DSN está seteado (H-20). Que lo esté en producción **sigue sin confirmar** | **Medio** — omisión, si el DSN está activo |
 | D3 | RoPA (encargados) y mapa de transferencias §2 | Sentry: «reportes de error, **sin PII**» | Sin datos directos, sí. Pero `profileId` es un identificador seudónimo, y lo seudónimo sigue siendo dato personal para quien puede reidentificar (considerando 26 del RGPD). «Sin PII» es impreciso | Medio — **corregido en este PR** (RoPA y mapa) |
-| D4 | Subencargados, Anthropic (`legal-copy.ts:248` en, `:475` es) | «Recibe títulos, artistas, tempos y tonalidades» | También recibe la **energía** que calculamos, y del set el **género**, el **contexto** y la **curva objetivo**. Nada de eso es personal, pero la lista se lee como exhaustiva | Bajo |
+| D4 | Subencargados, Anthropic (`legal-copy.ts:248` en, `:475` es) | «Recibe títulos, artistas, tempos y tonalidades» | También recibe la **energía** que calculamos, y del set el **género**, el **contexto** y la **curva objetivo**. Nada de eso es personal, pero la lista se lee como exhaustiva | Bajo. **Cerrada el 17/12/2026**: P2 aplicada en `/subprocessors`, y la línea de Anthropic de la política nombra lo mismo |
 | D5 | RoPA T9 | «título, artista, BPM, tonalidad, energía» | Faltaban género, contexto, curva, y que los ids van como alias | Bajo — **corregido en este PR** |
 | D6 | Mapa de transferencias §2, Anthropic | Recibe «título, artista, BPM y tonalidad»; mecanismo «términos comerciales, sin verificar» | Falta energía y lo del set. El mecanismo se leyó hoy (ver §5) | Bajo — **corregido en este PR** |
 | D7 | Política: «Anthropic does not train its models on this data» | — | **Coincide** con los Commercial Terms de Anthropic, sección B («Anthropic may not train models on Customer Content from Services»), vigentes desde el 17/06/2025, leídos el 16/12/2026 | Ninguno |
@@ -164,7 +164,7 @@ Robertino.
 
 ## 5. Correcciones propuestas
 
-### 5.1 Al texto legal publicado — **propuestas, no aplicadas**
+### 5.1 Al texto legal publicado — **P1 (a) y P2 aplicadas el 17/12/2026; P3 aplicada con #360**
 
 Van en `lib/content/legal-copy.ts`. Cambiarlas mueve `UPDATED` (o
 `SUBPROCESSORS_UPDATED`) y `PAGE_LAST_MODIFIED`. Fila **52** de
