@@ -818,15 +818,20 @@ export function UsersTable({
   )
 }
 
-function MessageModal({
+export function MessageModal({
   user,
+  template: startWith,
   onClose,
 }: {
-  user: BackstageUserRow
+  user: Pick<BackstageUserRow, "id" | "email" | "name">
+  /** Template to open on; the first one otherwise. */
+  template?: string
   onClose: () => void
 }) {
   const greeting = messageGreeting(user.name)
-  const initial = BACKSTAGE_MESSAGE_TEMPLATES[0]
+  const initial =
+    BACKSTAGE_MESSAGE_TEMPLATES.find((t) => t.id === startWith) ??
+    BACKSTAGE_MESSAGE_TEMPLATES[0]!
   const [templateId, setTemplateId] = useState(initial.id)
   const [subject, setSubject] = useState(initial.subject)
   const [body, setBody] = useState(initial.body(greeting))
