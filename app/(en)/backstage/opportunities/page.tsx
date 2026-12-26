@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { requireBackstageSession } from "@/lib/backstage/guard"
 import { buildOpportunities } from "@/lib/backstage/opportunities"
 import { getBackstageUsersSnapshot } from "@/services/backstage-service"
 
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
  * nothing is stored, so this page is never stale.
  */
 export default async function BackstageOpportunitiesPage() {
+  await requireBackstageSession()
+
   const { users, kpis } = await getBackstageUsersSnapshot()
 
   return (

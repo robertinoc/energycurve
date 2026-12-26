@@ -338,13 +338,15 @@ describe("only admins reach it", () => {
   it("is a page inside the guarded backstage layout, with its own tab", () => {
     const page = readFileSync(join(ROOT, "app/(en)/backstage/ai-usage/page.tsx"), "utf8")
     const nav = readFileSync(join(ROOT, "app/(en)/backstage/BackstageNav.tsx"), "utf8")
-    const layout = readFileSync(join(ROOT, "app/(en)/backstage/layout.tsx"), "utf8")
 
     expect(page).toContain("<AiUsagePanel")
     expect(page).toContain("getAiUsageReport()")
     expect(nav).toContain("/backstage/ai-usage")
-    // The page renders inside the layout whose guard runs first.
-    expect(layout).toMatch(/const session = await requireBackstageSession\(\)/)
+    // The page's own guard runs before its read; the layout's wouldn't stop it.
+    expect(page.indexOf("await requireBackstageSession()")).toBeGreaterThan(-1)
+    expect(page.indexOf("await requireBackstageSession()")).toBeLessThan(
+      page.indexOf("await getAiUsageReport()")
+    )
   })
 
   it("is read from the backstage pages and nowhere else", () => {

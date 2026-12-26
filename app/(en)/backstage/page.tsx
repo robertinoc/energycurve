@@ -4,6 +4,7 @@ import { listPendingDeletions } from "@/services/account-deletion-service"
 import { getRecentAdminActions } from "@/services/admin-audit-service"
 import { listOpenPrivacyRequests } from "@/services/privacy-request-service"
 import { readRecentSmartOrderRuns } from "@/services/smart-order-run-service"
+import { requireBackstageSession } from "@/lib/backstage/guard"
 import { smartOrderHealth } from "@/lib/backstage/smart-order-health"
 import {
   getBackstageUsersSnapshot,
@@ -35,6 +36,8 @@ export default async function BackstageUsersPage({
 }: {
   searchParams: Promise<{ status?: string; plan?: string; q?: string }>
 }) {
+  await requireBackstageSession()
+
   const initialFilters = await searchParams
   const [
     { users, kpis, courtesyWithSubscription, acquisition },

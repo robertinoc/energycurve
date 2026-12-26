@@ -10,7 +10,7 @@
 
 | Puerta | Cómo funciona | Cuándo usarla |
 |---|---|---|
-| `https://energycurve.app/backstage` | Una ruta más de la app: `app/(en)/backstage/`. La protege `proxy.ts` (matcher `/backstage/:path*`) y, adentro, el layout llama a `requireBackstageSession()` | **Siempre funciona.** Es la que hay que usar en local (`http://localhost:3010/backstage`) y la de respaldo en producción |
+| `https://energycurve.app/backstage` | Una ruta más de la app: `app/(en)/backstage/`. La protege `proxy.ts` (matcher `/backstage/:path*`) y, adentro, cada página llama a `requireBackstageSession()` antes de leer nada (el layout también, para el marco) | **Siempre funciona.** Es la que hay que usar en local (`http://localhost:3010/backstage`) y la de respaldo en producción |
 | `https://backstage.energycurve.app` | El mismo proyecto de Vercel. `next.config.ts` reescribe en `beforeFiles` `/` → `/backstage` y `/{x}` → `/backstage/{x}` cuando el host es exactamente ese (las rutas `api/`, `_next/`, `_vercel/` y los archivos con extensión pasan sin reescribir) | Atajo. Necesita la cookie compartida (§3) para mostrar el panel con sesión |
 
 Las dos terminan en el mismo código: el subdominio no tiene páginas propias.
@@ -32,7 +32,7 @@ Las dos terminan en el mismo código: el subdominio no tiene páginas propias.
    `energycurve.app/backstage`**, no de vuelta en el subdominio. Es lo esperado:
    el panel es el mismo.
 4. Si después volvés a `backstage.energycurve.app` con la cookie compartida,
-   el proxy ve la sesión y el layout te deja pasar (si sos admin).
+   el proxy ve la sesión y la página te deja pasar (si sos admin).
 
 Comprobado el 16/12/2026 con `curl -sI`, sin sesión, contra producción:
 `https://backstage.energycurve.app/` responde `307` a
@@ -53,6 +53,10 @@ lo confirmó la API de Vercel el 20/10 (`docs/pendientes-robertino.md`, fila 0).
 | Sin sesión, o con el chequeo de WorkOS fallando | Redirect a `{origen principal}/login?returnTo=/backstage` |
 | Con sesión, email **no** está en la lista | Redirect **silencioso** a `{origen principal}/dashboard`. Sin 403, sin página de error, sin `returnTo`: el panel no anuncia que existe. Deja un `logWarn("backstage.non_admin_attempt", { workosUserId })` (el id, no el email) para que un sondeo repetido se vea en los logs |
 | Con sesión y email en la lista | Pasa |
+
+El control va en cada `page.tsx`, no sólo en el layout: Next ejecuta la página
+aunque su layout redirija. Una página nueva sin el control pone en rojo
+`tests/backstage-page-guards.test.ts`.
 
 Las rutas `/api/backstage/*` usan `getBackstageApiSession()`, que devuelve
 `null` en vez de redirigir, y la ruta contesta con su propio status.

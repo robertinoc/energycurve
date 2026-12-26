@@ -2,13 +2,17 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { FlaskConical } from "lucide-react"
 
+import { requireBackstageSession } from "@/lib/backstage/guard"
+
 import { AudioSpikePanel } from "./AudioSpikePanel"
 
 export const metadata: Metadata = {
   title: "Audio spike",
 }
 
-export default function BackstageAudioSpikePage() {
+export default async function BackstageAudioSpikePage() {
+  await requireBackstageSession()
+
   return (
     <div className="space-y-8">
       <div className="space-y-1">

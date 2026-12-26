@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { requireBackstageSession } from "@/lib/backstage/guard"
 import { getAiUsageReport } from "@/services/ai-usage-service"
 
 import { AiUsagePanel } from "../AiUsagePanel"
@@ -11,9 +12,8 @@ export const metadata: Metadata = {
 /**
  * How much smart ordering is used, by month and by plan, and by whom.
  *
- * Admin-only like every backstage page: it renders inside
- * `app/(en)/backstage/layout.tsx`, whose `requireBackstageSession()` runs
- * before any page — an anonymous visitor goes to /login, a signed-in DJ who
+ * Admin-only like every backstage page: `requireBackstageSession()` is the
+ * first thing it does — an anonymous visitor goes to /login, a signed-in DJ who
  * isn't on BACKSTAGE_ADMIN_EMAILS goes to /dashboard. The read below never runs
  * for either of them.
  *
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
  * would make it answerable is docs/proposals/costo-por-cuenta-ia.md.
  */
 export default async function BackstageAiUsagePage() {
+  await requireBackstageSession()
+
   const report = await getAiUsageReport()
 
   return (

@@ -2,6 +2,7 @@ import "server-only"
 
 import { withAuth } from "@workos-inc/authkit-nextjs"
 import { redirect } from "next/navigation"
+import { cache } from "react"
 
 import { buildReturnToHref } from "@/lib/auth/return-to"
 import { logWorkOSRuntimeError } from "@/lib/auth/workos-runtime"
@@ -28,8 +29,13 @@ function mainOriginHref(target: string) {
  * login page (with returnTo back here); authenticated non-admins are
  * silently sent to their dashboard — the panel should not advertise its
  * existence to regular users.
+ *
+ * Every page.tsx under app/(en)/backstage calls it before reading anything. The
+ * layout calls it too, but that only covers the shell: Next renders the page
+ * regardless of what its layout decides. `cache` makes the two calls of one
+ * request a single check, and a single line in the log.
  */
-export async function requireBackstageSession(): Promise<BackstageSession> {
+export const requireBackstageSession = cache(async function requireBackstageSession(): Promise<BackstageSession> {
   let user: Awaited<ReturnType<typeof withAuth>>["user"] | null = null
 
   try {
@@ -57,7 +63,7 @@ export async function requireBackstageSession(): Promise<BackstageSession> {
   }
 
   return { email: user.email, workosUserId: user.id }
-}
+})
 
 /**
  * API guard for /api/backstage/*. Returns null instead of redirecting so

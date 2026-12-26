@@ -53,9 +53,8 @@ Otras dos cosas que el panel no puede ver y vale saber:
 Datos personales en el panel: identifica a las cuentas por **email**, como ya
 lo hacen la tabla de usuarios y «Most active users» del backstage. Muestra diez,
 no un listado. No lee nombres de WorkOS, ni fechas de uso, ni nada de
-`smart_order_runs` más allá de fecha y fuente. La página vive dentro del layout
-del backstage, cuyo `requireBackstageSession()` corre antes que cualquier
-página (test: «only admins reach it»). `feature_usage` **no estaba en el RoPA**:
+`smart_order_runs` más allá de fecha y fuente. La página llama a
+`requireBackstageSession()` antes de leer nada (test: «only admins reach it»). `feature_usage` **no estaba en el RoPA**:
 este PR la declara en T4 (Facturación), porque el panel le da una finalidad
 nueva (mirar el uso de la IA por cuenta) además de la original (hacer cumplir el
 tope).

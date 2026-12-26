@@ -27,6 +27,9 @@ export default async function BackstageLayout({
 }: {
   children: React.ReactNode
 }) {
+  // For the shell, not for the pages: a layout doesn't stop its page from
+  // running. Every page.tsx here calls the guard itself, before anything else
+  // (tests/backstage-page-guards.test.ts).
   const session = await requireBackstageSession()
 
   // AuthProvider mounts here rather than in the root layout — it needs a
