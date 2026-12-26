@@ -766,6 +766,26 @@
       ]
     },
     {
+      code: "REACT",
+      title: "El mail de reactivación: los textos y el conteo",
+      meta: "~15 min · en el repo, sin cuenta · no manda ningún mail",
+      why: "Hay dos mails escritos, uno para quien nunca creó nada y otro para quien analizó y no volvió, y ningún código que los mande. Quién entra en cada grupo, las exclusiones y que el script no imprima direcciones lo afirma <code>tests/reactivation-emails.test.ts</code>. Lo que ningún test ve: si los textos son los que querés mandar, y si los números de producción tienen sentido.",
+      tests: [
+        {
+          code: "REACT.1", title: "Los cuatro mails, sin mandar nada", sub: "Dos grupos, EN y ES",
+          steps: ["En el repo: <code>node scripts/preview-reactivation-emails.mjs</code> (no toca red ni base)", "Abrí en el navegador los cuatro <code>.html</code> que imprime", "Achicá la ventana a ~390 px de ancho", "Leé los textos como si te llegaran a vos"],
+          expect: "Misma tarjeta y mismo pie que los mails de activación, con un solo botón. Sin guiones largos y sin «¿». No hablan de planes, precios ni apuro. El pie dice cómo no recibir más: responder, o registrar la oposición desde Cuenta.",
+          ifNot: "Anotá el texto que cambiarías en el PR o en la fila 62 de pendientes: no se manda nada hasta que los apruebes."
+        },
+        {
+          code: "REACT.2", title: "Cuántos serían, sin ver a nadie", sub: "Dev o producción · sólo lee",
+          steps: ["<code>node --env-file=.env.local scripts/reactivation-emails.mjs --dry-run</code>", "Mirá qué proyecto dice en la segunda línea", "Compará «never created anything» con la tarjeta de quienes nunca usaron el producto en el backstage del mismo proyecto", "Correlo una vez más sin <code>--dry-run</code>"],
+          expect: "Sólo números: destinatarios por grupo e idioma, cuántos quedan afuera y por qué, y qué filtros no se pudieron aplicar (hoy, las bajas: la columna no existe). Ningún mail, nombre ni id. El número del script no puede ser mayor que el del backstage, porque descuenta las exclusiones. Sin <code>--dry-run</code> se niega y no lee nada.",
+          ifNot: "Si aparece una dirección o un id, es severidad alta: no pegues la salida en ningún lado. Si «last visit unknown» es grande, no es un error: son cuentas sin visita registrada desde el 06/10, y qué hacer con ellas es parte de la fila 62."
+        }
+      ]
+    },
+    {
       code: "LEG17",
       title: "Las decisiones legales del 17/12, publicadas",
       meta: "~10 min · producción, después del deploy del PR de textos legales · sin cuenta · computadora y celular",
@@ -2856,11 +2876,11 @@
         {
           code: "ROB.40", title: "Contacto a las cuentas que nunca usaron el producto", sub: "Una decisión y un texto",
           time: "~30 min decidir y aprobar el texto",
-          what: "Escribirles a las cuentas que se registraron y nunca crearon un set. El plan de conversión contó 67 en su foto (<code>docs/conversion-plan.md</code> §2); el número de hoy lo da el backstage. No es el paso 4.1 del plan, que es el mail a los 48 que corrieron un análisis.",
+          what: "Escribirles a las cuentas que se registraron y nunca crearon un set. El plan de conversión contó 67 en su foto (<code>docs/conversion-plan.md</code> §2); el número de hoy lo da el backstage. No es el paso 4.1 del plan, que es el mail a los 48 que corrieron un análisis. Los textos de los dos ya están escritos, sin código que los mande (sesión REACT).",
           steps: [
-            "Sacá del backstage cuántas son hoy",
+            "Mirá cuántas son hoy, en el backstage o con <code>scripts/reactivation-emails.mjs --dry-run</code> (REACT.2)",
             "Antes de mandar nada, decidí con qué base legal: la política publicada cubre la bienvenida y un recordatorio (MAILS.4), no un mail nuevo",
-            "Si se manda, el texto lo aprobás vos"
+            "Aprobá o corregí el texto (REACT.1). Todo lo que falta para poder mandarlo está en <code>docs/proposals/mail-reactivacion.md</code>"
           ],
           asana: [],
           links: []
