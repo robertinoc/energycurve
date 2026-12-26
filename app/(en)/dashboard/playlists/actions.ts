@@ -31,6 +31,8 @@ import type {
   ImportedTrack,
   ImportSource,
 } from "@/lib/playlists/imported-track"
+import { afterImportHref } from "@/lib/playlists/first-analysis"
+import { shouldAnalyzeImport } from "@/services/first-analysis-service"
 import {
   detectGenres,
   parseImport,
@@ -824,13 +826,20 @@ export async function importPlaylistAction(
     context: contextChoice.base,
   })
 
+  const analyze = await shouldAnalyzeImport(profile.id, {
+    id: playlistId,
+    trackCount: tracks.length,
+    genre,
+    context: contextChoice.base,
+  })
+
   revalidatePath("/dashboard/playlists")
   revalidatePath("/dashboard")
   // `imported=1` makes the detail page state, once, what the file actually
   // carried. A format that cannot express BPM or energy has to say so — a wall
   // of blanks with no explanation reads as a broken reader, which is exactly
   // how an alpha user read his M3U8 import.
-  redirect(`/dashboard/playlists/${playlistId}?imported=1`)
+  redirect(afterImportHref(playlistId, analyze))
 }
 
 /** An exported track as the tracks table stores it. Shared by one set and many. */
@@ -1008,6 +1017,8 @@ export interface AudioImportResult {
   ok: boolean
   message?: string
   playlistId?: string
+  /** A first import: go straight to the analysis. */
+  analyze?: boolean
   /** As on PlaylistActionState: answer with this sales wall, not an error line. */
   wall?: SalesWall | null
 }
@@ -1133,9 +1144,16 @@ export async function importAudioFilesAction(
     context: contextChoice.base,
   })
 
+  const analyze = await shouldAnalyzeImport(profile.id, {
+    id: playlistId,
+    trackCount: tracks.length,
+    genre,
+    context: contextChoice.base,
+  })
+
   revalidatePath("/dashboard/playlists")
   revalidatePath("/dashboard")
-  return { ok: true, playlistId }
+  return { ok: true, playlistId, analyze }
 }
 
 /**

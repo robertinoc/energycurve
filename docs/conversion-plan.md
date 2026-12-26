@@ -253,6 +253,69 @@ analítica. Lleva `placement` (`header`, `import_summary`, `next_step`),
 los lugares entra la gente al análisis. Sirve para comparar lugares entre sí, no
 como total.
 
+### El primer import lleva solo al análisis (26/12/2026)
+
+Al 26/12, 102 de 361 cuentas habían importado un set y nunca corrido un
+análisis, y el paso 1.2 casi no movió la tasa. Desde este cambio, el **primer**
+import de una cuenta que nunca analizó termina en la pantalla del análisis, por
+archivo y por audio. Siguen como antes: menos de dos temas, sin género o
+contexto, import partido en varios sets, pegar una lista a mano, y del segundo
+import en adelante.
+
+**El porcentaje de altas que llega al primer análisis va a subir por
+construcción**, así que solo no dice nada. **La que importa es qué parte vuelve
+otro día**, sobre todas las altas: eso el cambio no lo puede fabricar.
+
+La consulta, sólo lectura, en producción. Reemplazar `:despliegue` por el día en
+que esto llegó a producción y correrla 14 días después o más tarde:
+
+```sql
+with altas as (
+  select
+    p.id,
+    p.created_at,
+    case when p.created_at < ':despliegue' then 'antes' else 'despues' end as tramo,
+    exists (select 1 from analyses a where a.user_id = p.id) as analizo,
+    exists (
+      select 1 from (
+        select created_at from analyses where user_id = p.id
+        union all
+        select created_at from playlists where user_id = p.id
+      ) hecho
+      where hecho.created_at::date > p.created_at::date
+        and hecho.created_at < p.created_at + interval '7 days'
+    ) as hizo_algo_otro_dia,
+    p.last_seen_at::date > p.created_at::date as entro_otro_dia
+  from profiles p
+  where p.created_at >= timestamptz ':despliegue' - interval '28 days'
+    and p.created_at < now() - interval '7 days'
+)
+select
+  tramo,
+  count(*) as altas,
+  round(100.0 * count(*) filter (where analizo) / count(*), 1) as pct_primer_analisis,
+  round(100.0 * count(*) filter (where hizo_algo_otro_dia) / count(*), 1) as pct_hizo_algo_otro_dia_7d,
+  round(100.0 * count(*) filter (where entro_otro_dia) / count(*), 1) as pct_entro_otro_dia
+from altas
+group by tramo
+order by tramo;
+```
+
+Para leerla:
+
+- **`pct_hizo_algo_otro_dia_7d` es la comparación limpia**: los dos tramos
+  tienen la misma ventana de 7 días. Cuenta crear un set o un análisis nuevo;
+  mirar uno viejo no deja fila.
+- `pct_entro_otro_dia` cuenta cualquier visita, pero sin tope: el tramo de antes
+  tuvo más tiempo para volver, así que le juega a favor.
+- Con menos de 20 altas en un tramo, no leer el porcentaje.
+- No separa cortesías ni cuentas internas.
+
+En PostHog, `analysis_started` y `analysis_completed` llevan `auto: true` cuando
+los disparó el import. El panel Analytics cuenta sólo los pedidos. Los conteos
+del backstage que salen de la base (`analyses`) no los pueden distinguir: haría
+falta una columna, y este cambio no agrega ninguna.
+
 ## 7. La ordenación inteligente estuvo caída
 
 Anotado el 25/11/2026; cerrado el 26/11, cuando volvió. **Lo que dice esta sección hay que tenerlo delante al

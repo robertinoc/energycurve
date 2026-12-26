@@ -358,6 +358,14 @@ export const CONTEXT_LABELS: Record<string, LocalizedLabel> = {
 // `satisfies` the literal key set is preserved, so a missing key is a
 // compile error while the value shape is still checked.
 export const ANALYSIS_UI = {
+  working: {
+    en: "Analyzing your set…",
+    es: "Analizando tu set…",
+  },
+  openSet: {
+    en: "Open the set",
+    es: "Abrir el set",
+  },
   // Page chrome
   metaTitle: { en: "Set analysis", es: "Análisis del set" },
   heading: { en: "Set analysis", es: "Análisis del set" },

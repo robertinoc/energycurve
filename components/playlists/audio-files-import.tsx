@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { AudioLines, FolderOpen, Music4, TriangleAlert } from "lucide-react"
+import { AudioLines, FolderOpen, Music4, TriangleAlert, Loader2 } from "lucide-react"
 
 import { importAudioFilesAction } from "@/app/(en)/dashboard/playlists/actions"
 import { PlaylistLimitWall } from "@/components/plans/playlist-limit-wall"
@@ -14,6 +14,7 @@ import {
   TaxonomySelect,
   type TaxonomyCustomOption,
 } from "@/components/playlists/taxonomy-select"
+import { afterImportHref } from "@/lib/playlists/first-analysis"
 import { toTrackAudioFeatures } from "@/lib/audio/track-features"
 import { formatTemplate } from "@/lib/content/analysis-copy"
 import { CONTEXT_COPY, DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
@@ -346,7 +347,7 @@ export function AudioFilesImport({
       // Same "what we read" summary the file-import path shows: tag coverage
       // varies wildly between libraries, and a set that arrived with no energy
       // should say so rather than leaving the column blank.
-      router.push(`/dashboard/playlists/${result.playlistId}?imported=1`)
+      router.push(afterImportHref(result.playlistId, result.analyze === true))
       return
     }
 
@@ -739,6 +740,9 @@ export function AudioFilesImport({
               disabled={phase === "submitting" || includedRows.length === 0}
               onClick={() => void handleSubmit()}
             >
+              {phase === "submitting" ? (
+                <Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+              ) : null}
               {phase === "submitting"
                 ? COPY.creating[locale]
                 : formatTemplate(COPY.createCta[locale], {
