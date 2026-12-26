@@ -2,6 +2,7 @@
 
 import { useMemo } from "react"
 
+import { percentOf } from "@/lib/backstage/rates"
 import {
   MIN_PAID_FOR_SOURCE_SPLIT,
   MIN_SAMPLE_FOR_MEDIAN,
@@ -118,7 +119,7 @@ function ChannelPanel({ slices }: { slices: ChannelSlice[] }) {
                   </span>
                   <span className="font-mono text-[11.5px] text-white/60">
                     <strong className="text-white">{slice.count}</strong> ·{" "}
-                    {total > 0 ? Math.round((slice.count / total) * 100) : 0}%
+                    {percentOf(slice.count, total) ?? `of ${total}`}
                   </span>
                 </div>
                 {detail ? (
@@ -402,7 +403,7 @@ function PaidPanel({ data }: { data: ReturnType<typeof paidConversion> }) {
       </p>
       {data.courtesy > 0 ? (
         <p className="text-[12px] text-white/55">
-          {data.courtesy} courtesy {data.courtesy === 1 ? "account" : "accounts"}{" "}
+          {data.courtesy} gifted {data.courtesy === 1 ? "account" : "accounts"}{" "}
           (PRO+ without paying) left out of both numbers
           {data.courtesyWithCheckout > 0
             ? `, ${data.courtesyWithCheckout} of them with a completed checkout on record`

@@ -336,9 +336,9 @@ export const AI_USAGE_PRECISION: ReadonlyArray<{
     why: "feature_usage stops counting at the cap (a burst past the pre-check is served, not counted) and a failed write is skipped. The split is by today's plan: the plan at the time of use isn't stored.",
   },
   {
-    figure: "AI orders by PRO+ and courtesy accounts, per month or per account",
+    figure: "AI orders by PRO+ and gifted accounts, per month or per account",
     precision: "unknowable",
-    why: "PRO+ has no cap, and a courtesy account is a PRO+ nobody pays for, so neither ever writes feature_usage, and smart_order_runs has no profile. The difference between the two tables is not their count: each side loses rows for its own reasons.",
+    why: "PRO+ has no cap, and a gifted account is a PRO+ nobody pays for, so neither ever writes feature_usage, and smart_order_runs has no profile. The difference between the two tables is not their count: each side loses rows for its own reasons.",
   },
   {
     figure: "What any account costs in tokens or dollars",

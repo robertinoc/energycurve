@@ -28,7 +28,7 @@ export const PLAN_CATEGORY_LABELS: Record<PlanCategory, string> = {
   free: "Free",
   pro: "PRO",
   pro_plus: "PRO+",
-  courtesy: "Courtesy",
+  courtesy: "Gifted",
 }
 
 export interface PlanCategoryInput {

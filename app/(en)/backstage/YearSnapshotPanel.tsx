@@ -57,8 +57,8 @@ export function YearSnapshotPanel({ snapshot }: { snapshot: YearSnapshot }) {
         </p>
         <p className="text-[13px] text-ec-text-muted">
           {snapshot.currentMonth
-            ? "Paying and courtesy accounts are known for today only. To keep December's, download the CSV before the year ends: from January this page can't show them."
-            : "Paying and courtesy accounts are known for today only, and today is outside the year: the December figures are in the CSV downloaded in December, if there is one."}
+            ? "Paying and gifted accounts are known for today only. To keep December's, download the CSV before the year ends: from January this page can't show them."
+            : "Paying and gifted accounts are known for today only, and today is outside the year: the December figures are in the CSV downloaded in December, if there is one."}
         </p>
         {/* Focusable, so a keyboard can scroll it. */}
         <div

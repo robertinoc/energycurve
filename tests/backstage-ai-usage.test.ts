@@ -313,7 +313,7 @@ describe("what the panel says", () => {
     for (const item of AI_USAGE_PRECISION) {
       expect(markup).toContain(item.figure)
     }
-    expect(markup).toContain("PRO+ and courtesy accounts are not counted")
+    expect(markup).toContain("PRO+ and gifted accounts are not counted")
   })
 
   it("shows PRO+ as unknowable in every month, never as a number", () => {
