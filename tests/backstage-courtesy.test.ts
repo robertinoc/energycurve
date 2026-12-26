@@ -140,11 +140,11 @@ describe("the KPIs", () => {
 
     expect(cards.get("Reached value")).toMatchObject({
       value: 3,
-      sub: "of all 8 users · ran an analysis, whenever they signed up",
+      sub: "3 of 8 ran an analysis",
     })
     expect(cards.get("New · 30 days")?.sub).not.toContain("analysis")
-    expect(cards.get("Paying")?.sub).toBe("of all 8 users · 1 PRO · 1 PRO+ through Stripe, today")
-    expect(cards.get("Gifted")?.sub).toContain("1 also has a live subscription")
+    expect(cards.get("Paying")?.sub).toBe("1 PRO · 1 PRO+")
+    expect(cards.get("Gifted")?.info).toContain("1 also has a live subscription")
     expect([...cards.values()].some((card) => card.sub.includes("dormant"))).toBe(false)
   })
 
@@ -153,7 +153,7 @@ describe("the KPIs", () => {
       createElement(KpiCards, { kpis: computeUserKpis([], NOW), courtesyWithSubscription: 0 })
     )
 
-    expect(html).toContain("of all 0 users")
+    expect(html).toContain("of 0")
     expect(html).not.toContain("NaN")
   })
 })

@@ -16,6 +16,7 @@ import {
   type WallFunnel,
 } from "@/lib/backstage/wall-funnel"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
@@ -43,7 +44,11 @@ function money(cents: number, currency: string): string {
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="font-mono text-[10.5px] leading-4 text-ec-text-dim">{children}</p>
+  return (
+    <AboutData>
+      <p>{children}</p>
+    </AboutData>
+  )
 }
 
 function Table({
@@ -63,7 +68,7 @@ function Table({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-[13px]">
         <thead>
-          <tr className="border-b border-ec-border font-mono text-[10px] font-bold tracking-[0.08em] text-ec-text-dim uppercase">
+          <tr className="border-b border-ec-border text-[10px] font-bold tracking-[0.08em] text-ec-text-dim uppercase">
             {headers.map((header) => (
               <th key={header} className="px-2.5 py-2">
                 {header}
@@ -288,7 +293,6 @@ export function RevenuePanel({
 
   return (
     <section className="space-y-3" aria-label="Revenue">
-      <h2 className="font-heading text-xl font-bold">Revenue</h2>
       {data && report ? (
         <>
           <Paying report={report} wallEvents={wallEvents} />

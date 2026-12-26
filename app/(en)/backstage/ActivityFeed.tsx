@@ -2,6 +2,7 @@ import type { BackstageUserRow } from "@/lib/backstage/users"
 import type { AdminAuditRow } from "@/services/admin-audit-service"
 import type { BackstageRecentAnalysis } from "@/services/backstage-service"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
@@ -151,8 +152,7 @@ export function ActivityFeed({
         </div>
         {adminActions.length === 0 ? (
           <EmptyState>
-            No admin actions recorded. If the panel has been used to suspend or
-            delete an account, migration 0027 has not been applied here.
+            No admin actions recorded.
           </EmptyState>
         ) : (
           <ul className="space-y-2.5">
@@ -168,7 +168,7 @@ export function ActivityFeed({
                     {formatFeedDate(action.createdAt)}
                   </span>
                 </div>
-                <p className="font-mono text-[11px] text-white/40">
+                <p className="text-[11px] text-white/40">
                   {ACTION_LABELS[action.action] ?? action.action} ·{" "}
                   {action.actorEmail}
                 </p>
@@ -176,6 +176,14 @@ export function ActivityFeed({
             ))}
           </ul>
         )}
+        <div className="mt-3">
+          <AboutData>
+            <p>
+              If the panel has been used to suspend or delete an account and
+              nothing shows here, migration 0027 has not been applied.
+            </p>
+          </AboutData>
+        </div>
       </Bento>
     </div>
   )

@@ -11,7 +11,7 @@ import { accountFor, skipReason } from "./helpers/accounts"
 const free = accountFor("free")
 
 const PAGES: Array<[path: string, heading: string]> = [
-  ["/backstage", "Every registered profile"],
+  ["/backstage", "How these are counted"],
   ["/backstage/opportunities", "What the data says"],
   ["/backstage/ai-usage", "Smart orderings made by the AI"],
   ["/backstage/analytics", "Product metrics from PostHog"],

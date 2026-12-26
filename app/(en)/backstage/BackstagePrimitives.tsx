@@ -63,12 +63,12 @@ export function BentoLabel({
   className?: string
   children: React.ReactNode
 }) {
-  // The brand-kit eyebrow recipe (Space Mono 700 uppercase cyan — see
-  // .ec-eyebrow in globals.css), sized down for panel headers.
+  // The brand-kit eyebrow in the body face: in this panel the mono face is
+  // kept for figures.
   return (
     <p
       className={cn(
-        "font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-ec-cyan",
+        "text-[11px] font-bold uppercase tracking-[0.14em] text-ec-cyan",
         className
       )}
     >

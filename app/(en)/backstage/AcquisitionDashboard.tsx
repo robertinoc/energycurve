@@ -28,6 +28,7 @@ import {
   type DateRange,
 } from "@/lib/backstage/users"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel, Donut } from "./BackstagePrimitives"
 import { HeardFromPanel } from "./HeardFromPanel"
 
@@ -134,11 +135,13 @@ function ChannelPanel({ slices }: { slices: ChannelSlice[] }) {
           })}
         </ul>
       </div>
-      <p className="text-[11.5px] text-white/45">
-        Under each channel, the raw sources it folds (chatgpt, perplexity… →
-        AI) — from the database first touch, or the first visit PostHog saw.
-        Unknown is its own slice on purpose: it is most of the truth.
-      </p>
+      <AboutData>
+        <p>
+          Under each channel, the raw sources it folds (chatgpt, perplexity… →
+          AI) — from the database first touch, or the first visit PostHog saw.
+          Unknown is its own slice on purpose: it is most of the truth.
+        </p>
+      </AboutData>
     </Bento>
   )
 }
@@ -182,17 +185,25 @@ function MeasurementHeader({
 
   if (!measurement.available) {
     return (
-      <p className="rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/[0.06] p-4 text-[13px] leading-6 text-white/80">
-        <strong className="text-white">Not measured in this environment.</strong>{" "}
-        Migration 0034 (<code>profiles.first_touch_*</code>) is not applied here,
-        so every signup below is <strong>Unknown</strong> — not &ldquo;direct&rdquo;.
-        What does not need a source (first analysis, Free → Pro) still counts.
-      </p>
+      <div className="space-y-1">
+        <p className="text-[13px] font-bold text-ec-amber">
+          Not measured in this environment.
+        </p>
+        <AboutData label="About the origin data">
+          <p>
+            Migration 0034 (<code>profiles.first_touch_*</code>) is not applied
+            here, so every signup below is <strong>Unknown</strong> — not
+            &ldquo;direct&rdquo;. What does not need a source (first analysis,
+            Free → Pro) still counts.
+          </p>
+        </AboutData>
+      </div>
     )
   }
 
   return (
-    <p className="text-[13px] leading-6 text-white/70">
+    <AboutData label="About the origin data">
+    <p>
       {measurement.since ? (
         <>
           First touch measured since{" "}
@@ -216,6 +227,7 @@ function MeasurementHeader({
       analytics are measured, Do Not Track counts as no, and everyone else is{" "}
       <strong>Unknown</strong>.
     </p>
+    </AboutData>
   )
 }
 
@@ -301,10 +313,6 @@ function ConversionPanel({ data }: { data: ReturnType<typeof conversionBySource>
   return (
     <Bento tone="panel" className="space-y-3 p-5">
       <BentoLabel>Signup → first analysis, by source</BentoLabel>
-      <p className="text-[12px] text-white/50">
-        Users who ran at least one analysis, out of the signups from that
-        source. No rate under {MIN_SAMPLE_FOR_RATE} signups.
-      </p>
       <ul className="space-y-1.5">
         {data.rows.map((row) => (
           <li key={row.source} className="flex items-baseline justify-between gap-3 text-[13px]">
@@ -316,6 +324,12 @@ function ConversionPanel({ data }: { data: ReturnType<typeof conversionBySource>
       <p className="border-t border-white/[0.06] pt-2 text-[12.5px] text-white/70">
         All signups: <RatioText value={data.overall} />
       </p>
+      <AboutData>
+        <p>
+          Users who ran at least one analysis, out of the signups from that
+          source. No rate under {MIN_SAMPLE_FOR_RATE} signups.
+        </p>
+      </AboutData>
     </Bento>
   )
 }
@@ -332,14 +346,6 @@ function ToolsPanel({
   return (
     <Bento tone="panel" className="space-y-3 p-5">
       <BentoLabel>The free tools as a bridge</BentoLabel>
-      <p className="text-[12px] leading-5 text-white/50">
-        Two different counts, side by side and never divided into each other.{" "}
-        <strong className="text-white/70">Used</strong> comes from PostHog
-        {usage ? `, last ${usage.windowDays} days,` : ""} and covers only visitors
-        who accepted analytics. <strong className="text-white/70">Landed first</strong>{" "}
-        is our own first touch: the signup&rsquo;s first page was that tool, which
-        is not the same as using it. &ldquo;After&rdquo; means after, not because of.
-      </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-left text-[12.5px]">
           <caption className="sr-only">Free tool use and signups</caption>
@@ -385,13 +391,23 @@ function ToolsPanel({
           </tbody>
         </table>
       </div>
+      <AboutData>
+      <p>
+        Two different counts, side by side and never divided into each other.{" "}
+        <strong className="text-white/70">Used</strong> comes from PostHog
+        {usage ? `, last ${usage.windowDays} days,` : ""} and covers only visitors
+        who accepted analytics. <strong className="text-white/70">Landed first</strong>{" "}
+        is our own first touch: the signup&rsquo;s first page was that tool, which
+        is not the same as using it. &ldquo;After&rdquo; means after, not because of.
+      </p>
       {usage ? null : (
-        <p className="text-[12px] text-white/45">
+        <p>
           &ldquo;Used&rdquo; is empty because PostHog reporting is not configured
           here (POSTHOG_PERSONAL_API_KEY / POSTHOG_PROJECT_ID) or the query
           failed — not because nobody used a tool.
         </p>
       )}
+      </AboutData>
     </Bento>
   )
 }
@@ -403,16 +419,6 @@ function PaidPanel({ data }: { data: ReturnType<typeof paidConversion> }) {
       <p className="text-[13px] text-white/80">
         With a completed checkout: <RatioText value={data.paid} />
       </p>
-      {data.courtesy > 0 ? (
-        <p className="text-[12px] text-white/55">
-          {data.courtesy} gifted {data.courtesy === 1 ? "account" : "accounts"}{" "}
-          (PRO+ without paying) left out of both numbers
-          {data.courtesyWithCheckout > 0
-            ? `, ${data.courtesyWithCheckout} of them with a completed checkout on record`
-            : ""}
-          .
-        </p>
-      ) : null}
       <p className="text-[13px] text-white/80">
         Median time to convert:{" "}
         <strong className="font-mono text-white">
@@ -424,13 +430,6 @@ function PaidPanel({ data }: { data: ReturnType<typeof paidConversion> }) {
           <span className="text-white/55"> · over {data.paid.count} conversions</span>
         )}
       </p>
-      {data.paidWithoutCheckout > 0 ? (
-        <p className="text-[12px] text-white/55">
-          {data.paidWithoutCheckout} more on a paid plan with no checkout on
-          record (set by hand in the database, or paid before the event log) —
-          not counted above.
-        </p>
-      ) : null}
       {data.bySource ? (
         <ul className="space-y-1 border-t border-white/[0.06] pt-2 text-[12.5px]">
           {data.bySource.map((row) => (
@@ -448,6 +447,25 @@ function PaidPanel({ data }: { data: ReturnType<typeof paidConversion> }) {
           known source, and a split needs {MIN_PAID_FOR_SOURCE_SPLIT}.
         </p>
       )}
+      <AboutData>
+      {data.courtesy > 0 ? (
+        <p>
+          {data.courtesy} gifted {data.courtesy === 1 ? "account" : "accounts"}{" "}
+          (PRO+ without paying) left out of both numbers
+          {data.courtesyWithCheckout > 0
+            ? `, ${data.courtesyWithCheckout} of them with a completed checkout on record`
+            : ""}
+          .
+        </p>
+      ) : null}
+      {data.paidWithoutCheckout > 0 ? (
+        <p>
+          {data.paidWithoutCheckout} more on a paid plan with no checkout on
+          record (set by hand in the database, or paid before the event log) —
+          not counted above.
+        </p>
+      ) : null}
+      </AboutData>
     </Bento>
   )
 }
@@ -465,114 +483,128 @@ function FirstAnalysisPanel({ data }: { data: ReturnType<typeof firstAnalysisTim
           {duration(data.medianHours, data.reached.count)}
         </strong>
       </p>
-      <p className="text-[12.5px] leading-5 text-white/65">
+      <p className="text-[13px] text-white/80">
+        Never got there: <strong className="font-mono text-white">{data.never}</strong>
+      </p>
+      <AboutData>
+      <p>
         <strong className="text-white">{data.never}</strong> never got there:{" "}
         {data.neverUsed} are the &ldquo;Never used&rdquo; card above (no
         playlist, no analysis), {data.importedOnly} imported a set and stopped
         {data.suspended > 0 ? `, ${data.suspended} are suspended` : ""}.
       </p>
-      <p className="text-[11.5px] text-white/45">
+      <p>
         Counted from the analyses that exist today: deleting a set deletes its
         analyses, so someone who analysed and then deleted everything reads as
         never.
       </p>
+      </AboutData>
     </Bento>
   )
 }
 
-export function AcquisitionDashboard({
-  users,
+/** The numbers behind both halves, for one joined-at window. */
+export function useAcquisition(
+  users: BackstageUserRow[],
+  acquisition: BackstageAcquisitionStatus,
+  range: DateRange
+) {
+  // Fixed at mount, like the cohort dashboard beside it.
+  const now = useMemo(() => new Date(), [])
+
+  return useMemo(() => {
+    const cohort = users.filter((user) => joinedInRange(user, range))
+    const inputs = cohort.map((user) => ({
+      id: user.id,
+      createdAt: user.createdAt,
+      plan: user.plan,
+      firstTouchSource: user.firstTouchSource,
+      firstTouchMedium: user.firstTouchMedium,
+      firstTouchLanding: user.firstTouchLanding,
+      posthogUtmSource: user.utmSource,
+      posthogReferrerDomain: user.referrerDomain,
+      firstAnalysisAt: user.firstAnalysisAt,
+      paidAt: user.paidAt,
+    }))
+
+    return {
+      cohort,
+      cohorts: cohortsBySource(inputs, acquisition.measurement, now),
+      channels: channelBreakdown(inputs),
+      conversion: conversionBySource(inputs),
+      landings: signupsByToolLanding(inputs),
+      paid: paidConversion(inputs),
+      timing: firstAnalysisTiming(cohort, now),
+    }
+  }, [users, acquisition.measurement, range, now])
+}
+
+type AcquisitionData = ReturnType<typeof useAcquisition>
+
+/** Where they come from: channels, what they said, cohorts and free tools. */
+export function OriginPanels({
+  data,
   acquisition,
   toolUsage,
   heardFrom,
-  range,
   periodLabel,
 }: {
-  users: BackstageUserRow[]
+  data: AcquisitionData
   acquisition: BackstageAcquisitionStatus
   toolUsage: ToolUsage | null
   heardFrom: HeardFromRow[] | null
-  /** Shared joined-at window (DecisionDashboards): same cohort as the view above. */
-  range: DateRange
   periodLabel: string
 }) {
-  // Fixed at mount, like the cohort dashboard above it.
-  const now = useMemo(() => new Date(), [])
-  const cohort = useMemo(
-    () => users.filter((user) => joinedInRange(user, range)),
-    [users, range]
-  )
   const heard = useMemo(
-    () => heardFrom && summarizeHeardFrom(cohort, heardFrom),
-    [cohort, heardFrom]
+    () => heardFrom && summarizeHeardFrom(data.cohort, heardFrom),
+    [data.cohort, heardFrom]
   )
-  const inputs = useMemo(
-    () =>
-      cohort.map((user) => ({
-        id: user.id,
-        createdAt: user.createdAt,
-        plan: user.plan,
-        firstTouchSource: user.firstTouchSource,
-        firstTouchMedium: user.firstTouchMedium,
-        firstTouchLanding: user.firstTouchLanding,
-        posthogUtmSource: user.utmSource,
-        posthogReferrerDomain: user.referrerDomain,
-        firstAnalysisAt: user.firstAnalysisAt,
-        paidAt: user.paidAt,
-      })),
-    [cohort]
-  )
-
-  const cohorts = useMemo(
-    () => cohortsBySource(inputs, acquisition.measurement, now),
-    [inputs, acquisition.measurement, now]
-  )
-  const channels = useMemo(() => channelBreakdown(inputs), [inputs])
-  const conversion = useMemo(() => conversionBySource(inputs), [inputs])
-  const landings = useMemo(() => signupsByToolLanding(inputs), [inputs])
-  const paid = useMemo(() => paidConversion(inputs), [inputs])
-  const timing = useMemo(() => firstAnalysisTiming(cohort, now), [cohort, now])
 
   return (
-    <section className="space-y-5" aria-labelledby="acquisition-heading">
-      <div className="space-y-1">
-        <h2 id="acquisition-heading" className="font-heading text-xl font-bold">
-          Where they come from, and what they do next
-        </h2>
-        <p className="text-sm text-ec-text-dim">
-          {cohort.length} users joined · {periodLabel}.
-        </p>
-        <MeasurementHeader acquisition={acquisition} />
-      </div>
+    <div className="space-y-5">
+      <p className="text-sm text-ec-text-dim">
+        {data.cohort.length} users joined · {periodLabel}.
+      </p>
+      <MeasurementHeader acquisition={acquisition} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_1.7fr]">
         <div className="min-w-0 space-y-6">
-          <ChannelPanel slices={channels} />
+          <ChannelPanel slices={data.channels} />
           {/* Its own panel: what people say is not the measured origin. */}
           <HeardFromPanel summary={heard} />
         </div>
-        <CohortPanel table={{ ...cohorts, detail: channels }} />
+        <CohortPanel table={{ ...data.cohorts, detail: data.channels }} />
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <ConversionPanel data={conversion} />
-        <FirstAnalysisPanel data={timing} />
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_1.4fr]">
+        <ConversionPanel data={data.conversion} />
+        <ToolsPanel landings={data.landings} usage={toolUsage} />
       </div>
+    </div>
+  )
+}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <ToolsPanel landings={landings} usage={toolUsage} />
-        {acquisition.paidLogAvailable ? (
-          <PaidPanel data={paid} />
-        ) : (
-          <Bento tone="panel" className="p-5 text-[13px] text-white/70">
-            <BentoLabel>Free → Pro</BentoLabel>
-            <p className="mt-2">
-              The checkout log (billing_events) could not be read, so there is
-              no conversion count — which is not the same as zero.
-            </p>
-          </Bento>
-        )}
-      </div>
-    </section>
+/** What they do next: time to first analysis and Free → Pro. */
+export function ActivationPanels({
+  data,
+  paidLogAvailable,
+}: {
+  data: AcquisitionData
+  paidLogAvailable: boolean
+}) {
+  return (
+    <div className="grid items-start gap-6 xl:grid-cols-2">
+      <FirstAnalysisPanel data={data.timing} />
+      {paidLogAvailable ? (
+        <PaidPanel data={data.paid} />
+      ) : (
+        <Bento tone="panel" className="p-5 text-[13px] text-white/70">
+          <BentoLabel>Free → Pro</BentoLabel>
+          <p className="mt-2">
+            The checkout log could not be read. That is not zero.
+          </p>
+        </Bento>
+      )}
+    </div>
   )
 }

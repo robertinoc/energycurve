@@ -13,6 +13,8 @@ import {
 } from "@/services/backstage-service"
 
 import { ActivityFeed } from "./ActivityFeed"
+import { DetailSection } from "./DetailSection"
+import { HealthLine } from "./HealthLine"
 import { KpiCards } from "./KpiCards"
 import { PendingDeletions } from "./PendingDeletions"
 import { PrivacyRequestQueue } from "./PrivacyRequestQueue"
@@ -20,7 +22,6 @@ import { RevenuePanel } from "./RevenuePanel"
 import { SmartOrderHealthPanel } from "./SmartOrderHealthPanel"
 
 import { DecisionDashboards } from "./DecisionDashboards"
-import { MostActiveUsers } from "./MostActiveUsers"
 import { UsersTable } from "./UsersTable"
 
 export const metadata: Metadata = {
@@ -33,7 +34,12 @@ import {
   isPostHogReportingConfigured,
   PERSON_FACTS_ROW_LIMIT,
 } from "@/lib/backstage/posthog-reporting"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { buildRevenueReport } from "@/lib/backstage/revenue"
+import {
+  healthNotices,
+  operationsSummary,
+  revenueSummary,
+} from "@/lib/backstage/section-summaries"
 
 export default async function BackstageUsersPage({
   searchParams,
@@ -65,48 +71,34 @@ export default async function BackstageUsersPage({
     fetchWallEvents(),
   ])
 
+  const report = revenueData ? buildRevenueReport(users, revenueData) : null
+  const health = smartOrderHealth(smartOrderRuns)
+  const posthogConfigured = isPostHogReportingConfigured()
+  const notices = healthNotices({
+    health,
+    privacyRequests,
+    deletions: pendingDeletions,
+    report,
+    posthog: {
+      configured: posthogConfigured,
+      failed: wallEvents === null || toolUsage === null,
+      truncated: personFactsTruncated,
+    },
+  })
+
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="font-heading text-2xl font-bold">Users</h1>
-        <p className="text-sm text-ec-text-dim">
-          Every registered profile, with product activity and account controls.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <h1 className="font-heading text-2xl font-bold">Users</h1>
 
-      {/* First, above everything: the feature that carries the paid plans can
-          fall back for weeks without anyone noticing, and did. */}
-      <SmartOrderHealthPanel health={smartOrderHealth(smartOrderRuns)} />
-
-      {!isPostHogReportingConfigured() ? (
-        <Alert>
-          <AlertTitle>Country &amp; Source are running blind</AlertTitle>
-          <AlertDescription>
-            Both columns fill from PostHog, and POSTHOG_PERSONAL_API_KEY /
-            POSTHOG_PROJECT_ID are not set in this environment — so they only
-            show countries recorded by visits since migration 0033. The
-            Analytics tab needs the same two variables.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
-      {personFactsTruncated ? (
-        <Alert>
-          <AlertDescription>
-            PostHog returned its row limit ({PERSON_FACTS_ROW_LIMIT.toLocaleString("en-GB")}{" "}
-            people), so Country and Source are missing for the accounts seen
-            longest ago.
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      {/* Nothing when all is well. It exists because smart ordering was down for
+          weeks and nobody saw it. */}
+      <HealthLine notices={notices} />
 
       <KpiCards
         kpis={kpis}
         courtesyWithSubscription={courtesyWithSubscription}
         internal={internalAccounts}
       />
-
-      <RevenuePanel users={users} data={revenueData} wallEvents={wallEvents} />
 
       {/* Full width on purpose: with a side column the 8-column table forced
           horizontal scroll at desktop widths. The anchor is the landing spot
@@ -120,30 +112,56 @@ export default async function BackstageUsersPage({
         />
       </div>
 
-      {/* One joined-at window for both dashboards (cohorts + acquisition),
-          with presets and a custom from/to. Lote 20's reads still fail on
-          their own and say so; the table above never waits on them. */}
-      <DecisionDashboards
-        users={users}
-        acquisition={acquisition}
-        toolUsage={toolUsage}
-        heardFrom={heardFrom}
-      />
+      <section aria-labelledby="details-heading" className="space-y-3">
+        <h2 id="details-heading" className="font-heading text-xl font-bold">
+          Details
+        </h2>
+        <div className="rounded-[20px] border border-ec-border bg-ec-surface/40">
+          <DetailSection id="revenue" title="Revenue" summary={revenueSummary(report)}>
+            <RevenuePanel users={users} data={revenueData} wallEvents={wallEvents} />
+          </DetailSection>
 
-      <MostActiveUsers users={users} />
+          <DecisionDashboards
+            users={users}
+            acquisition={acquisition}
+            toolUsage={toolUsage}
+            heardFrom={heardFrom}
+          />
 
-      {/* Feed first by request: what just happened is what gets checked daily;
-          the compliance queues below carry their own deadlines and alarms. */}
-      <ActivityFeed
-        users={users}
-        recentAnalyses={recentAnalyses}
-        adminActions={adminActions}
-      />
-
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <PrivacyRequestQueue requests={privacyRequests} />
-        <PendingDeletions deletions={pendingDeletions} />
-      </div>
+          <DetailSection
+            id="operations"
+            title="Operations"
+            summary={operationsSummary({
+              privacyRequests: privacyRequests.length,
+              deletions: pendingDeletions.length,
+              health,
+            })}
+          >
+            <ActivityFeed
+              users={users}
+              recentAnalyses={recentAnalyses}
+              adminActions={adminActions}
+            />
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <PrivacyRequestQueue requests={privacyRequests} />
+              <PendingDeletions deletions={pendingDeletions} />
+            </div>
+            <SmartOrderHealthPanel health={health} />
+            {!posthogConfigured ? (
+              <p className="text-[13px] text-ec-text-muted">
+                Set POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID to fill Country
+                and Source.
+              </p>
+            ) : null}
+            {personFactsTruncated ? (
+              <p className="text-[13px] text-ec-text-muted">
+                PostHog stopped at {PERSON_FACTS_ROW_LIMIT.toLocaleString("en-GB")}{" "}
+                people: the ones seen longest ago have no Country or Source.
+              </p>
+            ) : null}
+          </DetailSection>
+        </div>
+      </section>
     </div>
   )
 }

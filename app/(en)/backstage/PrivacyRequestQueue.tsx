@@ -7,6 +7,7 @@ import type {
   PrivacyRequestKind,
 } from "@/services/privacy-request-service"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
@@ -126,8 +127,7 @@ export function PrivacyRequestQueue({
 
       {open.length === 0 ? (
         <p className="rounded-xl border border-dashed border-white/10 p-4 text-[13px] text-white/40">
-          Nothing open. Requests filed from the account page land here with a
-          30-day deadline.
+          Nothing open.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -180,11 +180,14 @@ export function PrivacyRequestQueue({
         </ul>
       )}
 
-      <p className="text-[11px] leading-5 text-white/35">
+      <AboutData>
+      <p>
+        Requests filed from the account page land here with a 30-day deadline.
         Marking it answered records the row — it does not send anything. Reply to
         the account address; a request that arrived from the session is already
         verified, so never ask for a document.
       </p>
+      </AboutData>
     </Bento>
   )
 }

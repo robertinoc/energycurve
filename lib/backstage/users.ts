@@ -456,7 +456,7 @@ export function sortUsers(
 // Pagination
 // ---------------------------------------------------------------------------
 
-export const PAGE_SIZES = [25, 50, 100] as const
+export const PAGE_SIZES = [10, 25, 50, 100] as const
 
 export interface PaginatedUsers {
   items: BackstageUserRow[]

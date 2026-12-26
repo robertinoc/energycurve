@@ -121,7 +121,7 @@ function PlanPill({ plan }: { plan: PlanCategory }) {
     <span
       title={plan === "courtesy" ? "PRO+ without a subscription" : undefined}
       className={cn(
-        "inline-flex items-center rounded-[20px] border px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-[0.08em] uppercase",
+        "inline-flex items-center rounded-[20px] border px-2.5 py-0.5 text-[11px] font-bold tracking-[0.08em] uppercase",
         PLAN_PILL_CLASS[plan]
       )}
     >
@@ -145,7 +145,7 @@ function FilterGroup<T extends string>({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ec-text-dim">
+      <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.15em] text-ec-text-dim">
         {label}
       </span>
       {options.map((option) => (
@@ -198,7 +198,7 @@ function StatusBadge({ status }: { status: ActivityStatus }) {
   return (
     <span
       title={meta.description}
-      className="inline-flex items-center gap-1.5 rounded-full border border-ec-border px-2.5 py-0.5 font-mono text-[11px] font-bold whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 rounded-full border border-ec-border px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap"
       style={{ color: meta.color }}
     >
       <span
@@ -439,7 +439,7 @@ export function UsersTable({
             onChange={setBillingFilter}
           />
           <div className="flex items-center gap-1.5">
-            <span className="mr-1 font-mono text-[10px] font-bold tracking-[0.15em] text-ec-text-dim uppercase">
+            <span className="mr-1 text-[10px] font-bold tracking-[0.15em] text-ec-text-dim uppercase">
               Joined
             </span>
             <label className="sr-only" htmlFor="joined-from">
@@ -488,7 +488,7 @@ export function UsersTable({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-left text-sm">
             <thead>
-              <tr className="border-b border-ec-border font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-ec-text-dim">
+              <tr className="border-b border-ec-border text-[11px] font-bold uppercase tracking-[0.08em] text-ec-text-dim">
                 {COLUMNS.map((column) => (
                   <th
                     key={column.label}
@@ -599,7 +599,7 @@ export function UsersTable({
                             .filter(Boolean)
                             .join("\n")}
                           className={cn(
-                            "inline-flex max-w-[120px] truncate rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-bold",
+                            "inline-flex max-w-[120px] truncate rounded-full border px-2 py-0.5 text-[10.5px] font-bold",
                             channel.kind === "campaign"
                               ? "border-ec-violet/40 bg-ec-violet/[0.13] text-[#CDA2F1]"
                               : "border-ec-border bg-white/[0.04] text-ec-text-muted"
@@ -695,7 +695,7 @@ export function UsersTable({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ec-border pt-3">
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ec-text-dim">
+            <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-ec-text-dim">
               Per page
             </span>
             {PAGE_SIZES.map((size) => (
