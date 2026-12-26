@@ -158,6 +158,9 @@ export interface Database {
           first_touch_landing: string | null
           first_touch_at: string | null
           first_touch_recorded_at: string | null
+          heard_from: string | null
+          heard_from_shown_at: string | null
+          heard_from_answered_at: string | null
           plan: string
           plan_status: string | null
           plan_current_period_end: string | null
@@ -185,6 +188,9 @@ export interface Database {
           first_touch_landing?: string | null
           first_touch_at?: string | null
           first_touch_recorded_at?: string | null
+          heard_from?: string | null
+          heard_from_shown_at?: string | null
+          heard_from_answered_at?: string | null
           plan?: string
           plan_status?: string | null
           plan_current_period_end?: string | null
@@ -212,6 +218,9 @@ export interface Database {
           first_touch_landing?: string | null
           first_touch_at?: string | null
           first_touch_recorded_at?: string | null
+          heard_from?: string | null
+          heard_from_shown_at?: string | null
+          heard_from_answered_at?: string | null
           plan?: string
           plan_status?: string | null
           plan_current_period_end?: string | null

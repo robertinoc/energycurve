@@ -2,6 +2,7 @@
 
 import { useMemo } from "react"
 
+import { summarizeHeardFrom, type HeardFromRow } from "@/lib/backstage/heard-from"
 import { percentOf } from "@/lib/backstage/rates"
 import {
   MIN_PAID_FOR_SOURCE_SPLIT,
@@ -28,6 +29,7 @@ import {
 } from "@/lib/backstage/users"
 
 import { Bento, BentoLabel, Donut } from "./BackstagePrimitives"
+import { HeardFromPanel } from "./HeardFromPanel"
 
 /**
  * Where users come from and what they do next (lote 20, tasks 4–8).
@@ -482,12 +484,14 @@ export function AcquisitionDashboard({
   users,
   acquisition,
   toolUsage,
+  heardFrom,
   range,
   periodLabel,
 }: {
   users: BackstageUserRow[]
   acquisition: BackstageAcquisitionStatus
   toolUsage: ToolUsage | null
+  heardFrom: HeardFromRow[] | null
   /** Shared joined-at window (DecisionDashboards): same cohort as the view above. */
   range: DateRange
   periodLabel: string
@@ -497,6 +501,10 @@ export function AcquisitionDashboard({
   const cohort = useMemo(
     () => users.filter((user) => joinedInRange(user, range)),
     [users, range]
+  )
+  const heard = useMemo(
+    () => heardFrom && summarizeHeardFrom(cohort, heardFrom),
+    [cohort, heardFrom]
   )
   const inputs = useMemo(
     () =>
@@ -538,7 +546,11 @@ export function AcquisitionDashboard({
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_1.7fr]">
-        <ChannelPanel slices={channels} />
+        <div className="min-w-0 space-y-6">
+          <ChannelPanel slices={channels} />
+          {/* Its own panel: what people say is not the measured origin. */}
+          <HeardFromPanel summary={heard} />
+        </div>
         <CohortPanel table={{ ...cohorts, detail: channels }} />
       </div>
 

@@ -82,7 +82,7 @@ viejas, y los rebotes afectan al dominio que también manda los recibos.
 ## 4. La migración propuesta
 
 **No está aplicada ni existe como archivo.** `tests/migrations.test.ts` no admite
-huecos en la numeración y la 0041 está reservada para el método de registro, así
+huecos en la numeración y la 0041 la usa la pregunta «¿Cómo nos conociste?», así
 que toma el siguiente número libre el día que se escriba.
 
 ```sql

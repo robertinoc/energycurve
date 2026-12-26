@@ -1,5 +1,7 @@
 "use server"
 
+import { isHeardFrom } from "@/lib/product/heard-from"
+import { answerHeardFrom, claimHeardFrom } from "@/services/heard-from-service"
 import { withAuth } from "@workos-inc/authkit-nextjs"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -1893,4 +1895,17 @@ export async function lookupTitlesAction(
 
     return { ok: false, message: ACTION_COPY.genericError[locale] }
   }
+}
+
+/** The analysis page asks once; this is what makes «once» true. */
+export async function claimHeardFromAction(): Promise<boolean> {
+  const profile = await requireProfile()
+
+  return claimHeardFrom(profile.id)
+}
+
+export async function answerHeardFromAction(answer: string): Promise<boolean> {
+  const profile = await requireProfile()
+
+  return isHeardFrom(answer) ? answerHeardFrom(profile.id, answer) : false
 }

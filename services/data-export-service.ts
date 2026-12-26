@@ -61,6 +61,12 @@ export interface AccountExport {
       at: string | null
       recordedAt: string
     } | null
+    /** «How did you find us?» (0041). Null when the account was never asked. */
+    heardFrom: {
+      answer: string | null
+      shownAt: string
+      answeredAt: string | null
+    } | null
   }
   subscription: {
     plan: string
@@ -154,6 +160,18 @@ function firstTouch(profile: ProfileRow): AccountExport["account"]["firstTouch"]
     at: text(profile.first_touch_at),
     recordedAt,
   }
+}
+
+function heardFrom(profile: ProfileRow): AccountExport["account"]["heardFrom"] {
+  const shownAt = text(profile.heard_from_shown_at)
+
+  return shownAt
+    ? {
+        answer: text(profile.heard_from),
+        shownAt,
+        answeredAt: text(profile.heard_from_answered_at),
+      }
+    : null
 }
 
 export interface ExportCounts {
@@ -445,6 +463,7 @@ export async function buildAccountExport(
       suspendedAt: text(profile.suspended_at),
       deletionRequestedAt: text(profile.deletion_requested_at),
       firstTouch: firstTouch(profile),
+      heardFrom: heardFrom(profile),
     },
     subscription: {
       plan: (profile.plan as string) ?? "free",

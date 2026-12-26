@@ -106,6 +106,7 @@ const en: Record<LegalDocId, LegalDoc> = {
           "Basic product analytics (pages visited, features used) so we can improve the app.",
           "If you accept analytics, we also keep, with your account, where your first visit came from: the site or campaign that sent you (for example Instagram or Google), the public page you arrived on, and when. Never the full address you came from. We use it only to count, in aggregate, which channels bring people to EnergyCurve.",
           "If you are signed in when you accept or decline analytics, we keep a record of that answer with your account: the date, whether you accepted or declined, and the version of this policy you answered under. No IP address and no browser details. It lets us show what you chose; it is in your data export and it is deleted with your account.",
+          "After you analyze a set we may ask you, once, how you found EnergyCurve. Answering is optional. We keep the date we showed you the question, so we don't ask again, and, if you answer, the option you chose from our list and the date. It is in your data export and it is deleted with your account.",
         ],
       },
       {
@@ -142,6 +143,7 @@ const en: Record<LegalDocId, LegalDoc> = {
           "The AI reordering suggestion: because you asked for it. It runs only when you press the button, only on that set, and sends only the details listed under \"Who processes it\" (performance of a contract).",
           "Product analytics and track lookup by title: your consent, given per feature. You can withdraw either at any time, and withdrawing is one click in the same place you gave it.",
           "The record of your analytics answer: so we can show that you gave or refused consent, as the law requires of us (legal obligation).",
+          "The question about how you found us: our legitimate interest in knowing which channels bring DJs here, so we put our effort where it works. It is optional, it is one choice from a fixed list, we only look at it to count, and you can skip it or object to it by writing to us.",
         ],
       },
       {
@@ -339,6 +341,7 @@ const es: Record<LegalDocId, LegalDoc> = {
           "Analítica básica de producto (páginas visitadas, funciones usadas) para mejorar la app.",
           "Si aceptás la analítica, guardamos además, con tu cuenta, de dónde llegó tu primera visita: el sitio o la campaña que te trajo (por ejemplo, Instagram o Google), la página pública por la que entraste y cuándo. Nunca la dirección completa de la que venías. Lo usamos sólo para contar, en conjunto, qué canales traen gente a EnergyCurve.",
           "Si tenés la sesión iniciada cuando aceptás o rechazás la analítica, guardamos con tu cuenta un registro de esa respuesta: la fecha, si aceptaste o rechazaste, y la versión de esta política bajo la que respondiste. Sin dirección IP ni datos del navegador. Nos permite mostrar qué elegiste; sale en la exportación de tus datos y se borra con tu cuenta.",
+          "Después de analizar un set podemos preguntarte, una sola vez, cómo conociste EnergyCurve. Contestar es opcional. Guardamos la fecha en que te mostramos la pregunta, para no volver a hacerla, y, si contestás, la opción que elegiste de nuestra lista y la fecha. Sale en la exportación de tus datos y se borra con tu cuenta.",
         ],
       },
       {
@@ -375,6 +378,7 @@ const es: Record<LegalDocId, LegalDoc> = {
           "La sugerencia de reordenamiento con IA: porque la pediste. Corre sólo cuando apretás el botón, sólo sobre ese set, y manda sólo los datos que se listan en «Quién los procesa» (ejecución de un contrato).",
           "Analítica de producto y búsqueda de temas por título: tu consentimiento, dado por función. Podés retirar cualquiera de los dos cuando quieras, y retirarlo es un clic en el mismo lugar donde lo diste.",
           "El registro de tu respuesta sobre la analítica: para poder mostrar que diste o negaste el consentimiento, como nos exige la ley (obligación legal).",
+          "La pregunta sobre cómo nos conociste: nuestro interés legítimo en saber qué canales traen DJs, para poner el esfuerzo donde funciona. Es opcional, es una opción de una lista cerrada, sólo la usamos para contar, y podés saltearla u oponerte escribiéndonos.",
         ],
       },
       {

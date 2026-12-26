@@ -2147,6 +2147,26 @@
       ]
     },
     {
+      code: "ORIGEN",
+      title: "«¿Cómo nos conociste?», una sola vez",
+      meta: "~10 min · necesita el deploy y la migración 0041 · dos cuentas · el teléfono",
+      why: "El 94 % de las cuentas no tiene origen conocido. Se pregunta una vez, después de un análisis, y se puede saltear. <code>tests/heard-from.test.ts</code> afirma la regla de «una vez», el export y las cuentas del panel; lo que ningún test dice es si molesta y si se entiende que es opcional.",
+      tests: [
+        {
+          code: "ORIGEN.1", title: "Contestar y que no vuelva", sub: "Una cuenta que ya existía · desde el teléfono",
+          steps: ["Abrí el análisis de un set", "Debajo de la curva, leé la pregunta y tocá una opción", "Recargá y abrí el análisis de otro set", "En el backstage → Users, mirá «What they told us»"],
+          expect: "La pregunta aparece una vez, en el idioma de la pantalla de análisis, y al contestar dice «Gracias, anotado.». No vuelve. En el panel sumás 1 en «Existing accounts» (y en «Paying» si la cuenta paga).",
+          ifNot: "Anotá la cuenta, el set y si vino de un import. Si vuelve a aparecer, es un defecto."
+        },
+        {
+          code: "ORIGEN.2", title: "Saltearla también la retira", sub: "Cuenta nueva",
+          steps: ["Con una cuenta nueva, importá un set y llegá al análisis", "Tocá «Skip»", "Analizá otra vez"],
+          expect: "No vuelve. En el panel, «New accounts» suma 1 en «saw it» y 0 en contestadas.",
+          ifNot: "Anotá la cuenta y qué viste en el panel."
+        }
+      ]
+    },
+    {
       code: "MUROS",
       title: "Los muros de venta dentro de la app",
       meta: "~15 min · necesita el deploy · una cuenta FREE (no tu PRO+ de cortesía) · la consola de PostHog · MUROS.1 a MUROS.3 salieron el 18/12: las corren <code>e2e/free-plan-cap.auth.spec.ts</code> y <code>e2e/sales-walls.auth.spec.ts</code>",
