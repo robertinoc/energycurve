@@ -28,6 +28,13 @@ const PRODUCT_EVENTS_SQL =
   "('signup', 'playlist_created', 'analysis_started', 'analysis_completed')"
 
 /**
+ * An analysis somebody asked for. A first import runs one by itself
+ * (`auto: true`), and counting those would read as more use. Older events have
+ * no property and were all asked for.
+ */
+const REQUESTED_SQL = "coalesce(toString(properties.auto), '') != 'true'"
+
+/**
  * "Active user" = a distinct id that fired a product event or viewed a
  * dashboard page. Plain marketing pageviews (anonymous visitors on the
  * landing page) don't count.
@@ -123,8 +130,8 @@ export async function getBackstageAnalyticsSummary(
       uniqIf(distinct_id, ${ACTIVE_CONDITION_SQL} AND ${previous}) AS active_previous,
       countIf(event = 'signup' AND ${current}) AS signups_current,
       countIf(event = 'signup' AND ${previous}) AS signups_previous,
-      countIf(event = 'analysis_completed' AND ${current}) AS analyses_current,
-      countIf(event = 'analysis_completed' AND ${previous}) AS analyses_previous,
+      countIf(event = 'analysis_completed' AND ${REQUESTED_SQL} AND ${current}) AS analyses_current,
+      countIf(event = 'analysis_completed' AND ${REQUESTED_SQL} AND ${previous}) AS analyses_previous,
       countIf(event = 'playlist_created' AND ${current}) AS playlists_current,
       countIf(event = 'playlist_created' AND ${previous}) AS playlists_previous
     FROM events
@@ -158,7 +165,7 @@ export async function getBackstageAnalyticsSummary(
       ${bucketSql}(timestamp) AS bucket,
       uniqIf(distinct_id, ${ACTIVE_CONDITION_SQL}) AS active,
       countIf(event = 'signup') AS signups,
-      countIf(event = 'analysis_completed') AS analyses,
+      countIf(event = 'analysis_completed' AND ${REQUESTED_SQL}) AS analyses,
       countIf(event = 'playlist_created') AS playlists
     FROM events
     WHERE timestamp >= now() - INTERVAL ${amount} ${unit}

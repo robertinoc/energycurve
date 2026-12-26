@@ -65,7 +65,9 @@ export type PlaylistAnalysisResult =
 export async function getPlaylistAnalysis(
   profileId: string,
   playlistId: string,
-  locale: SiteLocale = "en"
+  locale: SiteLocale = "en",
+  /** `auto`: a first import brought the DJ here; nobody pressed anything. */
+  { auto = false }: { auto?: boolean } = {}
 ): Promise<PlaylistAnalysisResult | null> {
   const playlist = await getOwnedPlaylistWithTracks(profileId, playlistId)
 
@@ -88,6 +90,7 @@ export async function getPlaylistAnalysis(
 
   captureServerEvent(profileId, "analysis_started", {
     playlistId,
+    auto,
     trackCount: playlist.tracks.length,
     genre: playlist.genre,
     context: playlist.context,
@@ -208,6 +211,7 @@ export async function getPlaylistAnalysis(
 
   captureServerEvent(profileId, "analysis_completed", {
     playlistId,
+    auto,
     trackCount: playlist.tracks.length,
     genre: playlist.genre,
     context: playlist.context,

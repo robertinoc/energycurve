@@ -81,6 +81,25 @@ test("ANALIZAR.E2E · a new account imports a set and the page takes it to the a
 
   await page.setViewportSize(PHONE)
 
+  // This walks the set page of a set nobody analysed, which a **first** import
+  // no longer stops at (e2e/first-import.auth.spec.ts). An earlier imported set
+  // makes this one the second.
+  test.skip(!devDbConfigured(), DEV_DB_SKIP_REASON)
+  const { data: earlier, error } = await devDb()
+    .from("playlists")
+    .insert({
+      user_id: await profileIdFor(free!.email),
+      name: `ANALIZAR.E2E earlier ${Date.now()}`,
+      genre: "house",
+      context: "main",
+      import_source: "rekordbox",
+    })
+    .select("id")
+    .single()
+
+  if (error) throw new Error(`Seeding the earlier import: ${error.message}`)
+  registry().add(earlier.id)
+
   const playlistUrl = (
     await importPlaylist(
       page,

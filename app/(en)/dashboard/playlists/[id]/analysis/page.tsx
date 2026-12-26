@@ -7,6 +7,8 @@ import { notFound, redirect } from "next/navigation"
 
 import { AnalysisWorkbench } from "@/components/analysis/analysis-workbench"
 import { LocaleToggle } from "@/components/analysis/locale-toggle"
+import { ForgetImportedParam } from "@/components/playlists/forget-imported-param"
+import { ImportSummary } from "@/components/playlists/import-summary"
 import { deriveFixes, fixIdForIssue } from "@/lib/engine/fixes"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
@@ -20,6 +22,7 @@ import {
   formatTemplate,
 } from "@/lib/content/analysis-copy"
 import { buildReturnToHref } from "@/lib/auth/return-to"
+import { importCoverage } from "@/lib/playlists/import-coverage"
 import { parseSourceHeader } from "@/lib/playlists/source-entry"
 import { GENRE_LABELS } from "@/lib/product/strategy"
 import { cn } from "@/lib/utils"
@@ -43,8 +46,10 @@ export const dynamic = "force-dynamic"
 
 export default async function PlaylistAnalysisPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ imported?: string }>
 }) {
   const { id } = await params
   const { user } = await withAuth()
@@ -63,7 +68,9 @@ export default async function PlaylistAnalysisPage({
   const cookieStore = await cookies()
   const locale = toSiteLocale(cookieStore.get(ANALYSIS_LOCALE_COOKIE)?.value)
 
-  const result = await getPlaylistAnalysis(profile.id, id, locale)
+  // Set only by the redirect of a first import (lib/playlists/first-analysis.ts).
+  const auto = (await searchParams).imported === "1"
+  const result = await getPlaylistAnalysis(profile.id, id, locale, { auto })
 
   if (!result) {
     notFound()
@@ -201,6 +208,34 @@ export default async function PlaylistAnalysisPage({
             {ANALYSIS_UI.subtitle[locale]}
           </p>
         </header>
+
+        {/* What the file carried, said here because a first import skips the
+            set's page. Same rule as there: a pasted list had no tags. */}
+        {auto ? <ForgetImportedParam /> : null}
+        {auto && playlist.import_source !== "text" ? (
+          <ImportSummary
+            coverage={importCoverage(
+              playlist.tracks.map((track) => ({
+                bpm: track.bpm,
+                musicalKey: track.musical_key,
+                genre: track.genre,
+                energyScore: track.energy_score,
+                durationSeconds: track.duration_seconds,
+                energySource: track.energy_source,
+              }))
+            )}
+            importSource={playlist.import_source}
+            locale={locale}
+            nextStep={
+              <Link
+                href={backHref}
+                className="mt-3 block text-[11.5px] font-medium text-[#C79BF0] underline decoration-white/20 underline-offset-2 hover:text-white"
+              >
+                {ANALYSIS_UI.openSet[locale]} →
+              </Link>
+            }
+          />
+        ) : null}
 
         {/* Redesign zones 1-4: score header + curve-as-map + fix panel +
             live tracklist + smart ordering. The workbench owns the

@@ -3,6 +3,15 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code, primer import)
+
+- **Qué se hizo:** el primer import de una cuenta que nunca analizó lleva a la
+  pantalla del análisis, con el resumen del archivo arriba. Eventos con `auto`,
+  y cómo medirlo en `docs/conversion-plan.md` §6.
+- **Sin migración.** Scoring, planes y cupos sin cambios. Sin ver en producción.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/first-import-analysis-2612`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), medición
 
 - **Qué se hizo:** tercer bloque del sitio público. La portada y `/pricing`
