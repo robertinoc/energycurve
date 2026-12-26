@@ -41,6 +41,7 @@ import {
   PLAN_CATEGORY_LABELS,
   type PlanCategory,
 } from "@/lib/backstage/plan-category"
+import { hasStoppedPaying } from "@/lib/backstage/revenue"
 import { cn } from "@/lib/utils"
 
 type PendingAction =
@@ -104,6 +105,7 @@ function avatarGradient(email: string) {
 
 const PLAN_FILTERS = ["all", ...PLAN_CATEGORIES] as const
 const STATUS_FILTERS = ["all", ...ACTIVITY_STATUSES] as const
+const BILLING_FILTERS = ["all", "stopped"] as const
 
 /** Free = amber (brand --ec-amber), PRO = violet, PRO+ = gold that stands out. */
 const PLAN_PILL_CLASS: Record<PlanCategory, string> = {
@@ -212,6 +214,7 @@ export interface UsersTableInitialFilters {
   status?: string
   plan?: string
   q?: string
+  billing?: string
 }
 
 function pick<T extends string>(
@@ -239,6 +242,9 @@ export function UsersTable({
   const [statusFilter, setStatusFilter] = useState<
     (typeof STATUS_FILTERS)[number]
   >(pick(STATUS_FILTERS, initialFilters.status) ?? "all")
+  const [billingFilter, setBillingFilter] = useState<
+    (typeof BILLING_FILTERS)[number]
+  >(pick(BILLING_FILTERS, initialFilters.billing) ?? "all")
   const [joined, setJoined] = useState<CustomRange>({})
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0])
@@ -274,6 +280,7 @@ export function UsersTable({
     query,
     planFilter,
     statusFilter,
+    billingFilter,
     joined,
     sort,
     pageSize,
@@ -300,6 +307,10 @@ export function UsersTable({
         return false
       }
 
+      if (billingFilter === "stopped" && !hasStoppedPaying(user)) {
+        return false
+      }
+
       if (!needle) {
         return true
       }
@@ -316,7 +327,7 @@ export function UsersTable({
     })
 
     return sortUsers(filtered, sort)
-  }, [users, query, planFilter, statusFilter, joined, sort, now])
+  }, [users, query, planFilter, statusFilter, billingFilter, joined, sort, now])
 
   const paged = paginate(sortedUsers, page, pageSize)
 
@@ -382,7 +393,7 @@ export function UsersTable({
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle>
-          {query || planFilter !== "all" || statusFilter !== "all" || joined.from || joined.to
+          {query || planFilter !== "all" || statusFilter !== "all" || billingFilter !== "all" || joined.from || joined.to
             ? `${sortedUsers.length} of ${users.length} users`
             : `${users.length} users`}
         </CardTitle>
@@ -419,6 +430,13 @@ export function UsersTable({
                 : ACTIVITY_STATUS_META[option as ActivityStatus].label
             }
             onChange={setStatusFilter}
+          />
+          <FilterGroup
+            label="Billing"
+            options={BILLING_FILTERS}
+            value={billingFilter}
+            labelOf={(option) => (option === "all" ? "All" : "Paid and stopped")}
+            onChange={setBillingFilter}
           />
           <div className="flex items-center gap-1.5">
             <span className="mr-1 font-mono text-[10px] font-bold tracking-[0.15em] text-ec-text-dim uppercase">
