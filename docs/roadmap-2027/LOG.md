@@ -3,6 +3,14 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), 0041 aplicada
+
+- **Qué se hizo:** Robertino mergeó #393 y corrió la 0041 en dev y producción.
+  En dev, con la cuenta FREE de tests: la pregunta aparece, guarda la respuesta
+  y no vuelve. Producción sin mirar.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/0041-applied`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), «¿Cómo nos conociste?»
 
 - **Qué se hizo:** pregunta opcional tras un análisis, una vez por cuenta, sin
