@@ -3,6 +3,16 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), export de datos
+
+- **Qué se hizo:** la descarga de datos de la cuenta suma los campos del perfil
+  que faltaban: primer contacto, última visita y país, suspensión, pedido de
+  borrado y motivo de cancelación. El ROPA decía que el primer contacto ya salía.
+- **Fuera de este cambio:** `privacy_requests`, `billing_events` y
+  `admin_audit_log` siguen sin salir en el archivo.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/account-export-completeness`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), filas de PostHog
 
 - **Qué se hizo:** la consulta de país y origen del backstage no tenía `LIMIT` y
