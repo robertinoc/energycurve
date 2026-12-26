@@ -1,5 +1,8 @@
 # Perfiles de electrónica para la tonalidad (opción C) — 16/12/2026
 
+> **Conclusión de los tres informes (26/12/2026):**
+> [`key-mode-conclusion-2026-12-26.md`](key-mode-conclusion-2026-12-26.md).
+
 **Qué es esto:** la medición de la opción C de
 [`key-accuracy-mode-2026-12-08.md`](key-accuracy-mode-2026-12-08.md#lo-que-sí-dice-esto-y-qué-sigue):
 cambiar los perfiles de Temperley por perfiles de música electrónica, juzgada

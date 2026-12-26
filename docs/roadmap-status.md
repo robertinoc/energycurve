@@ -383,8 +383,12 @@ server needed**, with two corrections to the plan.
     8 Dec (`docs/key-accuracy-mode-2026-12-08.md`) and is **off**: tuned on
     half the tracks, on the other half it matched "detected tonic, always
     minor" (48 % vs 50 %, p ≈ 0.70) and kept 4 of 71 major keys. The
-    parameter (`majorMargin` in `DEFAULT_KEY_VARIANT`) stays at 0. Option C,
-    profiles derived from electronic music, is next if this is pursued.
+    parameter (`majorMargin` in `DEFAULT_KEY_VARIANT`) stays at 0. Option C, a
+    profile derived from this library, was measured on 16 Dec
+    (`docs/key-accuracy-edm-profiles-2026-12-16.md`): it finds the tonic more
+    often (62 % → 75 % out of sample) and does not tell the modes apart any
+    better. **26 Dec 2026:** the recommendation is to close the major/minor
+    task (`docs/key-mode-conclusion-2026-12-26.md`); Robertino decides (row 41).
 - **Residency mode shipped 19 Aug 2026, and it reaches the reorder screen.** The
   playlist page warns about tracks played recently at the same venue; the analysis
   workbench additionally flags the ones the *current* order moves **earlier**, which

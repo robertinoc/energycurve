@@ -1,5 +1,8 @@
 # Mayor o menor: el margen para contestar mayor — 08/12/2026
 
+> **Conclusión de los tres informes (26/12/2026):**
+> [`key-mode-conclusion-2026-12-26.md`](key-mode-conclusion-2026-12-26.md).
+
 **Qué es esto:** la medición de la opción B de
 [`key-accuracy-2026-12-07.md`](key-accuracy-2026-12-07.md#el-error-que-queda-mayor-o-menor-0812):
 contestar mayor sólo si su correlación le gana a la del mejor menor por un
