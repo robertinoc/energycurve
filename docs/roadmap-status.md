@@ -628,6 +628,22 @@ in dev and production the same day, by Robertino.
   repaired when the slip is small (≤ 2 tracks or 5 %), otherwise retried once
   inside the 45 s.
 
+## Year 2026 snapshot in the backstage (26 Dec 2026)
+
+**Status:** In a PR, not merged.
+
+- New tab `/backstage/year-2026` and its CSV: sign-ups, created something,
+  analysed, came back, checkouts started, first payments, paying PRO and PRO+,
+  courtesy, AI orderings and fallbacks, per UTC month of 2026.
+- Every row says what it counts, its source, since when and its limit. A month
+  before a source's first record reads "no data", never 0.
+- Paying accounts by plan exist for today only (`profiles.plan` has no history),
+  so December's have to be downloaded in December
+  (`docs/pendientes-robertino.md`, row 61).
+- Aggregates only: no email, name or id in the page, the CSV or the logs.
+- `lib/backstage/year-snapshot.ts`, `services/year-snapshot-service.ts`; tests in
+  `tests/backstage-year-snapshot.test.ts`.
+
 ## Suggested order scored against the set's own target (B22, 18 Dec 2026)
 
 **Status:** Merged on 18 Dec 2026 (#366, 11:33 UTC). Decided by Robertino on

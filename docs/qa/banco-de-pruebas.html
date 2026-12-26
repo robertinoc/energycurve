@@ -898,6 +898,26 @@
       ]
     },
     {
+      code: "FOTO26",
+      title: "La foto de 2026 en el backstage",
+      meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar y bajar un archivo",
+      why: "La pestaña «Year 2026» muestra el año mes a mes, con la fuente y el límite de cada número. <code>tests/backstage-year-snapshot.test.ts</code> cubre las cuentas, los meses sin datos, el horario UTC y que no salga ningún mail. Lo que no ve: los datos reales, la consulta a PostHog (no hay clave fuera de producción) y cómo abre el CSV en tu planilla.",
+      tests: [
+        {
+          code: "FOTO26.1", title: "La tabla del año se entiende y no inventa ceros", sub: "Producción · backstage, pestaña Year 2026 · computadora y celular",
+          steps: ["Mirá la fila «Sign-ups»: sumá los meses y comparalos con «Total users» de la pestaña Users", "Mirá «Checkouts started» desde agosto", "Mirá «AI orderings» en septiembre y octubre", "En el celular, deslizá la tabla hacia el costado"],
+          expect: "Los registros suman el total de cuentas (todas son de 2026). «Checkouts started» trae números desde agosto o «no data», con la explicación abajo. Septiembre y octubre de «AI orderings» dicen «no data» y la nota nombra la caída del 12 Sep al 26 Nov. Diciembre dice «partial», y un asterisco marca los meses con datos de una parte. En el celular el nombre de la fila queda fijo mientras se desliza.",
+          ifNot: "Si «Checkouts started» dice «PostHog reporting isn't configured here, or it didn't answer», buscá <code>backstage.monthly_checkouts_failed</code> en los logs de Vercel: la consulta no se pudo probar antes contra PostHog de verdad."
+        },
+        {
+          code: "FOTO26.2", title: "El CSV abre bien y no trae a nadie", sub: "Producción · botón «Download CSV» · el 31/12, para guardar las cuentas pagas de diciembre",
+          steps: ["Tocá «Download CSV» y abrilo en tu planilla", "Buscá una arroba (@) en todo el archivo", "Compará dos filas con la pantalla"],
+          expect: "Once filas y una columna por mes, con los mismos valores que la pantalla y, al lado, qué cuenta, la fuente, desde cuándo y el límite. Ninguna arroba. «Paying PRO», «Paying PRO+» y «Courtesy» tienen número sólo en diciembre.",
+          ifNot: "Si abre todo en una sola columna, la planilla espera punto y coma: importalo eligiendo coma como separador. Si aparece una dirección, no lo compartas y avisá."
+        }
+      ]
+    },
+    {
       code: "PROD18",
       title: "El resto de las decisiones de producto del 17/12",
       meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (aplicada el 18/12; era la fila 57)",
