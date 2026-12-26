@@ -68,7 +68,7 @@ información profesional que un competidor podría querer.
 | | |
 |---|---|
 | **Datos** | Id de cliente y de suscripción de Stripe, `plan`, `plan_status`, `plan_cancel_at`, `plan_cancellation_feedback`. Nombre, dirección y últimos cuatro dígitos viven en Stripe |
-| **Minimización** | `plan_cancellation_feedback` **se escribe y nunca se lee**: ninguna pantalla, consulta ni informe lo consume. Es un enum de Stripe (`too_complex`, `too_expensive`…), no texto libre, así que el riesgo es bajo — pero un dato sin finalidad servida es un dato que sobra. O se usa para entender la baja, o se deja de guardar |
+| **Minimización** | `plan_cancellation_feedback` se lee desde el 26/12/2026 en un solo lugar: el panel Revenue del backstage (sólo admins), para saber por qué dejó de pagar cada cuenta. Ese panel lee además las líneas de precio y los descuentos del `payload` de `billing_events` mientras existe (90 días). Sólo lectura. Es un enum de Stripe (`too_complex`, `too_expensive`…), no texto libre. Hasta esa fecha se escribía y no se leía |
 | **Dónde** | Columnas de `profiles` + `billing_events` |
 | **Finalidad** | Cobrar y dar los permisos pagos |
 | **Base legal** | Ejecución de un contrato, y obligación legal para los registros contables |
