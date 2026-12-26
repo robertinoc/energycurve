@@ -99,6 +99,7 @@ export async function getAiUsageReport(now: Date = new Date()): Promise<AiUsageR
 
   return buildAiUsageReport({
     now,
+    courtesyList: process.env.COMP_PRO_PLUS_EMAILS,
     quota: toRead<{ profile_id: string; period_start: string; used: number }, AiQuotaRow>(
       "feature_usage",
       quota,

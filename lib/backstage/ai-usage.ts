@@ -1,4 +1,5 @@
-import { effectivePlan, PLAN_LIMITS, type Plan, type PlanStatus } from "@/lib/product/plans"
+import { planCategory, type PlanCategory } from "@/lib/backstage/plan-category"
+import { PLAN_LIMITS } from "@/lib/product/plans"
 
 /**
  * AI orderings by month and by plan, and the accounts that use them most.
@@ -85,8 +86,8 @@ export interface AiUsageMonth {
     free: number
     pro: number
     /**
-     * Rows that cannot belong to today's plan: the account is PRO+ now (which
-     * never writes a row), or used more than today's cap allows. The plan
+     * Rows that cannot belong to today's plan: the account is PRO+ or courtesy
+     * now (neither ever writes a row), or used more than today's cap allows. The plan
      * changed since; which one it was then is not recorded.
      */
     planChanged: number
@@ -98,7 +99,7 @@ export interface AiUsageTopAccount {
   profileId: string
   /** Null if the profile could not be read (it should always exist: the FK cascades). */
   email: string | null
-  planToday: Plan
+  planToday: PlanCategory
   /** Sum of `used` over every month on record: a floor (see the module note). */
   total: number
   thisMonth: number
@@ -148,16 +149,12 @@ export function monthsBack(last: string, count: number): string[] {
   return months
 }
 
-/** The plan whose limits apply today, as the backstage users table computes it. */
-export function planToday(profile: AiUsageProfile | undefined): Plan {
-  if (!profile) {
-    return "free"
-  }
-
-  const base: Plan =
-    profile.plan === "pro" || profile.plan === "pro_plus" ? profile.plan : "free"
-
-  return effectivePlan(base, (profile.planStatus as PlanStatus | null) ?? null)
+/** The account's plan category today, by the same rule as the users table. */
+export function planToday(
+  profile: AiUsageProfile | undefined,
+  courtesyList?: string
+): PlanCategory {
+  return profile ? planCategory(profile, courtesyList) : "free"
 }
 
 type Bucket = "free" | "pro" | "planChanged"
@@ -169,8 +166,9 @@ type Bucket = "free" | "pro" | "planChanged"
  * could have been written under it; otherwise it is called what it is — a plan
  * change — instead of being forced into a column it can't belong to.
  */
-export function attributeRow(used: number, plan: Plan): Bucket {
-  if (!(CAPPED_PLANS as readonly Plan[]).includes(plan)) {
+export function attributeRow(used: number, plan: PlanCategory): Bucket {
+  // PRO+ and courtesy have no cap, so neither ever writes a row.
+  if (plan === "pro_plus" || plan === "courtesy" || !CAPPED_PLANS.includes(plan)) {
     return "planChanged"
   }
 
@@ -188,6 +186,8 @@ export function buildAiUsageReport(input: {
   runs: AiUsageRead<AiRunRow>
   profiles: AiUsageRead<AiUsageProfile>
   now?: Date
+  /** Raw `COMP_PRO_PLUS_EMAILS`: compared on the server, never in the report. */
+  courtesyList?: string
   monthCount?: number
   topCount?: number
 }): AiUsageReport {
@@ -238,7 +238,7 @@ export function buildAiUsageReport(input: {
 
       if (quotaSince === null || month < quotaSince) quotaSince = month
 
-      const plan = planToday(profiles.get(row.profileId))
+      const plan = planToday(profiles.get(row.profileId), input.courtesyList)
       const bucket = attributeRow(row.used, plan)
       const entry =
         quotaByMonth.get(month) ?? { free: 0, pro: 0, planChanged: 0, accounts: new Set() }
@@ -287,7 +287,7 @@ export function buildAiUsageReport(input: {
       return {
         profileId,
         email: profile?.email ?? null,
-        planToday: planToday(profile),
+        planToday: planToday(profile, input.courtesyList),
         total: account.total,
         thisMonth: account.thisMonth,
         months: account.months.size,
@@ -336,9 +336,9 @@ export const AI_USAGE_PRECISION: ReadonlyArray<{
     why: "feature_usage stops counting at the cap (a burst past the pre-check is served, not counted) and a failed write is skipped. The split is by today's plan: the plan at the time of use isn't stored.",
   },
   {
-    figure: "AI orders by PRO+ accounts, per month or per account",
+    figure: "AI orders by PRO+ and courtesy accounts, per month or per account",
     precision: "unknowable",
-    why: "PRO+ has no cap, so it never writes feature_usage, and smart_order_runs has no profile. The difference between the two tables is not a PRO+ count: each side loses rows for its own reasons.",
+    why: "PRO+ has no cap, and a courtesy account is a PRO+ nobody pays for, so neither ever writes feature_usage, and smart_order_runs has no profile. The difference between the two tables is not their count: each side loses rows for its own reasons.",
   },
   {
     figure: "What any account costs in tokens or dollars",

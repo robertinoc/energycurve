@@ -1,5 +1,10 @@
 import { freeformLabel } from "@/lib/backstage/channels"
-import { effectivePlan, type Plan, type PlanStatus } from "@/lib/product/plans"
+import {
+  isPayingCategory,
+  planCategory,
+  subscribedPlan,
+  type PlanCategory,
+} from "@/lib/backstage/plan-category"
 
 /**
  * Pure aggregation + table rules for the backstage Users dashboard: merges
@@ -68,8 +73,11 @@ export interface BackstageUserRow {
   /** True once the value comes from a real presence write, not the proxy. */
   lastSeenObserved: boolean
   suspendedAt: string | null
-  /** Entitled plan as of today (Stripe status already applied). */
-  plan: Plan
+  /**
+   * Plan category as of today: Stripe status applied, courtesy accounts apart.
+   * Resolved on the server; the courtesy list itself never gets here.
+   */
+  plan: PlanCategory
   /** profiles.last_seen_country first, PostHog geoip as fallback. */
   countryCode: string | null
   utmSource: string | null
@@ -90,24 +98,30 @@ export interface BackstageUserRow {
   paidAt: string | null
 }
 
+/**
+ * Two partitions of the same total, so the cards can be added up:
+ * `activeUsers30d + usedAndLeftUsers + neverUsedUsers + suspendedUsers`, and
+ * `freeUsers + proUsers + proPlusUsers + courtesyUsers`.
+ */
 export interface BackstageUserKpis {
   totalUsers: number
   newUsers30d: number
+  /** Out of `totalUsers`: every account, suspended included, any signup date. */
   usersWithAnalyses: number
   totalAnalyses: number
   suspendedUsers: number
   /** Active window (30d) over lastSeenAt, suspended excluded. */
   activeUsers30d: number
-  dormantUsers: number
+  /** Has a playlist or an analysis, and no visit in the active window. */
+  usedAndLeftUsers: number
+  /** No playlist and no analysis, however recent the signup. */
   neverUsedUsers: number
+  freeUsers: number
   proUsers: number
-}
-
-function toPlan(plan: string, status: string | null): Plan {
-  const base: Plan =
-    plan === "pro" || plan === "pro_plus" ? (plan as Plan) : "free"
-
-  return effectivePlan(base, (status as PlanStatus) ?? null)
+  proPlusUsers: number
+  /** PRO + PRO+ through Stripe. Courtesy is not in here. */
+  payingUsers: number
+  courtesyUsers: number
 }
 
 export function buildBackstageUsers(
@@ -117,7 +131,9 @@ export function buildBackstageUsers(
   personFacts: Map<string, BackstagePersonFacts> = new Map(),
   namesByWorkOSId: Map<string, string> = new Map(),
   acquisition: BackstageAcquisitionInputs = {},
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Raw `COMP_PRO_PLUS_EMAILS`. Compared here, never carried into a row. */
+  courtesyList?: string
 ): BackstageUserRow[] {
   const playlistCounts = new Map<string, number>()
 
@@ -173,7 +189,14 @@ export function buildBackstageUsers(
         lastSeenAt: profile.last_seen_at ?? profile.updated_at,
         lastSeenObserved: profile.last_seen_at !== null,
         suspendedAt: profile.suspended_at,
-        plan: toPlan(profile.plan, profile.plan_status),
+        plan: planCategory(
+          {
+            email: profile.email,
+            plan: profile.plan,
+            planStatus: profile.plan_status,
+          },
+          courtesyList
+        ),
         countryCode:
           profile.last_seen_country?.toUpperCase() ??
           facts?.countryCode ??
@@ -192,6 +215,29 @@ export function buildBackstageUsers(
         paidAt: acquisition.paidAt?.get(profile.id) ?? null,
       }
     })
+}
+
+/**
+ * Courtesy accounts that also have a live Stripe subscription. They read as
+ * courtesy everywhere, because the app resolves them that way, but somebody is
+ * being charged: the panel says how many, so that money is not invisible.
+ */
+export function courtesyWithSubscription(
+  profiles: Array<Pick<BackstageProfileInput, "email" | "plan" | "plan_status">>,
+  courtesyList: string | undefined
+): number {
+  return profiles.filter((profile) => {
+    const input = {
+      email: profile.email,
+      plan: profile.plan,
+      planStatus: profile.plan_status,
+    }
+
+    return (
+      planCategory(input, courtesyList) === "courtesy" &&
+      subscribedPlan(input) !== "free"
+    )
+  }).length
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -217,12 +263,12 @@ export const ACTIVITY_STATUS_META: Record<
 > = {
   active: {
     label: "active",
-    description: `Used the app in the last ${ACTIVE_WINDOW_DAYS} days`,
+    description: `Has a set or an analysis, and visited in the last ${ACTIVE_WINDOW_DAYS} days`,
     color: "#4ADE80",
   },
   inactive: {
-    label: "inactive",
-    description: `No visit in the last ${ACTIVE_WINDOW_DAYS} days`,
+    label: "used and left",
+    description: `Has a set or an analysis, and no visit in the last ${ACTIVE_WINDOW_DAYS} days`,
     color: "#FBBF24",
   },
   never: {
@@ -354,7 +400,13 @@ export function nextSort(current: SortState, key: SortKey): SortState {
   return { key, dir: DEFAULT_DIR_BY_KEY[key] }
 }
 
-const PLAN_RANK: Record<Plan, number> = { free: 0, pro: 1, pro_plus: 2 }
+/** Paying plans sort above courtesy, which sorts above free. */
+const PLAN_RANK: Record<PlanCategory, number> = {
+  free: 0,
+  courtesy: 1,
+  pro: 2,
+  pro_plus: 3,
+}
 
 function sortValue(user: BackstageUserRow, key: SortKey): string | number | null {
   switch (key) {
@@ -616,6 +668,8 @@ export function computeUserKpis(
 ): BackstageUserKpis {
   const newSince = now.getTime() - THIRTY_DAYS_MS
   const statuses = users.map((user) => activityStatus(user, now))
+  const onPlan = (plan: PlanCategory) =>
+    users.filter((user) => user.plan === plan).length
 
   return {
     totalUsers: users.length,
@@ -626,11 +680,13 @@ export function computeUserKpis(
     totalAnalyses: users.reduce((sum, user) => sum + user.analysisCount, 0),
     suspendedUsers: statuses.filter((status) => status === "suspended").length,
     activeUsers30d: statuses.filter((status) => status === "active").length,
-    dormantUsers: statuses.filter(
-      (status) => status === "inactive" || status === "never"
-    ).length,
+    usedAndLeftUsers: statuses.filter((status) => status === "inactive").length,
     neverUsedUsers: statuses.filter((status) => status === "never").length,
-    proUsers: users.filter((user) => user.plan !== "free").length,
+    freeUsers: onPlan("free"),
+    proUsers: onPlan("pro"),
+    proPlusUsers: onPlan("pro_plus"),
+    payingUsers: users.filter((user) => isPayingCategory(user.plan)).length,
+    courtesyUsers: onPlan("courtesy"),
   }
 }
 

@@ -910,6 +910,26 @@
       ]
     },
     {
+      code: "KPI2612",
+      title: "Los números del backstage, sin dobles lecturas",
+      meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar",
+      why: "El panel separa «nunca usaron» de «usaron y dejaron», dice sobre qué total se calcula «corrieron un análisis» y muestra las cuentas de cortesía aparte. <code>tests/backstage-courtesy.test.ts</code> cubre las cuentas y que todas las pantallas usen la misma categoría. Lo que no ve: cómo se leen las tarjetas en pantalla, y si tu cuenta de cortesía aparece donde corresponde con los datos reales.",
+      tests: [
+        {
+          code: "KPI2612.1", title: "Las ocho tarjetas suman y se entienden", sub: "Producción · backstage, pestaña Users · computadora y celular",
+          steps: ["Leé las ocho tarjetas de arriba", "Sumá «Active», «Used and left», «Never used» y los suspendidos que dice «Total users»", "Mirá «Ran an analysis»"],
+          expect: "La suma da «Total users». «Ran an analysis» dice «N% of all N users, whenever they signed up», con el mismo total. En ningún lado dice «dormant». En el celular van de a dos y ningún texto se corta.",
+          ifNot: "Captura de las tarjetas, con la suma que te dio."
+        },
+        {
+          code: "KPI2612.2", title: "Tu cuenta figura como cortesía en todos lados", sub: "Producción · pestañas Users y AI usage",
+          steps: ["En la tabla, filtrá por plan «Courtesy»", "Probá después «PRO+» y «Free»", "Bajá a «By plan» y a «Free → Pro»", "Si tu cuenta sale en «Most active users», mirá qué plan dice"],
+          expect: "«Courtesy» muestra tantas cuentas como la tarjeta, y ninguna de ellas aparece en «PRO+» ni en «Free». «By plan» tiene su barra «Courtesy». «Free → Pro» avisa cuántas dejó afuera.",
+          ifNot: "Si la tarjeta dice 0, fijate en Vercel que <code>COMP_PRO_PLUS_EMAILS</code> esté en Production. Si una misma cuenta sale en dos planes, captura de las dos pantallas."
+        }
+      ]
+    },
+    {
       code: "PROD17",
       title: "Las decisiones de producto del 17/12",
       meta: "~20 min · PROD17.1 en producción después del deploy, sin cuenta · PROD17.2 en local contra dev, con una cuenta descartable nueva",

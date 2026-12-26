@@ -30,6 +30,11 @@ Según el código, entonces, son 48 de 188. Igual queda como paso de Robertino
 (0.2) confirmarlo contra lo que ve, porque el panel lo presenta en un lugar que
 invita a leerlo de la otra manera.
 
+> **26/12/2026:** la ambigüedad se saca de la pantalla. «Ran an analysis» pasa a
+> ser una tarjeta propia, con el total sobre el que se calcula escrito al lado
+> («26% of all 188 users, whenever they signed up»), y la de «New · 30 days» deja
+> de nombrarlo. La cuenta es la misma de siempre: todos los perfiles.
+
 **Cualquier número que toque la ordenación inteligente, de antes del 26/11, está
 contaminado.** La función que sostiene PRO estuvo caída por lo menos del 12/09
 al 26/11 y cada pedido cayó al heurístico sin que nada avisara; los datos de uso
@@ -70,6 +75,14 @@ Los 113 incluyen a los 67. Separados, si los dos números son de la misma foto:
 
 A unos se los arregla mostrando el producto antes; a los otros, dándoles algo
 que no tengan en el plan gratis.
+
+> **26/12/2026:** el panel ya no suma los dos grupos. `dormant` desapareció: hay
+> una tarjeta «Used and left» (tiene un set o un análisis y no entra hace 30 días)
+> y otra «Never used», y las cuatro partes (activos, usaron y dejaron, nunca
+> usaron, suspendidos) suman el total. Las cuentas de cortesía
+> (`COMP_PRO_PLUS_EMAILS`) también tienen categoría propia: antes figuraban como
+> Free, así que los conteos de Free anteriores a esta fecha las incluyen. No
+> entran ni en Paying ni en PRO+ ni en la conversión Free → Pro.
 
 ## 3. Las cinco fases
 

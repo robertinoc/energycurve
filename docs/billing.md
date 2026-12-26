@@ -378,6 +378,12 @@ the profile row, which only WorkOS writes — it is not reachable from client
 input. Kept in the environment rather than in source so a comp can be added or
 revoked without a code change, and so personal emails stay out of git history.
 
+In the backstage these accounts are their own category, **Courtesy**
+(`lib/backstage/plan-category.ts`): never counted as paying, as PRO+ or as Free,
+even when the address also has a live subscription, which is also how the app
+resolves it. The panel says how many are in that last case. The list is compared
+on the server and only the category reaches the browser.
+
 ### 3. Migrations
 
 Apply `supabase/migrations/0012_billing.sql` (plan columns on `profiles` +

@@ -6,7 +6,7 @@ import {
   type AiUsageReport,
   type Precision,
 } from "@/lib/backstage/ai-usage"
-import type { Plan } from "@/lib/product/plans"
+import { PLAN_CATEGORY_LABELS } from "@/lib/backstage/plan-category"
 
 /**
  * AI orderings by month and plan, and the accounts that use them most.
@@ -34,12 +34,6 @@ const PRECISION_CLASS: Record<Precision, string> = {
 
 /** Months shown unfolded; the rest of the year sits in a <details>. */
 const OPEN_MONTHS = 3
-
-const PLAN_LABEL: Record<Plan, string> = {
-  free: "Free",
-  pro: "PRO",
-  pro_plus: "PRO+",
-}
 
 function PrecisionTag({ precision }: { precision: Precision }) {
   return (
@@ -112,7 +106,7 @@ function MonthRow({ row }: { row: AiUsageMonth }) {
       value: count(row.capped?.planChanged ?? null),
       precision: row.capped ? "lower_bound" : "unknowable",
     },
-    { label: "PRO+", value: "—", note: "no record", precision: "unknowable" },
+    { label: "PRO+ · courtesy", value: "—", note: "no record", precision: "unknowable" },
   ]
 
   return (
@@ -154,7 +148,7 @@ function MonthTable({ report }: { report: AiUsageReport }) {
     { label: "Free", precision: "lower_bound" },
     { label: "PRO", precision: "lower_bound" },
     { label: "Plan changed", precision: "lower_bound" },
-    { label: "PRO+", precision: "unknowable" },
+    { label: "PRO+ · courtesy", precision: "unknowable" },
   ]
 
   return (
@@ -173,7 +167,7 @@ function MonthTable({ report }: { report: AiUsageReport }) {
         every plan together; Free and PRO are the AI orders charged to capped
         accounts, attributed to each account&apos;s plan <strong>today</strong>.
         «Plan changed» is a row today&apos;s plan couldn&apos;t have written (the
-        account is PRO+ now, or used more than its current cap).
+        account is PRO+ or courtesy now, or used more than its current cap).
       </p>
       {!report.runs.available ? (
         <ReadProblem what="smart_order_runs" cause={report.runs.cause} />
@@ -255,9 +249,10 @@ function TopAccounts({ report }: { report: AiUsageReport }) {
       </div>
       <p className="text-[13px] text-ec-text-muted">
         Capped accounts only, ranked by AI orders counted since the counter
-        started. <strong>PRO+ accounts never appear</strong>: they are the only ones
-        without a cap, and the only ones nothing counts per account — so the
-        heaviest users may well be missing from this list.
+        started. <strong>PRO+ and courtesy accounts are not counted</strong>: they have no
+        cap, and nothing counts them per account — so the heaviest users may
+        well be missing from this list. One shows up here only with orders from
+        before it was PRO+ or courtesy.
       </p>
       {!report.quota.available ? (
         <ReadProblem what="feature_usage" cause={report.quota.cause} />
@@ -288,7 +283,7 @@ function TopAccounts({ report }: { report: AiUsageReport }) {
                 <span>
                   {account.months} month{account.months === 1 ? "" : "s"}
                 </span>
-                <span className="text-ec-violet">{PLAN_LABEL[account.planToday]} today</span>
+                <span className="text-ec-violet">{PLAN_CATEGORY_LABELS[account.planToday]} today</span>
               </span>
             </li>
           ))}

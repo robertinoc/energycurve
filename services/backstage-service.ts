@@ -9,6 +9,7 @@ import type {
 import {
   buildBackstageUsers,
   computeUserKpis,
+  courtesyWithSubscription,
   type BackstageFirstTouchInput,
   type BackstageUserKpis,
   type BackstageUserRow,
@@ -30,6 +31,8 @@ import type { Profile } from "@/types/domain"
 export interface BackstageUsersSnapshot {
   users: BackstageUserRow[]
   kpis: BackstageUserKpis
+  /** Courtesy accounts that also have a live subscription: a count, no names. */
+  courtesyWithSubscription: number
   acquisition: BackstageAcquisitionStatus
 }
 
@@ -195,13 +198,17 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
   // A failed page returns the rows read before it. For the counts that would
   // be a plausible wrong number, so a failed read contributes nothing, as an
   // unranged failed select did before.
+  // The courtesy list stays in this function: rows carry the category only.
+  const courtesyList = process.env.COMP_PRO_PLUS_EMAILS
   const users = buildBackstageUsers(
     profilesResult.rows,
     playlistsResult.error ? [] : playlistsResult.rows,
     analysesResult.error ? [] : analysesResult.rows,
     personFacts,
     names,
-    acquisitionInputs(touchesResult, paidResult)
+    acquisitionInputs(touchesResult, paidResult),
+    new Date(),
+    courtesyList
   )
 
   const measurement: AcquisitionMeasurement = touchesResult.error
@@ -218,6 +225,7 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
   return {
     users,
     kpis: computeUserKpis(users),
+    courtesyWithSubscription: courtesyWithSubscription(profilesResult.rows, courtesyList),
     acquisition: {
       measurement,
       paidLogAvailable: !paidResult.error,
