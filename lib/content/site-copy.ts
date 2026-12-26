@@ -2,6 +2,7 @@ import type {
   CapabilityKey,
   NON_GATED_MATRIX_ROWS,
 } from "@/lib/product/capabilities"
+import { PLAN_PRICING } from "@/lib/product/plans"
 
 export const supportedLocales = ["en", "es"] as const
 
@@ -166,6 +167,8 @@ interface SiteCopySchema {
     perMonth: LocalizedLabel
     perYear: LocalizedLabel
     annualPrefix: LocalizedLabel
+    /** Goes before the amount, which is computed from PLAN_PRICING. */
+    annualSavingPrefix: LocalizedLabel
     intervalMonthly: LocalizedLabel
     intervalYearly: LocalizedLabel
     intervalYearlyNote: LocalizedLabel
@@ -191,7 +194,15 @@ interface SiteCopySchema {
       ctaHref: string
     }[]
     matrixTitle: LocalizedLabel
-    matrixLegend: LocalizedLabel
+    /**
+     * What isn't built yet, apart from the table. The items are the matrix rows
+     * whose cells say "soon", so tests/capabilities.test.ts still ties each one
+     * to the registry and nothing can be listed here that the registry calls
+     * shipped.
+     */
+    comingTitle: LocalizedLabel
+    comingBody: LocalizedLabel
+    comingPlan: LocalizedLabel
     columnCapability: LocalizedLabel
     rows: {
       /**
@@ -209,10 +220,12 @@ interface SiteCopySchema {
     }[]
     billingTitle: LocalizedLabel
     billingBody: LocalizedLabel
+    questionsEyebrow: LocalizedLabel
     questionsTitle: LocalizedLabel
-    questionsBody: LocalizedLabel
+    /** Rendered through `buildFaqPage`, the page's FAQPage JSON-LD. */
+    questions: { q: LocalizedLabel; a: LocalizedLabel }[]
+    questionsMore: LocalizedLabel
     questionsCta: LocalizedLabel
-    backHome: LocalizedLabel
   }
   contact: {
     title: LocalizedLabel
@@ -789,8 +802,8 @@ const siteCopy: SiteCopySchema = {
       es: "Precios simples, y un plan gratis que sigue siendo gratis",
     },
     subtitle: {
-      en: "EnergyCurve is free to use, and the free tier stays free. PRO and PRO+ are available now — anything still marked “Soon” is on the roadmap and isn't included on any plan yet, paid ones included.",
-      es: "EnergyCurve es gratis, y el plan gratuito sigue siendo gratis. PRO y PRO+ ya están disponibles — lo que todavía dice “Pronto” está en el roadmap y no está incluido en ningún plan, ni siquiera en los pagos.",
+      en: "Start free, with no card. PRO and PRO+ are available now, monthly or yearly, and you can change or cancel from your account.",
+      es: "Empezá gratis, sin tarjeta. PRO y PRO+ ya están disponibles, por mes o por año, y los cambiás o cancelás desde tu cuenta.",
     },
     teaserTitle: {
       en: "Start free. PRO is for the sets with a date on them.",
@@ -809,6 +822,7 @@ const siteCopy: SiteCopySchema = {
     perMonth: { en: "/month", es: "/mes" },
     perYear: { en: "/year", es: "/año" },
     annualPrefix: { en: "or", es: "o" },
+    annualSavingPrefix: { en: "Yearly saves you", es: "El anual te ahorra" },
     intervalMonthly: { en: "Monthly", es: "Mensual" },
     intervalYearly: { en: "Yearly", es: "Anual" },
     // Concrete rather than "save 17%": two months is what a DJ can picture.
@@ -877,10 +891,41 @@ const siteCopy: SiteCopySchema = {
           en: "For the DJ who plays regularly and preps every set.",
           es: "Para el DJ que toca seguido y prepara cada set.",
         },
+        // Ordered by what the DJ gets out of it; the quotas go last. A cap as the
+        // first line of the plan we want them to buy sold the limit, not PRO.
         highlights: [
           {
+            capability: "slot_aware_planning",
             text: {
-              en: "Unlimited playlists and unlimited custom genres",
+              en: "Know at home if the peak lands too early: your curve on the hours you play",
+              es: "Enterate en casa si el pico cae temprano: tu curva sobre el horario en que tocás",
+            },
+          },
+          {
+            // audio_analysis ships BPM only. Key detection is still planned, so
+            // this bullet must not claim it.
+            capability: "audio_analysis",
+            text: {
+              en: "BPM measured from your audio, in your browser, when your tracks have no tags",
+              es: "BPM medido de tu audio, en tu navegador, cuando tus temas no tienen tags",
+            },
+          },
+          {
+            capability: "named_curve_shapes",
+            text: {
+              en: "The set judged against the night you have: warm-up, peak time or after-hours",
+              es: "El set medido contra la noche que te toca: warm-up, peak time o after-hours",
+            },
+          },
+          {
+            text: {
+              en: "What you planned against what you played, your set’s version history and a set sheet to print",
+              es: "Lo que planificaste contra lo que tocaste, el historial de versiones del set y un set sheet para imprimir",
+            },
+          },
+          {
+            text: {
+              en: "Unlimited playlists and custom genres",
               es: "Playlists y géneros propios ilimitados",
             },
           },
@@ -889,40 +934,6 @@ const siteCopy: SiteCopySchema = {
             text: {
               en: "3 AI orderings per month",
               es: "3 ordenamientos con IA por mes",
-            },
-          },
-          {
-            // Shipped for BPM — audio_analysis in lib/product/capabilities.ts is
-            // status:"shipped" minPlan:"pro". Key detection stays "soon" in the
-            // matrix (key_detection is still planned); this bullet must not claim it.
-            capability: "audio_analysis",
-            text: {
-              en: "Real BPM detected from your audio, in your browser — no tags needed",
-              es: "BPM real detectado de tu audio, en tu navegador — sin necesidad de tags",
-            },
-          },
-          {
-            // Shipped — matches version_history/named_curve_shapes/planned_vs_played/
-            // printable_set_sheet in lib/product/capabilities.ts, all status:"shipped"
-            // minPlan:"pro", and the comparison matrix below already listed them as
-            // included. These bullets were the last place still calling them "soon".
-            capability: "slot_aware_planning",
-            text: {
-              en: "Slot-aware planning — your curve mapped to the clock you actually play",
-              es: "Planificación por horario de slot — tu curva mapeada al reloj real en que tocás",
-            },
-          },
-          {
-            capability: "named_curve_shapes",
-            text: {
-              en: "Named curve shapes — warm-up, peak time, after-hours",
-              es: "Curvas con nombre — warm-up, peak time, after-hours",
-            },
-          },
-          {
-            text: {
-              en: "Planned vs played, set version history, and a printable set sheet",
-              es: "Planificado vs. tocado, historial de versiones y set sheet imprimible",
             },
           },
         ],
@@ -943,45 +954,44 @@ const siteCopy: SiteCopySchema = {
           es: "Para el profesional: la cabina, la librería completa y sin límites.",
         },
         highlights: [
-          { text: { en: "Everything in PRO", es: "Todo lo de PRO" } },
           {
-            capability: "ai_ordering",
+            capability: "gig_mode",
             text: {
-              en: "Unlimited AI ordering",
-              es: "Ordenamiento con IA ilimitado",
+              en: "The booth with no signal: your set opens offline in Gig Mode",
+              es: "La cabina sin señal: tu set se abre offline en Gig Mode",
             },
           },
           {
-            // Shipped on 20 Aug 2026 (b2b_sets, status "shipped"): sharing plus
-            // turn-based reordering, not real-time co-editing — the wording says
-            // turns so nobody pays expecting two people editing at once. The
-            // collaborator needs no plan; only the person sharing pays.
+            // Sharing plus turn-based reordering, not real-time co-editing: the
+            // wording says turns so nobody pays expecting two people editing at
+            // once. The collaborator needs no plan; only the person sharing pays.
             capability: "b2b_sets",
             text: {
-              en: "B2B and B3B sets: share a set with other DJs — they suggest changes and reorder it by turns, and don't need a plan",
-              es: "Sets B2B y B3B: compartí un set con otros DJs — sugieren cambios y lo reordenan por turnos, sin necesitar plan",
+              en: "B2B and B3B sets: share a set with other DJs. They suggest changes and reorder it by turns, and don’t need a plan",
+              es: "Sets B2B y B3B: compartí un set con otros DJs. Sugieren cambios y lo reordenan por turnos, sin necesitar plan",
             },
           },
           {
             capability: "residency_mode",
             text: {
-              en: "Residency mode: never repeat what you played there last time",
-              es: "Modo residencia: no repitas lo que tocaste la última vez",
+              en: "Residency mode: it flags what you already played at that venue",
+              es: "Modo residencia: te marca lo que ya tocaste en ese club",
             },
           },
           {
-            capability: "gig_mode",
+            capability: "ai_ordering",
             text: {
-              en: "Gig Mode: offline performance view for the booth",
-              es: "Gig Mode: vista de performance offline para la cabina",
+              en: "AI ordering with no monthly limit",
+              es: "Ordenamiento con IA sin límite por mes",
             },
           },
           {
             text: {
-              en: "Global track library, priority support, and early access",
-              es: "Librería global de temas, soporte prioritario y acceso anticipado",
+              en: "Your whole track library in one place, priority support and early access",
+              es: "Toda tu librería de temas en un lugar, soporte prioritario y acceso anticipado",
             },
           },
+          { text: { en: "And everything in PRO", es: "Y todo lo de PRO" } },
         ],
         live: true,
         cta: { en: "Get PRO+", es: "Quiero PRO+" },
@@ -992,10 +1002,12 @@ const siteCopy: SiteCopySchema = {
       en: "What’s in each plan",
       es: "Qué incluye cada plan",
     },
-    matrixLegend: {
-      en: "“Soon” means it’s being built and isn’t available on any plan yet — including the paid ones.",
-      es: "“Pronto” significa que se está construyendo y todavía no está disponible en ningún plan, ni en los pagos.",
+    comingTitle: { en: "On the way", es: "En camino" },
+    comingBody: {
+      en: "We’re still building these. No plan includes them today, paid ones included, so don’t choose a plan for them.",
+      es: "Esto todavía lo estamos construyendo. Hoy no está en ningún plan, tampoco en los pagos, así que no elijas un plan por esto.",
     },
+    comingPlan: { en: "Will come with", es: "Va a venir con" },
     columnCapability: { en: "Capability", es: "Función" },
     rows: [
       {
@@ -1295,16 +1307,53 @@ const siteCopy: SiteCopySchema = {
       en: "EnergyCurve is part of the StageLink family and is operated by StageLink LLC: your card statement, invoices, and receipts read “StageLink LLC”, not “EnergyCurve”. Same company.",
       es: "EnergyCurve es parte de la familia StageLink y lo opera StageLink LLC: en tu resumen de tarjeta, las facturas y los recibos vas a leer “StageLink LLC”, no “EnergyCurve”. Es la misma empresa.",
     },
-    questionsTitle: {
-      en: "Still deciding?",
-      es: "¿Todavía lo estás pensando?",
+    questionsEyebrow: { en: "Before you pay", es: "Antes de pagar" },
+    questionsTitle: { en: "Questions about billing", es: "Preguntas sobre el pago" },
+    /*
+     * Each answer is checked against what the code does, not against what we
+     * would like: cancelling is `at_period_end` and changes are prorated
+     * (scripts/create-portal-config.mjs), and going over the playlist cap blocks
+     * new playlists only (services/playlist-service.ts). The amounts are
+     * recomputed from PLAN_PRICING by tests/pricing-copy.test.ts.
+     */
+    questions: [
+      {
+        q: { en: "What happens if I cancel?", es: "¿Qué pasa si cancelo?" },
+        a: {
+          en: "Your plan stays active until the end of the period you already paid for, and it doesn’t renew. After that your account goes back to Free, without the paid features. Your sets stay there and you can keep editing them, but you can’t create new playlists while you’re over the free limit. You cancel from “Manage subscription”, in your account.",
+          es: "Tu plan sigue activo hasta que termina el período que ya pagaste, y no se renueva. Después tu cuenta vuelve al plan gratis, sin las funciones pagas. Tus sets quedan ahí y los podés seguir editando, pero no podés crear playlists nuevas mientras pases el límite gratis. Se cancela desde «Gestionar suscripción», en tu cuenta.",
+        },
+      },
+      {
+        q: { en: "Can I change plans later?", es: "¿Puedo cambiar de plan después?" },
+        a: {
+          en: "You can move between PRO and PRO+, and between monthly and yearly, from “Manage subscription” in your account. It changes the subscription you already have, so you never pay for two. The part you haven’t used counts towards the new plan, and Stripe shows you the amount before you confirm.",
+          es: "Podés pasar de PRO a PRO+ o al revés, y de mensual a anual, desde «Gestionar suscripción» en tu cuenta. Cambia la suscripción que ya tenés, así que nunca pagás dos. La parte que no usaste cuenta para el plan nuevo, y Stripe te muestra el monto antes de que confirmes.",
+        },
+      },
+      {
+        q: { en: "Monthly or yearly?", es: "¿Mensual o anual?" },
+        a: {
+          en: "Yearly costs about two months less: PRO is US$99 instead of US$119.88, and PRO+ is US$199 instead of US$239.88. Monthly suits you better if you only play part of the year. Both include exactly the same.",
+          es: "El anual sale unos dos meses menos: PRO cuesta u$s99 en vez de u$s119,88, y PRO+ u$s199 en vez de u$s239,88. El mensual te conviene más si tocás sólo una parte del año. Los dos incluyen exactamente lo mismo.",
+        },
+      },
+      {
+        q: {
+          en: "Why does the receipt say StageLink LLC?",
+          es: "¿Por qué el recibo dice StageLink LLC?",
+        },
+        a: {
+          en: "StageLink LLC is the company that operates EnergyCurve and charges the card. That’s the name you’ll read on your card statement, your invoices and your receipts, not “EnergyCurve”.",
+          es: "StageLink LLC es la empresa que opera EnergyCurve y cobra la tarjeta. Es el nombre que vas a leer en el resumen de la tarjeta, en las facturas y en los recibos, no «EnergyCurve».",
+        },
+      },
+    ],
+    questionsMore: {
+      en: "Something else about how it works?",
+      es: "¿Otra duda sobre cómo funciona?",
     },
-    questionsBody: {
-      en: "The free tier has no time limit, so the honest answer is: analyze a real set and see whether the fixes make sense to you. If something’s unclear, the FAQ covers the usual questions and a human answers the rest.",
-      es: "El plan gratis no tiene límite de tiempo, así que la respuesta honesta es: analizá un set real y mirá si los arreglos te cierran. Si algo no queda claro, el FAQ cubre las preguntas habituales y una persona responde el resto.",
-    },
-    questionsCta: { en: "Read the FAQ", es: "Leer el FAQ" },
-    backHome: { en: "Back to home", es: "Volver al inicio" },
+    questionsCta: { en: "Read the general FAQ", es: "Leer el FAQ general" },
   },
   contact: {
     title: { en: "Get in touch", es: "Contacto" },
@@ -1586,6 +1635,25 @@ function resolvePlanCell(cell: PlanCell, locale: SiteLocale): ResolvedPlanCell {
   return { kind: "text", text: cell[locale] }
 }
 
+/** Copy-side plan id → the plan's key in the price table. */
+const PRICED_PLAN: Record<string, "pro" | "pro_plus"> = { pro: "pro", proPlus: "pro_plus" }
+
+/**
+ * What a year costs less than twelve months, or null for a plan with no yearly
+ * price. Computed, so a price change can't leave an old saving on the card.
+ */
+function annualSaving(planId: string, locale: SiteLocale): string | null {
+  const plan = PRICED_PLAN[planId]
+  if (!plan) {
+    return null
+  }
+
+  const { monthly, yearly } = PLAN_PRICING[plan]
+  const amount = (monthly * 12 - yearly).toFixed(2)
+
+  return locale === "es" ? `u$s${amount.replace(".", ",")}` : `US$${amount}`
+}
+
 export function getSiteCopy(locale: SiteLocale = "en") {
   return {
     /**
@@ -1754,6 +1822,7 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       perMonth: siteCopy.pricing.perMonth[locale],
       perYear: siteCopy.pricing.perYear[locale],
       annualPrefix: siteCopy.pricing.annualPrefix[locale],
+      annualSavingPrefix: siteCopy.pricing.annualSavingPrefix[locale],
       intervalMonthly: siteCopy.pricing.intervalMonthly[locale],
       intervalYearly: siteCopy.pricing.intervalYearly[locale],
       intervalYearlyNote: siteCopy.pricing.intervalYearlyNote[locale],
@@ -1764,6 +1833,7 @@ export function getSiteCopy(locale: SiteLocale = "en") {
         name: plan.name[locale],
         price: plan.price[locale],
         annual: plan.annual ? plan.annual[locale] : null,
+        annualSaving: annualSaving(plan.id, locale),
         tagline: plan.tagline[locale],
         highlights: plan.highlights.map((entry) => ({
           text: entry.text[locale],
@@ -1776,7 +1846,9 @@ export function getSiteCopy(locale: SiteLocale = "en") {
         ctaHref: plan.ctaHref,
       })),
       matrixTitle: siteCopy.pricing.matrixTitle[locale],
-      matrixLegend: siteCopy.pricing.matrixLegend[locale],
+      comingTitle: siteCopy.pricing.comingTitle[locale],
+      comingBody: siteCopy.pricing.comingBody[locale],
+      comingPlan: siteCopy.pricing.comingPlan[locale],
       columnCapability: siteCopy.pricing.columnCapability[locale],
       rows: siteCopy.pricing.rows.map((row) => ({
         // Carried through so the table can key React children off something
@@ -1790,9 +1862,13 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       billingTitle: siteCopy.pricing.billingTitle[locale],
       billingBody: siteCopy.pricing.billingBody[locale],
       questionsTitle: siteCopy.pricing.questionsTitle[locale],
-      questionsBody: siteCopy.pricing.questionsBody[locale],
+      questionsEyebrow: siteCopy.pricing.questionsEyebrow[locale],
+      questions: siteCopy.pricing.questions.map((item) => ({
+        question: item.q[locale],
+        answer: item.a[locale],
+      })),
+      questionsMore: siteCopy.pricing.questionsMore[locale],
       questionsCta: siteCopy.pricing.questionsCta[locale],
-      backHome: siteCopy.pricing.backHome[locale],
     },
     contact: {
       title: siteCopy.contact.title[locale],

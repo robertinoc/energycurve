@@ -554,8 +554,8 @@ test.describe("accessibility details from the 02/12 run (banco B0212.3)", () => 
 
 test.describe("the PRO+ card (banco COPY.1)", () => {
   const B2B = {
-    en: "share a set with other DJs — they suggest changes and reorder it by turns",
-    es: "compartí un set con otros DJs — sugieren cambios y lo reordenan por turnos",
+    en: "share a set with other DJs. They suggest changes and reorder it by turns",
+    es: "compartí un set con otros DJs. Sugieren cambios y lo reordenan por turnos",
   }
   // No leading \b: the badge sits right after the bullet's last word, so the
   // text reads «…need a planSoon».

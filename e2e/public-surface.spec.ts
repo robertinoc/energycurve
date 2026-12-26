@@ -86,10 +86,41 @@ test.describe("pricing", () => {
   test("marks unbuilt capabilities as such", async ({ page }) => {
     await page.goto("/pricing")
 
-    // "Soon" has to still exist somewhere: several PRO+ capabilities genuinely
-    // aren't built, and a matrix of unbroken check marks would be the dishonest
-    // version of this page.
-    await expect(page.locator("body")).toContainText(/soon/i)
+    // What isn't built has to be said somewhere, and not in the table that says
+    // what each plan has.
+    await expect(page.getByTestId("coming")).toContainText(/soon/i)
+    await expect(page.locator("table")).not.toContainText(/soon/i)
+  })
+
+  test("has the landing's menu, with its section links pointing home", async ({ page, isMobile }) => {
+    for (const [path, home] of [
+      ["/pricing", "/"],
+      ["/es/pricing", "/es"],
+    ] as const) {
+      await page.goto(path)
+      if (isMobile) {
+        await page.getByRole("button", { name: "Open menu" }).click()
+      } else {
+        await page.getByRole("button", { name: /^(resources|recursos)$/i }).click()
+      }
+
+      await expect(
+        page.locator(`header a[href="${home}#faq"]`).filter({ visible: true })
+      ).toHaveCount(1)
+      await expect(
+        page.locator(`header a[href="${home}#contact"]`).filter({ visible: true })
+      ).toHaveCount(1)
+    }
+  })
+
+  test("says what a year saves on both paid cards, whichever interval is on", async ({ page }) => {
+    await page.goto("/pricing")
+
+    for (const interval of [/^Monthly/, /^Yearly/]) {
+      await page.getByRole("button", { name: interval }).click()
+      await expect(page.getByText("Yearly saves you US$20.88")).toBeVisible()
+      await expect(page.getByText("Yearly saves you US$40.88")).toBeVisible()
+    }
   })
 })
 

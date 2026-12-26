@@ -1,28 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import {
-  ArrowLeftRight,
-  BookOpen,
-  Compass,
-  Download,
-  FileAudio,
-  GitCompareArrows,
-  HelpCircle,
-  LineChart,
-  Newspaper,
-  Tag,
-  Wrench,
-} from "lucide-react"
 
 import {
   AmbientGlow,
   EnergyWaveBackdrop,
 } from "@/components/marketing/ambient-decor"
-import {
-  LandingNavbar,
-  type NavEntry,
-} from "@/components/marketing/landing-navbar"
+import { LandingNavbar } from "@/components/marketing/landing-navbar"
 import {
   ContactSection,
   DifferentiationSection,
@@ -34,9 +18,10 @@ import {
   StorySection,
 } from "@/components/marketing/landing-sections"
 import { InstallBanner } from "@/components/marketing/install-banner"
+import { buildPublicNav } from "@/components/marketing/public-nav"
+import { useScrolled } from "@/components/marketing/use-scrolled"
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
-import { outboundHref, STAGELINK_URL } from "@/lib/attribution/utm"
-import { LOCALE_PREFIX, localizedPath } from "@/lib/content/locale-routing"
+import { LOCALE_PREFIX } from "@/lib/content/locale-routing"
 import { getSiteCopy, SiteLocale } from "@/lib/content/site-copy"
 import { isStandaloneDisplayMode } from "@/lib/pwa"
 
@@ -59,7 +44,7 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
   // useSiteLocale and lib/content/locale-routing.ts.
   const changeLocale = useSiteLocale("/", locale)
   const [activeSection, setActiveSection] = useState<string | null>(null)
-  const [scrolled, setScrolled] = useState(false)
+  const scrolled = useScrolled()
 
   useEffect(() => {
     // Installed-app launches should never sit on the marketing page: send
@@ -67,15 +52,6 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
     if (isStandaloneDisplayMode() && LANDING_PATHS.has(window.location.pathname)) {
       window.location.replace("/login")
     }
-  }, [])
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
-
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-
-    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
   useEffect(() => {
@@ -112,125 +88,7 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
 
   const copy = getSiteCopy(locale)
   const signupHref = "/signup?returnTo=%2Fdashboard"
-  // Grouped to match the footer: what the product is, and everything around it.
-  const navEntries: NavEntry[] = [
-    {
-      kind: "group",
-      label: copy.footer.product,
-      items: [
-        { href: "#how-it-works", label: copy.nav.how },
-        { href: "#features", label: copy.nav.features },
-        { href: "#pricing", label: copy.pricing.eyebrow },
-        { href: "#story", label: copy.nav.story },
-      ],
-    },
-    /*
-     * Resources was five items while the site published seventy-eight URLs, and
-     * the three pages no menu reached were the only ones a stranger can use
-     * without an account. Grouped rather than lengthened: ten loose rows in a
-     * dropdown get skimmed, four labelled blocks get read.
-     *
-     * "Try it free" is first because it is the only group that answers "can I
-     * see this work before I sign up".
-     *
-     * `/guide` is deliberately absent: its index is empty — the one guide that
-     * exists is `draft: true` — and sending traffic to an empty index is worse
-     * than not sending it.
-     */
-    {
-      kind: "group",
-      label: copy.footer.resources,
-      sections: [
-        {
-          label: copy.nav.groupTry,
-          items: [
-            {
-              href: localizedPath("/tools/energy-curve", locale),
-              label: copy.footer.freeTool,
-              icon: LineChart,
-            },
-            {
-              href: localizedPath("/tools/camelot-wheel", locale),
-              label: copy.footer.camelotWheel,
-              icon: Compass,
-            },
-            {
-              href: localizedPath("/tools/key-bpm-compatibility", locale),
-              label: copy.footer.keyBpmChecker,
-              icon: GitCompareArrows,
-            },
-            {
-              href: localizedPath("/tools/traktor-rekordbox-converter", locale),
-              label: copy.footer.playlistConverter,
-              icon: ArrowLeftRight,
-            },
-            {
-              href: localizedPath("/tools", locale),
-              label: copy.footer.toolsHub,
-              icon: Wrench,
-            },
-          ],
-        },
-        {
-          label: copy.nav.groupLearn,
-          items: [
-            { href: localizedPath("/blog", locale), label: copy.footer.blog, icon: Newspaper },
-            {
-              href: localizedPath("/glossary", locale),
-              label: copy.footer.glossary,
-              icon: BookOpen,
-            },
-            {
-              href: localizedPath("/harmonic-mixing-cheat-sheet", locale),
-              label: copy.footer.harmonicCheatSheet,
-              icon: BookOpen,
-            },
-          ],
-        },
-        {
-          label: copy.nav.groupReference,
-          items: [
-            {
-              href: localizedPath("/import-formats", locale),
-              label: copy.footer.importFormats,
-              icon: FileAudio,
-            },
-            {
-              href: localizedPath("/energy-tags", locale),
-              label: copy.footer.energyTags,
-              icon: Tag,
-            },
-            {
-              href: localizedPath("/install", locale),
-              label: copy.install.footerLink,
-              icon: Download,
-            },
-          ],
-        },
-        {
-          label: copy.nav.groupPlans,
-          items: [
-            {
-              href: localizedPath("/pricing", locale),
-              label: copy.pricing.navLabel,
-              icon: Tag,
-            },
-            { href: "#faq", label: copy.nav.faq, icon: HelpCircle },
-            {
-              href: outboundHref(STAGELINK_URL, {
-                medium: "crosspromo",
-                campaign: "nav-menu",
-              }),
-              label: copy.footer.stagelink,
-              external: true,
-              icon: Compass,
-            },
-          ],
-        },
-      ],
-    },
-    { kind: "link", href: "#contact", label: copy.nav.contact },
-  ]
+  const navEntries = buildPublicNav(copy, { onLanding: true })
 
   return (
     <main

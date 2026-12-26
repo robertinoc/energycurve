@@ -555,6 +555,8 @@ export function buildPricingStructuredData({
           },
         ],
       },
+      // The same array the page renders, so the two can't disagree.
+      buildFaqPage({ id: url, entries: copy.pricing.questions, inLanguage: locale }),
     ],
   }
 }
