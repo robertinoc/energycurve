@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Lock, Upload } from "lucide-react"
 
@@ -29,8 +29,10 @@ import {
   tracksFromPastedLines,
   type ToolAnalysis,
 } from "@/lib/tools/energy-curve"
+import { EXAMPLE_HASH, takeHandedOffFile } from "@/lib/tools/handoff"
 import { stashSet } from "@/lib/tools/stash"
 import { captureToolEvent } from "@/lib/tools/tool-events"
+import { TOOL_UPLOAD_ACCEPT } from "@/lib/tools/upload-accept"
 import { useTypedBeforeHydration } from "@/lib/tools/use-typed-before-hydration"
 
 /**
@@ -47,8 +49,6 @@ import { useTypedBeforeHydration } from "@/lib/tools/use-typed-before-hydration"
  * The page around it is server-rendered — see the route files. This handles the
  * interaction only.
  */
-
-const UPLOAD_ACCEPT = ".xml,.nml,.m3u8,.m3u,.csv,.txt"
 
 /** State the panel can be in. `pick` is the one a single-playlist file skips. */
 type Stage =
@@ -220,6 +220,23 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
     show(EXAMPLE_SET, "rekordbox", EXAMPLE_SET_NAME)
   }
 
+  // Arriving from the landing's hero box: with a file, already handed over in
+  // memory, or on `#example`. Read once, on mount; after a microtask because
+  // both paths set state and an effect must not do that synchronously.
+  const openArrival = useRef(async () => {
+    const file = takeHandedOffFile()
+
+    if (file) {
+      await acceptFile(file)
+    } else if (window.location.hash === EXAMPLE_HASH) {
+      await Promise.resolve()
+      loadExample()
+    }
+  })
+  useEffect(() => {
+    void openArrival.current()
+  }, [])
+
   function changeContext(next: PlaylistContext) {
     setContext(next)
 
@@ -288,7 +305,7 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept={UPLOAD_ACCEPT}
+                accept={TOOL_UPLOAD_ACCEPT}
                 className="sr-only"
                 // Visually hidden and opened by the button beside it, so there
                 // is no visible label to point an htmlFor at — but a screen

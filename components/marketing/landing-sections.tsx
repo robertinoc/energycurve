@@ -4,14 +4,15 @@ import {
   ChevronDown,
   GitCompareArrows,
   History,
-  Layers,
   Library,
   Mail,
   MapPin,
   Printer,
+  Search,
   Waves,
   WifiOff,
 } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
 
 import {
@@ -20,19 +21,31 @@ import {
 } from "@/components/marketing/ambient-decor"
 import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
 import { CTAButton } from "@/components/marketing/cta-button"
+import { HeroToolBox } from "@/components/marketing/hero-tool-box"
 import { LandingContactForm } from "@/components/marketing/landing-contact-form"
 import { LayerDiagram } from "@/components/marketing/layer-diagram"
 import { SectionContainer } from "@/components/marketing/section-container"
 import { SectionReveal } from "@/components/marketing/section-reveal"
-import { EnergyCurveHeroVisual } from "@/components/marketing/energy-curve-hero-visual"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Testimonials } from "@/components/marketing/testimonials"
 import { outboundHref, STAGELINK_URL } from "@/lib/attribution/utm"
+import { FOUNDER } from "@/lib/content/founder"
 import { ResolvedSiteCopy } from "@/lib/content/site-copy"
 import { COMPARISONS } from "@/lib/content/compare/comparisons"
 import { comparisonPath } from "@/lib/content/compare/paths"
 import { isEmptyIndex, localizedPath } from "@/lib/content/locale-routing"
 import { cn } from "@/lib/utils"
 
+/**
+ * The first screen: what it does, and the thing to do about it.
+ *
+ * In this order because of what was above the title until 26/12/2026: a logo
+ * the bar already shows and a three-box diagram. On a 390 px phone they put the
+ * title at 951 px of an 844 px screen, so nobody saw it on arrival. Nothing
+ * goes above the h1 again; e2e/landing.spec.ts measures it.
+ *
+ * Not wrapped in SectionReveal: it is on screen already, so there is no
+ * entrance to animate.
+ */
 export function HeroSection({
   copy,
   signupHref,
@@ -41,198 +54,170 @@ export function HeroSection({
   signupHref: string
 }) {
   return (
-    // `eager`: the hero is the first screen, so it is rendered visible by the
-    // server rather than revealed after hydration (SEO-E32). Nothing above the
-    // fold has an entrance to animate — the reader is already looking at it —
-    // and an `opacity: 0` wrapper means the browser counts none of this as
-    // painted until React attaches.
-    <SectionReveal eager>
-      <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/[0.03] p-4 shadow-[0_32px_90px_rgba(0,0,0,0.38)] backdrop-blur">
-        <AmbientGlow tone="violet" className="ambient-drift-slow left-[-6rem] top-[-5rem] h-[18rem] w-[18rem] opacity-55" />
-        <AmbientGlow tone="cyan" className="ambient-drift-reverse right-[-4rem] top-[4rem] h-[18rem] w-[18rem] opacity-35" />
-        <EnergyWaveBackdrop
-          emphasis="hero"
-          className="left-[8%] top-[18rem] h-[10rem] w-[84%] opacity-28"
-        />
-        <div className="rounded-[26px] border border-white/10 bg-[linear-gradient(180deg,rgba(20,16,31,0.96),rgba(8,5,15,0.98))] px-5 py-7 shadow-[0_0_60px_rgba(162,77,224,0.08)]">
-          <div className="flex flex-col items-center gap-5 text-center">
-            <EnergyCurveLogo tone="light" size="xl" kind="horizontal" priority />
-            {/* Where the product sits, said before anything else — this space
-                used to hold a "built for / what you get / why trust it" strip
-                that titled the page with everything except what it does. */}
-            <div className="w-full text-left">
-              <p className="ec-eyebrow mb-3 text-center">{copy.layer.eyebrow}</p>
-              <LayerDiagram copy={copy} variant="strip" />
-            </div>
-
-            <div className="mt-2 max-w-4xl space-y-4">
-              <h1 className="text-balance text-4xl font-heading font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                {copy.hero.title}
-              </h1>
-              <p className="mx-auto max-w-3xl text-base leading-7 text-white/68 sm:text-lg">
-                {copy.hero.subtitle}
-              </p>
-              <p className="mx-auto max-w-3xl text-sm leading-6 text-white/64">
-                {copy.hero.audienceLine}
-              </p>
-            </div>
-
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <CTAButton href={signupHref}>
-                <>
-                  {copy.hero.cta.primary}
-                  <ArrowRight className="size-4" />
-                </>
-              </CTAButton>
-              <a
-                href="#how-it-works"
-                className={cn(
-                  "inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-4.5 text-sm text-white transition hover:-translate-y-0.5 hover:border-white/18 hover:bg-card hover:shadow-[0_14px_36px_rgba(0,0,0,0.26),0_0_22px_rgba(34,211,238,0.08)]"
-                )}
-              >
-                {copy.hero.cta.secondary}
-              </a>
-            </div>
-
-            {/* A third way in, deliberately not a third button: someone who
-                isn't ready to sign up can see the thing work first. Text rather
-                than a button keeps the two real CTAs above unambiguous. */}
-            <p className="text-sm leading-6 text-white/64">
-              <Link
-                href={localizedPath("/tools/energy-curve", copy.locale)}
-                className="text-ec-cyan underline-offset-4 hover:underline"
-              >
-                {copy.hero.tryFree}
-              </Link>
-            </p>
-
-            <div className="max-w-3xl space-y-1.5 text-sm leading-6 text-white/64">
-              <p>{copy.hero.support}</p>
-              <p className="text-white/50">
-                {copy.ui.trustSignals.founder} {copy.ui.trustSignals.access}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 rounded-[24px] border border-white/8 bg-black/18 p-3">
-            <EnergyCurveHeroVisual labels={copy.hero.visual} />
-          </div>
+    <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(20,16,31,0.96),rgba(8,5,15,0.98))] px-4 py-6 shadow-[0_32px_90px_rgba(0,0,0,0.38)] sm:px-8 sm:py-12">
+      <AmbientGlow tone="violet" className="ambient-drift-slow left-[-6rem] top-[-5rem] h-[18rem] w-[18rem] opacity-55" />
+      <AmbientGlow tone="cyan" className="ambient-drift-reverse right-[-4rem] top-[4rem] h-[18rem] w-[18rem] opacity-35" />
+      <div className="relative flex flex-col items-center gap-5 text-center sm:gap-6">
+        <div className="max-w-4xl space-y-3 sm:space-y-4">
+          <h1 className="text-balance font-heading text-[1.75rem] font-semibold leading-[1.14] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+            {copy.hero.title}
+          </h1>
+          <p className="mx-auto max-w-3xl text-[0.95rem] leading-6 text-white/72 sm:text-lg sm:leading-8">
+            {copy.hero.subtitle}
+          </p>
         </div>
-      </section>
-    </SectionReveal>
+
+        <HeroToolBox copy={copy.hero.tool} locale={copy.locale} />
+
+        <div className="flex flex-col items-center gap-3">
+          <CTAButton href={signupHref} variant="secondary">
+            <>
+              {copy.hero.cta.primary}
+              <ArrowRight className="size-4" />
+            </>
+          </CTAButton>
+          <p className="text-sm font-medium text-white/80">{copy.hero.socialProof}</p>
+          <p className="text-sm text-white/64">{copy.hero.support}</p>
+        </div>
+      </div>
+    </section>
   )
 }
 
 /** Semantic dot colours for the feature points — same scale as the curve markers. */
 const featureDot = ["bg-[#A24DE0]", "bg-[#22D3EE]", "bg-[#F0348A]", "bg-[#F5A524]"] as const
 
-export function FeaturesSection({ copy }: { copy: ResolvedSiteCopy }) {
-  const { panel } = copy.features
+/**
+ * Intrinsic sizes of the captures in `public/landing/`; the script that takes
+ * them, scripts/capture-example-analysis.mjs, prints them. Right values keep the
+ * space reserved, so nothing jumps when the picture arrives.
+ */
+const CAPTURES = {
+  en: { wide: { width: 1236, height: 1310 }, phone: { width: 648, height: 758 } },
+  es: { wide: { width: 1236, height: 1278 }, phone: { width: 648, height: 758 } },
+} as const
+
+/**
+ * Two crops of the same screen: the wide one is unreadable at a phone's width.
+ * A plain `<picture>`, because the files are already WebP at the size they are
+ * shown, and because only the matching one is downloaded, once it is near.
+ */
+function ExampleAnalysis({ locale, alt }: { locale: "en" | "es"; alt: string }) {
+  const { wide, phone } = CAPTURES[locale]
+  const base = `/landing/example-analysis-${locale}`
 
   return (
-    <SectionReveal delay={50}>
+    <picture>
+      <source
+        media="(max-width: 639px)"
+        srcSet={`${base}-phone.webp`}
+        width={phone.width}
+        height={phone.height}
+      />
+      <img
+        src={`${base}.webp`}
+        width={wide.width}
+        height={wide.height}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className="h-auto w-full rounded-[20px] border border-white/12"
+      />
+    </picture>
+  )
+}
+
+/**
+ * How it works, and what you get, in one section.
+ *
+ * They were two, with a hand-drawn chart in one and an invented set in the
+ * other. Now there is one picture and it is the product: the free tool's own
+ * reading of the example set, in the page's language.
+ */
+export function HowItWorksSection({ copy }: { copy: ResolvedSiteCopy }) {
+  const toolPath = localizedPath("/tools/energy-curve", copy.locale)
+
+  return (
+    <SectionReveal>
       <SectionContainer
-        id="features"
-        className="space-y-6 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,9,23,0.98)),radial-gradient(circle_at_12%_16%,rgba(162,77,224,0.14),transparent_28%),radial-gradient(circle_at_88%_28%,rgba(34,211,238,0.1),transparent_24%)]"
+        id="how-it-works"
+        className="space-y-8 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,9,23,0.98))] sm:p-8"
       >
         <AmbientGlow tone="cyan" className="ambient-drift-reverse right-[-6rem] top-[-4rem] h-[16rem] w-[16rem] opacity-28" />
         <div className="space-y-3">
-          <p className="ec-eyebrow">{copy.nav.features}</p>
-          <h2 className="max-w-3xl text-balance text-3xl font-heading font-semibold text-white sm:text-4xl">
-            {copy.features.title}
+          <p className="ec-eyebrow">{copy.nav.how}</p>
+          <h2 className="max-w-3xl text-balance font-heading text-3xl font-semibold text-white sm:text-4xl">
+            {copy.how.title}
           </h2>
-          <p className="max-w-3xl text-base leading-7 text-white/62">
-            {copy.features.intro}
-          </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-          {/* The product's own output, rather than a description of it. */}
-          <div className="rounded-[22px] border border-white/10 bg-ec-sunken p-5">
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-white/60">
-                {panel.orderLabel}
-              </span>
-              <span className="rounded-full border border-[#F5A524]/45 bg-[#F5A524]/15 px-3 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-[0.04em] text-[#FFCA7A]">
-                {panel.issuesBadge}
-              </span>
-            </div>
+        <ol className="grid gap-5 lg:grid-cols-3">
+          {copy.how.steps.map((step, index) => (
+            <li key={step.title} className="border-t border-white/14 pt-4">
+              <h3 className="flex items-baseline gap-2.5 text-lg font-medium text-white">
+                <span aria-hidden className="font-mono text-sm font-bold text-ec-cyan">
+                  {index + 1}
+                </span>
+                {step.title}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-white/68">{step.description}</p>
+              {step.links.length > 0 ? (
+                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                  {step.links.map((link) => (
+                    <li key={link.path}>
+                      <Link
+                        href={localizedPath(link.path, copy.locale)}
+                        className="text-sm text-white/72 underline decoration-white/24 underline-offset-4 transition hover:text-[#7DE6F7]"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ol>
 
-            <div className="mt-4 grid gap-2">
-              {panel.tracks.map((track) => (
-                <div
-                  key={track.position}
-                  className={cn(
-                    "flex items-center gap-3 rounded-xl bg-black/25 px-4 py-2.5",
-                    track.flagged && "outline outline-1 outline-[#F5A524]/45"
-                  )}
-                >
-                  <span className="w-6 font-mono text-[0.8rem] text-white/50">
-                    {track.position}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-white">
-                      {track.title}
-                    </span>
-                    <span className="block font-mono text-[0.72rem] text-white/50">
-                      {track.meta}
-                    </span>
-                  </span>
-                  <span aria-hidden className="hidden h-[7px] w-20 shrink-0 overflow-hidden rounded-full bg-ec-raised sm:block">
-                    <span
-                      className="ec-gradient-bg block h-full"
-                      style={{ width: `${track.energy}%` }}
-                    />
-                  </span>
+        <div
+          id="features"
+          className="grid scroll-mt-32 gap-7 border-t border-white/8 pt-8 lg:grid-cols-2 lg:items-center lg:gap-10"
+        >
+          <figure>
+            <ExampleAnalysis locale={copy.locale} alt={copy.features.capture.alt} />
+            <figcaption className="mt-3 text-sm leading-6 text-white/64">
+              {copy.features.capture.caption}
+            </figcaption>
+          </figure>
+
+          <div className="space-y-6">
+            <h3 className="text-balance font-heading text-2xl font-semibold text-white sm:text-3xl">
+              {copy.features.title}
+            </h3>
+            <ul className="grid gap-4">
+              {copy.features.cards.map((feature, index) => (
+                <li key={feature.key} className="flex gap-3.5">
                   <span
+                    aria-hidden
                     className={cn(
-                      "w-8 shrink-0 text-right font-mono text-sm font-bold",
-                      track.flagged ? "text-[#FFCA7A]" : "text-[#FF89B9]"
+                      "mt-2 size-2 shrink-0 rounded-full",
+                      featureDot[index % featureDot.length]
                     )}
-                  >
-                    {track.score}
-                  </span>
-                </div>
+                  />
+                  <p className="text-[0.95rem] leading-7 text-white/68">
+                    <strong className="font-semibold text-white">{feature.title}.</strong>{" "}
+                    {feature.description}
+                  </p>
+                </li>
               ))}
-            </div>
-
-            <div className="mt-5 border-t border-white/8 pt-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full border border-[#F5A524]/45 bg-[#F5A524]/15 px-3 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-[0.04em] text-[#FFCA7A]">
-                  {panel.dropChip}
-                </span>
-                <span className="text-sm text-white/60">{panel.dropWhere}</span>
-              </div>
-              <p className="mt-3 text-sm leading-6 text-white">{panel.fixText}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-4">
-                <span className="rounded-xl border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-4 py-2 text-sm font-semibold text-ec-cyan">
-                  {panel.applyLabel}
-                </span>
-                <span className="font-mono text-sm text-white/60">
-                  {panel.scoreBefore}{" "}
-                  <span className="text-ec-cyan">→ {panel.scoreAfter}</span>
-                </span>
-              </div>
-            </div>
+            </ul>
+            <CTAButton href={toolPath}>
+              <>
+                {copy.how.cta}
+                <ArrowRight className="size-4" />
+              </>
+            </CTAButton>
           </div>
-
-          <ul className="grid gap-5">
-            {copy.features.cards.map((feature, index) => (
-              <li key={feature.key} className="flex gap-3.5">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "mt-2 size-2 shrink-0 rounded-full",
-                    featureDot[index % featureDot.length]
-                  )}
-                />
-                <p className="text-[0.95rem] leading-7 text-white/64">
-                  <strong className="font-semibold text-white">{feature.title}.</strong>{" "}
-                  {feature.description}
-                </p>
-              </li>
-            ))}
-          </ul>
         </div>
       </SectionContainer>
     </SectionReveal>
@@ -241,23 +226,15 @@ export function FeaturesSection({ copy }: { copy: ResolvedSiteCopy }) {
 
 export function DifferentiationSection({ copy }: { copy: ResolvedSiteCopy }) {
   return (
-      <SectionReveal delay={100}>
-      <SectionContainer className="bg-[linear-gradient(135deg,rgba(162,77,224,0.14),rgba(34,211,238,0.06),rgba(76,110,245,0.10))]">
+    <SectionReveal>
+      <SectionContainer className="bg-[linear-gradient(135deg,rgba(162,77,224,0.14),rgba(34,211,238,0.06),rgba(76,110,245,0.10))] sm:p-8">
         <AmbientGlow tone="blend" className="ambient-drift-slow right-[-5rem] top-[-5rem] h-[18rem] w-[18rem] opacity-45" />
-        <p className="ec-eyebrow">
-          {copy.ui.differentiation}
-        </p>
-        <h2 className="mt-3 text-3xl font-heading font-semibold text-white sm:text-4xl">
+        <p className="ec-eyebrow">{copy.ui.differentiation}</p>
+        <h2 className="mt-3 max-w-3xl text-balance font-heading text-3xl font-semibold text-white sm:text-4xl">
           {copy.diff.title}
         </h2>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-white/68">
-          {copy.diff.body}
-        </p>
-
-        {/* The differentiator was two sentences on the page that exists to make
-            it. Drawn, it does the work the sentences were asking the reader to
-            do on their own. */}
-        <div className="mt-7">
+        <p className="mt-3 max-w-3xl text-base leading-7 text-white/70">{copy.diff.body}</p>
+        <div className="mt-6">
           <LayerDiagram copy={copy} />
         </div>
       </SectionContainer>
@@ -265,164 +242,8 @@ export function DifferentiationSection({ copy }: { copy: ResolvedSiteCopy }) {
   )
 }
 
-export function HowItWorksSection({
-  copy,
-  signupHref,
-}: {
-  copy: ResolvedSiteCopy
-  signupHref: string
-}) {
-  return (
-    <SectionReveal delay={150}>
-      <div id="how-it-works" className="scroll-mt-40 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-        <Card className="relative overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(20,16,31,0.98),rgba(12,12,18,0.98)),radial-gradient(circle_at_16%_12%,rgba(162,77,224,0.16),transparent_28%),radial-gradient(circle_at_86%_18%,rgba(255,94,138,0.1),transparent_26%),radial-gradient(circle_at_50%_100%,rgba(83,175,255,0.08),transparent_28%)] text-white ring-0">
-          <AmbientGlow tone="violet" className="ambient-drift-slow left-[-6rem] top-[4rem] h-[16rem] w-[16rem] opacity-22" />
-          <EnergyWaveBackdrop className="left-[2%] top-[-1rem] h-[9rem] w-[96%] opacity-16" />
-          <CardHeader className="space-y-3">
-            <p className="ec-eyebrow">
-              {copy.nav.how}
-            </p>
-            <CardTitle className="text-3xl text-white sm:text-4xl">
-              {copy.how.title}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {copy.how.steps.map((step, index) => (
-              <div
-                key={step.title}
-                className="rounded-[22px] border border-white/10 bg-black/20 p-5 transition hover:border-white/16"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white/78">
-                    0{index + 1}
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-lg font-medium text-white">{step.title}</h3>
-                    <p className="text-sm leading-6 text-white/62">{step.description}</p>
-                    {step.links.length > 0 ? (
-                      <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
-                        {step.links.map((link) => (
-                          <li key={link.path}>
-                            <Link
-                              href={localizedPath(link.path, copy.locale)}
-                              className="text-sm text-white/72 underline decoration-white/24 underline-offset-4 transition hover:text-[#7DE6F7]"
-                            >
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card className="relative overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,12,18,0.98)),radial-gradient(circle_at_86%_14%,rgba(34,211,238,0.12),transparent_24%),radial-gradient(circle_at_18%_84%,rgba(162,77,224,0.12),transparent_26%)] text-white ring-0">
-          <AmbientGlow tone="cyan" className="ambient-drift-reverse right-[-4rem] top-[-3rem] h-[15rem] w-[15rem] opacity-24" />
-          <CardHeader>
-            <CardTitle className="text-white">{copy.ui.previewTitle}</CardTitle>
-            <CardDescription className="text-white/56">
-              {copy.ui.previewDescription}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="rounded-[24px] border border-white/10 bg-[radial-gradient(circle_at_50%_18%,rgba(162,77,224,0.22),transparent_28%),radial-gradient(circle_at_88%_18%,rgba(34,211,238,0.08),transparent_22%),#14101F] p-4 shadow-[0_0_42px_rgba(162,77,224,0.08)]">
-              <div className="rounded-[16px] border border-white/8 bg-black/20 p-3">
-                <EnergyCurveHeroVisual labels={copy.hero.visual} />
-              </div>
-            </div>
-            <CTAButton href={signupHref} className="w-full">
-              <>
-                {copy.how.cta}
-                <ArrowRight className="size-4" />
-              </>
-            </CTAButton>
-          </CardContent>
-        </Card>
-      </div>
-    </SectionReveal>
-  )
-}
-
-export function StorySection({ copy }: { copy: ResolvedSiteCopy }) {
-  return (
-    <SectionReveal delay={200}>
-      <Card
-        id="story"
-        className="relative scroll-mt-40 overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,12,18,0.98)),radial-gradient(circle_at_14%_16%,rgba(255,94,138,0.08),transparent_26%),radial-gradient(circle_at_86%_84%,rgba(162,77,224,0.12),transparent_26%)] text-white ring-0"
-      >
-        <AmbientGlow tone="magenta" className="ambient-drift-slow left-[-5rem] top-[-4rem] h-[14rem] w-[14rem] opacity-20" />
-        <AmbientGlow tone="violet" className="ambient-drift-reverse right-[-4rem] bottom-[-4rem] h-[14rem] w-[14rem] opacity-16" />
-        <EnergyWaveBackdrop className="right-[4%] top-[0.5rem] h-[8rem] w-[42%] opacity-12" />
-        <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-          <CardHeader className="space-y-3">
-            <p className="ec-eyebrow">
-              {copy.nav.story}
-            </p>
-            <CardTitle className="text-3xl text-white sm:text-4xl">
-              {copy.story.title}
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent className="space-y-4 pt-6">
-            {copy.story.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-base leading-7 text-white/68">
-                {paragraph}
-              </p>
-            ))}
-          </CardContent>
-        </div>
-      </Card>
-    </SectionReveal>
-  )
-}
-
-export function SuiteSection({ copy }: { copy: ResolvedSiteCopy }) {
-  return (
-    <SectionReveal delay={80}>
-      <SectionContainer
-        id="suite"
-        className="bg-[linear-gradient(150deg,rgba(162,77,224,0.12),rgba(76,110,245,0.08),rgba(34,211,238,0.06))]"
-      >
-        <AmbientGlow
-          tone="violet"
-          className="ambient-drift-slow left-[-6rem] top-[-4rem] h-[18rem] w-[18rem] opacity-40"
-        />
-
-        <div className="max-w-3xl">
-          <div>
-            <p className="ec-eyebrow">
-              {copy.suite.eyebrow}
-            </p>
-            <h2 className="mt-3 flex items-center gap-3 text-3xl font-heading font-semibold text-white sm:text-4xl">
-              <Layers aria-hidden className="size-7 shrink-0 text-white/50" />
-              {copy.suite.title}
-            </h2>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-white/68">
-              {copy.suite.body}
-            </p>
-            <a
-              href={outboundHref(STAGELINK_URL, { medium: "crosspromo", campaign: "landing-suite" })}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-white/78 underline decoration-white/24 underline-offset-4 transition hover:text-[#7DE6F7]"
-            >
-              {copy.suite.link}
-              <ArrowRight aria-hidden className="size-4" />
-            </a>
-          </div>
-
-        </div>
-      </SectionContainer>
-    </SectionReveal>
-  )
-}
-
 /**
- * One icon per capability shown in the loop section. Keyed by capability (not
+ * One icon per capability shown in the plans section. Keyed by capability (not
  * position) so reordering the copy can't silently shuffle the icons.
  */
 const loopIcons = {
@@ -433,6 +254,7 @@ const loopIcons = {
   residency_mode: MapPin,
   planned_vs_played: GitCompareArrows,
   version_history: History,
+  title_lookup: Search,
   global_library: Library,
 } as const
 
@@ -441,117 +263,36 @@ const loopPlanBadge = {
   pro_plus: "ec-gradient-bg text-white",
 } as const
 
-export function LoopSection({ copy }: { copy: ResolvedSiteCopy }) {
+/**
+ * The plans, and what the paid ones add. One section since 26/12/2026: "The
+ * loop" listed the paid features and "Plans" listed the prices, half a page
+ * apart, and between them they said three times that everything stays free. The
+ * promise is said once, in `teaserBody`; the rest says what PRO is for.
+ */
+export function PlansSection({ copy }: { copy: ResolvedSiteCopy }) {
+  const pricingPath = localizedPath("/pricing", copy.locale)
+
   return (
-    <SectionReveal delay={70}>
-      <SectionContainer id="loop" className="p-8 sm:p-10">
-        <AmbientGlow
-          tone="cyan"
-          className="ambient-drift-slow right-[-7rem] top-[-5rem] h-[20rem] w-[20rem] opacity-30"
-        />
-
-        <p className="ec-eyebrow">
-          {copy.loop.eyebrow}
-        </p>
-        <h2 className="mt-3 max-w-3xl text-balance text-3xl font-heading font-semibold text-white sm:text-4xl">
-          {copy.loop.title}
-        </h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-white/68">
-          {copy.loop.intro}
-        </p>
-
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          {copy.loop.stages.map((stage, stageIndex) => (
-            <div key={stage.title}>
-              <div className="flex items-baseline gap-2.5">
-                <span className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.18em] text-ec-cyan/70">
-                  {String(stageIndex + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-lg font-heading font-semibold text-white">
-                  {stage.title}
-                </h3>
-              </div>
-              <div
-                className="ec-gradient-bg mt-2.5 mb-4 h-0.5 rounded-full"
-                style={{ opacity: 0.5 + stageIndex * 0.25 }}
-                aria-hidden
-              />
-              {/* Free first, in every stage: the paid cards below are the depth,
-                  not the entry fee. */}
-              <div className="mb-3 flex items-start gap-2.5">
-                <span className="mt-0.5 shrink-0 rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/12 px-2.5 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#7DE6F7]">
-                  {copy.pricing.plans[0].name}
-                </span>
-                <p className="text-[0.86rem] leading-6 text-white/64">{stage.freeNote}</p>
-              </div>
-              <div className="grid gap-3">
-                {stage.items.map((item) => {
-                  const Icon = loopIcons[item.capability as keyof typeof loopIcons]
-                  return (
-                    <div
-                      key={item.capability}
-                      className="rounded-[22px] border border-white/10 bg-black/20 p-5 transition hover:border-white/16"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="flex items-center gap-2.5 text-[0.98rem] font-heading font-semibold text-white">
-                          {Icon ? (
-                            <Icon aria-hidden className="size-4 shrink-0 text-[#22d3ee]/90" />
-                          ) : null}
-                          {item.title}
-                        </h4>
-                        <span
-                          className={cn(
-                            "shrink-0 rounded-full px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.14em]",
-                            loopPlanBadge[item.plan]
-                          )}
-                        >
-                          {item.plan === "pro" ? "PRO" : "PRO+"}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-sm leading-6 text-white/64">{item.desc}</p>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-7 flex flex-wrap items-center gap-5">
-          <CTAButton href={localizedPath("/pricing", copy.locale)}>
-            {copy.loop.cta}
-          </CTAButton>
-          <p className="text-sm text-white/64">{copy.loop.footNote}</p>
-        </div>
-      </SectionContainer>
-    </SectionReveal>
-  )
-}
-
-export function PricingTeaserSection({ copy }: { copy: ResolvedSiteCopy }) {
-  return (
-    <SectionReveal delay={85}>
+    <SectionReveal>
       <SectionContainer
         id="pricing"
-        className="space-y-6 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,9,23,0.98)),radial-gradient(circle_at_18%_14%,rgba(162,77,224,0.14),transparent_28%)]"
+        className="space-y-7 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,9,23,0.98))] sm:p-8"
       >
         <div className="space-y-3">
-          <p className="ec-eyebrow">
-            {copy.pricing.eyebrow}
-          </p>
-          <h2 className="text-3xl font-heading font-semibold text-white sm:text-4xl">
+          <p className="ec-eyebrow">{copy.pricing.eyebrow}</p>
+          <h2 className="max-w-3xl text-balance font-heading text-3xl font-semibold text-white sm:text-4xl">
             {copy.pricing.teaserTitle}
           </h2>
-          <p className="max-w-3xl text-base leading-7 text-white/62">
+          <p className="max-w-3xl text-base leading-7 text-white/68">
             {copy.pricing.teaserBody}
           </p>
         </div>
 
-        <div className="grid gap-3 pt-3 sm:grid-cols-3">
+        <div className="grid gap-4 pt-1 sm:grid-cols-3">
           {copy.pricing.plans.map((plan) => (
             <Link
               key={plan.id}
-              href={localizedPath("/pricing", copy.locale)}
+              href={pricingPath}
               className={cn(
                 "relative rounded-2xl border p-5 transition hover:-translate-y-1",
                 plan.recommended
@@ -564,22 +305,10 @@ export function PricingTeaserSection({ copy }: { copy: ResolvedSiteCopy }) {
                   {copy.pricing.recommendedBadge}
                 </span>
               ) : null}
-
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-heading text-base font-semibold text-white">
-                  {plan.name}
-                </span>
-                <span
-                  className={cn(
-                    "text-[0.62rem] font-medium uppercase tracking-[0.12em]",
-                    plan.live ? "text-[#7DF0C4]" : "text-[#F5C15E]"
-                  )}
-                >
-                  {plan.live ? copy.pricing.liveBadge : copy.pricing.soonBadge}
-                </span>
-              </div>
-
-              <p className="mt-3 font-heading text-2xl font-semibold tracking-tight text-white">
+              <span className="font-heading text-base font-semibold text-white">
+                {plan.name}
+              </span>
+              <p className="mt-2 font-heading text-2xl font-semibold tracking-tight text-white">
                 {plan.price}
                 {plan.annual ? (
                   <span className="ml-1 text-sm font-normal text-white/60">
@@ -587,12 +316,50 @@ export function PricingTeaserSection({ copy }: { copy: ResolvedSiteCopy }) {
                   </span>
                 ) : null}
               </p>
-              <p className="mt-2 text-sm leading-6 text-white/58">{plan.tagline}</p>
+              <p className="mt-2 text-sm leading-6 text-white/64">{plan.tagline}</p>
             </Link>
           ))}
         </div>
 
-        <CTAButton href={localizedPath("/pricing", copy.locale)}>
+        {/* `loop` keeps the old section's address: links to /#loop exist. */}
+        <div id="loop" className="scroll-mt-32 border-t border-white/8 pt-6">
+          <h3 className="font-heading text-xl font-semibold text-white">{copy.loop.title}</h3>
+          <div className="mt-5 grid gap-x-8 gap-y-7 lg:grid-cols-3">
+            {copy.loop.stages.map((stage) => (
+              <div key={stage.title}>
+                <h4 className="font-mono text-[0.78rem] font-bold uppercase tracking-[0.16em] text-ec-cyan">
+                  {stage.title}
+                </h4>
+                <ul className="mt-3 grid gap-4">
+                  {stage.items.map((item) => {
+                    const Icon = loopIcons[item.capability as keyof typeof loopIcons]
+                    return (
+                      <li key={item.capability}>
+                        <p className="flex items-center gap-2 text-[0.95rem] font-semibold text-white">
+                          {Icon ? (
+                            <Icon aria-hidden className="size-4 shrink-0 text-[#22d3ee]/90" />
+                          ) : null}
+                          {item.title}
+                          <span
+                            className={cn(
+                              "ml-auto shrink-0 rounded-full px-2 py-0.5 text-[0.6rem] font-semibold tracking-[0.1em]",
+                              loopPlanBadge[item.plan]
+                            )}
+                          >
+                            {item.plan === "pro" ? "PRO" : "PRO+"}
+                          </span>
+                        </p>
+                        <p className="mt-1 text-sm leading-6 text-white/64">{item.desc}</p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <CTAButton href={pricingPath}>
           <>
             {copy.pricing.teaserCta}
             <ArrowRight className="size-4" />
@@ -603,9 +370,68 @@ export function PricingTeaserSection({ copy }: { copy: ResolvedSiteCopy }) {
   )
 }
 
+/** Who built it, in the first person, with a name under it. */
+export function StorySection({ copy }: { copy: ResolvedSiteCopy }) {
+  return (
+    <SectionReveal>
+      <SectionContainer
+        id="story"
+        className="bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,12,18,0.98))] sm:p-8"
+      >
+        <AmbientGlow tone="magenta" className="ambient-drift-slow left-[-5rem] top-[-4rem] h-[14rem] w-[14rem] opacity-20" />
+        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
+          <div>
+            <p className="ec-eyebrow">{copy.nav.story}</p>
+            <h2 className="mt-3 text-balance font-heading text-3xl font-semibold text-white sm:text-4xl">
+              {copy.story.title}
+            </h2>
+            <div className="mt-5 flex items-center gap-4" data-testid="founder">
+              {FOUNDER.photo ? (
+                <Image
+                  src={FOUNDER.photo}
+                  alt={FOUNDER.name}
+                  width={72}
+                  height={72}
+                  className="size-[72px] rounded-full border border-white/14 object-cover"
+                />
+              ) : null}
+              <p className="text-sm leading-6 text-white/64">
+                <span className="block text-base font-semibold text-white">
+                  {FOUNDER.name}, {FOUNDER.artistName}
+                </span>
+                {copy.story.founderRole}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {copy.story.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="text-base leading-7 text-white/70">
+                {paragraph}
+              </p>
+            ))}
+            <p className="border-t border-white/8 pt-4 text-sm leading-6 text-white/64">
+              {copy.suite.body}{" "}
+              <a
+                href={outboundHref(STAGELINK_URL, { medium: "crosspromo", campaign: "landing-suite" })}
+                target="_blank"
+                rel="noreferrer"
+                className="whitespace-nowrap font-medium text-white/78 underline decoration-white/24 underline-offset-4 transition hover:text-[#7DE6F7]"
+              >
+                {copy.suite.link}
+              </a>
+            </p>
+          </div>
+        </div>
+        <Testimonials locale={copy.locale} />
+      </SectionContainer>
+    </SectionReveal>
+  )
+}
+
 export function FaqSection({ copy }: { copy: ResolvedSiteCopy }) {
   return (
-    <SectionReveal delay={90}>
+    <SectionReveal>
       <SectionContainer
         id="faq"
         className="space-y-5 bg-[linear-gradient(180deg,rgba(12,9,23,0.98),rgba(12,9,23,0.98)),radial-gradient(circle_at_88%_12%,rgba(162,77,224,0.12),transparent_26%)]"
@@ -645,55 +471,8 @@ export function FaqSection({ copy }: { copy: ResolvedSiteCopy }) {
   )
 }
 
-export function ContactSection({ copy }: { copy: ResolvedSiteCopy }) {
-  return (
-    <SectionReveal delay={250}>
-      <div id="contact" className="scroll-mt-40 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-        <Card className="relative overflow-hidden border-white/10 bg-white/[0.03] text-white ring-0">
-          <AmbientGlow tone="cyan" className="ambient-drift-slow right-[-5rem] top-[-4rem] h-[14rem] w-[14rem] opacity-18" />
-          <CardHeader className="space-y-3">
-            <p className="ec-eyebrow">
-              {copy.nav.contact}
-            </p>
-            <CardTitle className="text-3xl text-white sm:text-4xl">
-              {copy.contact.title}
-            </CardTitle>
-            <CardDescription className="text-base leading-7 text-white/62">
-              {copy.contact.description}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-[22px] border border-white/10 bg-black/20 p-5">
-              <div className="flex items-center gap-3 text-white/70">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                  <Mail className="size-5" />
-                </div>
-                <div>
-                  <p className="text-sm text-white/48">{copy.ui.directContact}</p>
-                  <a
-                    href="mailto:hello@energycurve.app"
-                    className="text-base font-medium text-white transition hover:text-[#7DE6F7]"
-                  >
-                    hello@energycurve.app
-                  </a>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="relative overflow-hidden border-white/10 bg-white/[0.03] text-white ring-0">
-          <AmbientGlow tone="blend" className="ambient-drift-reverse left-[-5rem] bottom-[-4rem] h-[15rem] w-[15rem] opacity-18" />
-          <CardContent className="pt-6">
-            <LandingContactForm copy={copy.contact} />
-          </CardContent>
-        </Card>
-      </div>
-    </SectionReveal>
-  )
-}
-
-export function FinalCTASection({
+/** The last call and the contact form: one place to act, one to ask. */
+export function ContactSection({
   copy,
   signupHref,
 }: {
@@ -701,39 +480,46 @@ export function FinalCTASection({
   signupHref: string
 }) {
   return (
-    <SectionReveal delay={300}>
+    <SectionReveal>
       <SectionContainer
-        id="early-access"
-        className="bg-[linear-gradient(135deg,rgba(162,77,224,0.14),rgba(34,211,238,0.06),rgba(76,110,245,0.10))]"
+        id="contact"
+        className="bg-[linear-gradient(135deg,rgba(162,77,224,0.14),rgba(34,211,238,0.06),rgba(76,110,245,0.10))] sm:p-8"
       >
-        <AmbientGlow tone="violet" className="ambient-drift-slow left-[-4rem] bottom-[-5rem] h-[18rem] w-[18rem] opacity-34" />
-        <AmbientGlow tone="cyan" className="ambient-drift-reverse right-[-4rem] top-[-4rem] h-[16rem] w-[16rem] opacity-28" />
         <EnergyWaveBackdrop className="right-[-2rem] top-0 h-full w-[52%] opacity-18" />
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <p className="ec-eyebrow">
-              {copy.ui.earlyAccess}
-            </p>
-            <h2 className="text-3xl font-heading font-semibold text-white sm:text-4xl">
+        <div className="relative grid gap-8 lg:grid-cols-2 lg:gap-10">
+          <div className="space-y-4">
+            <h2 className="text-balance font-heading text-3xl font-semibold text-white sm:text-4xl">
               {copy.cta.title}
             </h2>
-            <p className="text-base leading-7 text-white/68">{copy.cta.subtitle}</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+            <p className="text-base leading-7 text-white/70">{copy.cta.subtitle}</p>
             <CTAButton href={signupHref}>
               <>
                 {copy.cta.primary}
                 <ArrowRight className="size-4" />
               </>
             </CTAButton>
-            <a
-              href="#contact"
-              className={cn(
-                "inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/14 bg-white/[0.03] px-4.5 text-sm text-white transition hover:-translate-y-0.5 hover:border-white/18"
-              )}
-            >
-              {copy.cta.secondary}
-            </a>
+          </div>
+
+          <div className="space-y-4 rounded-[22px] border border-white/10 bg-black/30 p-5">
+            <div>
+              <h3 className="font-heading text-xl font-semibold text-white">
+                {copy.contact.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-6 text-white/68">
+                {copy.contact.description}
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-sm text-white/64">
+                <Mail aria-hidden className="size-4 shrink-0" />
+                {copy.ui.directContact}:{" "}
+                <a
+                  href="mailto:hello@energycurve.app"
+                  className="font-medium text-white transition hover:text-[#7DE6F7]"
+                >
+                  hello@energycurve.app
+                </a>
+              </p>
+            </div>
+            <LandingContactForm copy={copy.contact} />
           </div>
         </div>
       </SectionContainer>
@@ -818,9 +604,8 @@ export function FooterSection({
           <FooterColumn
             heading={copy.footer.product}
             links={[
-              { href: section("#features"), label: copy.nav.features },
               { href: section("#how-it-works"), label: copy.nav.how },
-              { href: section("#loop"), label: copy.loop.navLabel },
+              { href: section("#features"), label: copy.nav.features },
               { href: section("#story"), label: copy.nav.story },
               { href: section("#contact"), label: copy.nav.contact },
             ]}

@@ -6,9 +6,9 @@ import type { ResolvedSiteCopy } from "@/lib/content/site-copy"
  * Where EnergyCurve sits: between what the DJ picks and what the floor hears.
  *
  * This is the product's whole position in one picture, and until now it existed
- * only as a sentence buried in a FAQ answer. Two variants of the same idea —
- * `strip` runs across the top of the hero, `full` is the differentiation
- * section's main graphic.
+ * only as a sentence buried in a FAQ answer. It is the differentiation section's
+ * main graphic, and it appears once: a second copy opened the hero until
+ * 26/12/2026 and pushed the title off a phone's first screen.
  *
  * Drawn with layout and CSS rather than a hand-authored SVG so the labels stay
  * real text: translatable, selectable, and readable by a crawler.
@@ -88,17 +88,14 @@ function Flow() {
 
 export function LayerDiagram({
   copy,
-  variant = "full",
 }: {
   copy: ResolvedSiteCopy
-  variant?: "full" | "strip"
 }) {
   const { layer } = copy
-  const full = variant === "full"
 
   return (
     <div className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-stretch lg:gap-3">
-      <Plate heading={layer.toolsHeading} caption={full ? layer.toolsCaption : undefined}>
+      <Plate heading={layer.toolsHeading} caption={layer.toolsCaption}>
         <ul className="grid gap-2">
           {layer.toolsItems.map((item) => (
             <li
@@ -115,7 +112,7 @@ export function LayerDiagram({
 
       <Plate
         heading={layer.engineHeading}
-        caption={full ? layer.engineCaption : undefined}
+        caption={layer.engineCaption}
         accent
       >
         <p className="text-[0.88rem] leading-6 text-white/78">{layer.engineBody}</p>
@@ -124,7 +121,7 @@ export function LayerDiagram({
 
       <Flow />
 
-      <Plate heading={layer.stageHeading} caption={full ? layer.stageCaption : undefined}>
+      <Plate heading={layer.stageHeading} caption={layer.stageCaption}>
         <p className="text-[0.88rem] leading-6 text-white/78">{layer.stageBody}</p>
       </Plate>
     </div>

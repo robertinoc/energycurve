@@ -155,28 +155,6 @@
   }
 }
 
-@keyframes energy-float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes energy-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.14);
-  }
-}
-
 @keyframes ambient-drift {
   0%,
   100% {
@@ -462,16 +440,6 @@
     .ec-wait-fill {
       transition: none;
     }
-  }
-
-  .energy-curve-float {
-    animation: energy-float 7s ease-in-out infinite;
-    transform-origin: center;
-  }
-
-  .energy-orb-pulse {
-    animation: energy-pulse 2.8s ease-in-out infinite;
-    transform-origin: center;
   }
 
   .ambient-drift-slow {

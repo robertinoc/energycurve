@@ -3,6 +3,19 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code)
+
+- **Qué se hizo:** portada nueva, primero de cuatro bloques sobre el sitio
+  público (auditoría del 26/12, 6/10). El título y la herramienta gratis pasan a
+  la primera pantalla, de 12 bloques a 8, con una captura real del análisis en
+  vez de los gráficos dibujados.
+- **Medido (Chromium, build local, `/`):** alto de 8.454 a 6.130 px en
+  1440 × 900 y de 16.343 a 10.719 px en 390 × 844; el título pasó de 951 a
+  137 px del borde de arriba en el teléfono.
+- **Asana:** nada tocado.
+- **PRs:** el de `feat/portada-que-vende`. Siguen `/pricing`, medición y
+  rendimiento.
+
 ## 26/12/2026 · cuenta Migbirds (Cowork)
 
 - **Qué se hizo:** se creó el Roadmap 2027. El artifact muestra el estado por
