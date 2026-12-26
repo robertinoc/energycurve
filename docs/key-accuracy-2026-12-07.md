@@ -1,5 +1,8 @@
 # Precisión de la detección de tonalidad sobre música real — 07/12/2026
 
+> **Conclusión de los tres informes (26/12/2026):**
+> [`key-mode-conclusion-2026-12-26.md`](key-mode-conclusion-2026-12-26.md).
+
 **Qué es esto:** la primera medición de la detección de tonalidad
 (`lib/audio/`) sobre una biblioteca real, con el código del producto y sin
 pasar por el navegador. Reemplaza, como número de referencia, al 21 % (3/14)
