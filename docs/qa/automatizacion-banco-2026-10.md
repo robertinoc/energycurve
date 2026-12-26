@@ -607,7 +607,7 @@ Destino: **Sale** — un test la cubre (nombrado); **Queda** — sigue en el ban
 | TOOL2.6 | La rueda en el teléfono | No automatizable | Un dedo sobre un teléfono real; la emulación táctil no dice si se le erra a la clave. | Queda |
 | TOOL2.7 | Lector de pantalla sobre la rueda | No automatizable | El lector de pantalla. | Queda |
 | TOOL2.8 | Los dos eventos nuevos en PostHog | No automatizable | La consola de PostHog. | Queda |
-| A2.7 | Setear BACKSTAGE_ADMIN_EMAILS | No automatizable | Una variable en la consola de Vercel. | Queda |
+| A2.7 | Setear BACKSTAGE_ADMIN_EMAILS | No automatizable | Una variable en la consola de Vercel. | **Sale** (26/12): está en Production desde el 17/12 (`vercel env ls`) |
 | A4.1 | Inventariar qué backups existen | No automatizable | La consola de Supabase. | Queda |
 | A4.2 | Restaurar de verdad y cronometrar | No automatizable | Restaurar un backup en un proyecto nuevo: consola y cuenta tuyas. | Queda |
 | A5.1 | Recorrido funcional y catálogo de features | No automatizable | Juicio de auditor sobre 28 capabilities. | Queda |

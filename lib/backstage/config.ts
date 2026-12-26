@@ -11,10 +11,11 @@
  *
  * ---
  *
- * Audited 2026-09-11 (finding S-08). `BACKSTAGE_ADMIN_EMAILS` is **not set in
- * Vercel**, so production is running on the fallback below right now: one
- * address, written in a source file, is the entire access control for a panel
- * that can suspend and delete users.
+ * Audited 2026-09-11 (finding S-08): `BACKSTAGE_ADMIN_EMAILS` was not set in
+ * Vercel, so production ran on the fallback below: one address, written in a
+ * source file, was the entire access control for a panel that can suspend and
+ * delete users. It is set in Production as of 2026-12-17 (`vercel env ls`), so
+ * step 1 below is done and step 2 is Robertino's.
  *
  * It was not changed to fail closed, because doing that today would lock the
  * only admin out of the panel — the fix has an order, and it is:
