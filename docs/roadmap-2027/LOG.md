@@ -12,6 +12,19 @@ de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 - **Asana:** nada tocado.
 - **PRs:** el de `feat/planes-que-venden`, apilado sobre la portada (#383).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code, panel Revenue)
+
+- **Qué se hizo:** panel «Revenue» en Users (quién paga, quién pagó y dejó, y
+  por qué), embudo por muro de venta a 90 días, oportunidad «N paid and
+  stopped», «stuck-at-wall» dice cuántos pagaron y cuántos pagan hoy, y
+  «country-no-paid» sólo salta cuando el cero es raro.
+- **Límites:** mensual o anual sólo sale de los payloads de Stripe, que se borran
+  a los 90 días; si a una cuenta que paga le falta, no se estima. Los clics de
+  muro cuentan sólo a quien aceptó la analítica. Sin ver en producción.
+- **Sin migración.** Sólo lectura: no toca precios, gating, checkout ni webhooks.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/backstage-revenue-2612`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code)
 
 - **Qué se hizo:** portada nueva, primero de cuatro bloques sobre el sitio

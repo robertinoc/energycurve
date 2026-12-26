@@ -5,6 +5,8 @@ import {
   paidConversion,
   type AcquisitionUserInput,
 } from "@/lib/backstage/acquisition"
+import { isPayingCategory } from "@/lib/backstage/plan-category"
+import { hasEverPaid, hasStoppedPaying } from "@/lib/backstage/revenue"
 import { CHANNEL_META, type ChannelId } from "@/lib/backstage/channels"
 import {
   countBy,
@@ -46,8 +48,35 @@ export interface Opportunity {
 /** Cohort comparisons below this many signups per side say nothing. */
 export const MIN_COHORT_FOR_TREND = 10
 
-/** A country needs this many users before its zero-paid reads as a signal. */
+/** Floor for a country's sample, however high the conversion rate gets. */
 export const MIN_COUNTRY_FOR_SIGNAL = 10
+
+/**
+ * How unlikely a country's zero has to be before it is worth a line: under this
+ * chance of happening by luck alone.
+ */
+export const ZERO_PAID_CHANCE = 0.05
+
+/**
+ * The smallest number of accounts in which zero payments says something.
+ *
+ * If accounts pay at `rate`, the chance that none of `n` pays is (1 - rate)^n.
+ * The zero is expected until that drops under ZERO_PAID_CHANCE, so
+ * n >= ln(0.05) / ln(1 - rate): 149 accounts at 2%, 29 at 10%. With no paid
+ * account anywhere else, no zero means anything.
+ *
+ * Every country is tested against the same bar, so with many countries one can
+ * still cross it by luck: this is a reason to look, not a finding.
+ */
+export function minSampleForZero(rate: number): number {
+  if (rate <= 0) return Number.POSITIVE_INFINITY
+  if (rate >= 1) return MIN_COUNTRY_FOR_SIGNAL
+
+  return Math.max(
+    MIN_COUNTRY_FOR_SIGNAL,
+    Math.ceil(Math.log(ZERO_PAID_CHANCE) / Math.log(1 - rate))
+  )
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FREE_PLAYLIST_LIMIT = 3
@@ -177,13 +206,15 @@ export function buildOpportunities(
     (user) => user.plan === "free" && user.playlistCount >= FREE_PLAYLIST_LIMIT
   )
   const paid = paidConversion(inputs)
+  const everPaid = users.filter(hasEverPaid)
+  const payingToday = users.filter((user) => isPayingCategory(user.plan)).length
 
   if (atWall.length > 0) {
     out.push({
       id: "stuck-at-wall",
       severity: "medium",
       title: `${atWall.length} free ${atWall.length === 1 ? "user is" : "users are"} at the playlist limit`,
-      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Paid conversions to date: ${paid.paid.count} of ${paid.signups} signups${paid.courtesy > 0 ? ` (${paid.courtesy} courtesy left out)` : ""}.`,
+      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Of ${paid.signups} signups, ${everPaid.length} paid at least once and ${payingToday} pay today${paid.courtesy > 0 ? ` (${paid.courtesy} courtesy left out)` : ""}. «Paid» is a completed checkout or a paid plan today; a 100% promo code completes a checkout too.`,
       suggestion:
         "This is the upgrade shortlist. If they hit the wall and still don't convert, the question moves from marketing to pricing: what does PRO offer that these specific users need? (The known finding: free may simply be enough.)",
       action: { label: "See free users", href: "/backstage?plan=free#users-table" },
@@ -232,24 +263,41 @@ export function buildOpportunities(
     })
   }
 
-  // 7 — Where users exist but money doesn't (needs a real sample).
-  const paidCountries = new Set(
-    users
-      .filter((user) => user.paidAt && user.plan !== "courtesy" && user.countryCode)
-      .map((user) => user.countryCode!)
-  )
-  const topUnpaidCountry = countBy(active, (user) => user.countryCode).find(
-    (row) => row.count >= MIN_COUNTRY_FOR_SIGNAL && !paidCountries.has(row.key)
-  )
+  // 7 — Where users exist but money doesn't, only when the zero is surprising.
+  const sellable = active.filter((user) => user.plan !== "courtesy")
 
-  if (topUnpaidCountry && paid.paid.count > 0) {
+  for (const country of countBy(sellable, (user) => user.countryCode)) {
+    const elsewhere = sellable.filter((user) => user.countryCode !== country.key)
+    const inCountry = sellable.filter((user) => user.countryCode === country.key)
+    const paidElsewhere = elsewhere.filter(hasEverPaid).length
+    const rate = elsewhere.length > 0 ? paidElsewhere / elsewhere.length : 0
+    const needed = minSampleForZero(rate)
+
+    if (inCountry.some(hasEverPaid) || country.count < needed) continue
+
     out.push({
       id: "country-no-paid",
       severity: "info",
-      title: `${topUnpaidCountry.count} users in ${topUnpaidCountry.key} and not one payment`,
-      evidence: `${topUnpaidCountry.key} is a top country by users (${topUnpaidCountry.count}) with zero paid conversions, while ${paid.paid.count} exist elsewhere.`,
+      title: `${country.count} users in ${country.key} and not one payment`,
+      evidence: `0 of ${country.count} in ${country.key} paid; elsewhere ${paidElsewhere} of ${elsewhere.length} did. At that rate a zero is expected below ${needed} accounts.`,
       suggestion:
-        "Could be price-to-income, could be the payment method, could be nothing yet. Worth one look before it becomes a pattern across countries.",
+        "Could be price-to-income, could be the payment method. Worth one look before it becomes a pattern across countries.",
+    })
+    break
+  }
+
+  // 8 — Paid once and no longer does: the ones who can say what was missing.
+  const stopped = users.filter(hasStoppedPaying)
+
+  if (stopped.length > 0) {
+    out.push({
+      id: "paid-and-stopped",
+      severity: "high",
+      title: `${stopped.length} paid and stopped`,
+      evidence: `${stopped.map((user) => user.name ?? user.email).join(", ")}. ${stopped.length} of ${everPaid.length} who ever paid are on no paid plan today (courtesy left out; deleted accounts can't be counted).`,
+      suggestion:
+        "Ask each one why. The Revenue panel on Users shows when it ended and the reason, if Stripe recorded one.",
+      action: { label: "See them in the table", href: "/backstage?billing=stopped#users-table" },
     })
   }
 

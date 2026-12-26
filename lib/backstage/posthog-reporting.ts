@@ -9,6 +9,12 @@ import {
   type BackstageAnalyticsSummary,
 } from "@/lib/backstage/analytics"
 import { TOOLS, type ToolUsage } from "@/lib/backstage/acquisition"
+import {
+  WALL_EVENTS,
+  WALL_FUNNEL_DAYS,
+  type WallEventName,
+  type WallEvents,
+} from "@/lib/backstage/wall-funnel"
 import { logError } from "@/lib/observability/logger"
 
 /**
@@ -456,6 +462,71 @@ export async function fetchMonthlyCheckouts(
     }))
   } catch (error) {
     logError("backstage.monthly_checkouts_failed", error, { year })
+
+    return null
+  }
+}
+
+/** A HogQL query without a LIMIT returns 100 rows; this one says its own. */
+export const WALL_EVENT_ROW_LIMIT = 10_000
+
+/**
+ * Sales wall and checkout events, one row per account × event × wall, over the
+ * last year (the per-account trail) with the funnel window counted apart.
+ * Null when reporting is not configured or the query fails, never zeros.
+ */
+export async function fetchWallEvents(): Promise<WallEvents | null> {
+  const config = getConfig()
+
+  if (!config) {
+    return null
+  }
+
+  const inWindow = `timestamp >= now() - INTERVAL ${WALL_FUNNEL_DAYS} DAY`
+  const utc = (expression: string) =>
+    `formatDateTime(toTimeZone(${expression}, 'UTC'), '%Y-%m-%dT%H:%i:%SZ')`
+  const query = `
+    SELECT
+      distinct_id,
+      event,
+      toString(properties.wall) AS wall,
+      toString(properties.capability) AS capability,
+      ${utc("min(timestamp)")} AS first_at,
+      ${utc("max(timestamp)")} AS last_at,
+      countIf(${inWindow}) AS window_count,
+      ${utc(`minIf(timestamp, ${inWindow})`)} AS window_first_at
+    FROM events
+    WHERE event IN (${WALL_EVENTS.map((event) => `'${event}'`).join(", ")})
+      AND match(distinct_id, '${UUID_LIKE}')
+      AND timestamp >= now() - INTERVAL 365 DAY
+    GROUP BY distinct_id, event, wall, capability
+    ORDER BY last_at DESC
+    LIMIT ${WALL_EVENT_ROW_LIMIT}
+  `
+
+  try {
+    const rows = await runHogQLQuery(config, query)
+
+    return {
+      truncated: rows.length >= WALL_EVENT_ROW_LIMIT,
+      rows: rows.map((row) => {
+        const windowCount = toNumber(row[6])
+
+        return {
+          profileId: String(row[0]),
+          event: String(row[1]) as WallEventName,
+          wall: cleanFact(row[2]),
+          capability: cleanFact(row[3]),
+          firstAt: String(row[4]),
+          lastAt: String(row[5]),
+          windowCount,
+          // With nothing in the window minIf returns the epoch, not null.
+          windowFirstAt: windowCount > 0 ? String(row[7]) : null,
+        }
+      }),
+    }
+  } catch (error) {
+    logError("backstage.wall_events_failed", error, {})
 
     return null
   }

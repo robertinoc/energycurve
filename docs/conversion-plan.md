@@ -137,6 +137,10 @@ cuenta real 1.1, 1.2, 1.3, 2.2 y 3.1; confirmar el 48 (0.2); y el mail a los 48
 | 3.1 | Los tres muros de venta en la app | Claude Code | Hecho en el código (02/11), desplegado (producción sirve `main`: el 07/12 servía el cambio de #322, posterior a éste); sin verificar en producción con una cuenta. Los tres muros dicen qué cambia con el plan, muestran la insignia y llevan a los planes por `/api/sales-wall`. (1) La cuarta playlist en FREE, en los tres caminos de creación. (2) El ordenamiento con IA del mes gastado, debajo del botón apagado: PRO para FREE, PRO+ para PRO. (3) Una franja debajo del score cuando un reanálisis lo subió porque cambió el set (mismo algoritmo, género y contexto); si bajó o quedó igual, nada. Se mide con dos eventos por muro, con la misma propiedad `wall` (`playlist_limit`, `ai_ordering_limit`, `score_improved`): `sales_wall_shown` y `sales_wall_clicked`. Además, `score_improved` registra cada mejora en todos los planes, con `wallShown`. **Desde el 10/11 los tres eventos respetan el consentimiento de analítica** (decisión de Robertino): el servidor los emite sólo si el navegador aceptó en el banner, y si no lo puede saber, no los emite. Los embudos de los muros cuentan entonces a quienes aceptaron, no a todos: comparar muros entre sí sigue valiendo, sumarlos como total de personas no |
 | 4.1 | Mail a los 48 que corrieron un análisis | Robertino | Pendiente: no se mandó nada. No lo cubren los mails del paso 1.3, que son para altas nuevas. **26/12:** hay un PR aparte (`claude/mail-reactivacion-2612`) con los textos y un script apagado, para quien analizó y no volvió y para quien nunca creó nada. Antes de mandar hacen falta tu aprobación de los textos y la base legal |
 
+> **26/12/2026, sobre 0.3:** `plan_limit_reached`, `checkout_started`,
+> `sales_wall_shown` y `sales_wall_clicked` ahora los lee el panel «Revenue» de
+> la pestaña Users.
+
 ## 5. Los CUE sugeridos: frenados, con el tier decidido
 
 **Decidido por Robertino el 01/11/2026:** la promesa pública de los CUE se saca

@@ -5,6 +5,7 @@ import { getRecentAdminActions } from "@/services/admin-audit-service"
 import { listOpenPrivacyRequests } from "@/services/privacy-request-service"
 import { readRecentSmartOrderRuns } from "@/services/smart-order-run-service"
 import { requireBackstageSession } from "@/lib/backstage/guard"
+import { getRevenueData } from "@/services/backstage-revenue-service"
 import { smartOrderHealth } from "@/lib/backstage/smart-order-health"
 import {
   getBackstageUsersSnapshot,
@@ -15,6 +16,7 @@ import { ActivityFeed } from "./ActivityFeed"
 import { KpiCards } from "./KpiCards"
 import { PendingDeletions } from "./PendingDeletions"
 import { PrivacyRequestQueue } from "./PrivacyRequestQueue"
+import { RevenuePanel } from "./RevenuePanel"
 import { SmartOrderHealthPanel } from "./SmartOrderHealthPanel"
 
 import { DecisionDashboards } from "./DecisionDashboards"
@@ -27,6 +29,7 @@ export const metadata: Metadata = {
 
 import {
   fetchToolUsage,
+  fetchWallEvents,
   isPostHogReportingConfigured,
 } from "@/lib/backstage/posthog-reporting"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -34,7 +37,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 export default async function BackstageUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; plan?: string; q?: string }>
+  searchParams: Promise<{ status?: string; plan?: string; q?: string; billing?: string }>
 }) {
   await requireBackstageSession()
 
@@ -47,6 +50,8 @@ export default async function BackstageUsersPage({
     pendingDeletions,
     toolUsage,
     smartOrderRuns,
+    revenueData,
+    wallEvents,
   ] = await Promise.all([
     getBackstageUsersSnapshot(),
     getRecentAnalyses(),
@@ -55,6 +60,8 @@ export default async function BackstageUsersPage({
     listPendingDeletions(),
     fetchToolUsage(),
     readRecentSmartOrderRuns(),
+    getRevenueData(),
+    fetchWallEvents(),
   ])
 
   return (
@@ -84,11 +91,18 @@ export default async function BackstageUsersPage({
 
       <KpiCards kpis={kpis} courtesyWithSubscription={courtesyWithSubscription} />
 
+      <RevenuePanel users={users} data={revenueData} wallEvents={wallEvents} />
+
       {/* Full width on purpose: with a side column the 8-column table forced
           horizontal scroll at desktop widths. The anchor is the landing spot
           for the Opportunities actions (?status=never#users-table). */}
       <div id="users-table">
-        <UsersTable users={users} initialFilters={initialFilters} />
+        {/* Keyed so a link to another filter on this same page applies it. */}
+        <UsersTable
+          key={JSON.stringify(initialFilters)}
+          users={users}
+          initialFilters={initialFilters}
+        />
       </div>
 
       {/* One joined-at window for both dashboards (cohorts + acquisition),
