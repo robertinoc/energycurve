@@ -15,8 +15,8 @@ import type { CSSProperties } from "react"
  * The split, and why it is a split:
  *
  * - The **latin** file of each family goes through `next/font/local`, which
- *   hashes it into /_next/static/media and preloads it (the `Link` header the
- *   Google version sent). That is the only subset the site's own copy needs.
+ *   hashes it into /_next/static/media and preloads it, except Space Mono (see
+ *   below). That is the only subset the site's own copy needs.
  * - The other subsets (latin-ext, vietnamese, and for Manrope also greek and
  *   cyrillic) are in ./fonts/subsets.css as "<Family> Ext", each with its own
  *   `unicode-range`, so a browser downloads one only for a track title that
@@ -75,6 +75,9 @@ const spaceMonoLatin = localFont({
     { path: "./fonts/space-mono-700-latin.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
+  // Eyebrows and small labels only. Preloading it put 20 kB ahead of the title
+  // and the text people come to read; it is fetched when the page uses it.
+  preload: false,
   adjustFontFallback: false,
   declarations: [
     {

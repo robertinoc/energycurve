@@ -1,7 +1,7 @@
-import posthog from "posthog-js"
+import type { PostHog } from "posthog-js"
 
 import { stripClientIp } from "@/lib/analytics/posthog-privacy"
-import { analyticsAllowed, type ConsentState } from "@/lib/privacy/consent"
+import { analyticsAllowed, readConsent, type ConsentState } from "@/lib/privacy/consent"
 
 /**
  * The one place that decides whether PostHog is running.
@@ -21,20 +21,39 @@ import { analyticsAllowed, type ConsentState } from "@/lib/privacy/consent"
  *
  * Art. 7(3) asks that withdrawing be as easy as giving. It was — one click. What
  * it was not is effective.
+ *
+ * **The SDK is downloaded by a yes, not by a visit** (26/12/2026). It used to be
+ * a static import, so its 69 kB reached every visitor on every page, including
+ * the ones who never answered. That made the landing heavier for nothing, and
+ * made "loads only after you accept", which the subprocessors page says, true of
+ * its cookies and requests but not of its code. The import is dynamic now, and
+ * this is the only module allowed to make it: everybody else goes through
+ * `capture` and `withAnalytics`.
  */
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY
 const POSTHOG_HOST =
   process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com"
 
-let initialized = false
+type AnalyticsTask = (posthog: PostHog) => void
+
+/** The running SDK, once a yes has loaded and started it. */
+let client: PostHog | null = null
+let loading: Promise<boolean> | null = null
+/** The latest answer, so a no given while the SDK downloads still wins. */
+let wanted = false
+/** What happened while it downloaded. Dropped, not sent, if the answer turns to no. */
+let waiting: AnalyticsTask[] = []
 
 /** Test seam. Module state outlives a test file otherwise. */
 export function __resetAnalyticsForTests(): void {
-  initialized = false
+  client = null
+  loading = null
+  wanted = false
+  waiting = []
 }
 
-function initialise(): void {
+function initialise(posthog: PostHog): void {
   posthog.init(POSTHOG_KEY as string, {
     api_host: POSTHOG_HOST,
     // Pageviews are captured manually on route change (App Router soft
@@ -57,49 +76,104 @@ function initialise(): void {
     before_send: stripClientIp,
   })
 
-  initialized = true
+  client = posthog
+}
+
+function load(): Promise<boolean> {
+  loading ??= import("posthog-js")
+    .then(({ default: posthog }) => {
+      if (!wanted) {
+        return false
+      }
+
+      initialise(posthog)
+      for (const task of waiting) {
+        task(posthog)
+      }
+
+      return true
+    })
+    // Offline, or a blocker that refuses the file. The page owes nothing to
+    // analytics, so it goes on without it; the next yes or event tries again.
+    .catch(() => false)
+    .finally(() => {
+      waiting = []
+      loading = null
+    })
+
+  return loading
 }
 
 /**
  * Brings the SDK in line with `state`, and answers whether analytics may run.
  *
- * Called on every consent change and before anything is captured, so the answer
- * and the SDK's actual state cannot drift apart — which is precisely how the
- * previous version went wrong.
+ * Called on every consent change, so the answer and the SDK's actual state
+ * cannot drift apart, which is precisely how an earlier version went wrong. A no
+ * takes effect before this returns; only a first yes has something to wait for.
  */
-export function applyConsentToAnalytics(state: ConsentState): boolean {
+export function applyConsentToAnalytics(state: ConsentState): Promise<boolean> {
   if (!POSTHOG_KEY) {
-    return false
+    return Promise.resolve(false)
   }
 
-  if (analyticsAllowed(state)) {
-    if (!initialized) {
-      initialise()
+  wanted = analyticsAllowed(state)
 
-      return initialized
+  if (wanted) {
+    if (!client) {
+      return load()
     }
 
     // Already running and previously opted out: let it send again without a
     // second `init`, which would re-register listeners.
-    posthog.opt_in_capturing()
+    client.opt_in_capturing()
 
-    return true
+    return Promise.resolve(true)
   }
 
-  // Withdrawn. Only meaningful if something was started — opting out of an
+  waiting = []
+
+  // Withdrawn. Only meaningful if something was started: opting out of an
   // uninitialised SDK is a no-op at best.
-  if (initialized) {
-    posthog.opt_out_capturing()
+  if (client) {
+    client.opt_out_capturing()
     // Drops the distinct id and stored properties. Without it the vendor keeps
     // an identifier tied to a person who withdrew, which is the part that makes
     // the withdrawal reach them rather than stopping at our call sites.
-    posthog.reset()
+    client.reset()
   }
 
-  return false
+  return Promise.resolve(false)
 }
 
-/** Whether analytics may run right now, without changing anything. */
-export function analyticsRunning(state: ConsentState): boolean {
-  return Boolean(POSTHOG_KEY) && initialized && analyticsAllowed(state)
+/**
+ * Runs `task` with the SDK, now or as soon as it has loaded, and only for
+ * someone whose current answer is yes. False when it will not run.
+ */
+export function withAnalytics(task: AnalyticsTask): boolean {
+  if (!POSTHOG_KEY || !analyticsAllowed(readConsent())) {
+    return false
+  }
+
+  if (client) {
+    task(client)
+  } else {
+    wanted = true
+    waiting.push(task)
+    void load()
+  }
+
+  return true
+}
+
+/**
+ * Sends one event, behind the gate every browser event shares: without a yes in
+ * the banner nothing leaves, which is the one thing the banner promises.
+ */
+export function capture(event: string, properties: object): boolean {
+  // The time is taken here, so an event that waited for the SDK keeps its own.
+  const timestamp = new Date()
+
+  return withAnalytics((posthog) => {
+    posthog.capture(event, { ...properties }, { timestamp })
+  })
 }

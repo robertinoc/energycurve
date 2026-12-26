@@ -13,6 +13,17 @@ de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 - **Asana:** nada tocado.
 - **PRs:** el de `claude/account-export-completeness`, sin mergear.
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), rendimiento
+
+- **Qué se hizo:** cuarto y último bloque del sitio público. Las páginas públicas
+  vuelven a salir prearmadas del CDN (una cookie en la página de error lo
+  impedía), PostHog se descarga recién con el «sí», y la portada baja 74 kB hasta
+  cargar. LCP en teléfono lento, en local: 3,1 s la portada vieja, 1,0 s ahora. En
+  producción falta medirlo después del deploy (banco PERF26). La fila 16 (SEO5.3)
+  se cerró porque dejó de hacer falta.
+- **Asana:** nada tocado.
+- **PRs:** el de `perf/portada-lcp`, apilado sobre medición (#385).
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code, primer import)
 
 - **Qué se hizo:** el primer import de una cuenta que nunca analizó lleva a la
