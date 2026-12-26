@@ -135,7 +135,7 @@ interface SiteCopySchema {
     eyebrow: LocalizedLabel
     title: LocalizedLabel
     intro: LocalizedLabel
-    items: { q: LocalizedLabel; a: LocalizedLabel }[]
+    items: { id: string; q: LocalizedLabel; a: LocalizedLabel }[]
   }
   loop: {
     title: LocalizedLabel
@@ -223,7 +223,7 @@ interface SiteCopySchema {
     questionsEyebrow: LocalizedLabel
     questionsTitle: LocalizedLabel
     /** Rendered through `buildFaqPage`, the page's FAQPage JSON-LD. */
-    questions: { q: LocalizedLabel; a: LocalizedLabel }[]
+    questions: { id: string; q: LocalizedLabel; a: LocalizedLabel }[]
     questionsMore: LocalizedLabel
     questionsCta: LocalizedLabel
   }
@@ -544,6 +544,7 @@ const siteCopy: SiteCopySchema = {
     },
     items: [
       {
+        id: "what-it-does",
         q: {
           en: "What does EnergyCurve actually do?",
           es: "¿Qué hace EnergyCurve exactamente?",
@@ -556,6 +557,7 @@ const siteCopy: SiteCopySchema = {
       {
         // Mixed In Key made 1-10 mean *per-track* energy, and that reading is
         // deeply embedded. Our 1-10 scores the whole set, so say it outright.
+        id: "score-scope",
         q: {
           en: "Is the 1–10 score per track or for the whole set?",
           es: "¿El score de 1 a 10 es por tema o de todo el set?",
@@ -566,6 +568,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "dj-software",
         q: {
           en: "Which DJ software does EnergyCurve support?",
           es: "¿Con qué software de DJ funciona EnergyCurve?",
@@ -576,6 +579,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "upload-music",
         q: {
           en: "Do I have to upload my music?",
           es: "¿Tengo que subir mi música?",
@@ -586,6 +590,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "missing-tags",
         q: {
           en: "What if my tracks have no BPM or key tags?",
           es: "¿Y si mis temas no tienen tags de BPM ni de tonalidad?",
@@ -596,6 +601,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "cost",
         q: {
           en: "How much does EnergyCurve cost?",
           es: "¿Cuánto cuesta EnergyCurve?",
@@ -606,6 +612,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "receipt-name",
         q: {
           en: "Why does my receipt say StageLink LLC?",
           es: "¿Por qué mi recibo dice StageLink LLC?",
@@ -616,6 +623,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "replacement",
         q: {
           en: "Is EnergyCurve a replacement for Rekordbox or Mixed In Key?",
           es: "¿EnergyCurve reemplaza a Rekordbox o a Mixed In Key?",
@@ -626,6 +634,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "genres",
         q: {
           en: "Which genres does it work with?",
           es: "¿Con qué géneros funciona?",
@@ -636,6 +645,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "offline-booth",
         q: {
           en: "Can I use EnergyCurve in the DJ booth without internet?",
           es: "¿Puedo usar EnergyCurve en la cabina sin internet?",
@@ -646,6 +656,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "residency-repeats",
         q: {
           en: "Does EnergyCurve warn me if I'm about to repeat tracks at a residency?",
           es: "¿EnergyCurve me avisa si voy a repetir temas en una residencia?",
@@ -656,6 +667,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "planned-vs-played",
         q: {
           en: "Can I compare what I planned with what I actually played?",
           es: "¿Puedo comparar lo que planifiqué con lo que toqué de verdad?",
@@ -676,6 +688,7 @@ const siteCopy: SiteCopySchema = {
          * Phrased as the question someone actually types, because this table is
          * also the FAQPage structured data an answer engine reads.
          */
+        id: "b2b-partner-plan",
         q: {
           en: "Does my B2B partner need PRO+ too, to see a set I share?",
           es: "¿Mi compañero de B2B también necesita PRO+ para ver un set que le comparto?",
@@ -1318,6 +1331,7 @@ const siteCopy: SiteCopySchema = {
      */
     questions: [
       {
+        id: "cancel",
         q: { en: "What happens if I cancel?", es: "¿Qué pasa si cancelo?" },
         a: {
           en: "Your plan stays active until the end of the period you already paid for, and it doesn’t renew. After that your account goes back to Free, without the paid features. Your sets stay there and you can keep editing them, but you can’t create new playlists while you’re over the free limit. You cancel from “Manage subscription”, in your account.",
@@ -1325,6 +1339,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "change-plan",
         q: { en: "Can I change plans later?", es: "¿Puedo cambiar de plan después?" },
         a: {
           en: "You can move between PRO and PRO+, and between monthly and yearly, from “Manage subscription” in your account. It changes the subscription you already have, so you never pay for two. The part you haven’t used counts towards the new plan, and Stripe shows you the amount before you confirm.",
@@ -1332,6 +1347,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "monthly-or-yearly",
         q: { en: "Monthly or yearly?", es: "¿Mensual o anual?" },
         a: {
           en: "Yearly costs about two months less: PRO is US$99 instead of US$119.88, and PRO+ is US$199 instead of US$239.88. Monthly suits you better if you only play part of the year. Both include exactly the same.",
@@ -1339,6 +1355,7 @@ const siteCopy: SiteCopySchema = {
         },
       },
       {
+        id: "receipt-name",
         q: {
           en: "Why does the receipt say StageLink LLC?",
           es: "¿Por qué el recibo dice StageLink LLC?",
@@ -1790,6 +1807,7 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       title: siteCopy.faq.title[locale],
       intro: siteCopy.faq.intro[locale],
       items: siteCopy.faq.items.map((item) => ({
+        id: item.id,
         question: item.q[locale],
         answer: item.a[locale],
       })),
@@ -1864,6 +1882,7 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       questionsTitle: siteCopy.pricing.questionsTitle[locale],
       questionsEyebrow: siteCopy.pricing.questionsEyebrow[locale],
       questions: siteCopy.pricing.questions.map((item) => ({
+        id: item.id,
         question: item.q[locale],
         answer: item.a[locale],
       })),

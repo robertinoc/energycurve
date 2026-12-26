@@ -66,6 +66,7 @@ export function CheckoutButton({
   emphasis,
   currentPlan = null,
   locale,
+  onPress,
 }: {
   /** API-side plan key, which is not the same as the copy's plan id. */
   plan: PaidPlan
@@ -77,6 +78,8 @@ export function CheckoutButton({
   /** The signed-in visitor's plan, or null when not signed in / not known yet. */
   currentPlan?: KnownPlan | null
   locale: SiteLocale
+  /** The press itself, before anything is asked of the server. */
+  onPress?: () => void
 }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -102,6 +105,7 @@ export function CheckoutButton({
   }
 
   async function start() {
+    onPress?.()
     setPending(true)
     setError(null)
 

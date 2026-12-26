@@ -1002,6 +1002,26 @@
       ]
     },
     {
+      code: "MED26",
+      title: "La medición del sitio público",
+      meta: "~10 min · en producción después del deploy · tu PostHog · computadora y teléfono",
+      why: "La portada y <code>/pricing</code> mandan seis eventos nuevos, sólo si la persona aceptó la analítica. Los tests cubren que salgan, que no salgan sin permiso y que no lleven nada del archivo. Lo que no ven es tu PostHog.",
+      tests: [
+        {
+          code: "MED26.1", title: "Los eventos llegan a PostHog", sub: "Producción · ventana privada, sin iniciar sesión · PostHog → Activity",
+          steps: ["Abrí <code>/es</code> en una ventana privada y aceptá la analítica", "Bajá despacio hasta el final y abrí una pregunta del FAQ", "Volvé arriba y tocá «Probar con el set de ejemplo»", "Abrí <code>/es/pricing</code>, pasá a Anual y tocá «Quiero PRO»", "Repetí los dos primeros pasos en el teléfono", "En PostHog → Activity, mirá los últimos eventos"],
+          expect: "Aparecen <code>section_view</code> con <code>position</code> en aumento, <code>faq_open</code>, <code>hero_click</code>, <code>billing_interval_change</code> y <code>plan_click</code> con <code>plan: pro</code> e <code>interval: yearly</code>.",
+          ifNot: "Decime cuál falta y en qué dispositivo. Si no llega ninguno, ni <code>$pageview</code>, es un bloqueador del navegador: probá en otro."
+        },
+        {
+          code: "MED26.2", title: "Sin permiso no sale nada", sub: "Producción · otra ventana privada",
+          steps: ["Abrí <code>/es</code> y rechazá la analítica", "Bajá hasta el final y tocá un plan", "Mirá PostHog → Activity"],
+          expect: "No aparece ningún evento de esa visita.",
+          ifNot: "Avisame enseguida: el banner promete justo eso."
+        }
+      ]
+    },
+    {
       code: "KPI2612",
       title: "Los números del backstage, sin dobles lecturas",
       meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar",

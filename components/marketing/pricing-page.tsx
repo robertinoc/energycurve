@@ -7,6 +7,7 @@ import { CheckoutButton } from "@/components/marketing/checkout-button"
 import { LandingNavbar } from "@/components/marketing/landing-navbar"
 import { buildPublicNav } from "@/components/marketing/public-nav"
 import { useScrolled } from "@/components/marketing/use-scrolled"
+import { useSectionViews } from "@/components/marketing/use-section-views"
 import {
   getSiteCopy,
   type ResolvedPlanCell,
@@ -15,6 +16,7 @@ import {
 import { useEffect, useState } from "react"
 
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
+import { capturePublicSiteEvent, planKey } from "@/lib/analytics/public-site-events"
 import { localizedPath } from "@/lib/content/locale-routing"
 import { cn } from "@/lib/utils"
 
@@ -108,6 +110,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
   const currentPlan = useCurrentPlan()
 
   const scrolled = useScrolled()
+  useSectionViews("pricing", locale)
 
   const site = getSiteCopy(locale)
   const copy = site.pricing
@@ -117,6 +120,13 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
     [row.free, row.pro, row.proPlus].some((cell) => cell.kind === "soon")
   const available = copy.rows.filter((row) => !isComing(row))
   const coming = copy.rows.filter(isComing)
+  const reportPlanClick = (id: string) =>
+    capturePublicSiteEvent("plan_click", {
+      locale,
+      page: "pricing",
+      plan: planKey(id),
+      interval,
+    })
   const cellLabels = {
     soon: copy.soonBadge,
     included: copy.included,
@@ -167,7 +177,13 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
               key={option}
               type="button"
               aria-pressed={interval === option}
-              onClick={() => setInterval(option)}
+              onClick={() => {
+                // Pressing the one already on changes nothing, so it isn't one.
+                if (option !== interval) {
+                  capturePublicSiteEvent("billing_interval_change", { locale, interval: option })
+                }
+                setInterval(option)
+              }}
               className={cn(
                 "rounded-full px-4 py-1.5 text-sm font-medium transition",
                 interval === option
@@ -185,7 +201,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
           ))}
         </div>
 
-        <div className="grid gap-4 pt-3 lg:grid-cols-3">
+        <div data-section="plans" className="grid gap-4 pt-3 lg:grid-cols-3">
           {copy.plans.map((plan) => (
             <section
               key={plan.id}
@@ -283,6 +299,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
               {CHECKOUT_PLAN[plan.id] && plan.live ? (
                 <CheckoutButton
                   plan={CHECKOUT_PLAN[plan.id]}
+                  onPress={() => reportPlanClick(plan.id)}
                   interval={interval}
                   label={plan.cta}
                   startingLabel={copy.checkoutStarting}
@@ -294,6 +311,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
               ) : (
                 <Link
                   href={plan.ctaHref}
+                  onClick={() => reportPlanClick(plan.id)}
                   className={cn(
                     "mt-6 rounded-full px-6 py-3 text-center text-sm font-semibold transition",
                     plan.live || plan.recommended
@@ -309,7 +327,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
         </div>
 
         {/* Comparison matrix */}
-        <section className="space-y-4">
+        <section data-section="table" className="space-y-4">
           <h2 className="font-heading text-2xl font-semibold">{copy.matrixTitle}</h2>
 
           {/*
@@ -378,6 +396,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
         {coming.length > 0 ? (
           <section
             data-testid="coming"
+            data-section="coming"
             className="rounded-3xl border border-[#F5A524]/22 bg-[#F5A524]/[0.04] p-6"
           >
             <h2 className="flex items-center gap-2.5 font-heading text-lg font-semibold">
@@ -414,13 +433,25 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
           <span className="font-mono font-bold text-ec-cyan">*</span> {copy.billingBody}
         </p>
 
-        <section id="faq" className="scroll-mt-32">
+        <section id="faq" data-section="faq" className="scroll-mt-32">
           <p className="ec-eyebrow">{copy.questionsEyebrow}</p>
           <h2 className="mt-3 font-heading text-2xl font-semibold">{copy.questionsTitle}</h2>
           {/* Native details, like the landing's: the answers are in the HTML. */}
           <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
             {copy.questions.map((item) => (
-              <details key={item.question} className="group py-1">
+              <details
+                key={item.id}
+                className="group py-1"
+                onToggle={(event) => {
+                  if (event.currentTarget.open) {
+                    capturePublicSiteEvent("faq_open", {
+                      locale,
+                      page: "pricing",
+                      question: item.id,
+                    })
+                  }
+                }}
+              >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-base font-medium text-white [&::-webkit-details-marker]:hidden">
                   {item.question}
                   <ChevronDown
