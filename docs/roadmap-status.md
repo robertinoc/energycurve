@@ -698,3 +698,10 @@ in dev and production the same day, by Robertino.
 - Before sending: legal basis, policy text and a working opt-out. See
   `docs/proposals/mail-reactivacion.md` and `docs/pendientes-robertino.md`,
   row 62.
+
+## Roadmap 2027 kept in the repo (26 Dec 2026)
+
+- The 2027 plan lives in `docs/roadmap-2027/`: the artifact's source, a README
+  with the update steps, and a log. Asana holds each task's state.
+- This file keeps recording what shipped; the 2027 plan is not copied here.
+- `tests/roadmap-2027.test.ts` checks that every status names a real task.
