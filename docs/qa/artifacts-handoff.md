@@ -206,6 +206,22 @@ las que axe nunca miraba. Ya están las ocho, y el barrido da cero violaciones.
 `TOOL.7` sigue existiendo porque cubre lo que axe no ve: el recorrido por teclado
 y lo que anuncia un lector de pantalla.
 
+---
+
+## El Roadmap 2027, con el mismo circuito que el banco
+
+**[EnergyCurve Roadmap 2027](https://claude.ai/artifact/Njw2pzBoxvKoDBtrwnEkbU)**
+es la copia de la cuenta migbirds. Su fuente es
+[`docs/roadmap-2027/roadmap.html`](../roadmap-2027/roadmap.html) y el orden para
+actualizarlo está en
+[`docs/roadmap-2027/README.md`](../roadmap-2027/README.md).
+
+Una diferencia con el banco: acá el estado sí vive en el archivo (el objeto
+`STATUS`), copiado de Asana, que es la fuente de verdad. La página no guarda
+nada.
+
+---
+
 ## Lo que estos artefactos NO cubren
 
 Decirlo es parte del traspaso. Una auditoría que herede este índice creyendo que

@@ -19,6 +19,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `proxy.ts` fulfills the middleware/protected-route role because this project uses Next.js 16.
 - Product direction and plan gating live in `docs/product-strategy-v2.md` (vision, market, Energy Model v3, FREE/PRO/PRO+ matrix). New features must state their plan tier; engine scoring rules still come only from `lib/product/strategy.ts`.
 - Keep `README.md` and `docs/*.md` updated whenever infrastructure changes.
+- **Before working on any 2027 roadmap task, read `docs/roadmap-2027/README.md`**: where its status lives (Asana), what to update when it moves, and in which order.
 
 ## Plan gating and pricing (decided 12 Aug 2026 — do not silently change)
 

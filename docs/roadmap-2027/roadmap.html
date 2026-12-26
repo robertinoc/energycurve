@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyCurve Roadmap 2027</title>
+<meta name="claude:search" content="Hoja de ruta 2027 de EnergyCurve para su fundador. Muestra el estado de la plataforma a fin de 2026, una calculadora de la meta de ingresos mensuales, la hoja de ruta por trimestre en seis carriles (producto, conversión, marketing, SEO, data y calidad), el detalle de tareas y los proyectos propuestos para Asana. Plan anual, roadmap de producto, tablero de estrategia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabecera con pestañas, una vista por pestaña; la curva de ingresos es la firma visual. */
+:root{
+  --bg:#F4F5F8; --surface:#FFFFFF; --sunken:#E9EBF1; --line:#D5D9E3;
+  --ink:#141826; --muted:#586078; --faint:#8088A0;
+  --accent:#C2185B; --accent-soft:rgba(194,24,91,.10);
+  --good:#0B7A53; --warn:#9A6200; --bad:#B3261E;
+  --good-soft:rgba(11,122,83,.12); --warn-soft:rgba(154,98,0,.13); --bad-soft:rgba(179,38,30,.11);
+  --l-prod:#5B3FD6; --l-conv:#C2185B; --l-mkt:#B45309; --l-seo:#0B7A53; --l-data:#0B6E99; --l-qa:#4B5568;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0C0E15; --surface:#151926; --sunken:#0F121B; --line:#2A3042;
+    --ink:#E9ECF5; --muted:#9BA3BC; --faint:#6F7791;
+    --accent:#FF6FA5; --accent-soft:rgba(255,111,165,.14);
+    --good:#3DD6A0; --warn:#F5B942; --bad:#FF8076;
+    --good-soft:rgba(61,214,160,.13); --warn-soft:rgba(245,185,66,.13); --bad-soft:rgba(255,128,118,.13);
+    --l-prod:#A594FF; --l-conv:#FF6FA5; --l-mkt:#F5A25D; --l-seo:#3DD6A0; --l-data:#5CC4F0; --l-qa:#A6AEC2;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0C0E15; --surface:#151926; --sunken:#0F121B; --line:#2A3042;
+  --ink:#E9ECF5; --muted:#9BA3BC; --faint:#6F7791;
+  --accent:#FF6FA5; --accent-soft:rgba(255,111,165,.14);
+  --good:#3DD6A0; --warn:#F5B942; --bad:#FF8076;
+  --good-soft:rgba(61,214,160,.13); --warn-soft:rgba(245,185,66,.13); --bad-soft:rgba(255,128,118,.13);
+  --l-prod:#A594FF; --l-conv:#FF6FA5; --l-mkt:#F5A25D; --l-seo:#3DD6A0; --l-data:#5CC4F0; --l-qa:#A6AEC2;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(28px,4.2vw,40px);line-height:1.05;font-weight:700}
+h2{font-size:22px;font-weight:700;margin-top:34px}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.lead{color:var(--muted);max-width:66ch;margin-top:8px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.stamp{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);margin:18px -20px 0;padding:8px 20px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto}
+nav a{flex:none;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.03em;text-decoration:none;color:var(--muted);padding:7px 12px;border-radius:7px;border:1px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--line)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.view{display:none}
+section.view.on{display:block}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.n{font-family:var(--mono);font-size:28px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;display:block;margin-top:4px}
+.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.pill{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.p-good{background:var(--good-soft);color:var(--good)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)}
+.src{font-size:12.5px;color:var(--faint);margin-top:10px}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px;margin-top:14px}
+.note.hard{border-left-color:var(--accent);background:var(--accent-soft)}
+/* embudo */
+.funnel{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.frow{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;font-size:14px}
+.fbar{height:18px;background:var(--sunken);border-radius:4px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--accent);border-radius:4px;min-width:3px}
+/* calculadora */
+.calc label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);margin-top:12px}
+.calc label b{font-family:var(--mono);color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.out div{background:var(--sunken);border-radius:8px;padding:10px 12px}
+.chartbox{overflow-x:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+/* hoja de ruta */
+.lanes{overflow-x:auto;margin-top:14px}
+.lt{display:grid;grid-template-columns:150px repeat(4,minmax(210px,1fr));gap:6px;min-width:1010px}
+.lt .qh{font-family:var(--display);font-weight:700;font-size:15px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.lt .qh small{display:block;font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted);margin-top:3px}
+.lt .lh{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:10px 0 0 10px;border-left:3px solid var(--c)}
+.lt .cell{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:10px 12px}
+.lt ul,.plist{margin:0;padding-left:17px;font-size:13.5px;display:flex;flex-direction:column;gap:5px}
+.recur{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+/* tareas */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:11.5px;font-weight:500;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.month{margin-top:22px}
+.month h3{display:flex;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.month h3 small{font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--faint)}
+.task{display:grid;grid-template-columns:104px 1fr auto;gap:12px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--c);padding-top:2px}
+.task .why{display:block;color:var(--muted);font-size:13px}
+.own{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:5px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.own.r{background:var(--accent-soft);color:var(--accent)}
+.task .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.p-todo{background:var(--sunken);color:var(--muted)}
+.card a{color:var(--accent);font-family:var(--mono);font-size:12.5px}
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:620px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:500}
+.empty{color:var(--faint);font-size:14px;padding:14px 0}
+@media (max-width:640px){
+  .wrap{padding:20px 16px 60px} nav{margin:14px -16px 0;padding:8px 16px}
+  .frow{grid-template-columns:110px 1fr 48px}
+  .task{grid-template-columns:1fr auto}.task .tag{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <div class="stamp">EnergyCurve · plan del fundador</div>
+      <h1>Roadmap 2027</h1>
+      <p class="lead">Una sola pregunta ordena el año: cuántos DJs pagan. Todo lo que está acá sirve para subir ese número, o para que la plataforma aguante cuando suba.</p>
+    </div>
+    <div class="stamp">Estado de tareas al 26/12/2026<br>Números de uso al 01/11/2026</div>
+  </header>
+
+  <nav id="nav" aria-label="Secciones">
+    <a href="#resumen">Resumen</a>
+    <a href="#meta">Meta de ingresos</a>
+    <a href="#hoja-de-ruta">Hoja de ruta</a>
+    <a href="#q1">Tareas Q1</a>
+    <a href="#resto-del-ano">Tareas Q2 a Q4</a>
+    <a href="#asana">Asana</a>
+    <a href="#supuestos">Supuestos</a>
+  </nav>
+
+  <!-- RESUMEN -->
+  <section class="view" id="v-resumen">
+    <h2>Cómo cierra 2026</h2>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="card"><span class="k">Registrados</span><span class="n">188</span><p class="sub">99 de ellos nuevos en los 30 días previos</p></div>
+      <div class="card"><span class="k">Crearon algo</span><span class="n">121</span><p class="sub">64 % de los registrados</p></div>
+      <div class="card"><span class="k">Analizaron un set</span><span class="n">48</span><p class="sub">26 % de los registrados</p></div>
+      <div class="card"><span class="k">Pagan</span><span class="n">1</span><p class="sub">0,5 %. En diciembre se sumó al menos un PRO+</p></div>
+    </div>
+    <p class="src">Fuente: backstage, pestaña Users, el 01/11/2026, según <span class="mono">docs/conversion-plan.md</span>. No hay foto más nueva: la de fin de año la está armando Claude Code (prompt del 26/12).</p>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3>El embudo</h3>
+        <div class="funnel" id="funnel"></div>
+        <p class="src">La caída más grande está entre analizar y pagar: de 48 a 1.</p>
+      </div>
+      <div class="card">
+        <h3>Salud de la plataforma</h3>
+        <div class="tbl"><table style="min-width:0">
+          <tr><td>Código y tests</td><td><span class="pill p-good">Bien</span></td><td>4036 tests pasando, 31 specs de punta a punta, ningún TODO en el código.</td></tr>
+          <tr><td>Razón para pagar</td><td><span class="pill p-bad">Débil</span></td><td>El plan gratis hace el trabajo completo. La ordenación con IA estuvo caída del 12/09 al 26/11.</td></tr>
+          <tr><td>Activación</td><td><span class="pill p-warn">A medias</span></td><td>67 nunca usaron nada. Los mails de activación solo llegan a registros nuevos desde el 17/12.</td></tr>
+          <tr><td>Medición</td><td><span class="pill p-warn">A medias</span></td><td>Atribución desde el 10/11. Key events sin marcar. Línea de base de SEO sin repetir desde agosto.</td></tr>
+          <tr><td>Operación</td><td><span class="pill p-bad">Floja</span></td><td>Sin monitor de caídas ni registro de errores. Nunca se restauró un backup.</td></tr>
+          <tr><td>Adquisición</td><td><span class="pill p-warn">Chica</span></td><td>Cerca de 100 registros por mes. La meta necesita varias veces eso.</td></tr>
+        </table></div>
+      </div>
+    </div>
+
+    <h2>Lo que el año tiene que resolver, en orden</h2>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card"><span class="k">1 · Q1</span><h3 style="margin-top:4px">Ver y activar</h3><p class="sub">Saber de dónde viene cada usuario y qué hace. Recuperar a los que se registraron y no usaron. Dejar la operación en pie.</p></div>
+      <div class="card"><span class="k">2 · Q2</span><h3 style="margin-top:4px">Una razón para pagar</h3><p class="sub">Funciones que nacen en PRO y que un DJ que trabaja necesita: CUE sugeridos y el modelo de energía calibrado. Precios revisados con datos.</p></div>
+      <div class="card"><span class="k">3 · Q3</span><h3 style="margin-top:4px">Distribución</h3><p class="sub">Con el producto ya convirtiendo, multiplicar la entrada: video, escuelas de DJ, menciones y directorios.</p></div>
+      <div class="card"><span class="k">4 · Q4</span><h3 style="margin-top:4px">Retención y escala</h3><p class="sub">Que quien paga se quede: librería global, integraciones, rendimiento. Campaña anual de fin de año.</p></div>
+    </div>
+    <div class="note hard"><strong>El orden importa.</strong> Traer más gente antes de que el producto convierta llena un embudo que hoy pierde a 47 de cada 48. Por eso la distribución fuerte va en Q3 y no en enero.</div>
+  </section>
+
+  <!-- META -->
+  <section class="view" id="v-meta">
+    <h2>Qué hace falta para 4.000 a 5.000 dólares por mes</h2>
+    <p class="lead">Mové los controles. La cuenta usa los precios de hoy: PRO 9,99 por mes o 99 por año, PRO+ 19,99 por mes o 199 por año.</p>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card calc">
+        <h3>Supuestos</h3>
+        <label for="in-mrr">Meta de ingreso mensual <b id="o-mrr"></b></label>
+        <input type="range" id="in-mrr" min="1000" max="8000" step="250" value="4500">
+        <label for="in-plus">Pagos que eligen PRO+ <b id="o-plus"></b></label>
+        <input type="range" id="in-plus" min="0" max="60" step="5" value="30">
+        <label for="in-anual">Pagos en plan anual <b id="o-anual"></b></label>
+        <input type="range" id="in-anual" min="0" max="60" step="5" value="20">
+        <label for="in-conv">Registrados que terminan pagando <b id="o-conv"></b></label>
+        <input type="range" id="in-conv" min="1" max="10" step="0.5" value="4">
+        <div class="out">
+          <div><span class="k">Ingreso por pago</span><span class="n" id="r-arpu"></span></div>
+          <div><span class="k">Pagos necesarios</span><span class="n" id="r-pay"></span></div>
+          <div><span class="k">Registrados necesarios</span><span class="n" id="r-reg"></span></div>
+          <div><span class="k">Registros por mes</span><span class="n" id="r-mes"></span></div>
+        </div>
+        <p class="src">Sin descontar la comisión de Stripe ni el costo de la IA. El ingreso por pago es un promedio mensual: el plan anual se divide por 12.</p>
+      </div>
+      <div class="card">
+        <h3>La curva que hay que recorrer</h3>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Ingreso mensual necesario, de enero a diciembre de 2027"></svg></div>
+        <p class="src">No es un pronóstico. Es la forma que tiene que tener el año para llegar a la meta en diciembre: lenta mientras se arregla la conversión, empinada cuando entra la distribución.</p>
+      </div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Cierre de</th><th>Pagos</th><th>Ingreso mensual</th><th>Registrados acumulados</th><th>Qué lo sostiene</th></tr></thead>
+      <tbody id="miles"></tbody>
+    </table></div>
+    <div class="note" id="reality"></div>
+  </section>
+
+  <!-- HOJA DE RUTA -->
+  <section class="view" id="v-hoja-de-ruta">
+    <h2>Seis carriles, cuatro trimestres</h2>
+    <p class="lead">Producto no avanza solo. Cada trimestre tiene su parte de conversión, marketing, SEO, data y calidad, y todas apuntan al mismo número.</p>
+    <div class="lanes"><div class="lt" id="lanes"></div></div>
+    <h2>Controles periódicos</h2>
+    <p class="lead">Lo que se repite todo el año. Van a Asana como tareas recurrentes.</p>
+    <div class="recur" id="recur"></div>
+  </section>
+
+  <!-- Q1 -->
+  <section class="view" id="v-q1">
+    <h2>Q1, tarea por tarea</h2>
+    <p class="lead">50 tareas en tres meses. R es Robert, CC es Claude Code, y R + CC son las que arma Claude Code y decidís o aprobás vos. El estado de cada tarea es el mismo que en Asana y se actualiza cada vez que se cierra o avanza una.</p>
+    <div class="filters" id="f-q1"></div>
+    <div id="t-q1"></div>
+  </section>
+
+  <!-- Q2-Q4 -->
+  <section class="view" id="v-resto-del-ano">
+    <h2>Q2 a Q4</h2>
+    <p class="lead">Con menos detalle a propósito. Cada trimestre se baja a tareas finas en su última quincena anterior, con los números del trimestre que cierra.</p>
+    <div class="filters" id="f-rest"></div>
+    <div id="t-rest"></div>
+  </section>
+
+  <!-- ASANA -->
+  <section class="view" id="v-asana">
+    <h2>Proyectos en Asana</h2>
+    <p class="lead">Seis proyectos, uno por carril, creados el 26/12/2026. Cada uno con cinco secciones: Q1, Q2, Q3, Q4 y Recurrentes, y con fecha, estado, prioridad y dependencias en cada tarea.</p>
+    <div class="grid g3" style="margin-top:14px" id="projects"></div>
+    <h2>A dónde va cada tarea abierta de 2026</h2>
+    <p class="lead">Las 35 que seguían abiertas quedaron sumadas a los proyectos nuevos, sin salir de los viejos. Esta tabla muestra las 30 que no se cierran en diciembre.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Tarea de hoy</th><th>Proyecto 2027</th><th>Trimestre</th></tr></thead>
+      <tbody id="migr"></tbody>
+    </table></div>
+  </section>
+
+  <!-- SUPUESTOS -->
+  <section class="view" id="v-supuestos">
+    <h2>Lo que este plan da por cierto</h2>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><h3>Supuestos</h3>
+        <ul class="plist" style="margin-top:8px">
+          <li>Los precios de hoy no cambian hasta la sesión de pricing de enero.</li>
+          <li>No se le saca nada al plan gratis. Lo nuevo de valor nace en PRO.</li>
+          <li>Claude Code hace el código. Tu tiempo en EnergyCurve es de tarde y compartido con StageLink.</li>
+          <li>La detección de fase de beat se puede arreglar. Si no, los CUE sugeridos no salen y Q2 necesita otra función de pago.</li>
+          <li>La conversión de registrado a pago puede llegar al 4 %. Hoy es 0,5 % y nunca se midió con la IA funcionando.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Riesgos</h3>
+        <ul class="plist" style="margin-top:8px">
+          <li><strong>La meta es grande.</strong> Pide pasar de 1 o 2 pagos a más de 300. Es posible solo si conversión y adquisición mejoran las dos.</li>
+          <li><strong>Costo de la IA.</strong> PRO+ tiene ordenaciones ilimitadas y hoy no se sabe cuánto cuesta una cuenta. Se mide en enero.</li>
+          <li><strong>Una sola persona.</strong> Marketing y contenido dependen de tus horas. Por eso lo de video y escuelas va recién en Q3.</li>
+          <li><strong>Operación.</strong> Sin monitor ni registro de errores, una caída como la de septiembre puede repetirse sin aviso.</li>
+          <li><strong>Datos viejos.</strong> Todo el plan parte de la foto del 01/11. Las metas se ajustan con la de fin de año.</li>
+        </ul>
+      </div>
+    </div>
+    <h2>Cuándo se revisa</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Momento</th><th>Qué se mira</th><th>Qué puede cambiar</th></tr></thead>
+      <tbody>
+        <tr><td>Primera semana de enero</td><td>Foto de fin de año</td><td>Las metas por trimestre de esta página</td></tr>
+        <tr><td>Fin de marzo</td><td>Conversión con la IA funcionando y reactivación enviada</td><td>Si Q2 apuesta a CUE o a otra función</td></tr>
+        <tr><td>Fin de junio</td><td>Pagos reales contra la curva. Cuentas inactivas (R9) y orden sugerido (H-23), pendientes desde el 17/12</td><td>Cuánto se invierte en distribución en Q3</td></tr>
+        <tr><td>Fin de septiembre</td><td>Costo de adquisición por canal y bajas</td><td>El foco de Q4: retención o más entrada</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var LANES={prod:["Producto","--l-prod"],conv:["Conversión y pricing","--l-conv"],mkt:["Marketing y contenido","--l-mkt"],seo:["SEO","--l-seo"],data:["Data","--l-data"],qa:["Calidad y operación","--l-qa"]};
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var fmt=function(n){return Math.round(n).toLocaleString("es-AR")};
+
+/* ---------- embudo ---------- */
+var F=[["Registrados",188],["Crearon algo",121],["Analizaron",48],["Pagan",1]];
+$("funnel").innerHTML=F.map(function(r){return '<div class="frow"><span>'+r[0]+'</span><div class="fbar"><i style="width:'+(r[1]/188*100)+'%"></i></div><span class="mono" style="text-align:right">'+r[1]+'</span></div>'}).join("");
+
+/* ---------- meta ---------- */
+var PATH=[.012,.024,.045,.076,.12,.18,.26,.36,.48,.64,.80,1];
+var MES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+var HOLD=["Reactivación, medición y operación en pie","CUE sugeridos en PRO y precios revisados","Video, escuelas, menciones y directorios","Retención, integraciones y campaña anual"];
+function calc(){
+  var mrr=+$("in-mrr").value, plus=+$("in-plus").value/100, an=+$("in-anual").value/100, conv=+$("in-conv").value/100;
+  var pro=9.99*(1-an)+99/12*an, pp=19.99*(1-an)+199/12*an;
+  var arpu=pro*(1-plus)+pp*plus, pay=Math.ceil(mrr/arpu), reg=Math.ceil(pay/conv), mes=Math.max(0,(reg-188)/12);
+  $("o-mrr").textContent="US$ "+fmt(mrr); $("o-plus").textContent=Math.round(plus*100)+" %";
+  $("o-anual").textContent=Math.round(an*100)+" %"; $("o-conv").textContent=(conv*100).toLocaleString("es-AR")+" %";
+  $("r-arpu").textContent="US$ "+arpu.toFixed(2).replace(".",","); $("r-pay").textContent=fmt(pay);
+  $("r-reg").textContent=fmt(reg); $("r-mes").textContent=fmt(mes);
+  $("miles").innerHTML=[2,5,8,11].map(function(m,i){var p=Math.round(pay*PATH[m]);
+    return "<tr><td>Q"+(i+1)+" · "+MES[m]+"</td><td class='mono'>"+fmt(p)+"</td><td class='mono'>US$ "+fmt(p*arpu)+"</td><td class='mono'>"+fmt(Math.max(188,p/conv))+"</td><td>"+HOLD[i]+"</td></tr>"}).join("");
+  var x=mes/99;
+  $("reality").innerHTML="<strong>Contra hoy.</strong> Con estos supuestos hacen falta "+fmt(pay)+" pagos y unos "+fmt(mes)+" registros nuevos por mes durante todo el año. El último dato es de unos 99 por mes, así que la entrada tiene que multiplicarse por "+x.toFixed(1).replace(".",",")+". Y la conversión, que hoy es 0,5 %, tiene que llegar a "+(conv*100).toLocaleString("es-AR")+" %. Las dos cosas a la vez.";
+  draw(pay,arpu,mrr);
+}
+function draw(pay,arpu,mrr){
+  var W=560,H=300,L=52,R=16,T=18,B=34,w=W-L-R,h=H-T-B,max=Math.ceil(mrr/1000)*1000;
+  var X=function(i){return L+w*i/11}, Y=function(v){return T+h-h*v/max};
+  var pts=PATH.map(function(f,i){return [X(i),Y(Math.round(pay*f)*arpu)]});
+  var d=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");
+  var s="";
+  for(var g=0;g<=4;g++){var v=max*g/4,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(v)+'</text>'}
+  MES.forEach(function(m,i){s+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle">'+m+'</text>'});
+  s+='<path d="'+d+' L'+X(11)+' '+(T+h)+' L'+L+' '+(T+h)+' Z" fill="var(--accent-soft)"/><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>';
+  [2,5,8,11].forEach(function(i){s+='<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="'+(i==11?5.5:4)+'" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/>'});
+  s+='<text x="'+(pts[11][0]-10)+'" y="'+(pts[11][1]+4)+'" text-anchor="end" style="fill:var(--ink);font-weight:600">US$ '+fmt(Math.round(pay)*arpu)+'</text>';
+  $("chart").innerHTML=s;
+}
+["in-mrr","in-plus","in-anual","in-conv"].forEach(function(i){$(i).addEventListener("input",calc)});
+
+/* ---------- hoja de ruta ---------- */
+var ROAD={
+ prod:[["Verificar en producción lo que quedó pendiente","Arreglar la detección de fase de beat","Medir y pulir el primer uso (set de ejemplo, primer análisis)","Cerrar tonalidad: default y mayor/menor"],
+       ["CUE sugeridos en PRO","Modelo de energía v3 calibrado con etiquetas por oído","Sugerencias por transición: qué mezcla bien después"],
+       ["Librería global: todos los temas, duplicados, los que nunca sonás","Mejoras que pidan los que pagan (encuesta de Q2)"],
+       ["Integraciones: Beatport o Lexicon","Rendimiento del dashboard con uso real (H-23)","Inyección de playlists en USB, si la investigación cierra"]],
+ conv:[["Foto de fin de año y sesión de pricing","Mail de reactivación a los que nunca usaron y a los que dejaron","Costo de IA por plan","Medir los tres muros de venta"],
+       ["Lanzamiento de CUE como razón para pagar","Plan anual destacado en planes y en la app","Decidir y probar una prueba gratis de PRO"],
+       ["Códigos para escuelas y referidos","Recuperar a los que cancelaron","Mensajes dentro de la app según uso"],
+       ["Campaña anual de fin de año","Revisión de precios con un año de datos"]],
+ mkt:[["Perfiles y directorios de la entidad","Enlace desde StageLink","Una pieza social por semana con el kit ya escrito","Testimonio de Jordi y newsletter mensual"],
+      ["Lanzamiento en Product Hunt junto con CUE","Primeros videos de YouTube: curvas de sets conocidos","Newsletter mensual con casos de uso"],
+      ["Alianzas con escuelas de DJ en español","Notas invitadas en medios de DJ","Reddit y comunidades, con respuestas útiles","Reels de curvas, una serie fija"],
+      ["Partnerships con marcas del rubro","Resumen del año de cada DJ, como pieza para compartir"]],
+ seo:[["Repetir la línea de base de agosto","Revisión mensual: Search Console y visibilidad en IA","Log semanal de Core Web Vitals andando","Decidir qué se hace con el LCP de la portada"],
+      ["Contenido solo donde hay demanda medida","Páginas de comparación al día","Una herramienta gratis nueva como imán"],
+      ["Programa de menciones","Profundidad en español","Datos estructurados revisados"],
+      ["Línea de base anual y plan 2028"]],
+ data:[["Key events y embudo en PostHog","KPIs del backstage sin ambigüedad","Atribución por canal y por método de registro","Reporte mensual del fundador"],
+       ["Cohortes de retención","Conversión por muro de venta","Encuesta a usuarios activos"],
+       ["Valor de vida y bajas por plan","Costo de adquisición por canal"],
+       ["Cierre anual y metas 2028"]],
+ qa:[["Monitor de caídas y decisión sobre registro de errores","Borrado de punta a punta, DPAs y backup restaurado","Protección de main y de previews, MFA de admin","Primer control trimestral"],
+     ["Prueba de carga contra Vercel","Control trimestral","Revisión de junio: cuentas inactivas y H-23"],
+     ["Control trimestral","Rotación de credenciales"],
+     ["Pentest y re-test","Control trimestral","Simulacro de incidente"]]
+};
+var QS=[["Q1 · Ver y activar","Ene a Mar"],["Q2 · Una razón para pagar","Abr a Jun"],["Q3 · Distribución","Jul a Sep"],["Q4 · Retención y escala","Oct a Dic"]];
+var lh='<div></div>'+QS.map(function(q){return '<div class="qh">'+q[0]+'<small>'+q[1]+'</small></div>'}).join("");
+Object.keys(LANES).forEach(function(k){
+  lh+='<div class="lh" style="--c:var('+LANES[k][1]+')">'+LANES[k][0]+'</div>';
+  ROAD[k].forEach(function(items){lh+='<div class="cell" style="--c:var('+LANES[k][1]+')"><ul>'+items.map(function(t){return"<li>"+esc(t)+"</li>"}).join("")+'</ul></div>'});
+});
+$("lanes").innerHTML=lh;
+var REC=[["Después de cada deploy",["Sesiones del banco de pruebas que toca el cambio","Mirar el aviso de ordenación con IA en el backstage"]],
+ ["Cada semana",["Saldo y gasto de Anthropic","Log de Core Web Vitals (automático, lunes)","Una pieza social publicada"]],
+ ["Primer lunes de cada mes",["Reporte del fundador: registros, activación, pagos, bajas","Search Console y visibilidad en IA","Dependencias y avisos de seguridad","Newsletter a registrados"]],
+ ["Cada trimestre",["Restaurar un backup y cronometrarlo","Rotar una credencial","Revisar accesos de Vercel, Supabase, WorkOS y Stripe","Accesibilidad y Lighthouse","Revisión del trimestre contra la curva de ingresos"]]];
+$("recur").innerHTML=REC.map(function(r){return '<div class="card"><h3>'+r[0]+'</h3><ul class="plist" style="margin-top:8px">'+r[1].map(function(t){return"<li>"+esc(t)+"</li>"}).join("")+'</ul></div>'}).join("");
+
+/* ---------- tareas ---------- */
+/* Estado por tarea. Es lo único que cambia cuando avanza el trabajo: se edita acá en la misma pasada en que se actualiza Asana.
+   Valores: prog (en curso), done (hecha), block (bloqueada). Lo que no figura está por hacer. */
+var STATUS={
+ "Foto de fin de año 2026 en el backstage":"prog",
+ "KPIs sin ambigüedad: nunca usaron, usaron y dejaron, cortesía":"prog",
+ "Conclusión de mayor/menor: cerrar o reabrir con otro método":"prog",
+ "Monitor de caídas con aviso por mail":"prog"
+};
+var STL={todo:["Por hacer","p-todo"],prog:["En curso","p-warn"],done:["Hecha","p-good"],block:["Bloqueada","p-bad"]};
+function stOf(n){return STATUS[n]||"todo"}
+/* [grupo, carril, tarea, dueño, nota] */
+var Q1=[
+["Enero","data","Foto de fin de año 2026 en el backstage","CC","En curso. Es la base de las metas."],
+["Enero","data","Marcar los key events y armar el embudo en PostHog","R","content_cta_click, signup, analysis_completed. Cierra SEO-E28."],
+["Enero","data","KPIs sin ambigüedad: nunca usaron, usaron y dejaron, cortesía","CC","En curso."],
+["Enero","conv","Aprobar los textos y enviar el mail de reactivación","R + CC","Dos grupos: nunca crearon nada y analizaron sin volver."],
+["Enero","conv","Medir el costo de IA por plan","R + CC","Pendientes fila 46, fase 1. Sin datos personales."],
+["Enero","conv","Sesión de pricing con la foto de fin de año","R","Matriz de planes, plan anual, prueba gratis."],
+["Enero","prod","Correr PROD20.1 y las sesiones del banco pendientes","R","La IA con forma y plantilla está en producción sin probar con el modelo real."],
+["Enero","prod","TONO.1: cinco temas a oído","R","Cierra el default de tonalidad."],
+["Enero","prod","Conclusión de mayor/menor: cerrar o reabrir con otro método","CC","En curso. Solo documentación."],
+["Enero","qa","Monitor de caídas con aviso por mail","CC","En curso. Hoy no existe ninguno."],
+["Enero","qa","Decidir el registro de errores","R","Sentry u otro, con su DPA. Hoy no hay nada."],
+["Enero","qa","Validar el borrado de punta a punta","R","Local contra dev. Cierra la tarea de Privacy."],
+["Enero","qa","Protección de main y de los previews","R","GitHub y Vercel. 30 minutos."],
+["Enero","seo","Cargar PAGESPEED_API_KEY y ver correr el log semanal","R","Falla cada lunes desde el 12/10. Cierra SEO-E31."],
+["Enero","seo","Repetir la línea de base: las diez búsquedas","R","SEO-E03. La última es de agosto."],
+["Enero","seo","Primera revisión mensual: Search Console y visibilidad en IA","R","SEO-E27 y SEO-E04."],
+["Enero","mkt","Enlace desde stagelink.art","R","SEO-E26. 15 minutos."],
+["Enero","mkt","Crear los perfiles: Product Hunt, AlternativeTo, Crunchbase, X, TikTok, Wikidata","R","SEO-E22. Los textos ya están escritos."],
+["Enero","mkt","Calendario social de Q1: una pieza por semana","R + CC","Con el kit que ya existe en el repo."],
+["Febrero","prod","Arreglar la detección de fase de beat","CC","Prerrequisito de los CUE sugeridos."],
+["Febrero","prod","Medir el primer uso: set de ejemplo, primer set, primer análisis","CC","Y ajustar el paso donde más gente se cae."],
+["Febrero","prod","Prueba con alguien que nunca usó el producto, cronometrada","R","Banco A5.4. Una persona y 30 minutos."],
+["Febrero","prod","Elegir H-1, H-2, H-6 y H-7 y aplicarlas","R + CC","Aviso de pago fallido y navegación de Ajustes y Ayuda."],
+["Febrero","conv","Aplicar lo decidido en la sesión de pricing","CC","Precios y planes solo se tocan con tu decisión."],
+["Febrero","conv","Medir los tres muros de venta: vistas, clics, checkout","CC","Para saber cuál vende."],
+["Febrero","conv","Segunda tanda de reactivación con lo aprendido","R + CC","Asunto y texto según la respuesta de la primera."],
+["Febrero","data","Atribución por canal en el backstage","CC","De dónde viene cada registro y cada pago."],
+["Febrero","data","Registros por método: Google o contraseña","R + CC","Pendientes fila 54."],
+["Febrero","data","Reporte mensual del fundador, automático","CC","Primer lunes de cada mes."],
+["Febrero","mkt","Pedir el testimonio de Jordi","R","Un mensaje."],
+["Febrero","mkt","Newsletter mensual a registrados, número 1","R + CC","Con consentimiento y baja."],
+["Febrero","seo","Revisión mensual y decisión sobre el LCP de la portada","R","Pendientes fila 16."],
+["Febrero","qa","Firmar y verificar los DPAs","R","Vercel, Supabase, WorkOS, Stripe, PostHog, Resend, Anthropic."],
+["Febrero","qa","Restaurar un backup en un proyecto descartable","R","Nunca se hizo. 1 a 2 horas."],
+["Febrero","qa","MFA para las cuentas de admin","R","WorkOS."],
+["Marzo","prod","CUE sugeridos: beta interna en PRO","CC","Solo si la fase de beat quedó bien."],
+["Marzo","prod","Primera sesión de etiquetado por oído","R","60 minutos. Alimenta el modelo de energía v3."],
+["Marzo","prod","Sugerencias por transición: diseño y propuesta","CC","Para decidir en la revisión de fin de marzo."],
+["Marzo","conv","Página de planes con CUE: mensaje y prueba","R + CC","Texto en EN y ES."],
+["Marzo","conv","Decidir si hay prueba gratis de PRO","R","Con los números de los muros."],
+["Marzo","data","Cohortes de retención: semana 1 y semana 4","CC","Cuántos vuelven."],
+["Marzo","data","Encuesta corta a los que analizaron","R + CC","Qué les falta para pagar."],
+["Marzo","mkt","Primer video de YouTube","R","Los guiones ya están."],
+["Marzo","mkt","Plan de lanzamiento de CUE","R + CC","Product Hunt, mail, redes."],
+["Marzo","seo","Revisión mensual","R",""],
+["Marzo","seo","Dos piezas de contenido donde hay demanda medida","R + CC","Según la línea de base de enero."],
+["Marzo","qa","Revisar accesos: Vercel, Supabase, WorkOS, Stripe","R","Cierra la tarea de Seguridad."],
+["Marzo","qa","Rotar una credencial, cronometrado","R","El runbook existe y nunca se probó."],
+["Marzo","qa","Control trimestral: accesibilidad, Lighthouse, dependencias","CC",""],
+["Marzo","conv","Revisión de Q1 contra la curva de ingresos","R","Decide la apuesta de Q2."]
+];
+var REST=[
+["Q2 · Abril a junio","prod","Lanzar CUE sugeridos en PRO","CC","Con su sesión del banco."],
+["Q2 · Abril a junio","prod","Sesiones 2 y 3 de etiquetado por oído","R",""],
+["Q2 · Abril a junio","prod","Ajustar el modelo de energía v3 y compararlo contra solo BPM","CC","Epic de 2026."],
+["Q2 · Abril a junio","prod","Sugerencias por transición","CC","Si se aprobó en marzo."],
+["Q2 · Abril a junio","conv","Campaña de lanzamiento de CUE a registrados","R + CC",""],
+["Q2 · Abril a junio","conv","Plan anual destacado en planes y en los muros","R + CC",""],
+["Q2 · Abril a junio","conv","Prueba gratis de PRO, si se decidió","CC",""],
+["Q2 · Abril a junio","mkt","Lanzamiento en Product Hunt","R",""],
+["Q2 · Abril a junio","mkt","Tres videos de YouTube","R",""],
+["Q2 · Abril a junio","mkt","Newsletter mensual","R + CC",""],
+["Q2 · Abril a junio","seo","Páginas de comparación al día","CC",""],
+["Q2 · Abril a junio","seo","Una herramienta gratis nueva","CC","Hoy hay tres."],
+["Q2 · Abril a junio","seo","Tres revisiones mensuales","R",""],
+["Q2 · Abril a junio","data","Conversión por muro y por canal","CC",""],
+["Q2 · Abril a junio","data","Resultados de la encuesta en el plan de Q3","R + CC",""],
+["Q2 · Abril a junio","qa","Prueba de carga contra Vercel","R + CC","Pendientes fila 12."],
+["Q2 · Abril a junio","qa","Revisión de junio: cuentas inactivas (R9) y H-23","R","Decidido el 17/12."],
+["Q2 · Abril a junio","qa","Control trimestral","CC",""],
+["Q3 · Julio a septiembre","prod","Librería global de temas","CC",""],
+["Q3 · Julio a septiembre","prod","Lo más pedido en la encuesta","CC",""],
+["Q3 · Julio a septiembre","conv","Códigos para escuelas y referidos","R + CC",""],
+["Q3 · Julio a septiembre","conv","Flujo para recuperar a los que cancelaron","CC",""],
+["Q3 · Julio a septiembre","mkt","Alianzas con escuelas de DJ en español","R",""],
+["Q3 · Julio a septiembre","mkt","Notas invitadas y menciones en medios de DJ","R","SEO-E25."],
+["Q3 · Julio a septiembre","mkt","Serie de reels de curvas","R + CC",""],
+["Q3 · Julio a septiembre","mkt","Reddit y comunidades","R","Borradores aprobados antes de publicar."],
+["Q3 · Julio a septiembre","seo","Profundidad en español","R + CC",""],
+["Q3 · Julio a septiembre","seo","Tres revisiones mensuales","R",""],
+["Q3 · Julio a septiembre","data","Valor de vida, bajas y costo de adquisición","CC",""],
+["Q3 · Julio a septiembre","qa","Control trimestral y rotación de credenciales","R + CC",""],
+["Q4 · Octubre a diciembre","prod","Integración con Beatport o Lexicon","R + CC","Depende de la respuesta de ellos."],
+["Q4 · Octubre a diciembre","prod","Rendimiento del dashboard con uso real","CC","H-23."],
+["Q4 · Octubre a diciembre","conv","Campaña anual de fin de año","R + CC",""],
+["Q4 · Octubre a diciembre","conv","Revisión de precios con un año de datos","R",""],
+["Q4 · Octubre a diciembre","mkt","Resumen del año de cada DJ","CC",""],
+["Q4 · Octubre a diciembre","mkt","Partnerships con marcas del rubro","R",""],
+["Q4 · Octubre a diciembre","seo","Línea de base anual y plan 2028","R + CC",""],
+["Q4 · Octubre a diciembre","data","Cierre anual y metas 2028","R + CC",""],
+["Q4 · Octubre a diciembre","qa","Pentest y re-test","R","Las dos tareas abiertas de Seguridad."],
+["Q4 · Octubre a diciembre","qa","Control trimestral y simulacro de incidente","R + CC",""]
+];
+function tasks(data,boxId,filtId){
+  var st={lane:"all",own:"all"};
+  function render(){
+    var rows=data.filter(function(t){return(st.lane=="all"||t[1]==st.lane)&&(st.own=="all"||(st.own=="R"?t[3].indexOf("R")==0:t[3]=="CC"))});
+    var groups=[],by={};
+    rows.forEach(function(t){if(!by[t[0]]){by[t[0]]=[];groups.push(t[0])}by[t[0]].push(t)});
+    $(boxId).innerHTML=groups.length?groups.map(function(g){
+      return '<div class="month"><h3>'+g+' <small>'+by[g].length+' tareas · '+by[g].filter(function(t){return stOf(t[2])=="done"}).length+' hechas · '+by[g].filter(function(t){return stOf(t[2])=="prog"}).length+' en curso</small></h3>'+by[g].map(function(t){
+        return '<div class="task"><span class="tag" style="--c:var('+LANES[t[1]][1]+')">'+LANES[t[1]][0].split(" ")[0]+'</span><span>'+esc(t[2])+(t[4]?'<span class="why">'+esc(t[4])+'</span>':'')+'</span><span class="meta"><span class="pill '+STL[stOf(t[2])][1]+'">'+STL[stOf(t[2])][0]+'</span><span class="own'+(t[3].indexOf("R")==0?" r":"")+'">'+t[3]+'</span></span></div>'}).join("")+'</div>'}).join(""):'<p class="empty">Ninguna tarea con ese filtro.</p>';
+  }
+  var chips=[["lane","all","Todos los carriles"]].concat(Object.keys(LANES).map(function(k){return["lane",k,LANES[k][0]]})).concat([["own","all","Todos"],["own","R","Necesitan a Robert"],["own","CC","Solo Claude Code"]]);
+  $(filtId).innerHTML=chips.map(function(c){return '<button class="chip" type="button" data-k="'+c[0]+'" data-v="'+c[1]+'" aria-pressed="'+(st[c[0]]==c[1])+'">'+c[2]+'</button>'}).join("");
+  $(filtId).addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;st[b.dataset.k]=b.dataset.v;
+    $(filtId).querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",st[x.dataset.k]==x.dataset.v)});render()});
+  render();
+}
+tasks(Q1,"t-q1","f-q1"); tasks(REST,"t-rest","f-rest");
+
+/* ---------- asana ---------- */
+var PROJ=[["prod","EnergyCurve 2027: 1. Producto","Funciones, modelo de energía, tonalidad, integraciones. Hereda los epics de Desarrollo."],
+["conv","EnergyCurve 2027: 2. Conversión y Pricing","Embudo, muros de venta, planes, reactivación, campañas a registrados."],
+["mkt","EnergyCurve 2027: 3. Marketing y Contenido","Social, video, newsletter, alianzas, lanzamientos. Hereda la fase de difusión."],
+["seo","EnergyCurve 2027: 4. SEO","Revisión mensual, contenido por demanda, entidad y menciones. Hereda el SEO Plan."],
+["data","EnergyCurve 2027: 5. Data","Backstage, PostHog, atribución, cohortes, reporte del fundador."],
+["qa","EnergyCurve 2027: 6. Calidad, Seguridad y Privacidad","Banco de pruebas, controles periódicos, backups, accesos, DPAs, pentest. Hereda Seguridad, Privacy y Auditoría360."]];
+var ASANA={prod:"1221839753199630",conv:"1221869800781038",mkt:"1221869800772327",seo:"1221839825251023",data:"1221839792935999",qa:"1221869800790499"};
+$("projects").innerHTML=PROJ.map(function(p){var n=Q1.filter(function(t){return t[1]==p[0]}).length,m=REST.filter(function(t){return t[1]==p[0]}).length;
+  return '<div class="card" style="border-top:3px solid var('+LANES[p[0]][1]+')"><h3>'+p[1]+'</h3><p class="sub">'+p[2]+'</p><p class="src mono">Q1: '+n+' tareas · Q2 a Q4: '+m+'</p><p class="src"><a href="https://app.asana.com/1/1213619936526425/project/'+ASANA[p[0]]+'">Abrir en Asana</a></p></div>'}).join("");
+var MIG=[["SEO-E03 · línea de base","seo","Q1"],["SEO-E04 · tracker de visibilidad en IA","seo","Q1"],["SEO-E27 · revisión mensual","seo","Recurrente"],["SEO-E22 · entidad y perfiles","mkt","Q1"],["Phase 0, 2, 4 y 5 verified live (4 tareas)","seo","Q1"],["SEO-E25 · programa de menciones","mkt","Q3"],
+["Firmar y verificar DPAs","qa","Q1"],["Probar backups y restauración","qa","Q1"],["Auditar cloud e IAM","qa","Q1"],["Evaluar fricción con usuario real","prod","Q1"],["Correr la sesión L20 del banco","qa","Q1"],
+["Epic Energy Model v3","prod","Q2"],["Sesión de etiquetado por oído","prod","Q1 y Q2"],["Calibrar contra etiquetas por oído","prod","Q2"],["Ajustar Energy Model v3 y comparar contra BPM-only","prod","Q2"],["Atacar la confusión mayor/menor","prod","Q1"],
+["Epic v3 · secuencia de lanzamiento de planes","conv","Q1"],["Revisar la matriz de planes con datos de uso","conv","Q1"],
+["YouTube: curvas de sets conocidos","mkt","Q2"],["Instagram, TikTok y Facebook","mkt","Q1"],["Alianzas con escuelas de DJ","mkt","Q3"],["Testimonio o artículo de Jordi","mkt","Q1"],["Artículo: narrativa de un set","seo","Q2, si hay demanda"],
+["Epic Integraciones y partnerships","prod","Q4"],["Partnership Beatport / Lexicon","prod","Q4"],["Ejecutar pentest","qa","Q4"],["Re-test de remediaciones","qa","Q4"]];
+$("migr").innerHTML=MIG.map(function(m){return "<tr><td>"+esc(m[0])+"</td><td><span class='tag' style='--c:var("+LANES[m[1]][1]+")'>"+LANES[m[1]][0]+"</span></td><td class='mono'>"+m[2]+"</td></tr>"}).join("");
+
+/* ---------- vistas ---------- */
+var VIEWS=["resumen","meta","hoja-de-ruta","q1","resto-del-ano","asana","supuestos"];
+function show(){
+  var v=location.hash.slice(1); if(VIEWS.indexOf(v)<0)v="resumen";
+  VIEWS.forEach(function(x){$("v-"+x).classList.toggle("on",x==v)});
+  $("nav").querySelectorAll("a").forEach(function(a){if(a.getAttribute("href")=="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  try{localStorage.setItem("ec-roadmap-view",v)}catch(e){}
+}
+addEventListener("hashchange",function(){show();scrollTo(0,0)});
+if(!location.hash){try{var s=localStorage.getItem("ec-roadmap-view");if(s&&VIEWS.indexOf(s)>=0)history.replaceState(null,"","#"+s)}catch(e){}}
+calc(); show();
+window.__calc=calc;
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
