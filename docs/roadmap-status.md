@@ -668,3 +668,17 @@ in dev and production the same day, by Robertino.
 - `ACTIVATION_EMAILS_ENABLED=true` in Vercel Production since 17 Dec.
 - PostHog organisation setting "Enable AI training on anonymized data" is on;
   recorded as optional for Robertino to switch off. No action taken.
+
+## Reactivation emails: texts and a count, nothing sent (26 Dec 2026)
+
+**Status:** In a PR, not merged.
+
+- Two emails, EN and ES: one for accounts that never created anything, one for
+  accounts that analysed a set and have not been seen for 30 days. Texts await
+  Robertino's approval (`lib/email/reactivation-emails.ts`).
+- `scripts/reactivation-emails.mjs --dry-run` prints counts per group, language
+  and exclusion reason, never an address. There is no sending code, with or
+  without `REACTIVATION_EMAILS_ENABLED` (off), and no cron.
+- Before sending: legal basis, policy text and a working opt-out. See
+  `docs/proposals/mail-reactivacion.md` and `docs/pendientes-robertino.md`,
+  row 62.
