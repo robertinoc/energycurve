@@ -31,6 +31,7 @@ import {
   fetchToolUsage,
   fetchWallEvents,
   isPostHogReportingConfigured,
+  PERSON_FACTS_ROW_LIMIT,
 } from "@/lib/backstage/posthog-reporting"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
@@ -43,7 +44,7 @@ export default async function BackstageUsersPage({
 
   const initialFilters = await searchParams
   const [
-    { users, kpis, courtesyWithSubscription, acquisition },
+    { users, kpis, courtesyWithSubscription, acquisition, personFactsTruncated },
     recentAnalyses,
     adminActions,
     privacyRequests,
@@ -85,6 +86,16 @@ export default async function BackstageUsersPage({
             POSTHOG_PROJECT_ID are not set in this environment — so they only
             show countries recorded by visits since migration 0033. The
             Analytics tab needs the same two variables.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {personFactsTruncated ? (
+        <Alert>
+          <AlertDescription>
+            PostHog returned its row limit ({PERSON_FACTS_ROW_LIMIT.toLocaleString("en-GB")}{" "}
+            people), so Country and Source are missing for the accounts seen
+            longest ago.
           </AlertDescription>
         </Alert>
       ) : null}

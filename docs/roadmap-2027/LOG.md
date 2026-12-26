@@ -13,6 +13,16 @@ de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 - **Asana:** nada tocado.
 - **PRs:** el de `claude/account-export-completeness`, sin mergear.
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), filas de PostHog
+
+- **Qué se hizo:** la consulta de país y origen del backstage no tenía `LIMIT` y
+  PostHog devuelve 100 filas por defecto, así que Country y Source salían
+  cortados. Ahora pide hasta 10.000 y la pestaña Users avisa si llega al tope.
+- **Revisado:** las otras consultas del archivo devuelven pocas filas por
+  construcción o ya tenían límite. Sin ver contra el PostHog real.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/posthog-person-facts-limit`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), rendimiento
 
 - **Qué se hizo:** cuarto y último bloque del sitio público. Las páginas públicas

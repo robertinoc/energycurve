@@ -32,7 +32,7 @@ let fake: FakeSupabase
 vi.mock("@/lib/supabase/server", () => ({ getSupabaseAdminClient: () => fake }))
 const log = vi.hoisted(() => ({ logInfo: vi.fn(), logError: vi.fn(), logWarn: vi.fn() }))
 vi.mock("@/lib/observability/logger", () => log)
-vi.mock("@/lib/backstage/posthog-reporting", () => ({ fetchBackstagePersonFacts: async () => new Map() }))
+vi.mock("@/lib/backstage/posthog-reporting", () => ({ fetchBackstagePersonFacts: async () => ({ facts: new Map(), truncated: false }) }))
 vi.mock("@workos-inc/authkit-nextjs", () => ({ getWorkOS: vi.fn(), withAuth: vi.fn() }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), redirect: vi.fn() }))
 
