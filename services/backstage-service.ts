@@ -15,6 +15,7 @@ import {
   type BackstageUserRow,
 } from "@/lib/backstage/users"
 import { getBackstageAdminEmails } from "@/lib/backstage/config"
+import type { HeardFromRow } from "@/lib/backstage/heard-from"
 import { summarizeInternal, type InternalSummary } from "@/lib/backstage/internal-accounts"
 import { fetchBackstagePersonFacts } from "@/lib/backstage/posthog-reporting"
 import { buildBrandedEmail } from "@/lib/email/build-email-html"
@@ -40,6 +41,8 @@ export interface BackstageUsersSnapshot {
   personFactsTruncated: boolean
   /** Accounts matching the internal rule. Still counted everywhere. */
   internalAccounts: InternalSummary
+  /** What people answered (0041). Null when the columns can't be read. */
+  heardFrom: HeardFromRow[] | null
 }
 
 /** The one checkout event that marks a paid conversion. */
@@ -109,6 +112,7 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
     paidResult,
     profileCount,
     recordedCount,
+    heardResult,
   ] = await Promise.all([
       fetchAllRows((from, to) =>
         supabase
@@ -164,7 +168,20 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
         .from("profiles")
         .select("id", { count: "exact", head: true })
         .not("first_touch_recorded_at", "is", null),
+      // Apart from the profiles read for the same reason as the first touch:
+      // without migration 0041 this one fails and the user list does not.
+      fetchAllRows<HeardFromRow>((from, to) =>
+        supabase
+          .from("profiles")
+          .select("id, heard_from, heard_from_shown_at, heard_from_answered_at")
+          .order("id", { ascending: true })
+          .range(from, to)
+      ),
     ])
+
+  if (heardResult.error && !isMissingColumn(heardResult.error)) {
+    logWarn("backstage.heard_from_unavailable", { reason: readError(heardResult.error) })
+  }
 
   for (const [table, result] of [
     ["profiles", profilesResult],
@@ -230,6 +247,7 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
 
   return {
     users,
+    heardFrom: heardResult.error ? null : heardResult.rows,
     personFactsTruncated: personFacts.truncated,
     internalAccounts: summarizeInternal(
       users.map((user) => user.email),

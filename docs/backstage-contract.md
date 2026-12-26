@@ -13,7 +13,8 @@ Under it, a **Product** group with what only that product has (EnergyCurve: AI
 usage and Audio spike). On a phone the menu is one row that scrolls sideways.
 
 A section with nothing to show is left out, never shipped empty.
-**EnergyCurve has no Feedback section today**: there is no survey yet.
+**EnergyCurve has no Feedback section today**: there is no feedback survey yet.
+«How did you find us?» is not one: its answers are on Users, under the channels.
 
 ## Users screen, top to bottom
 

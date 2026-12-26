@@ -284,6 +284,8 @@ export interface AnalysisWorkbenchProps {
   /** Ideal curve, index-aligned to the set length. */
   targetCurve: number[]
   locale: SiteLocale
+  /** Page-level block shown right under the curve. */
+  belowCurve?: React.ReactNode
 }
 
 /**
@@ -312,6 +314,7 @@ export function AnalysisWorkbench({
   scoreGain = null,
   coverage,
   locale,
+  belowCurve = null,
 }: AnalysisWorkbenchProps) {
   const originalIds = useMemo(() => tracks.map((track) => track.id), [tracks])
 
@@ -1179,6 +1182,8 @@ export function AnalysisWorkbench({
           ) : null}
         </div>
       )}
+
+      {belowCurve}
 
       {decided.length > 0 ? (
         <section className="rounded-2xl border border-ec-border bg-ec-surface p-5">

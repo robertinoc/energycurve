@@ -6,6 +6,7 @@ import { ArrowLeft, TriangleAlert } from "lucide-react"
 import { notFound, redirect } from "next/navigation"
 
 import { AnalysisWorkbench } from "@/components/analysis/analysis-workbench"
+import { HeardFromQuestion } from "@/components/analysis/heard-from-question"
 import { LocaleToggle } from "@/components/analysis/locale-toggle"
 import { ForgetImportedParam } from "@/components/playlists/forget-imported-param"
 import { ImportSummary } from "@/components/playlists/import-summary"
@@ -24,6 +25,7 @@ import {
 import { buildReturnToHref } from "@/lib/auth/return-to"
 import { importCoverage } from "@/lib/playlists/import-coverage"
 import { parseSourceHeader } from "@/lib/playlists/source-entry"
+import { neverAsked } from "@/lib/product/heard-from"
 import { GENRE_LABELS } from "@/lib/product/strategy"
 import { cn } from "@/lib/utils"
 import { syncProfileFromWorkOSUser } from "@/services/profile-service"
@@ -273,6 +275,7 @@ export default async function PlaylistAnalysisPage({
           aiUpgrade={aiUpgrade}
           scoreGain={result.scoreGain}
           locale={locale}
+          belowCurve={<HeardFromQuestion eligible={neverAsked(profile)} locale={locale} />}
         />
 
     </div>

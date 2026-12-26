@@ -276,7 +276,7 @@ export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
   // Privacy: the activation emails and their legal bases, 17/12/2026.
   // 18/12: the consent record (0039). Also the policy version stored with
   // each analytics answer (services/consent-record-service.ts).
-  "/privacy": "2026-12-18",
+  "/privacy": "2026-12-26",
   "/terms": "2026-09-11",
   "/cookie-policy": "2026-09-11",
   // 18/12: Sentry off again (revert of #360). Listed 17/12, so the page changed.

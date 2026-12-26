@@ -420,8 +420,12 @@ describe("every migration can be checked against a live database", () => {
       { table: "smart_order_runs", constraint: "smart_order_runs_id_counts_nonnegative" },
     ])
 
+    expect(byFile("0041").constraints).toEqual([
+      { table: "profiles", constraint: "profiles_heard_from_check" },
+    ])
+
     const all = migrations.map((m) => deriveProbes(m.sql))
-    expect(all.flatMap((p) => p.constraints)).toHaveLength(17)
+    expect(all.flatMap((p) => p.constraints)).toHaveLength(18)
     expect(all.flatMap((p) => p.functions)).toHaveLength(3)
     expect(all.flatMap((p) => p.triggers)).toHaveLength(2)
   })

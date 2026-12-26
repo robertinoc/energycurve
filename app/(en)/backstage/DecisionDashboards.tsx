@@ -6,6 +6,7 @@ import type {
   BackstageAcquisitionStatus,
   ToolUsage,
 } from "@/lib/backstage/acquisition"
+import type { HeardFromRow } from "@/lib/backstage/heard-from"
 import {
   PERIOD_OPTIONS,
   resolveRange,
@@ -38,10 +39,12 @@ export function DecisionDashboards({
   users,
   acquisition,
   toolUsage,
+  heardFrom,
 }: {
   users: BackstageUserRow[]
   acquisition: BackstageAcquisitionStatus
   toolUsage: ToolUsage | null
+  heardFrom: HeardFromRow[] | null
 }) {
   const [period, setPeriod] = useState<PeriodId | "custom">("all")
   const [custom, setCustom] = useState<CustomRange>({})
@@ -135,6 +138,7 @@ export function DecisionDashboards({
         users={users}
         acquisition={acquisition}
         toolUsage={toolUsage}
+        heardFrom={heardFrom}
         range={range}
         periodLabel={periodLabel}
       />

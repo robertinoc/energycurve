@@ -44,7 +44,7 @@ export default async function BackstageUsersPage({
 
   const initialFilters = await searchParams
   const [
-    { users, kpis, courtesyWithSubscription, acquisition, personFactsTruncated, internalAccounts },
+    { users, kpis, courtesyWithSubscription, acquisition, personFactsTruncated, internalAccounts, heardFrom },
     recentAnalyses,
     adminActions,
     privacyRequests,
@@ -127,6 +127,7 @@ export default async function BackstageUsersPage({
         users={users}
         acquisition={acquisition}
         toolUsage={toolUsage}
+        heardFrom={heardFrom}
       />
 
       <MostActiveUsers users={users} />

@@ -3,6 +3,15 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), «¿Cómo nos conociste?»
+
+- **Qué se hizo:** pregunta opcional tras un análisis, una vez por cuenta, sin
+  texto libre; panel «What they told us»; política EN/ES, RoPA con ponderación,
+  export. Borrado: con la fila del perfil.
+- **Migración 0041 escrita y sin aplicar** (pendientes, fila 66).
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/heard-from-survey`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), contrato de backstage
 
 - **Qué se hizo:** `docs/backstage-contract.md`, común con StageLink, aplicado

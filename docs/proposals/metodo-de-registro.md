@@ -93,8 +93,9 @@ por método» por cohorte semanal, y el mismo cruce que ya hace por fuente
 (primer análisis, primer pago) sale por método sin otra fuente.
 
 Migración propuesta (**no está aplicada ni existe como archivo** en
-`supabase/migrations/`; sería la 0041, porque la 0039 y la 0040 se usaron el
-18/12/2026 para otra cosa):
+`supabase/migrations/`; tomaría el siguiente número libre el día que se
+escriba. La 0041, que se le había reservado, la usa desde el 26/12/2026 la
+pregunta «¿Cómo nos conociste?»):
 
 ```sql
 -- Cómo se creó la cuenta. Escrito una vez, al crearla. Sin backfill:
@@ -126,8 +127,8 @@ alta):
   where id = $2 and signup_method is null`;
 - en el alta con contraseña (`password-auth.ts`, y en `email-verification.ts`
   cuando la verificación está prendida), lo mismo con `'password'`;
-- el RoPA (fila T1, datos de cuenta) suma la columna, y el export de datos la
-  incluye sin cambios porque exporta la fila entera de `profiles`.
+- el RoPA (fila T1, datos de cuenta) suma la columna, y hay que agregarla a mano
+  al export de datos (`data-export-service`, campo por campo; un test lo exige).
 
 **Costo:**
 - la migración: 5 min en el SQL Editor de cada proyecto;
