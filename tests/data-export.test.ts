@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs"
+import path from "node:path"
+
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createFakeSupabase, type FakeSupabase } from "./helpers/supabase-fake"
@@ -231,5 +234,82 @@ describe("an account bigger than one response", () => {
     expect(result?.analyses, "analyses").toHaveLength(OVER)
     expect(result?.versions, "playlist_versions").toHaveLength(OVER)
     expect(result?.featureUsage, "feature_usage").toHaveLength(OVER)
+  })
+})
+
+describe("the profile's own columns", () => {
+  const PROFILE = {
+    id: MINE,
+    email: "dj@example.com",
+    created_at: "2026-04-01T00:00:00.000Z",
+    updated_at: "2026-04-02T00:00:00.000Z",
+    last_seen_at: "2026-04-03T00:00:00.000Z",
+    last_seen_country: "ES",
+    suspended_at: "2026-04-04T00:00:00.000Z",
+    deletion_requested_at: "2026-04-05T00:00:00.000Z",
+    plan_cancellation_feedback: "too_expensive",
+    first_touch_source: "instagram",
+    first_touch_medium: "social",
+    first_touch_campaign: "launch",
+    first_touch_referrer: "l.instagram.com",
+    first_touch_landing: "/tools",
+    first_touch_at: "2026-03-31T00:00:00.000Z",
+    first_touch_recorded_at: "2026-04-01T00:00:00.000Z",
+  }
+
+  it("hands over everything recorded about the person", async () => {
+    fake = createFakeSupabase({ profiles: [PROFILE] })
+
+    const data = await buildAccountExport(MINE)
+
+    expect(data?.account).toMatchObject({
+      updatedAt: PROFILE.updated_at,
+      lastSeenAt: PROFILE.last_seen_at,
+      lastSeenCountry: "ES",
+      suspendedAt: PROFILE.suspended_at,
+      deletionRequestedAt: PROFILE.deletion_requested_at,
+      firstTouch: {
+        source: "instagram",
+        medium: "social",
+        campaign: "launch",
+        referrer: "l.instagram.com",
+        landing: "/tools",
+        at: PROFILE.first_touch_at,
+        recordedAt: PROFILE.first_touch_recorded_at,
+      },
+    })
+    expect(data?.subscription.cancellationFeedback).toBe("too_expensive")
+  })
+
+  it("says nothing was recorded rather than listing empty fields", async () => {
+    const data = await buildAccountExport(MINE)
+
+    expect(data?.account.firstTouch).toBeNull()
+    expect(data?.account.lastSeenAt).toBeNull()
+  })
+
+  it("accounts for every column a migration gives profiles", () => {
+    // A column about the person that nobody adds to the export is how this
+    // file came out short. A new one has to land in one of the two lists.
+    const dir = path.join(process.cwd(), "supabase/migrations")
+    const added = readdirSync(dir).flatMap((file) => {
+      const sql = readFileSync(path.join(dir, file), "utf8").replace(/--.*$/gm, "")
+      return [...sql.matchAll(/alter table\s+(?:if exists\s+)?public\.profiles\b([^;]*);/gi)]
+        .flatMap((match) => [...match[1]!.matchAll(/add column(?:\s+if not exists)?\s+(\w+)/gi)])
+        .map((match) => match[1]!)
+    })
+    const service = readFileSync(
+      path.join(process.cwd(), "services/data-export-service.ts"),
+      "utf8"
+    )
+    /** Join keys: ours, not the person's. */
+    const internal = ["stripe_customer_id", "stripe_subscription_id"]
+
+    expect(added.length).toBeGreaterThan(10)
+    expect(
+      added.filter(
+        (column) => !internal.includes(column) && !service.includes(`profile.${column}`)
+      )
+    ).toEqual([])
   })
 })

@@ -46,12 +46,28 @@ export interface AccountExport {
     createdAt: string
     preferredLocale: string | null
     keyNotation: string | null
+    updatedAt: string | null
+    lastSeenAt: string | null
+    lastSeenCountry: string | null
+    suspendedAt: string | null
+    deletionRequestedAt: string | null
+    /** Where the account first came from (0034). Null when nothing was recorded. */
+    firstTouch: {
+      source: string | null
+      medium: string | null
+      campaign: string | null
+      referrer: string | null
+      landing: string | null
+      at: string | null
+      recordedAt: string
+    } | null
   }
   subscription: {
     plan: string
     status: string | null
     currentPeriodEnd: string | null
     cancelAt: string | null
+    cancellationFeedback: string | null
   }
   /**
    * How many rows of each kind the file holds, counted by the database and
@@ -111,6 +127,33 @@ function clean<T extends Record<string, unknown>>(rows: T[]): Array<Record<strin
     for (const column of INTERNAL_COLUMNS) delete copy[column]
     return copy
   })
+}
+
+type ProfileRow = Record<string, unknown>
+
+const text = (value: unknown): string | null => (value as string | null | undefined) ?? null
+
+/**
+ * Written field by field on purpose: `profiles` also holds the join keys this
+ * file must not hand out. So a new column about the person has to be added
+ * here, and `tests/data-export.test.ts` reads the migrations to notice.
+ */
+function firstTouch(profile: ProfileRow): AccountExport["account"]["firstTouch"] {
+  const recordedAt = text(profile.first_touch_recorded_at)
+
+  if (!recordedAt) {
+    return null
+  }
+
+  return {
+    source: text(profile.first_touch_source),
+    medium: text(profile.first_touch_medium),
+    campaign: text(profile.first_touch_campaign),
+    referrer: text(profile.first_touch_referrer),
+    landing: text(profile.first_touch_landing),
+    at: text(profile.first_touch_at),
+    recordedAt,
+  }
 }
 
 export interface ExportCounts {
@@ -396,12 +439,19 @@ export async function buildAccountExport(
       createdAt: profile.created_at as string,
       preferredLocale: (profile.preferred_locale as string | null) ?? null,
       keyNotation: (profile.key_notation as string | null) ?? null,
+      updatedAt: text(profile.updated_at),
+      lastSeenAt: text(profile.last_seen_at),
+      lastSeenCountry: text(profile.last_seen_country),
+      suspendedAt: text(profile.suspended_at),
+      deletionRequestedAt: text(profile.deletion_requested_at),
+      firstTouch: firstTouch(profile),
     },
     subscription: {
       plan: (profile.plan as string) ?? "free",
       status: (profile.plan_status as string | null) ?? null,
       currentPeriodEnd: (profile.plan_current_period_end as string | null) ?? null,
       cancelAt: (profile.plan_cancel_at as string | null) ?? null,
+      cancellationFeedback: text(profile.plan_cancellation_feedback),
     },
     counts: {
       playlists: playlists.length,
