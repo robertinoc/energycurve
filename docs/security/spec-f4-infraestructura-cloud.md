@@ -70,7 +70,7 @@ service-role key de Supabase como la llave maestra.
 | Variables por entorno en Vercel | ❓ varias figuran en Preview | ❌ sin confirmar si también en Production, y cuáles | Consola de Vercel — Robertino |
 | Protección de los deploys de preview | ❓ | ❌ sin confirmar si son alcanzables sin autenticación; usan las variables de Preview | Consola de Vercel — Robertino |
 | MFA en las cuentas de administración (S-17) | ❌ | ❌ | WorkOS — Robertino, 15 min |
-| Admin del panel por variable, no por código (S-08) | ⚠️ `BACKSTAGE_ADMIN_EMAILS` existe | ❌ no está seteada en producción (registro, 21/09): corre con el fallback del código | Vercel — Robertino |
+| Admin del panel por variable, no por código (S-08) | ⚠️ `BACKSTAGE_ADMIN_EMAILS` existe | ✅ está en Production desde el 17/12 (`vercel env ls`); falta que «sin variable» signifique «sin admins» | Robertino confirma que el panel abre; después, código |
 | Hardening de servidores, red | — NO APLICA | — | Asana, 11/09 |
 
 ---

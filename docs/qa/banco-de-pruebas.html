@@ -1216,15 +1216,6 @@
       ]
     },
     {
-      code: "A2",
-      title: "Lo que quedó de migraciones, cron y región",
-      meta: "~5 min · consola de Vercel",
-      why: "Eran siete. Seis están resueltas y se retiraron en el lote 16, verificadas ese día: las migraciones de dev están todas (<code>seed-scale.mjs status</code>, 02/10); <code>CRON_SECRET</code> está puesto —<code>/api/cron/retention</code> contesta 401 y no 503—; la región de Supabase es <code>us-east-2</code> (la anotaste el 20/09); y las de producción son DB.3. Queda una.",
-      tests: [
-        { code: "A2.7", title: "Setear BACKSTAGE_ADMIN_EMAILS", sub: "Hallazgo S-08: no está en producción", steps: ["Vercel → Environment Variables", "Tu mail en <code>BACKSTAGE_ADMIN_EMAILS</code>"], expect: "El allowlist de admin existe en producción.", ifNot: "Anotá si ya estaba y con qué valor." }
-      ]
-    },
-    {
       code: "A4",
       title: "Backups y restauración",
       meta: "~90 min · la nota más baja del scorecard",
@@ -2476,7 +2467,7 @@
     {
       code: "A",
       title: "Rápidas: 15 minutos o menos",
-      meta: "9 tareas · consolas y decisiones cortas",
+      meta: "8 tareas · consolas y decisiones cortas",
       why: "Cada una entra en un rato y destraba algo. Donde la tarea ya es una prueba del banco, el botón de «En Pruebas» te lleva a ella y muestra su estado: los pasos están ahí, no se repiten acá.",
       tests: [
         {
@@ -2491,7 +2482,7 @@
             "En el celular, abrí <code>energycurve.app/backstage</code> (la puerta que siempre funciona) y después <code>backstage.energycurve.app</code>, y anotá qué hace cada una"
           ],
           asana: [],
-          links: ["SESION.3", "A2.7"]
+          links: ["SESION.3"]
         },
         {
           code: "ROB.2", title: "Cargar el secret <code>PAGESPEED_API_KEY</code> en GitHub", sub: "~10 min · Google Cloud y GitHub · SEO-E31",
@@ -2515,19 +2506,6 @@
           ],
           asana: [["EnergyCurve: 5. SEO Plan", "SEO-E28 — Content CTAs + PostHog funnel [code]"]],
           links: ["SEO4.6"]
-        },
-        {
-          code: "ROB.4", title: "Mergear el PR que aplica la fila 58 (IA con forma y plantilla)", sub: "~15 min · decidido el 18/12 · lo está aplicando otra sesión",
-          time: "~15 min",
-          what: "Ya no hay que decidir: el 18/12 decidiste que la ordenación con IA apunte a la forma elegida y a la plantilla guardada del DJ (fila 58 de <code>docs/pendientes-robertino.md</code>; propuesta en <code>docs/proposals/ia-forma-y-plantilla.md</code>). Lo que queda es revisar y mergear el PR que lo aplica.",
-          steps: [
-            "Abrí el PR que aplica la fila 58 y leé su resumen",
-            "Mirá que el CI esté verde",
-            "Si incluye el cambio de la regla 4 del prompt (3.6 de la propuesta), esa parte se prueba antes en dev con ~10 llamadas (~40 ¢)",
-            "Mergealo y, después del deploy, pedí una ordenación en un set con forma elegida"
-          ],
-          asana: [],
-          links: []
         },
         {
           code: "ROB.5", title: "Etiquetar el enlace desde stagelink.art", sub: "~15 min el enlace · el post del blog, aparte · SEO-E26",
