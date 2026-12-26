@@ -172,7 +172,14 @@ export default defineConfig({
     // The production build, not `next dev`: these assert on rendered metadata and
     // structured data, and dev-only behaviour (no minification, different caching,
     // React's development warnings) is not what ships.
-    command: `npm run start -- --port ${PORT}`,
+    //
+    // The server must outlast the suite's idle connections. `request.get()`
+    // keeps its socket open for reuse and never expires it, while Node closes an
+    // idle one after about five seconds. A test that asks again right then gets
+    // `ECONNRESET` or `socket hang up` and never reaches the page: twice in CI on
+    // 26/12/2026, both on the Camelot wheel, which in Firefox and Safari asks again
+    // five to eight seconds later. Ten minutes is longer than any shard may run.
+    command: `npm run start -- --port ${PORT} --keepAliveTimeout 600000`,
     url: `http://127.0.0.1:${PORT}`,
     // Never reuse, not even locally. This used to be `!process.env.CI`, and on
     // 2026-09-11 a local run reported four failures that did not exist: port
