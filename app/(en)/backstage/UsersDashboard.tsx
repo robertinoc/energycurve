@@ -12,7 +12,11 @@ import {
   countBy,
   joinedInRange,
 } from "@/lib/backstage/users"
-import { PLANS, type Plan } from "@/lib/product/plans"
+import {
+  PLAN_CATEGORIES,
+  PLAN_CATEGORY_LABELS,
+  type PlanCategory,
+} from "@/lib/backstage/plan-category"
 
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
@@ -23,16 +27,11 @@ import { Bento, BentoLabel } from "./BackstagePrimitives"
  * are always as of today.
  */
 
-const PLAN_COLORS: Record<Plan, string> = {
+const PLAN_COLORS: Record<PlanCategory, string> = {
   free: "#F5A524",
   pro: "#22D3EE",
   pro_plus: "#A24DE0",
-}
-
-const PLAN_LABELS: Record<Plan, string> = {
-  free: "Free",
-  pro: "PRO",
-  pro_plus: "PRO+",
+  courtesy: "#F472B6",
 }
 
 const MAP_TINT = "162, 77, 224" // --ec-violet
@@ -311,9 +310,9 @@ export function UsersDashboard({
   )
   const knownCountryUsers = byCountry.reduce((sum, row) => sum + row.count, 0)
 
-  const byPlan = PLANS.map((plan) => ({
+  const byPlan = PLAN_CATEGORIES.map((plan) => ({
     key: plan,
-    label: PLAN_LABELS[plan],
+    label: PLAN_CATEGORY_LABELS[plan],
     count: cohort.filter((user) => user.plan === plan).length,
     color: PLAN_COLORS[plan],
   }))
@@ -357,7 +356,8 @@ export function UsersDashboard({
         <Bento tone="accent" className="space-y-4 p-5">
           <BentoLabel>By plan</BentoLabel>
           <p className="text-[12px] text-white/50">
-            Entitled plan today (Stripe status applied).
+            Entitled plan today (Stripe status applied). Courtesy is PRO+
+            without paying, counted apart from PRO+ and Free.
           </p>
           <BarList rows={byPlan} total={cohort.length} />
         </Bento>
@@ -365,7 +365,8 @@ export function UsersDashboard({
         <Bento tone="panel" className="space-y-4 p-5">
           <BentoLabel>By status</BentoLabel>
           <p className="text-[12px] text-white/50">
-            Active = used the app in the last 30 days.
+            Active and «used and left» both have a set or an analysis; the
+            line between them is a visit in the last 30 days.
           </p>
           <BarList rows={byStatus} total={cohort.length} />
         </Bento>

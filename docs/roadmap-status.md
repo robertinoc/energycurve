@@ -508,6 +508,20 @@ looks the way it does. Write-ups:
   never folded into a score. Half- and double-time are matched, not flagged.
 - **Still open on his side:** the NML re-import test he said he hadn't run yet.
 
+## Backstage KPIs without ambiguity (26 Dec 2026)
+
+**Status:** In a PR, not merged.
+
+- "Never used" and "Used and left" are two cards; `dormant`, which added them,
+  is gone. Active + used and left + never used + suspended = total users.
+- "Ran an analysis" is its own card and names the total it is over (every
+  account).
+- Courtesy accounts (`COMP_PRO_PLUS_EMAILS`) are a category of their own in the
+  cards, the plan bars, the filter, the CSV, the most active list, Opportunities,
+  Free → Pro and AI usage: not paying, not PRO+, not Free. Reporting only; what
+  each account can use did not change.
+- Tests: `tests/backstage-courtesy.test.ts`.
+
 ## Activation emails — built dark (16 Dec 2026)
 
 **Status:** Live in production since 17 Dec 2026: Robertino set

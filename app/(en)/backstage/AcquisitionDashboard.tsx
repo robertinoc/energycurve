@@ -400,6 +400,16 @@ function PaidPanel({ data }: { data: ReturnType<typeof paidConversion> }) {
       <p className="text-[13px] text-white/80">
         With a completed checkout: <RatioText value={data.paid} />
       </p>
+      {data.courtesy > 0 ? (
+        <p className="text-[12px] text-white/55">
+          {data.courtesy} courtesy {data.courtesy === 1 ? "account" : "accounts"}{" "}
+          (PRO+ without paying) left out of both numbers
+          {data.courtesyWithCheckout > 0
+            ? `, ${data.courtesyWithCheckout} of them with a completed checkout on record`
+            : ""}
+          .
+        </p>
+      ) : null}
       <p className="text-[13px] text-white/80">
         Median time to convert:{" "}
         <strong className="font-mono text-white">
@@ -414,8 +424,8 @@ function PaidPanel({ data }: { data: ReturnType<typeof paidConversion> }) {
       {data.paidWithoutCheckout > 0 ? (
         <p className="text-[12px] text-white/55">
           {data.paidWithoutCheckout} more on a paid plan with no checkout on
-          record (granted by hand, or paid before the event log) — not counted
-          above.
+          record (set by hand in the database, or paid before the event log) —
+          not counted above.
         </p>
       ) : null}
       {data.bySource ? (

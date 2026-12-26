@@ -3,6 +3,7 @@ import {
   channelOfFreeform,
   type ChannelId,
 } from "@/lib/backstage/channels"
+import { isPayingCategory, type PlanCategory } from "@/lib/backstage/plan-category"
 import { activityStatus, type BackstageUserRow } from "@/lib/backstage/users"
 import { splitLocalePath } from "@/lib/content/locale-routing"
 
@@ -76,8 +77,8 @@ export interface BackstageAcquisitionStatus {
 export interface AcquisitionUserInput {
   id: string
   createdAt: string
-  /** Entitled plan today. */
-  plan: "free" | "pro" | "pro_plus"
+  /** Plan category today; courtesy accounts are their own. */
+  plan: PlanCategory
   firstTouchSource: string | null
   firstTouchMedium: string | null
   firstTouchLanding: string | null
@@ -433,8 +434,15 @@ export interface ToolUsage {
 // ---------------------------------------------------------------------------
 
 export interface PaidConversion {
-  /** Every signup: the denominator. */
+  /**
+   * The denominator: every signup except the courtesy accounts, which have PRO+
+   * already and cannot convert.
+   */
   signups: number
+  /** Left out of every number here, whatever their checkout history. */
+  courtesy: number
+  /** Of `courtesy`: with a completed checkout on record. Shown, not counted. */
+  courtesyWithCheckout: number
   /** With a completed checkout on record. */
   paid: Ratio
   /** On a paid plan today with no checkout on record (granted by hand, or older than the log). */
@@ -447,7 +455,9 @@ export interface PaidConversion {
   paidWithKnownSource: number
 }
 
-export function paidConversion(users: AcquisitionUserInput[]): PaidConversion {
+export function paidConversion(everyone: AcquisitionUserInput[]): PaidConversion {
+  const users = everyone.filter((user) => user.plan !== "courtesy")
+  const courtesy = everyone.filter((user) => user.plan === "courtesy")
   const paidUsers = users.filter((user) => user.paidAt)
   const days = (user: AcquisitionUserInput) =>
     (new Date(user.paidAt!).getTime() - new Date(user.createdAt).getTime()) / DAY_MS
@@ -477,8 +487,10 @@ export function paidConversion(users: AcquisitionUserInput[]): PaidConversion {
 
   return {
     signups: users.length,
+    courtesy: courtesy.length,
+    courtesyWithCheckout: courtesy.filter((user) => user.paidAt).length,
     paid: ratio(paidUsers.length, users.length),
-    paidWithoutCheckout: users.filter((user) => !user.paidAt && user.plan !== "free").length,
+    paidWithoutCheckout: users.filter((user) => !user.paidAt && isPayingCategory(user.plan)).length,
     medianDays: median(paidUsers.map(days)),
     bySource,
     paidWithKnownSource: withKnownSource.length,

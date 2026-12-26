@@ -101,9 +101,13 @@ describe("computeUserKpis", () => {
       totalAnalyses: 3,
       suspendedUsers: 1,
       activeUsers30d: 2,
-      dormantUsers: 0,
+      usedAndLeftUsers: 0,
       neverUsedUsers: 0,
+      freeUsers: 3,
       proUsers: 0,
+      proPlusUsers: 0,
+      payingUsers: 0,
+      courtesyUsers: 0,
     })
   })
 })

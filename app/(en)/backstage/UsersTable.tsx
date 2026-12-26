@@ -36,7 +36,11 @@ import {
   paginate,
   sortUsers,
 } from "@/lib/backstage/users"
-import type { Plan } from "@/lib/product/plans"
+import {
+  PLAN_CATEGORIES,
+  PLAN_CATEGORY_LABELS,
+  type PlanCategory,
+} from "@/lib/backstage/plan-category"
 import { cn } from "@/lib/utils"
 
 type PendingAction =
@@ -98,32 +102,28 @@ function avatarGradient(email: string) {
   return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length]
 }
 
-const PLAN_FILTERS = ["all", "free", "pro", "pro_plus"] as const
+const PLAN_FILTERS = ["all", ...PLAN_CATEGORIES] as const
 const STATUS_FILTERS = ["all", ...ACTIVITY_STATUSES] as const
 
-const PLAN_LABELS: Record<Plan, string> = {
-  free: "Free",
-  pro: "PRO",
-  pro_plus: "PRO+",
-}
-
 /** Free = amber (brand --ec-amber), PRO = violet, PRO+ = gold that stands out. */
-const PLAN_PILL_CLASS: Record<Plan, string> = {
+const PLAN_PILL_CLASS: Record<PlanCategory, string> = {
   free: "border-ec-amber/40 bg-ec-amber/[0.13] text-[#FFC96B]",
   pro: "border-ec-violet/40 bg-ec-violet/[0.13] text-[#CDA2F1]",
   pro_plus:
     "border-[#F5C542]/55 bg-[linear-gradient(135deg,rgba(245,197,66,0.28),rgba(245,165,36,0.10))] text-[#FFE18A] shadow-[0_0_12px_rgba(245,197,66,0.25)]",
+  courtesy: "border-dashed border-[#F472B6]/50 bg-[#F472B6]/[0.10] text-[#F9A8D4]",
 }
 
-function PlanPill({ plan }: { plan: Plan }) {
+function PlanPill({ plan }: { plan: PlanCategory }) {
   return (
     <span
+      title={plan === "courtesy" ? "PRO+ without a subscription" : undefined}
       className={cn(
         "inline-flex items-center rounded-[20px] border px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-[0.08em] uppercase",
         PLAN_PILL_CLASS[plan]
       )}
     >
-      {PLAN_LABELS[plan]}
+      {PLAN_CATEGORY_LABELS[plan]}
     </span>
   )
 }
@@ -405,7 +405,7 @@ export function UsersTable({
             options={PLAN_FILTERS}
             value={planFilter}
             labelOf={(option) =>
-              option === "all" ? "All" : PLAN_LABELS[option as Plan]
+              option === "all" ? "All" : PLAN_CATEGORY_LABELS[option as PlanCategory]
             }
             onChange={setPlanFilter}
           />

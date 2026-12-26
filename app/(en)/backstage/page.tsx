@@ -11,7 +11,7 @@ import {
 } from "@/services/backstage-service"
 
 import { ActivityFeed } from "./ActivityFeed"
-import { Bento, BentoLabel } from "./BackstagePrimitives"
+import { KpiCards } from "./KpiCards"
 import { PendingDeletions } from "./PendingDeletions"
 import { PrivacyRequestQueue } from "./PrivacyRequestQueue"
 import { SmartOrderHealthPanel } from "./SmartOrderHealthPanel"
@@ -24,53 +24,11 @@ export const metadata: Metadata = {
   title: "Users",
 }
 
-import type { BackstageUserKpis } from "@/lib/backstage/users"
 import {
   fetchToolUsage,
   isPostHogReportingConfigured,
 } from "@/lib/backstage/posthog-reporting"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-
-/** StageLink-style KPI cards: big number, colored, with a one-line footnote. */
-function kpiCards(kpis: BackstageUserKpis): Array<{
-  label: string
-  value: number
-  sub: string
-  valueClass: string
-}> {
-  return [
-    {
-      label: "Total users",
-      value: kpis.totalUsers,
-      sub: `${kpis.suspendedUsers} suspended`,
-      valueClass: "ec-gradient-text",
-    },
-    {
-      label: "Active · 30 days",
-      value: kpis.activeUsers30d,
-      sub: `${kpis.dormantUsers} dormant`,
-      valueClass: "text-[#4ADE80]",
-    },
-    {
-      label: "Paid plans",
-      value: kpis.proUsers,
-      sub: "entitled today (Stripe)",
-      valueClass: "text-ec-violet",
-    },
-    {
-      label: "Never used",
-      value: kpis.neverUsedUsers,
-      sub: `${kpis.totalUsers > 0 ? Math.round((kpis.neverUsedUsers / kpis.totalUsers) * 100) : 0}% of all signups — watch it in "By status" per cohort`,
-      valueClass: "text-[#9CA3AF]",
-    },
-    {
-      label: "New · 30 days",
-      value: kpis.newUsers30d,
-      sub: `${kpis.usersWithAnalyses} of all users ran ≥1 analysis`,
-      valueClass: "text-ec-cyan",
-    },
-  ]
-}
 
 export default async function BackstageUsersPage({
   searchParams,
@@ -79,7 +37,7 @@ export default async function BackstageUsersPage({
 }) {
   const initialFilters = await searchParams
   const [
-    { users, kpis, acquisition },
+    { users, kpis, courtesyWithSubscription, acquisition },
     recentAnalyses,
     adminActions,
     privacyRequests,
@@ -121,19 +79,7 @@ export default async function BackstageUsersPage({
         </Alert>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {kpiCards(kpis).map(({ label, value, sub, valueClass }) => (
-          <Bento key={label} tone="panel" className="space-y-1.5 p-4">
-            <BentoLabel>{label}</BentoLabel>
-            <p
-              className={`font-heading text-3xl font-bold leading-none ${valueClass}`}
-            >
-              {value}
-            </p>
-            <p className="font-mono text-[10.5px] text-ec-text-dim">{sub}</p>
-          </Bento>
-        ))}
-      </div>
+      <KpiCards kpis={kpis} courtesyWithSubscription={courtesyWithSubscription} />
 
       {/* Full width on purpose: with a side column the 8-column table forced
           horizontal scroll at desktop widths. The anchor is the landing spot

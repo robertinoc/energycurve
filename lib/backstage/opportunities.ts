@@ -142,7 +142,7 @@ export function buildOpportunities(
       evidence: `${earlyDrop.length} of ${kpis.totalUsers} accounts (${percent(earlyDrop.length / Math.max(kpis.totalUsers, 1))}). They created an account for a reason and the product never showed them what it does.`,
       suggestion:
         "Reach out while the reason is still warm: the «Getting started» email template (⋮ menu on any user) asks what stopped them, and replies land in your inbox.",
-      action: { label: "See them in the table", href: "/backstage?status=never#users-table" },
+      action: { label: "See the never-used ones in the table", href: "/backstage?status=never#users-table" },
     })
   }
 
@@ -168,7 +168,7 @@ export function buildOpportunities(
       evidence: `${dormantPower.length} with 3+ analyses and no visit in 30 days — ${names}${dormantPower.length > 3 ? "…" : ""}. They already found the value once.`,
       suggestion:
         "The cheapest win-back there is: the «Check-in» template asks how the product worked for them — even one reply tells you why people leave.",
-      action: { label: "See inactive users", href: "/backstage?status=inactive#users-table" },
+      action: { label: "See who used it and left", href: "/backstage?status=inactive#users-table" },
     })
   }
 
@@ -183,7 +183,7 @@ export function buildOpportunities(
       id: "stuck-at-wall",
       severity: "medium",
       title: `${atWall.length} free ${atWall.length === 1 ? "user is" : "users are"} at the playlist limit`,
-      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Paid conversions to date: ${paid.paid.count} of ${paid.signups} signups.`,
+      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Paid conversions to date: ${paid.paid.count} of ${paid.signups} signups${paid.courtesy > 0 ? ` (${paid.courtesy} courtesy left out)` : ""}.`,
       suggestion:
         "This is the upgrade shortlist. If they hit the wall and still don't convert, the question moves from marketing to pricing: what does PRO offer that these specific users need? (The known finding: free may simply be enough.)",
       action: { label: "See free users", href: "/backstage?plan=free#users-table" },
@@ -235,7 +235,7 @@ export function buildOpportunities(
   // 7 — Where users exist but money doesn't (needs a real sample).
   const paidCountries = new Set(
     users
-      .filter((user) => user.paidAt && user.countryCode)
+      .filter((user) => user.paidAt && user.plan !== "courtesy" && user.countryCode)
       .map((user) => user.countryCode!)
   )
   const topUnpaidCountry = countBy(active, (user) => user.countryCode).find(
