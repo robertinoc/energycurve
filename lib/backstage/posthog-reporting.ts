@@ -403,3 +403,60 @@ export async function fetchToolUsage(): Promise<ToolUsage | null> {
     return null
   }
 }
+
+export interface MonthlyCheckouts {
+  /** `YYYY-MM`, UTC. */
+  month: string
+  started: number
+  accounts: number
+  otherServerEvents: number
+}
+
+/**
+ * `checkout_started` by UTC month, for the year snapshot.
+ *
+ * It also counts the other events only our server sends. Without them a month
+ * with no checkout and a month PostHog wasn't receiving look the same, and the
+ * snapshot must not print a zero for the second.
+ *
+ * Aggregates only: no distinct id leaves the query. Null when reporting is not
+ * configured or the query fails, never zeros.
+ */
+export async function fetchMonthlyCheckouts(
+  year: number
+): Promise<MonthlyCheckouts[] | null> {
+  const config = getConfig()
+
+  if (!config) {
+    return null
+  }
+
+  const query = `
+    SELECT
+      formatDateTime(toTimeZone(timestamp, 'UTC'), '%Y-%m') AS month,
+      countIf(event = 'checkout_started') AS started,
+      uniqIf(distinct_id, event = 'checkout_started') AS accounts,
+      countIf(event != 'checkout_started') AS other_server_events
+    FROM events
+    WHERE (event = 'checkout_started' OR event IN ${PRODUCT_EVENTS_SQL})
+      AND timestamp >= toDateTime('${year}-01-01 00:00:00', 'UTC')
+      AND timestamp < toDateTime('${year + 1}-01-01 00:00:00', 'UTC')
+    GROUP BY month
+    ORDER BY month
+  `
+
+  try {
+    const rows = await runHogQLQuery(config, query)
+
+    return rows.map((row) => ({
+      month: String(row[0]),
+      started: toNumber(row[1]),
+      accounts: toNumber(row[2]),
+      otherServerEvents: toNumber(row[3]),
+    }))
+  } catch (error) {
+    logError("backstage.monthly_checkouts_failed", error, { year })
+
+    return null
+  }
+}

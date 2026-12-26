@@ -10,6 +10,7 @@ const TABS = [
   { href: "/backstage/opportunities", label: "Opportunities" },
   { href: "/backstage/analytics", label: "Analytics" },
   { href: "/backstage/ai-usage", label: "AI usage" },
+  { href: "/backstage/year-2026", label: "Year 2026" },
   { href: "/backstage/audio-spike", label: "Audio spike" },
 ] as const
 
