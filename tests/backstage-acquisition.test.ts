@@ -371,7 +371,7 @@ function client() {
 
 vi.mock("@/lib/supabase/server", () => ({ getSupabaseAdminClient: () => client() }))
 vi.mock("@/lib/observability/logger", () => ({ logInfo: vi.fn(), logError: vi.fn(), logWarn: vi.fn() }))
-vi.mock("@/lib/backstage/posthog-reporting", () => ({ fetchBackstagePersonFacts: async () => new Map() }))
+vi.mock("@/lib/backstage/posthog-reporting", () => ({ fetchBackstagePersonFacts: async () => ({ facts: new Map(), truncated: false }) }))
 vi.mock("@workos-inc/authkit-nextjs", () => ({ getWorkOS: vi.fn(), withAuth: vi.fn() }))
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {

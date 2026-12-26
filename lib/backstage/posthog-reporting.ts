@@ -265,14 +265,25 @@ function cleanFact(value: unknown): string | null {
   return text === "" || text === "null" ? null : text
 }
 
-export async function fetchBackstagePersonFacts(): Promise<
-  Map<string, BackstagePersonFactsRow>
-> {
+/**
+ * One row per PostHog person. A HogQL query without a LIMIT returns 100 rows
+ * (https://posthog.com/docs/api/queries), which is how the Country and Source
+ * columns came out short past the hundredth account.
+ */
+export const PERSON_FACTS_ROW_LIMIT = 10_000
+
+export interface BackstagePersonFacts {
+  facts: Map<string, BackstagePersonFactsRow>
+  /** The limit was reached: the people seen longest ago are missing. */
+  truncated: boolean
+}
+
+export async function fetchBackstagePersonFacts(): Promise<BackstagePersonFacts> {
   const config = getConfig()
   const facts = new Map<string, BackstagePersonFactsRow>()
 
   if (!config) {
-    return facts
+    return { facts, truncated: false }
   }
 
   // '$direct' is "no referrer when the SDK booted", which with consent-gated
@@ -319,10 +330,15 @@ export async function fetchBackstagePersonFacts(): Promise<
     WHERE timestamp >= now() - INTERVAL 365 DAY
     GROUP BY person_id
     HAVING length(profile_ids) > 0
+    ORDER BY max(timestamp) DESC
+    LIMIT ${PERSON_FACTS_ROW_LIMIT}
   `
+
+  let truncated = false
 
   try {
     const rows = await runHogQLQuery(config, query)
+    truncated = rows.length >= PERSON_FACTS_ROW_LIMIT
 
     for (const row of rows) {
       const ids = Array.isArray(row[0]) ? row[0].map((id) => String(id)) : []
@@ -342,7 +358,7 @@ export async function fetchBackstagePersonFacts(): Promise<
     logError("backstage.person_facts_failed", error, {})
   }
 
-  return facts
+  return { facts, truncated }
 }
 
 /** Tool events that mean somebody used a tool (not "clicked sign up" on it). */

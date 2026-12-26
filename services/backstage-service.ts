@@ -34,6 +34,8 @@ export interface BackstageUsersSnapshot {
   /** Courtesy accounts that also have a live subscription: a count, no names. */
   courtesyWithSubscription: number
   acquisition: BackstageAcquisitionStatus
+  /** PostHog had more people than one query brings: Country and Source are short. */
+  personFactsTruncated: boolean
 }
 
 /** The one checkout event that marks a paid conversion. */
@@ -204,7 +206,7 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
     profilesResult.rows,
     playlistsResult.error ? [] : playlistsResult.rows,
     analysesResult.error ? [] : analysesResult.rows,
-    personFacts,
+    personFacts.facts,
     names,
     acquisitionInputs(touchesResult, paidResult),
     new Date(),
@@ -224,6 +226,7 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
 
   return {
     users,
+    personFactsTruncated: personFacts.truncated,
     kpis: computeUserKpis(users),
     courtesyWithSubscription: courtesyWithSubscription(profilesResult.rows, courtesyList),
     acquisition: {

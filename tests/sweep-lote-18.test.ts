@@ -23,7 +23,7 @@ vi.mock("@/lib/observability/logger", () => ({
   logWarn: vi.fn(),
 }))
 vi.mock("@/lib/backstage/posthog-reporting", () => ({
-  fetchBackstagePersonFacts: async () => new Map(),
+  fetchBackstagePersonFacts: async () => ({ facts: new Map(), truncated: false }),
 }))
 vi.mock("@/services/profile-service", () => ({
   syncProfileFromWorkOSUser: async () => ({ id: MINE, email: "dj@example.com" }),
