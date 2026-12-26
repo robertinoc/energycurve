@@ -27,6 +27,7 @@ vi.mock("next/navigation", () => ({
 }))
 vi.mock("@/lib/server-locale", () => ({ getRequestLocale: vi.fn(async () => locale.value) }))
 vi.mock("@/lib/analytics/posthog-server", () => ({ captureServerEvent: vi.fn() }))
+vi.mock("@/services/first-analysis-service", () => ({ shouldAnalyzeImport: async () => false }))
 vi.mock("@/services/profile-service", () => ({
   syncProfileFromWorkOSUser: async () => ({ id: "profile_1", email: "dj@example.com", suspended_at: null }),
 }))
