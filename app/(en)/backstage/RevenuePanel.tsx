@@ -141,7 +141,7 @@ function Paying({
         checkout: billing_events, which starts in August 2026. Walls: PostHog,
         events before that checkout; «shown» and «clicked» exist only for
         accounts that accepted analytics, so «none recorded» is not «saw none».
-        Courtesy accounts are not listed
+        Gifted accounts are not listed
         {report.courtesyWithCheckout > 0
           ? ` (${report.courtesyWithCheckout} of them completed a checkout)`
           : ""}
@@ -267,7 +267,7 @@ function Funnel({ funnel }: { funnel: WallFunnel }) {
         in Supabase, everyone. «Then» is the same account later in time, not
         proof the wall caused it; one account can count under several walls. An
         upgrade made in Stripe&apos;s portal (PRO to PRO+) opens no checkout.
-        Accounts that no longer exist and courtesy accounts are left out. No
+        Accounts that no longer exist and gifted accounts are left out. No
         percentage under 20 accounts.
         {funnel.truncated ? " The event read hit its row limit: counts are incomplete." : ""}
       </Note>

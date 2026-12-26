@@ -138,7 +138,7 @@ export const SNAPSHOT_METRICS: readonly SnapshotMetric[] = [
     definition: "Accounts created in the month.",
     source: "Supabase, profiles.created_at",
     since: "14 Apr 2026, the first schema",
-    limit: `${DELETIONS} Courtesy, admin and test accounts are included.`,
+    limit: `${DELETIONS} Gifted, admin and test accounts are included.`,
   },
   {
     id: "created",
@@ -183,7 +183,7 @@ export const SNAPSHOT_METRICS: readonly SnapshotMetric[] = [
     id: "first_payments",
     label: "Paid for the first time",
     definition:
-      "Accounts whose first completed checkout falls in the month, both plans together. Courtesy accounts left out.",
+      "Accounts whose first completed checkout falls in the month, both plans together. Gifted accounts left out.",
     source: "Supabase, billing_events of type checkout.session.completed",
     since: "12 Aug 2026, migration 0012",
     limit:
@@ -202,7 +202,7 @@ export const SNAPSHOT_METRICS: readonly SnapshotMetric[] = [
     id: "paying_pro_plus",
     label: "Paying PRO+",
     definition:
-      "Accounts entitled to PRO+ through Stripe, as of today. Courtesy accounts left out.",
+      "Accounts entitled to PRO+ through Stripe, as of today. Gifted accounts left out.",
     source: "Supabase, profiles.plan and plan_status, mirrored from Stripe",
     since: "12 Aug 2026, migration 0012",
     limit:
@@ -210,7 +210,7 @@ export const SNAPSHOT_METRICS: readonly SnapshotMetric[] = [
   },
   {
     id: "courtesy",
-    label: "Courtesy",
+    label: "Gifted",
     definition:
       "Accounts with PRO+ without paying, as of today. They are in the activity rows above, never in the paying ones.",
     source: "The courtesy list in the environment, matched against the accounts",
@@ -226,7 +226,7 @@ export const SNAPSHOT_METRICS: readonly SnapshotMetric[] = [
       "Supabase, smart_order_runs. Before its first row, the monthly allowance counter (feature_usage)",
     since: "26 Nov 2026 in production, migration 0035. The counter, 14 Aug 2026",
     limit:
-      "The AI was down from at least 12 Sep to 26 Nov 2026. The counter only adds up orders the AI delivered to FREE and PRO accounts: it is a floor, neither the total nor the demand. Cancelled orderings aren't recorded, and no run says whose it was, so courtesy ones can't be taken out.",
+      "The AI was down from at least 12 Sep to 26 Nov 2026. The counter only adds up orders the AI delivered to FREE and PRO accounts: it is a floor, neither the total nor the demand. Cancelled orderings aren't recorded, and no run says whose it was, so gifted ones can't be taken out.",
   },
   {
     id: "ai_fallbacks",
@@ -446,7 +446,7 @@ export function buildYearSnapshot(input: SnapshotInput): YearSnapshot {
     [playlistsSince, analysesSince].filter((day): day is string => day !== null)
   )
 
-  // First payment per account. Courtesy accounts and accounts we can't
+  // First payment per account. Gifted accounts and accounts we can't
   // classify (the profiles read failed) are not "paying".
   const firstPayment = new Map<string, string>()
   for (const { profileId, day } of days(input.payments)) {

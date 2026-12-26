@@ -44,7 +44,7 @@ export default async function BackstageUsersPage({
 
   const initialFilters = await searchParams
   const [
-    { users, kpis, courtesyWithSubscription, acquisition, personFactsTruncated },
+    { users, kpis, courtesyWithSubscription, acquisition, personFactsTruncated, internalAccounts },
     recentAnalyses,
     adminActions,
     privacyRequests,
@@ -100,7 +100,11 @@ export default async function BackstageUsersPage({
         </Alert>
       ) : null}
 
-      <KpiCards kpis={kpis} courtesyWithSubscription={courtesyWithSubscription} />
+      <KpiCards
+        kpis={kpis}
+        courtesyWithSubscription={courtesyWithSubscription}
+        internal={internalAccounts}
+      />
 
       <RevenuePanel users={users} data={revenueData} wallEvents={wallEvents} />
 

@@ -1,3 +1,4 @@
+import { percentOf } from "@/lib/backstage/rates"
 import {
   MIN_SAMPLE_FOR_RATE,
   conversionBySource,
@@ -96,6 +97,12 @@ function toInput(user: BackstageUserRow): AcquisitionUserInput {
   }
 }
 
+function inBrackets(count: number, of: number): string {
+  const rate = percentOf(count, of)
+
+  return rate ? ` (${rate})` : ""
+}
+
 function percent(rate: number): string {
   return `${Math.round(rate * 100)}%`
 }
@@ -143,7 +150,7 @@ export function buildOpportunities(
           : direction === "improving"
             ? "Activation of new signups is improving"
             : "Activation of new signups is flat",
-      evidence: `Last 4 weeks: ${activated(recent)} of ${recent.length} ran an analysis (${percent(recentRate)}). Previous 4: ${activated(previous)} of ${previous.length} (${percent(previousRate)}).`,
+      evidence: `Last 4 weeks: ${activated(recent)} of ${recent.length} ran an analysis${inBrackets(activated(recent), recent.length)}. Previous 4: ${activated(previous)} of ${previous.length}${inBrackets(activated(previous), previous.length)}.`,
       suggestion:
         direction === "falling"
           ? "Something between signup and the first analysis got worse — check what changed in onboarding in the last month, and lean on the example set, which exists exactly for this."
@@ -168,7 +175,7 @@ export function buildOpportunities(
           ? "high"
           : "medium",
       title: `${earlyDrop.length} signed up over two weeks ago and never ran an analysis`,
-      evidence: `${earlyDrop.length} of ${kpis.totalUsers} accounts (${percent(earlyDrop.length / Math.max(kpis.totalUsers, 1))}). They created an account for a reason and the product never showed them what it does.`,
+      evidence: `${earlyDrop.length} of ${kpis.totalUsers} accounts${inBrackets(earlyDrop.length, kpis.totalUsers)}. They created an account for a reason and the product never showed them what it does.`,
       suggestion:
         "Reach out while the reason is still warm: the «Getting started» email template (⋮ menu on any user) asks what stopped them, and replies land in your inbox.",
       action: { label: "See the never-used ones in the table", href: "/backstage?status=never#users-table" },
@@ -214,7 +221,7 @@ export function buildOpportunities(
       id: "stuck-at-wall",
       severity: "medium",
       title: `${atWall.length} free ${atWall.length === 1 ? "user is" : "users are"} at the playlist limit`,
-      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Of ${paid.signups} signups, ${everPaid.length} paid at least once and ${payingToday} pay today${paid.courtesy > 0 ? ` (${paid.courtesy} courtesy left out)` : ""}. «Paid» is a completed checkout or a paid plan today; a 100% promo code completes a checkout too.`,
+      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Of ${paid.signups} signups, ${everPaid.length} paid at least once and ${payingToday} pay today${paid.courtesy > 0 ? ` (${paid.courtesy} gifted left out)` : ""}. «Paid» is a completed checkout or a paid plan today; a 100% promo code completes a checkout too.`,
       suggestion:
         "This is the upgrade shortlist. If they hit the wall and still don't convert, the question moves from marketing to pricing: what does PRO offer that these specific users need? (The known finding: free may simply be enough.)",
       action: { label: "See free users", href: "/backstage?plan=free#users-table" },
@@ -294,7 +301,7 @@ export function buildOpportunities(
       id: "paid-and-stopped",
       severity: "high",
       title: `${stopped.length} paid and stopped`,
-      evidence: `${stopped.map((user) => user.name ?? user.email).join(", ")}. ${stopped.length} of ${everPaid.length} who ever paid are on no paid plan today (courtesy left out; deleted accounts can't be counted).`,
+      evidence: `${stopped.map((user) => user.name ?? user.email).join(", ")}. ${stopped.length} of ${everPaid.length} who ever paid are on no paid plan today (gifted left out; deleted accounts can't be counted).`,
       suggestion:
         "Ask each one why. The Revenue panel on Users shows when it ended and the reason, if Stripe recorded one.",
       action: { label: "See them in the table", href: "/backstage?billing=stopped#users-table" },

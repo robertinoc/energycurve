@@ -3,6 +3,16 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), contrato de backstage
+
+- **Qué se hizo:** `docs/backstage-contract.md`, común con StageLink, aplicado
+  acá: menú lateral con grupo Product, ancho completo, «Reached value» y
+  «Gifted», y ningún porcentaje con menos de 20 casos.
+- **Cuentas internas:** la regla está en `lib/backstage/internal-accounts.ts` y
+  la pestaña Users dice cuántas coinciden. **No se descuentan todavía.**
+- **Sin Feedback:** no hay encuesta. **Asana:** nada tocado.
+- **PRs:** el de `claude/backstage-contract`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), export de datos
 
 - **Qué se hizo:** la descarga de datos de la cuenta suma los campos del perfil

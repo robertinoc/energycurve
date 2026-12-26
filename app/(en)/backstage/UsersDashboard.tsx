@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 
+import { percentOf } from "@/lib/backstage/rates"
 import { countryFlagEmoji, countryName } from "@/lib/backstage/country"
 import {
   ACTIVITY_STATUSES,
@@ -210,7 +211,7 @@ function CountryList({
               </span>
               <span className="shrink-0 font-mono text-[11.5px] text-white/60">
                 <strong className="text-white">{row.count}</strong> ·{" "}
-                {total > 0 ? Math.round((row.count / total) * 100) : 0}%
+                {percentOf(row.count, total) ?? `of ${total}`}
               </span>
             </div>
             <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
@@ -268,7 +269,7 @@ function BarList({
             </span>
             <span className="font-mono text-[11.5px] text-white/60">
               <strong className="text-white">{row.count}</strong> ·{" "}
-              {total > 0 ? Math.round((row.count / total) * 100) : 0}%
+              {percentOf(row.count, total) ?? `of ${total}`}
             </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
@@ -356,7 +357,7 @@ export function UsersDashboard({
         <Bento tone="accent" className="space-y-4 p-5">
           <BentoLabel>By plan</BentoLabel>
           <p className="text-[12px] text-white/50">
-            Entitled plan today (Stripe status applied). Courtesy is PRO+
+            Entitled plan today (Stripe status applied). Gifted is PRO+
             without paying, counted apart from PRO+ and Free.
           </p>
           <BarList rows={byPlan} total={cohort.length} />

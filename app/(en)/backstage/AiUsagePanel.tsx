@@ -106,7 +106,7 @@ function MonthRow({ row }: { row: AiUsageMonth }) {
       value: count(row.capped?.planChanged ?? null),
       precision: row.capped ? "lower_bound" : "unknowable",
     },
-    { label: "PRO+ · courtesy", value: "—", note: "no record", precision: "unknowable" },
+    { label: "PRO+ · gifted", value: "—", note: "no record", precision: "unknowable" },
   ]
 
   return (
@@ -148,7 +148,7 @@ function MonthTable({ report }: { report: AiUsageReport }) {
     { label: "Free", precision: "lower_bound" },
     { label: "PRO", precision: "lower_bound" },
     { label: "Plan changed", precision: "lower_bound" },
-    { label: "PRO+ · courtesy", precision: "unknowable" },
+    { label: "PRO+ · gifted", precision: "unknowable" },
   ]
 
   return (
@@ -167,7 +167,7 @@ function MonthTable({ report }: { report: AiUsageReport }) {
         every plan together; Free and PRO are the AI orders charged to capped
         accounts, attributed to each account&apos;s plan <strong>today</strong>.
         «Plan changed» is a row today&apos;s plan couldn&apos;t have written (the
-        account is PRO+ or courtesy now, or used more than its current cap).
+        account is PRO+ or gifted now, or used more than its current cap).
       </p>
       {!report.runs.available ? (
         <ReadProblem what="smart_order_runs" cause={report.runs.cause} />
@@ -249,10 +249,10 @@ function TopAccounts({ report }: { report: AiUsageReport }) {
       </div>
       <p className="text-[13px] text-ec-text-muted">
         Capped accounts only, ranked by AI orders counted since the counter
-        started. <strong>PRO+ and courtesy accounts are not counted</strong>: they have no
+        started. <strong>PRO+ and gifted accounts are not counted</strong>: they have no
         cap, and nothing counts them per account — so the heaviest users may
         well be missing from this list. One shows up here only with orders from
-        before it was PRO+ or courtesy.
+        before it was PRO+ or gifted.
       </p>
       {!report.quota.available ? (
         <ReadProblem what="feature_usage" cause={report.quota.cause} />

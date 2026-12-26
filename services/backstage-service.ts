@@ -14,6 +14,8 @@ import {
   type BackstageUserKpis,
   type BackstageUserRow,
 } from "@/lib/backstage/users"
+import { getBackstageAdminEmails } from "@/lib/backstage/config"
+import { summarizeInternal, type InternalSummary } from "@/lib/backstage/internal-accounts"
 import { fetchBackstagePersonFacts } from "@/lib/backstage/posthog-reporting"
 import { buildBrandedEmail } from "@/lib/email/build-email-html"
 import {
@@ -36,6 +38,8 @@ export interface BackstageUsersSnapshot {
   acquisition: BackstageAcquisitionStatus
   /** PostHog had more people than one query brings: Country and Source are short. */
   personFactsTruncated: boolean
+  /** Accounts matching the internal rule. Still counted everywhere. */
+  internalAccounts: InternalSummary
 }
 
 /** The one checkout event that marks a paid conversion. */
@@ -227,6 +231,10 @@ export async function getBackstageUsersSnapshot(): Promise<BackstageUsersSnapsho
   return {
     users,
     personFactsTruncated: personFacts.truncated,
+    internalAccounts: summarizeInternal(
+      users.map((user) => user.email),
+      { adminEmails: getBackstageAdminEmails(), extra: process.env.BACKSTAGE_INTERNAL_EMAILS }
+    ),
     kpis: computeUserKpis(users),
     courtesyWithSubscription: courtesyWithSubscription(profilesResult.rows, courtesyList),
     acquisition: {

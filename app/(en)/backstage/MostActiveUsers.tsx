@@ -28,7 +28,7 @@ const PLAN_TEXT: Record<BackstageUserRow["plan"], { label: string; color: string
   free: { label: "Free", color: "#F5A524" },
   pro: { label: "PRO", color: "#22D3EE" },
   pro_plus: { label: "PRO+", color: "#A24DE0" },
-  courtesy: { label: "Courtesy", color: "#F472B6" },
+  courtesy: { label: "Gifted", color: "#F472B6" },
 }
 
 export function MostActiveUsers({ users }: { users: BackstageUserRow[] }) {

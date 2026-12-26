@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { Activity, ListMusic, Repeat, UserPlus, Waves } from "lucide-react"
 
+import { percentOf } from "@/lib/backstage/rates"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -95,9 +96,7 @@ function RetentionTile({ retention }: { retention: RetentionMetric }) {
         </span>
       </div>
       <p className="font-heading text-[32px] font-bold leading-none text-white">
-        {retention.rate === null
-          ? "—"
-          : `${Math.round(retention.rate * 100)}%`}
+        {percentOf(retention.returningUsers, retention.priorActiveUsers) ?? "—"}
       </p>
       <div className="space-y-1 text-[11px] leading-4 text-white/58">
         <p>
