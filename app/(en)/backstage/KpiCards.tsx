@@ -106,7 +106,8 @@ export function KpiCards({
       <p className="font-mono text-[10.5px] text-ec-text-dim">
         Active + Used and left + Never used + suspended = Total users. A deleted
         set takes its analyses with it, so whoever deleted everything reads as
-        never used.
+        never used. A first import now analyses the set by itself, so «Ran an
+        analysis» and the Analyses column include analyses nobody asked for.
       </p>
     </div>
   )

@@ -137,6 +137,10 @@ cuenta real 1.1, 1.2, 1.3, 2.2 y 3.1; confirmar el 48 (0.2); y el mail a los 48
 | 3.1 | Los tres muros de venta en la app | Claude Code | Hecho en el código (02/11), desplegado (producción sirve `main`: el 07/12 servía el cambio de #322, posterior a éste); sin verificar en producción con una cuenta. Los tres muros dicen qué cambia con el plan, muestran la insignia y llevan a los planes por `/api/sales-wall`. (1) La cuarta playlist en FREE, en los tres caminos de creación. (2) El ordenamiento con IA del mes gastado, debajo del botón apagado: PRO para FREE, PRO+ para PRO. (3) Una franja debajo del score cuando un reanálisis lo subió porque cambió el set (mismo algoritmo, género y contexto); si bajó o quedó igual, nada. Se mide con dos eventos por muro, con la misma propiedad `wall` (`playlist_limit`, `ai_ordering_limit`, `score_improved`): `sales_wall_shown` y `sales_wall_clicked`. Además, `score_improved` registra cada mejora en todos los planes, con `wallShown`. **Desde el 10/11 los tres eventos respetan el consentimiento de analítica** (decisión de Robertino): el servidor los emite sólo si el navegador aceptó en el banner, y si no lo puede saber, no los emite. Los embudos de los muros cuentan entonces a quienes aceptaron, no a todos: comparar muros entre sí sigue valiendo, sumarlos como total de personas no |
 | 4.1 | Mail a los 48 que corrieron un análisis | Robertino | Pendiente: no se mandó nada. No lo cubren los mails del paso 1.3, que son para altas nuevas. **26/12:** hay un PR aparte (`claude/mail-reactivacion-2612`) con los textos y un script apagado, para quien analizó y no volvió y para quien nunca creó nada. Antes de mandar hacen falta tu aprobación de los textos y la base legal |
 
+> **26/12/2026, sobre 0.3:** `plan_limit_reached`, `checkout_started`,
+> `sales_wall_shown` y `sales_wall_clicked` ahora los lee el panel «Revenue» de
+> la pestaña Users.
+
 ## 5. Los CUE sugeridos: frenados, con el tier decidido
 
 **Decidido por Robertino el 01/11/2026:** la promesa pública de los CUE se saca
@@ -252,6 +256,69 @@ analítica. Lleva `placement` (`header`, `import_summary`, `next_step`),
 `firstAnalysis` y `locale`, y nada del set. Contesta una sola cosa: desde cuál de
 los lugares entra la gente al análisis. Sirve para comparar lugares entre sí, no
 como total.
+
+### El primer import lleva solo al análisis (26/12/2026)
+
+Al 26/12, 102 de 361 cuentas habían importado un set y nunca corrido un
+análisis, y el paso 1.2 casi no movió la tasa. Desde este cambio, el **primer**
+import de una cuenta que nunca analizó termina en la pantalla del análisis, por
+archivo y por audio. Siguen como antes: menos de dos temas, sin género o
+contexto, import partido en varios sets, pegar una lista a mano, y del segundo
+import en adelante.
+
+**El porcentaje de altas que llega al primer análisis va a subir por
+construcción**, así que solo no dice nada. **La que importa es qué parte vuelve
+otro día**, sobre todas las altas: eso el cambio no lo puede fabricar.
+
+La consulta, sólo lectura, en producción. Reemplazar `:despliegue` por el día en
+que esto llegó a producción y correrla 14 días después o más tarde:
+
+```sql
+with altas as (
+  select
+    p.id,
+    p.created_at,
+    case when p.created_at < ':despliegue' then 'antes' else 'despues' end as tramo,
+    exists (select 1 from analyses a where a.user_id = p.id) as analizo,
+    exists (
+      select 1 from (
+        select created_at from analyses where user_id = p.id
+        union all
+        select created_at from playlists where user_id = p.id
+      ) hecho
+      where hecho.created_at::date > p.created_at::date
+        and hecho.created_at < p.created_at + interval '7 days'
+    ) as hizo_algo_otro_dia,
+    p.last_seen_at::date > p.created_at::date as entro_otro_dia
+  from profiles p
+  where p.created_at >= timestamptz ':despliegue' - interval '28 days'
+    and p.created_at < now() - interval '7 days'
+)
+select
+  tramo,
+  count(*) as altas,
+  round(100.0 * count(*) filter (where analizo) / count(*), 1) as pct_primer_analisis,
+  round(100.0 * count(*) filter (where hizo_algo_otro_dia) / count(*), 1) as pct_hizo_algo_otro_dia_7d,
+  round(100.0 * count(*) filter (where entro_otro_dia) / count(*), 1) as pct_entro_otro_dia
+from altas
+group by tramo
+order by tramo;
+```
+
+Para leerla:
+
+- **`pct_hizo_algo_otro_dia_7d` es la comparación limpia**: los dos tramos
+  tienen la misma ventana de 7 días. Cuenta crear un set o un análisis nuevo;
+  mirar uno viejo no deja fila.
+- `pct_entro_otro_dia` cuenta cualquier visita, pero sin tope: el tramo de antes
+  tuvo más tiempo para volver, así que le juega a favor.
+- Con menos de 20 altas en un tramo, no leer el porcentaje.
+- No separa cortesías ni cuentas internas.
+
+En PostHog, `analysis_started` y `analysis_completed` llevan `auto: true` cuando
+los disparó el import. El panel Analytics cuenta sólo los pedidos. Los conteos
+del backstage que salen de la base (`analyses`) no los pueden distinguir: haría
+falta una columna, y este cambio no agrega ninguna.
 
 ## 7. La ordenación inteligente estuvo caída
 

@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { CheckCircle2, TriangleAlert, UploadCloud } from "lucide-react"
+import { CheckCircle2, TriangleAlert, UploadCloud, Loader2 } from "lucide-react"
 
 import {
   importPlaylistAction,
@@ -501,6 +501,9 @@ export function PlaylistImportUpload({
             {/* Off until the file has been read and has tracks in it. A submit
                 that can only fail is the thing this form used to offer. */}
             <Button type="submit" size="lg" disabled={isPending || !ready}>
+              {isPending ? (
+                <Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+              ) : null}
               {isPending ? COPY.importing[locale] : COPY.importCta[locale]}
             </Button>
             <span className="text-[12.5px] text-ec-text-dim">

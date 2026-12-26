@@ -143,7 +143,8 @@ function AnalysesHero({ summary }: { summary: BackstageAnalyticsSummary }) {
           <p className="max-w-sm text-[13px] leading-relaxed text-white/60">
             The north-star metric: every bar is one{" "}
             {summary.period === "24h" ? "hour" : "day"} of set analyses across
-            the whole platform.
+            the whole platform. Only analyses somebody asked for: the one a
+            first import runs by itself is left out.
           </p>
         </div>
         <div className="space-y-2">

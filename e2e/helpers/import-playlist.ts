@@ -183,7 +183,8 @@ export async function importPlaylist(
   // Registered the moment it is known, before anything else can fail.
   created?.add(id)
 
-  if (!page.url().includes(id!)) {
+  // A first import lands on the analysis; this helper promises the set's page.
+  if (!page.url().includes(id!) || page.url().includes("/analysis")) {
     await page.goto(`/dashboard/playlists/${id}`)
   }
 

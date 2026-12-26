@@ -37,6 +37,7 @@ vi.mock("@/lib/analytics/posthog-server", () => ({
   },
 }))
 vi.mock("@/lib/observability/logger", () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }))
+vi.mock("@/services/first-analysis-service", () => ({ shouldAnalyzeImport: async () => false }))
 vi.mock("@/services/profile-service", () => ({
   syncProfileFromWorkOSUser: async () => ({ id: "profile_1", email: "dj@example.com", suspended_at: null }),
 }))

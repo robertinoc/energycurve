@@ -2127,6 +2127,26 @@
       ]
     },
     {
+      code: "PRIMER",
+      title: "El primer import lleva solo al análisis",
+      meta: "~10 min · necesita el deploy · una cuenta nueva · el teléfono",
+      why: "En el backstage, al 26/12, 102 de 361 cuentas habían importado un set y nunca corrido un análisis. Desde ahora el primer import termina en la curva, con el resumen del archivo arriba. <code>e2e/first-import.auth.spec.ts</code> afirma el recorrido y <code>tests/first-analysis.test.ts</code> las excepciones; lo que ningún test dice es si se entiende que el análisis ya es el tuyo y si la espera parece trabajo o parece colgado. Cómo se mide: <code>docs/conversion-plan.md</code> §6.",
+      tests: [
+        {
+          code: "PRIMER.1", title: "Importar y ver la curva sin tocar nada", sub: "Cuenta nueva · desde el teléfono",
+          steps: ["Registrate con una cuenta nueva y desde <strong>Playlists</strong> importá un export tuyo de 10 temas o más", "No toques nada: mirá la espera", "En la curva, leé el recuadro de arriba y tocá «Abrir el set»", "Volvé a importar otro export"],
+          expect: "Mientras importa, el botón gira y dice «Importando…»; si el análisis tarda, se ve «Analizando tu set…». Terminás en la curva con el resumen de lo leído arriba. El segundo import te deja en la página del set, como siempre.",
+          ifNot: "Anotá cuánto tardó, cuántos temas tenía y en qué pantalla quedaste. Si el segundo import también salta a la curva, es un defecto."
+        },
+        {
+          code: "PRIMER.2", title: "Lo mismo importando audio", sub: "PRO · otra cuenta nueva con cortesía",
+          steps: ["Con una cuenta nueva a la que le diste PRO, importá por la pestaña de <strong>audio</strong> una carpeta de 3 temas o más", "Tocá «Crear» y no toques nada más"],
+          expect: "Terminás en la curva con el resumen arriba.",
+          ifNot: "Si quedás en la página del set, anotá cuántos temas entraron y si la cuenta ya tenía algún análisis."
+        }
+      ]
+    },
+    {
       code: "MUROS",
       title: "Los muros de venta dentro de la app",
       meta: "~15 min · necesita el deploy · una cuenta FREE (no tu PRO+ de cortesía) · la consola de PostHog · MUROS.1 a MUROS.3 salieron el 18/12: las corren <code>e2e/free-plan-cap.auth.spec.ts</code> y <code>e2e/sales-walls.auth.spec.ts</code>",
