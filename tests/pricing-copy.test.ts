@@ -5,6 +5,7 @@ import {
   type CapabilityKey,
 } from "@/lib/product/capabilities"
 import { getSiteCopy, supportedLocales } from "@/lib/content/site-copy"
+import { PLAN_PRICING } from "@/lib/product/plans"
 import { buildPricingStructuredData } from "@/lib/seo"
 
 const PRICES: Record<string, { monthly: RegExp; annual: RegExp | null }> = {
@@ -161,7 +162,67 @@ describe("pricing copy", () => {
   })
 })
 
+describe("the cards sell the outcome, and the yearly saving is arithmetic", () => {
+  it.each(supportedLocales)("no paid card opens on a quota (%s)", (locale) => {
+    for (const plan of getSiteCopy(locale).pricing.plans.filter((entry) => entry.annual)) {
+      expect(plan.highlights[0].text, plan.id).not.toMatch(/\d|unlimited|ilimitad/i)
+    }
+  })
+
+  it.each(supportedLocales)("shows what a year saves, from the price table (%s)", (locale) => {
+    const amounts = getSiteCopy(locale).pricing.plans.map((plan) => plan.annualSaving)
+    const money = (value: number) =>
+      locale === "es" ? `u$s${value.toFixed(2).replace(".", ",")}` : `US$${value.toFixed(2)}`
+
+    expect(amounts).toEqual([
+      null,
+      money(PLAN_PRICING.pro.monthly * 12 - PLAN_PRICING.pro.yearly),
+      money(PLAN_PRICING.pro_plus.monthly * 12 - PLAN_PRICING.pro_plus.yearly),
+    ])
+  })
+
+  it.each(supportedLocales)("quotes the real amounts in the yearly answer (%s)", (locale) => {
+    const text = getSiteCopy(locale).pricing.questions.map((item) => item.answer).join(" ")
+
+    for (const { monthly, yearly } of [PLAN_PRICING.pro, PLAN_PRICING.pro_plus]) {
+      const year = (monthly * 12).toFixed(2)
+      expect(text).toContain(locale === "es" ? year.replace(".", ",") : year)
+      expect(text).toContain(`${yearly}`)
+    }
+  })
+
+  it.each(supportedLocales)("lists nothing as 'on the way' that has shipped (%s)", (locale) => {
+    const coming = getSiteCopy(locale).pricing.rows.filter((row) =>
+      [row.free, row.pro, row.proPlus].some((cell) => cell.kind === "soon")
+    )
+
+    expect(coming.length).toBeGreaterThan(0)
+    for (const row of coming) {
+      expect(CAPABILITIES[row.key as CapabilityKey].status, row.key).toBe("planned")
+      // All or nothing: a row half included would leave the table and take the
+      // included half with it.
+      expect([row.free, row.pro, row.proPlus].some((cell) => cell.kind === "yes")).toBe(false)
+    }
+  })
+})
+
 describe("pricing structured data", () => {
+  it.each(supportedLocales)("marks up exactly the questions the page shows (%s)", (locale) => {
+    const graph = buildPricingStructuredData({ locale })["@graph"] as {
+      "@type": string
+      mainEntity?: { name: string; acceptedAnswer: { text: string } }[]
+    }[]
+    const faq = graph.filter((node) => node["@type"] === "FAQPage")
+
+    expect(faq).toHaveLength(1)
+    expect(
+      faq[0].mainEntity!.map((entry) => ({
+        question: entry.name,
+        answer: entry.acceptedAnswer.text,
+      }))
+    ).toEqual(getSiteCopy(locale).pricing.questions)
+  })
+
   it("exposes the price range as an AggregateOffer", () => {
     const graph = buildPricingStructuredData()["@graph"]
     const product = graph.find(

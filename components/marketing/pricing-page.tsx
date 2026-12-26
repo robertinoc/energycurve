@@ -1,11 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { Check, Clock, Minus } from "lucide-react"
+import { Check, ChevronDown, Clock, Minus } from "lucide-react"
 
 import { CheckoutButton } from "@/components/marketing/checkout-button"
-import { LanguageToggle } from "@/components/marketing/language-toggle"
-import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
+import { LandingNavbar } from "@/components/marketing/landing-navbar"
+import { buildPublicNav } from "@/components/marketing/public-nav"
+import { useScrolled } from "@/components/marketing/use-scrolled"
 import {
   getSiteCopy,
   type ResolvedPlanCell,
@@ -14,7 +15,6 @@ import {
 import { useEffect, useState } from "react"
 
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
-import { LOGO_HOME_LABEL } from "@/lib/content/brand-copy"
 import { localizedPath } from "@/lib/content/locale-routing"
 import { cn } from "@/lib/utils"
 
@@ -107,7 +107,16 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
   const [interval, setInterval] = useState<BillingInterval>("monthly")
   const currentPlan = useCurrentPlan()
 
-  const copy = getSiteCopy(locale).pricing
+  const scrolled = useScrolled()
+
+  const site = getSiteCopy(locale)
+  const copy = site.pricing
+  // What isn't built is not a feature of any plan, so it isn't in the table that
+  // says what each plan has. Read off the cells, not off a second list.
+  const isComing = (row: (typeof copy.rows)[number]) =>
+    [row.free, row.pro, row.proPlus].some((cell) => cell.kind === "soon")
+  const available = copy.rows.filter((row) => !isComing(row))
+  const coming = copy.rows.filter(isComing)
   const cellLabels = {
     soon: copy.soonBadge,
     included: copy.included,
@@ -120,19 +129,19 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
         <div className="absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(circle_at_50%_0%,rgba(162,77,224,0.26),transparent_40%),radial-gradient(circle_at_78%_18%,rgba(34,211,238,0.09),transparent_28%)]" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-16 pt-12">
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            href={localizedPath("/", locale)}
-            className="w-fit"
-            aria-label={LOGO_HOME_LABEL[locale]}
-          >
-            <EnergyCurveLogo kind="horizontal" size="md" tone="light" />
-          </Link>
-          {/* Reachable from a shared /es link, where there is no landing page
-              above to have set the language. */}
-          <LanguageToggle locale={locale} onChange={changeLocale} />
-        </div>
+      <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-16 pt-28 lg:pt-32">
+        {/* The landing's own bar. The page used to have a logo and a language
+            switch: someone arriving from a search had no way to the tools. */}
+        <LandingNavbar
+          entries={buildPublicNav(site, { onLanding: false })}
+          activeSection={null}
+          scrolled={scrolled}
+          locale={locale}
+          onLocaleChange={changeLocale}
+          ctaLabel={site.nav.cta}
+          loginLabel={site.ui.login}
+          homeHref={localizedPath("/", locale)}
+        />
 
         <header className="max-w-3xl">
           <p className="text-[0.72rem] uppercase tracking-[0.24em] text-white/34">
@@ -234,10 +243,15 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
                     : `${plan.price}${copy.perMonth}`}
                 </p>
               ) : null}
+              {plan.annualSaving ? (
+                <p className="mt-2 w-fit rounded-full border border-[#5EE9B5]/34 bg-[#5EE9B5]/12 px-2.5 py-1 text-xs font-medium text-[#7DF0C4]">
+                  {copy.annualSavingPrefix} {plan.annualSaving}
+                </p>
+              ) : null}
 
               <p className="mt-4 text-sm leading-6 text-white/62">{plan.tagline}</p>
 
-              <ul className="mt-5 grid flex-1 gap-2.5">
+              <ul className="mt-5 grid flex-1 content-start gap-2.5">
                 {plan.highlights.map((highlight) => (
                   <li
                     key={highlight.text}
@@ -296,10 +310,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
 
         {/* Comparison matrix */}
         <section className="space-y-4">
-          <div>
-            <h2 className="font-heading text-2xl font-semibold">{copy.matrixTitle}</h2>
-            <p className="mt-2 text-sm leading-6 text-white/54">{copy.matrixLegend}</p>
-          </div>
+          <h2 className="font-heading text-2xl font-semibold">{copy.matrixTitle}</h2>
 
           {/*
             Wide table scrolls inside itself rather than the page.
@@ -337,7 +348,7 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
                 </tr>
               </thead>
               <tbody>
-                {copy.rows.map((row) => (
+                {available.map((row) => (
                   <tr
                     key={row.capability}
                     className="border-b border-white/6 last:border-b-0"
@@ -364,6 +375,35 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
           </div>
         </section>
 
+        {coming.length > 0 ? (
+          <section
+            data-testid="coming"
+            className="rounded-3xl border border-[#F5A524]/22 bg-[#F5A524]/[0.04] p-6"
+          >
+            <h2 className="flex items-center gap-2.5 font-heading text-lg font-semibold">
+              <Clock aria-hidden className="size-4 text-[#F5C15E]" />
+              {copy.comingTitle}
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/64">{copy.comingBody}</p>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {coming.map((row) => (
+                <li key={row.key} className="text-sm leading-6 text-white/78">
+                  {row.capability}
+                  <span className="block text-white/54">
+                    {copy.soonBadge}. {copy.comingPlan}{" "}
+                    {[
+                      row.pro.kind === "soon" ? "PRO" : null,
+                      row.proPlus.kind === "soon" ? "PRO+" : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" / ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {/* Billing transparency — a footnote on the asterisk beside each paid
             price, rather than the full panel it used to be. Same promise, said
             where the prices are, without reading like a warning. */}
@@ -374,25 +414,33 @@ export function PricingPage({ locale }: { locale: SiteLocale }) {
           <span className="font-mono font-bold text-ec-cyan">*</span> {copy.billingBody}
         </p>
 
-        <section className="rounded-3xl border border-white/10 bg-[#14101F]/60 p-6">
-          <h2 className="font-heading text-lg font-semibold">{copy.questionsTitle}</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-white/64">
-            {copy.questionsBody}
-          </p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <section id="faq" className="scroll-mt-32">
+          <p className="ec-eyebrow">{copy.questionsEyebrow}</p>
+          <h2 className="mt-3 font-heading text-2xl font-semibold">{copy.questionsTitle}</h2>
+          {/* Native details, like the landing's: the answers are in the HTML. */}
+          <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
+            {copy.questions.map((item) => (
+              <details key={item.question} className="group py-1">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-base font-medium text-white [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 text-white/60 transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <p className="max-w-3xl pb-4 text-sm leading-7 text-white/70">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-5 text-sm leading-6 text-white/64">
+            {copy.questionsMore}{" "}
             <Link
               href={`${localizedPath("/", locale)}#faq`}
-              className="rounded-full border border-white/20 px-6 py-3 text-center text-sm font-semibold text-white/82 transition hover:border-white/40 hover:text-white"
+              className="font-medium text-ec-cyan underline-offset-4 hover:underline"
             >
               {copy.questionsCta}
             </Link>
-            <Link
-              href={localizedPath("/", locale)}
-              className="rounded-full border border-white/12 px-6 py-3 text-center text-sm font-semibold text-white/62 transition hover:border-white/30 hover:text-white"
-            >
-              {copy.backHome}
-            </Link>
-          </div>
+          </p>
         </section>
       </div>
     </main>

@@ -982,6 +982,26 @@
       ]
     },
     {
+      code: "PLAN26",
+      title: "La página de planes",
+      meta: "~10 min · en producción después del deploy · computadora y teléfono · PLAN26.2 con tu cuenta, sólo mirar",
+      why: "<code>/pricing</code> tiene el menú de la portada, preguntas sobre el pago y el ahorro del anual en cada tarjeta. Los tests cubren el menú, los montos y que lo que falta construir no esté en la tabla. Lo que no ven: si las viñetas convencen, y si el portal de Stripe en live hace lo que el FAQ promete.",
+      tests: [
+        {
+          code: "PLAN26.1", title: "Leer los planes en el teléfono", sub: "Producción · <code>/es/pricing</code> · teléfono, y después computadora",
+          steps: ["Abrí el menú y volvé a cerrarlo", "Leé las tres tarjetas", "Cambiá entre Mensual y Anual", "Bajá hasta «En camino» y abrí las cuatro preguntas"],
+          expect: "El menú es el de la portada. PRO abre con el pico y PRO+ con la cabina, no con un límite. El ahorro (u$s20,88 y u$s40,88) se ve en los dos modos. «En camino» dice que no está en ningún plan. Nada se corta a los costados.",
+          ifNot: "Captura de la tarjeta o del bloque, con el modelo del teléfono."
+        },
+        {
+          code: "PLAN26.2", title: "El FAQ dice lo que Stripe hace", sub: "Stripe en live · portal de facturación, sólo mirar (va junto con UPG.3)",
+          steps: ["En Stripe, abrí la configuración del portal de clientes", "Mirá «Cancelar suscripciones» y «Cambiar de plan»"],
+          expect: "Cancelar está habilitado y termina al final del período. Cambiar de plan está habilitado, con los cuatro precios y prorrateo.",
+          ifNot: "Si alguna no está así, el FAQ de precios promete algo falso: avisame y corrijo el texto, o corré <code>node scripts/create-portal-config.mjs</code> con la clave live."
+        }
+      ]
+    },
+    {
       code: "KPI2612",
       title: "Los números del backstage, sin dobles lecturas",
       meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar",

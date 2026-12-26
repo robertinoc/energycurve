@@ -59,6 +59,8 @@ interface LandingNavbarProps {
   onLocaleChange: (locale: SiteLocale) => void
   ctaLabel: string
   loginLabel: string
+  /** Where the logo goes. The landing scrolls to its own top. */
+  homeHref?: string
 }
 
 const isActive = (href: string, activeSection: string | null) =>
@@ -281,6 +283,7 @@ export function LandingNavbar({
   onLocaleChange,
   ctaLabel,
   loginLabel,
+  homeHref = "#top",
 }: LandingNavbarProps) {
   const [open, setOpen] = useState(false)
 
@@ -295,9 +298,15 @@ export function LandingNavbar({
         )}
       >
         <div className="flex items-center justify-between gap-3">
-          <a href="#top" className="shrink-0" aria-label={LOGO_HOME_LABEL[locale]}>
-            <EnergyCurveLogo tone="light" size="md" kind="horizontal" priority />
-          </a>
+          {homeHref.startsWith("#") ? (
+            <a href={homeHref} className="shrink-0" aria-label={LOGO_HOME_LABEL[locale]}>
+              <EnergyCurveLogo tone="light" size="md" kind="horizontal" priority />
+            </a>
+          ) : (
+            <Link href={homeHref} className="shrink-0" aria-label={LOGO_HOME_LABEL[locale]}>
+              <EnergyCurveLogo tone="light" size="md" kind="horizontal" priority />
+            </Link>
+          )}
 
           {/* Three entries fit comfortably, so the bar comes back at lg. */}
           <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">

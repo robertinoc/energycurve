@@ -3,6 +3,15 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), planes
+
+- **Qué se hizo:** segundo bloque del sitio público. `/pricing` tiene el menú de
+  la portada, cuatro preguntas sobre el pago con su FAQPage, las viñetas de PRO
+  y PRO+ ordenadas por lo que gana el DJ, «En camino» aparte de la tabla y el
+  ahorro del anual en cada tarjeta. Ningún precio ni límite cambió.
+- **Asana:** nada tocado.
+- **PRs:** el de `feat/planes-que-venden`, apilado sobre la portada (#383).
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code)
 
 - **Qué se hizo:** portada nueva, primero de cuatro bloques sobre el sitio
