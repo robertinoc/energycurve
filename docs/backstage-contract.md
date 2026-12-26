@@ -18,16 +18,20 @@ A section with nothing to show is left out, never shipped empty.
 
 ## Users screen, top to bottom
 
-1. Health notice
-2. Eight KPI cards
-3. Revenue
-4. Table
-5. Breakdowns: country, plan, status
-6. Channels
-7. Most active
+1. Title, with no subtitle
+2. Health line: **nothing when all is well**, one line with links when something
+   needs a person
+3. Eight KPI cards: name, number, one line of six words at most. The definition
+   sits behind an info icon; how they add up, in a closed «How these are counted»
+4. Table, 10 rows by default
+5. «Details», four closed sections whose headers show their key numbers:
+   Revenue, Origin, Audience, Operations. A link to a section opens it
 
-Product and operations blocks (activity feed, privacy queue, deletions) go after
-these.
+Sources and limits sit in a closed «About this data» at the foot of each panel.
+Outside those, no text runs past one line at 1440 px. The mono face is for
+figures only.
+
+> **StageLink has not applied this order yet.**
 
 ## KPI cards
 

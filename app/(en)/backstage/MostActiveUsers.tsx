@@ -10,6 +10,7 @@ import {
 } from "@/lib/backstage/users"
 import { cn } from "@/lib/utils"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
@@ -60,11 +61,6 @@ export function MostActiveUsers({ users }: { users: BackstageUserRow[] }) {
           ))}
         </div>
       </div>
-      <p className="text-[12px] text-white/50">
-        Ranked by analyses run{" "}
-        {window === "all" ? "ever" : `in the last ${window === "30d" ? 30 : 90} days`}
-        ; ties go to more playlists, then most recently seen.
-      </p>
       {top.length === 0 ? (
         <p className="rounded-xl border border-dashed border-white/10 p-4 text-[13px] text-white/40">
           Nobody ran an analysis in this window.
@@ -114,6 +110,13 @@ export function MostActiveUsers({ users }: { users: BackstageUserRow[] }) {
           ))}
         </ol>
       )}
+      <AboutData>
+        <p>
+          Ranked by analyses run{" "}
+          {window === "all" ? "ever" : `in the last ${window === "30d" ? 30 : 90} days`}
+          ; ties go to more playlists, then most recently seen.
+        </p>
+      </AboutData>
     </Bento>
   )
 }

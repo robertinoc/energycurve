@@ -2,6 +2,7 @@ import type { HeardFromGroup, HeardFromSummary } from "@/lib/backstage/heard-fro
 import { percentOf } from "@/lib/backstage/rates"
 import { HEARD_FROM_LABELS } from "@/lib/product/heard-from"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 const GROUPS: Array<{ id: HeardFromGroup; label: string }> = [
@@ -32,7 +33,7 @@ export function HeardFromPanel({ summary }: { summary: HeardFromSummary | null }
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[340px] text-left text-[13px]">
-            <thead className="font-mono text-[11px] text-ec-text-dim">
+            <thead className="text-[11px] text-ec-text-dim">
               <tr>
                 <th className="py-1 pr-3 font-normal">Answer</th>
                 {GROUPS.map((group) => (
@@ -76,13 +77,15 @@ export function HeardFromPanel({ summary }: { summary: HeardFromSummary | null }
           </table>
         </div>
       )}
-      <p className="text-[11.5px] text-ec-text-dim">
+      <AboutData>
+      <p>
         What the accounts in this period chose when asked. Not mixed with the automatic origin.
         {summary?.since
           ? ` New = registered after the question was first shown (${day.format(new Date(summary.since))}).`
           : ""}{" "}
         Paying accounts are also counted in one of the other two. No percentages under 20 cases.
       </p>
+      </AboutData>
     </Bento>
   )
 }

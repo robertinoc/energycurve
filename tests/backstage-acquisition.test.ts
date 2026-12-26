@@ -541,9 +541,9 @@ describe("every new read is behind the backstage's access control", () => {
     )
 
     // The page mounts DecisionDashboards, which owns the shared period and
-    // renders the acquisition section inside the same guarded layout.
+    // renders the acquisition panels inside the same guarded layout.
     expect(page).toContain("<DecisionDashboards")
-    expect(dashboards).toContain("<AcquisitionDashboard")
+    expect(dashboards).toContain("<OriginPanels")
     expect(layout).toMatch(/const session = await requireBackstageSession\(\)/)
   })
 })

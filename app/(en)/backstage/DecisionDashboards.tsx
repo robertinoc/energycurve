@@ -13,14 +13,18 @@ import {
   type BackstageUserRow,
   type CustomRange,
   type PeriodId,
+  countBy,
 } from "@/lib/backstage/users"
+import { audienceSummary, originSummary } from "@/lib/backstage/section-summaries"
 import { cn } from "@/lib/utils"
 
-import { AcquisitionDashboard } from "./AcquisitionDashboard"
+import { ActivationPanels, OriginPanels, useAcquisition } from "./AcquisitionDashboard"
+import { DetailSection } from "./DetailSection"
+import { MostActiveUsers } from "./MostActiveUsers"
 import { UsersDashboard } from "./UsersDashboard"
 
 /**
- * One period, two dashboards. The cohort view and the acquisition view answer
+ * The «Origin» and «Audience» sections. One period: the two answer
  * the same question from different angles ("who joined in this window, and
  * what happened to them"), so they share a single joined-at window instead of
  * each carrying its own — before this, the cohort dashboard had presets and
@@ -70,78 +74,94 @@ export function DecisionDashboards({
     return `${from} → ${to}`
   }, [period, range])
 
-  return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-mono text-[10px] font-bold tracking-[0.15em] text-ec-text-dim uppercase">
-          Joined
-        </span>
-        <div
-          role="radiogroup"
-          aria-label="Cohort period"
-          className="flex flex-wrap gap-1.5"
-        >
-          {[...PERIOD_OPTIONS, { id: "custom" as const, label: "Custom…" }].map(
-            (option) => (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={option.id === period}
-                onClick={() => setPeriod(option.id)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-[12px] font-bold transition-colors",
-                  option.id === period
-                    ? "ec-gradient-bg border-transparent text-white"
-                    : "border-ec-border text-ec-text-dim hover:text-ec-text-muted"
-                )}
-              >
-                {option.label}
-              </button>
-            )
-          )}
-        </div>
-        {period === "custom" ? (
-          <div className="flex items-center gap-1.5">
-            <label className="sr-only" htmlFor="cohort-from">
-              From
-            </label>
-            <input
-              id="cohort-from"
-              type="date"
-              value={custom.from ?? ""}
-              onChange={(event) =>
-                setCustom((prev) => ({ ...prev, from: event.target.value }))
-              }
-              className="rounded-lg border border-ec-border bg-ec-sunken px-2 py-1 font-mono text-[12px] text-ec-text [color-scheme:dark]"
-            />
-            <span className="text-ec-text-dim">→</span>
-            <label className="sr-only" htmlFor="cohort-to">
-              To
-            </label>
-            <input
-              id="cohort-to"
-              type="date"
-              value={custom.to ?? ""}
-              onChange={(event) =>
-                setCustom((prev) => ({ ...prev, to: event.target.value }))
-              }
-              className="rounded-lg border border-ec-border bg-ec-sunken px-2 py-1 font-mono text-[12px] text-ec-text [color-scheme:dark]"
-            />
-          </div>
-        ) : null}
+  const acquired = useAcquisition(users, acquisition, range)
+  const countries = useMemo(
+    () => countBy(acquired.cohort, (user) => user.countryCode),
+    [acquired.cohort]
+  )
+
+  // One window for both sections, with its selector inside each.
+  const selector = (section: string) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-[10px] font-bold tracking-[0.15em] text-ec-text-dim uppercase">
+        Joined
+      </span>
+      <div
+        role="radiogroup"
+        aria-label="Cohort period"
+        className="flex flex-wrap gap-1.5"
+      >
+        {[...PERIOD_OPTIONS, { id: "custom" as const, label: "Custom…" }].map(
+          (option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={option.id === period}
+              onClick={() => setPeriod(option.id)}
+              className={cn(
+                "rounded-full border px-3 py-1 text-[12px] font-bold transition-colors",
+                option.id === period
+                  ? "ec-gradient-bg border-transparent text-white"
+                  : "border-ec-border text-ec-text-dim hover:text-ec-text-muted"
+              )}
+            >
+              {option.label}
+            </button>
+          )
+        )}
       </div>
-
-      <UsersDashboard users={users} range={range} periodLabel={periodLabel} />
-
-      <AcquisitionDashboard
-        users={users}
-        acquisition={acquisition}
-        toolUsage={toolUsage}
-        heardFrom={heardFrom}
-        range={range}
-        periodLabel={periodLabel}
-      />
+      {period === "custom" ? (
+        <div className="flex items-center gap-1.5">
+          <label className="sr-only" htmlFor={`${section}-from`}>
+            From
+          </label>
+          <input
+            id={`${section}-from`}
+            type="date"
+            value={custom.from ?? ""}
+            onChange={(event) =>
+              setCustom((prev) => ({ ...prev, from: event.target.value }))
+            }
+            className="rounded-lg border border-ec-border bg-ec-sunken px-2 py-1 font-mono text-[12px] text-ec-text [color-scheme:dark]"
+          />
+          <span className="text-ec-text-dim">→</span>
+          <label className="sr-only" htmlFor={`${section}-to`}>
+            To
+          </label>
+          <input
+            id={`${section}-to`}
+            type="date"
+            value={custom.to ?? ""}
+            onChange={(event) =>
+              setCustom((prev) => ({ ...prev, to: event.target.value }))
+            }
+            className="rounded-lg border border-ec-border bg-ec-sunken px-2 py-1 font-mono text-[12px] text-ec-text [color-scheme:dark]"
+          />
+        </div>
+      ) : null}
     </div>
+  )
+
+  return (
+    <>
+      <DetailSection id="origin" title="Origin" summary={originSummary(acquired.channels)}>
+        {selector("origin")}
+        <OriginPanels
+          data={acquired}
+          acquisition={acquisition}
+          toolUsage={toolUsage}
+          heardFrom={heardFrom}
+          periodLabel={periodLabel}
+        />
+      </DetailSection>
+
+      <DetailSection id="audience" title="Audience" summary={audienceSummary(countries)}>
+        {selector("audience")}
+        <UsersDashboard users={users} range={range} periodLabel={periodLabel} />
+        <ActivationPanels data={acquired} paidLogAvailable={acquisition.paidLogAvailable} />
+        <MostActiveUsers users={users} />
+      </DetailSection>
+    </>
   )
 }

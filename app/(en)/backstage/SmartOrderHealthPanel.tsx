@@ -65,7 +65,7 @@ function Breakdown({
           {summary.byReason.map(({ reason, count }) => (
             <li
               key={reason}
-              className="rounded-full border border-ec-border px-2.5 py-0.5 font-mono text-[11px] text-ec-text-muted"
+              className="rounded-full border border-ec-border px-2.5 py-0.5 text-[11px] text-ec-text-muted"
             >
               {REASON_LABEL[reason]} · {count}
             </li>
@@ -73,7 +73,7 @@ function Breakdown({
         </ul>
       ) : null}
       <TimingLine summary={summary} />
-      <p className="font-mono text-[11px] text-ec-text-dim">
+      <p className="text-[11px] text-ec-text-dim">
         {summary.lastClaudeAt
           ? `Last AI-made order: ${formatWhen(summary.lastClaudeAt)}`
           : `No AI-made order in the last ${windowDays} days`}
@@ -96,7 +96,7 @@ function TimingLine({ summary }: { summary: SmartOrderSummary }) {
 
   if (!timing) {
     return summary.claude > 0 ? (
-      <p className="font-mono text-[11px] text-ec-text-dim">
+      <p className="text-[11px] text-ec-text-dim">
         No timings yet: AI-made orders carry a duration from migration 0036 on.
       </p>
     ) : null
@@ -121,7 +121,7 @@ function TimingLine({ summary }: { summary: SmartOrderSummary }) {
           {timing.bySize.map((row) => (
             <li
               key={row.label}
-              className="rounded-full border border-ec-border px-2.5 py-0.5 font-mono text-[11px] text-ec-text-muted"
+              className="rounded-full border border-ec-border px-2.5 py-0.5 text-[11px] text-ec-text-muted"
             >
               {row.label} tracks · {seconds(row.medianMs)} typical ·{" "}
               {seconds(row.maxMs)} max · {row.count}

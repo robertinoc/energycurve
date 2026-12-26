@@ -1,5 +1,6 @@
 import type { PendingDeletion } from "@/services/account-deletion-service"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
@@ -36,17 +37,13 @@ export function PendingDeletions({
           role="alert"
           className="rounded-xl border border-ec-error/30 bg-ec-error/10 px-3 py-2 text-[12px] leading-5 text-ec-error"
         >
-          {overdue} {overdue === 1 ? "account is" : "accounts are"} past the
-          30-day grace period and still here. The sweep runs from the daily cron,
-          which answers 503 without <code>CRON_SECRET</code> — if that is unset,
-          nothing is executing these.
+          {overdue} past the 30-day grace period and still here.
         </p>
       ) : null}
 
       {deletions.length === 0 ? (
         <p className="rounded-xl border border-dashed border-white/10 p-4 text-[13px] text-white/40">
-          Nobody has asked to be deleted. An empty panel here also looks the same
-          as a cron that never ran, so it is worth confirming the sweep once.
+          Nobody has asked to be deleted.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -73,6 +70,13 @@ export function PendingDeletions({
           ))}
         </ul>
       )}
+      <AboutData>
+        <p>
+          The sweep runs from the daily cron, which answers 503 without{" "}
+          <code>CRON_SECRET</code> — if that is unset, nothing executes these. An
+          empty panel also looks the same as a cron that never ran.
+        </p>
+      </AboutData>
     </Bento>
   )
 }

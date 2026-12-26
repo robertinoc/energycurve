@@ -19,6 +19,7 @@ import {
   type PlanCategory,
 } from "@/lib/backstage/plan-category"
 
+import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
@@ -329,15 +330,9 @@ export function UsersDashboard({
 
   return (
     <section className="space-y-5">
-      <div className="space-y-1">
-        <h2 className="font-heading text-xl font-bold">
-          Where they are, what they pay, whether they come back
-        </h2>
-        <p className="text-sm text-ec-text-dim">
-          {cohort.length} users joined · {periodLabel}. Plan and status are as
-          of today.
-        </p>
-      </div>
+      <p className="text-sm text-ec-text-dim">
+        {cohort.length} users joined · {periodLabel}.
+      </p>
 
       <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr_1fr]">
         <Bento tone="panel" className="space-y-4 p-5">
@@ -356,20 +351,25 @@ export function UsersDashboard({
 
         <Bento tone="accent" className="space-y-4 p-5">
           <BentoLabel>By plan</BentoLabel>
-          <p className="text-[12px] text-white/50">
-            Entitled plan today (Stripe status applied). Gifted is PRO+
-            without paying, counted apart from PRO+ and Free.
-          </p>
           <BarList rows={byPlan} total={cohort.length} />
+          <AboutData>
+            <p>
+              Entitled plan today (Stripe status applied). Gifted is PRO+
+              without paying, counted apart from PRO+ and Free.
+            </p>
+          </AboutData>
         </Bento>
 
         <Bento tone="panel" className="space-y-4 p-5">
           <BentoLabel>By status</BentoLabel>
-          <p className="text-[12px] text-white/50">
-            Active and «used and left» both have a set or an analysis; the
-            line between them is a visit in the last 30 days.
-          </p>
           <BarList rows={byStatus} total={cohort.length} />
+          <AboutData>
+            <p>
+              Status is as of today. Active and «used and left» both have a set
+              or an analysis; the line between them is a visit in the last 30
+              days.
+            </p>
+          </AboutData>
         </Bento>
       </div>
     </section>
