@@ -70,8 +70,11 @@ la plantilla regulatoria. El registro de incidentes vive en
 se decide no notificar** — con el motivo, que es lo que una autoridad va a pedir
 ver (Art. 33.5).
 
-Lo que hay que saber antes de que pase: **hoy casi nada avisa.** La excepción,
-desde el 16/12/2026: si la ordenación inteligente cae por falta de crédito, de
+Lo que hay que saber antes de que pase: **hoy casi nada avisa.** Hay dos
+excepciones. Desde el 26/12/2026, un monitor pregunta cada 15 minutos por
+`/api/health` y manda un mail a los admins si falla dos veces seguidas
+(`../security/alerting.md`, «Monitor de caídas»; los secrets del mail, en la fila
+63 de pendientes). Y desde el 16/12/2026, si la ordenación inteligente cae por falta de crédito, de
 key, por key rechazada o por modelo no disponible, llega un mail a los admins
 del backstage, uno por día y por motivo (`../security/alerting.md`, «Alerta por
 mail de la ordenación inteligente»). Desde el 11/09/2026
@@ -112,8 +115,9 @@ segunda línea. `WORKOS_API_KEY` y `STRIPE_SECRET_KEY` van después.
 |---|---|---|
 | Barrido de retención (incluye el borrado de cuentas cuya gracia de 30 días venció) | Diario a las 04:00 UTC, vía cron de Vercel | `CRON_SECRET` está en Vercel Production (leído en `vercel env ls` el 17/12/2026; desde el 20/09): sin el bearer la ruta contesta **401**, no 503 (leído el 17/12). Que corrió se ve en Vercel → Logs, buscando `account_deletion.sweep_completed` (`due`, `deleted`, `failed`). Procedimiento completo: `../compliance/borrado-de-cuenta-verificacion.md` |
 | Recordatorio de activación (`/api/cron/activation-emails`) | Diario a las 15:00 UTC, vía cron de Vercel (desde el 16/12/2026) | Mismo `CRON_SECRET` y misma respuesta 503 sin él. Con `ACTIVATION_EMAILS_ENABLED` apagado —el default del código— contesta `{"ok":true,"enabled":false}` y no toca la base. **En Production está prendido desde el 17/12/2026.** Prendido, el JSON dice cuántos candidatos hubo y cuántos mails salieron; el log es `activation_email.reminders` |
+| Monitor de caídas | Cada 15 minutos, vía GitHub Actions (desde el 26/12/2026) | GitHub → Actions → «Uptime». Verde es que contestó; rojo, que falló dos veces seguidas |
 
-Eran una sola tarea programada; desde el 16/12/2026 son dos.
+En Vercel era una sola tarea programada; desde el 16/12/2026 son dos.
 
 **Re-verificado el 17/12/2026.** Hasta ese día esta sección decía que
 `CRON_SECRET` no estaba puesta, y una nota del 16/12 dudaba. Está: figura en

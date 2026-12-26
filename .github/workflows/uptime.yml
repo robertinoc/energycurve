@@ -1,0 +1,63 @@
+# The downtime monitor (26/12/2026). Every 15 minutes it asks production's
+# /api/health; if two checks in a row fail, two minutes apart, it mails the
+# admins and the run goes red. The logic, and why, is in
+# scripts/uptime-check.mjs.
+#
+# Needs three repository secrets for the mail (Settings -> Secrets and variables
+# -> Actions): RESEND_API_KEY, RESEND_FROM_EMAIL, BACKSTAGE_ADMIN_EMAILS.
+# Without them it still checks and still goes red, and the only notice is
+# GitHub's own mail about a failed run.
+#
+# GitHub delays scheduled runs when it is busy, and switches schedules off in a
+# public repository after 60 days without activity. Both are written down in
+# docs/security/alerting.md.
+name: Uptime
+
+on:
+  schedule:
+    # Odd minutes, for the same reason as keep-supabase-alive.yml.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Mandar un mail de prueba a los admins en vez de chequear"
+        type: boolean
+        default: false
+
+permissions: {}
+
+# A slow run must not overlap the next one: both would announce the outage.
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      # The script file, and the conclusions of the previous runs.
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.4
+
+      # No dependency install: the script has none.
+      - name: Check /api/health twice, and mail the admins if both fail
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          BACKSTAGE_ADMIN_EMAILS: ${{ secrets.BACKSTAGE_ADMIN_EMAILS }}
+          TEST_ALERT: ${{ inputs.test_alert }}
+        run: |
+          if [ "$TEST_ALERT" = "true" ]; then
+            node scripts/uptime-check.mjs --test-alert
+          else
+            node scripts/uptime-check.mjs
+          fi

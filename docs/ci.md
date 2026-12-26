@@ -43,6 +43,12 @@ protección, **no** marques como requerido «Supabase Preview» (ver abajo).
 |---|---|---|
 | `ping` | `https://energycurve.app/api/health` (Vercel) que consulta la base de **producción** en Supabase | Se pone rojo con `::error::`. Acá el rojo **es** la señal: o la app está caída o Supabase pausó el proyecto. Mirar `docs/runbooks/operations.md`. |
 
+### `uptime.yml`: cada 15 minutos y a mano
+
+| Job | Servicio externo | Si se cae |
+|---|---|---|
+| `check` | `https://energycurve.app/api/health` (Vercel y la base de **producción** en Supabase); si falla dos veces, la API de GitHub para saber si ya se avisó y Resend para el mail | Rojo = producción no contestó dos veces seguidas. **El rojo es la señal**, no un fallo del CI. Si GitHub no da el historial, manda el mail igual; si Resend falla, lo dice el log y el run siguiente reintenta. Ver `docs/security/alerting.md`, «Monitor de caídas». |
+
 ## Checks que no son workflows del repo
 
 Aparecen en cada PR o en cada commit de `main`, pero los publican integraciones
