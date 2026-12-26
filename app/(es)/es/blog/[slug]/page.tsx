@@ -20,6 +20,12 @@ import {
 
 const LOCALE = "es" as const
 
+/**
+ * Ready-made, and remade at most once an hour: a future `publishedAt` schedules
+ * an article, and a page built once would not notice the day arriving.
+ */
+export const revalidate = 3600
+
 /** Every published article, so each one is a static page rather than a render. */
 export function generateStaticParams() {
   return listPosts(LOCALE).map((post) => ({ slug: post.slug }))

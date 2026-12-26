@@ -148,6 +148,24 @@ test("/pricing reports the interval and the plan with it", async ({ page }) => {
   await has("section_view", { page: "pricing", section: "faq", position: 4 })
 })
 
+test("the analytics code itself waits for a yes", async ({ page }) => {
+  // An option name only the SDK's bundle contains; our code never mentions it.
+  const sdk = "opt_out_capturing_by_default"
+  let downloads = 0
+  page.on("response", async (response) => {
+    if (response.url().includes("/_next/static/") && response.url().endsWith(".js")) {
+      if ((await response.text().catch(() => "")).includes(sdk)) downloads += 1
+    }
+  })
+
+  await page.goto("/", { waitUntil: "networkidle" })
+  expect(downloads).toBe(0)
+
+  await accept(page)
+  // Not vacuous: the same search finds it once it is allowed in.
+  await expect.poll(() => downloads).toBe(1)
+})
+
 test("a no in the banner sends nothing at all", async ({ page }) => {
   const { sent } = await listen(page)
   await page.goto("/")

@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 
-import { NotFoundContent } from "@/components/layout/not-found-content"
-import { getRequestLocale } from "@/lib/server-locale"
 import { SiteHtml } from "@/components/layout/site-html"
+import { VisitorNotFound } from "@/components/layout/visitor-not-found"
 import { SITE_URL } from "@/lib/seo"
 import "./globals.css"
 
@@ -28,21 +27,18 @@ export const metadata: Metadata = {
  * EnergyCurve — which is exactly the regression the branded 404 was written to
  * fix, reintroduced by splitting the root layout in two.
  *
- * **Nothing here may read a cookie, a header, or the URL.** `/blog/[slug]` and
- * `/es/blog/[slug]` are statically generated, and Next routes their runtime
- * 404s through this file: one `cookies()` call turns a 404 into a 500 with
- * "page changed from static to dynamic at runtime", which is how this page
- * spent its first draft. So the language is English — the unprefixed default and
- * the site's `x-default` — rather than the visitor's stored preference. A
- * dynamic surface that can do better already does: the dashboard keeps its own
- * not-found.tsx and still reads the cookie.
+ * **Nothing here may read a cookie, a header, or the URL.** Next compiles this
+ * file into every route of the app, so one `cookies()` call makes all of them
+ * dynamic. This comment used to say so while the code below it read the cookie,
+ * and until 26/12/2026 no public page was served from the CDN because of it.
+ * tests/static-marketing.test.ts is the guard. So the HTML is English, the
+ * unprefixed default and the site's `x-default`, and `VisitorNotFound` applies
+ * the visitor's language in the browser.
  */
-export default async function GlobalNotFound() {
-  const locale = await getRequestLocale()
-
+export default function GlobalNotFound() {
   return (
-    <SiteHtml lang={locale}>
-      <NotFoundContent locale={locale} />
+    <SiteHtml lang="en">
+      <VisitorNotFound />
     </SiteHtml>
   )
 }

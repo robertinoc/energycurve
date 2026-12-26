@@ -21,6 +21,12 @@ import {
 const LOCALE = "en" as const
 
 /**
+ * Ready-made, and remade at most once an hour: a future `publishedAt` schedules
+ * an article, and a page built once would not notice the day arriving.
+ */
+export const revalidate = 3600
+
+/**
  * Every published article, so each one is a static page rather than a render.
  *
  * This was deliberately absent until 22/09/2026, and the reason is worth keeping

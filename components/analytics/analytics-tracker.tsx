@@ -1,13 +1,14 @@
 "use client"
 
 import { usePathname, useSearchParams } from "next/navigation"
-import posthog from "posthog-js"
 import { Suspense, useEffect } from "react"
 
 import {
-  analyticsRunning,
   applyConsentToAnalytics,
+  capture,
+  withAnalytics,
 } from "@/components/analytics/analytics-runtime"
+import { analyticsAllowed } from "@/lib/privacy/consent"
 import { useConsent } from "@/lib/privacy/use-consent"
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY
@@ -58,11 +59,13 @@ function PageviewCapture() {
     // Applied rather than merely read: this is the one call that starts the SDK
     // on yes and tears it down on no, so the vendor's state follows the answer
     // instead of only our capture calls doing so.
-    if (!applyConsentToAnalytics(consent) || !pathname) {
+    void applyConsentToAnalytics(consent)
+
+    if (!analyticsAllowed(consent) || !pathname) {
       return
     }
 
-    posthog.capture("$pageview", {
+    capture("$pageview", {
       $current_url: redactUrl(
         window.location.origin,
         pathname,
@@ -102,13 +105,15 @@ export function AnalyticsIdentify({ profileId }: { profileId: string }) {
   const consent = useConsent()
 
   useEffect(() => {
-    if (!analyticsRunning(consent)) {
+    if (!analyticsAllowed(consent)) {
       return
     }
 
-    if (posthog.get_distinct_id() !== profileId) {
-      posthog.identify(profileId)
-    }
+    withAnalytics((posthog) => {
+      if (posthog.get_distinct_id() !== profileId) {
+        posthog.identify(profileId)
+      }
+    })
   }, [consent, profileId])
 
   return null

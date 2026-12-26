@@ -1,9 +1,6 @@
 "use client"
 
-import posthog from "posthog-js"
-
-import { analyticsRunning } from "@/components/analytics/analytics-runtime"
-import { readConsent } from "@/lib/privacy/consent"
+import { capture } from "@/components/analytics/analytics-runtime"
 import type { SiteLocale } from "@/lib/content/site-copy"
 
 /**
@@ -37,12 +34,5 @@ import type { SiteLocale } from "@/lib/content/site-copy"
 export type ExampleSetEvent = "example_set_opened" | "example_set_import_click"
 
 export function captureExampleSetEvent(event: ExampleSetEvent, locale: SiteLocale): void {
-  // The same gate the pageview, tool and content captures use. Without it an
-  // event fires for a visitor who declined, which is the one thing the consent
-  // banner promises cannot happen.
-  if (!analyticsRunning(readConsent())) {
-    return
-  }
-
-  posthog.capture(event, { locale })
+  capture(event, { locale })
 }

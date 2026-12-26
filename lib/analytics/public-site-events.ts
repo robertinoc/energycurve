@@ -1,10 +1,7 @@
 "use client"
 
-import posthog from "posthog-js"
-
-import { analyticsRunning } from "@/components/analytics/analytics-runtime"
+import { capture } from "@/components/analytics/analytics-runtime"
 import type { SiteLocale } from "@/lib/content/site-copy"
-import { readConsent } from "@/lib/privacy/consent"
 
 /**
  * What the landing and /pricing tell PostHog: which door people use, how far
@@ -49,18 +46,12 @@ interface PublicSiteEvents {
   }
 }
 
-/** False when nothing was sent, so a once-per-visit caller can try again. */
+/** False when it won't be sent, so a once-per-visit caller can try again. */
 export function capturePublicSiteEvent<Name extends keyof PublicSiteEvents>(
   event: Name,
   properties: PublicSiteEvents[Name]
 ): boolean {
-  if (!analyticsRunning(readConsent())) {
-    return false
-  }
-
-  posthog.capture(event, properties)
-
-  return true
+  return capture(event, properties)
 }
 
 /** The copy's plan id, as the rest of the events and the API spell it. */

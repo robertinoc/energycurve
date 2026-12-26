@@ -1,8 +1,6 @@
 import type { Metadata } from "next"
 
-import { DocumentLang } from "@/components/layout/document-lang"
-import { NotFoundContent } from "@/components/layout/not-found-content"
-import { getRequestLocale } from "@/lib/server-locale"
+import { VisitorNotFound } from "@/components/layout/visitor-not-found"
 
 /**
  * Without this the page inherited the root layout's title, so every dead link
@@ -20,26 +18,16 @@ import { getRequestLocale } from "@/lib/server-locale"
 export const metadata: Metadata = { title: "Page not found" }
 
 /**
- * 404 for the English tree — a share link whose signature no longer verifies, a
- * set that belongs to someone else.
+ * 404 for the English tree: a glossary term, a guide or a comparison that isn't
+ * there.
  *
- * Reads the language the visitor chose, because an English URL is not an
- * English-only audience: `/c/[token]` is a link a DJ sends to a client, and the
- * toggle writes the same cookie the dashboard and every transactional email
- * already honour.
- *
- * Safe here only because every statically prerendered route that can 404 has its
- * own boundary closer to it — `blog/not-found.tsx` beside the articles. A static
- * page that reads the request while rendering its 404 fails with "page changed
- * from static to dynamic", which is a 500 where a 404 belongs.
+ * **Nothing here may read a cookie, a header, or the URL.** Next compiles this
+ * file into every route under `(en)`, so a single `cookies()` call, reached or
+ * not, takes the whole English site out of static rendering. That is what
+ * happened until 26/12/2026: every marketing page was rendered in Virginia on
+ * every visit. tests/static-marketing.test.ts is the guard. The visitor's
+ * language is applied in the browser instead; see `VisitorNotFound`.
  */
-export default async function NotFound() {
-  const locale = await getRequestLocale()
-
-  return (
-    <>
-      <DocumentLang locale={locale} />
-      <NotFoundContent locale={locale} />
-    </>
-  )
+export default function NotFound() {
+  return <VisitorNotFound />
 }

@@ -168,11 +168,15 @@ export function buildRootMetadata(locale: SiteLocale): Metadata {
     icons: {
       icon: [
         {
-          url: "/brand-kit/app-icon.png",
+          // The brand kit's app icon at the size search results ask for (a
+          // multiple of 48). The original is 437 px and 160 kB, and every
+          // first visit downloaded it whole to paint 16 px in a tab.
+          url: "/favicon-96.png",
           type: "image/png",
+          sizes: "96x96",
         },
       ],
-      shortcut: ["/brand-kit/app-icon.png"],
+      shortcut: ["/favicon-96.png"],
       apple: ["/apple-touch-icon.png"],
     },
     appleWebApp: {

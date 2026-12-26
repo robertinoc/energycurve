@@ -10,7 +10,89 @@ de LCP **no** es el objetivo que pide el plan.
 
 ---
 
+## 26/12/2026: el banner ya no marca el LCP, y qué quedaba detrás
+
+**Resumen:** en un teléfono lento de verdad, la portada pasó de 3,1 s a 1,0 s. El
+número simulado de `lighthouserc.json` bajó de 5,8 s a unos 4 s y no baja más: no
+está midiendo la página. Las tres salidas de SEO5.3 dejaron de hacer falta.
+
+### Dos instrumentos que no dicen lo mismo
+
+- **Simulado** (el de `lighthouserc.json`): carga la página a toda velocidad y
+  *calcula* cuánto habría tardado. Contra un servidor local, todo el JavaScript
+  llega antes del primer paint, y el cálculo supone que el texto lo necesitaba.
+  No lo necesita: viene en el HTML. En esas mismas corridas, el FCP y el LCP
+  observados son iguales (138 ms los dos).
+- **Aplicado** (`node scripts/measure-lcp.mjs`): frena la red a 1,6 Mbps con
+  150 ms de latencia y la CPU ×4, y mira cuándo pinta. Es lo que vive alguien con
+  un teléfono lento.
+
+### Antes y después
+
+Build de producción local, 412×823, sin responder el banner. Mediana y corridas,
+en segundos.
+
+| | `/` simulado (3) | `/es` simulado (3) | `/` aplicado | `/es` aplicado | Elemento LCP |
+|---|---|---|---|---|---|
+| Portada vieja (`436d8f0`) | 5,78 (4,32–5,87) | 5,63 | **3,08** (3) | **2,97** (3) | el párrafo del banner |
+| Portada nueva (#383) | 4,17 (4,15–5,18) | 3,98 (3,98–5,04) | **1,08** (5) | **1,08** (5) | la bajada del hero |
+| Este cambio | 4,26 (3,67–4,26) | 3,68 (3,60–3,75) | **1,02** (5) | **1,02** (5) | la bajada del hero |
+
+El simulado se mueve entre 3,6 y 4,3 s de una corrida a la otra sin que cambie
+nada: la diferencia entre las dos últimas filas es ruido. El salto grande lo hizo
+el hero nuevo, porque su bajada es más grande que el párrafo del banner (45 120
+contra 25 080 px²) y pinta en el primer paint. Con el aplicado, `/pricing`,
+`/es/pricing` y el artículo dan entre 1,0 y 1,1 s. En computadora, con la misma
+red, `/` da 1,04 s.
+
+### Qué hizo este cambio, si el LCP local ya estaba
+
+| | Antes | Después |
+|---|---|---|
+| Descarga hasta que la página termina de cargar, `/` | 441 kB | **367 kB** |
+| Lo mismo, `/es` | 415 kB | **364 kB** |
+| Fin de la carga, `/` (red aplicada) | 2,81 s | **2,43 s** |
+| Ícono de la pestaña (no entra en las filas de arriba) | 160 kB | **4 kB** |
+| Páginas públicas que salen prearmadas del CDN | ninguna | **todas** |
+
+1. **Las páginas públicas vuelven a ser estáticas.** Los dos `not-found.tsx`
+   leían una cookie, y Next los compila dentro de todas las rutas: cada visita a
+   cualquier página se armaba en Virginia (`x-vercel-cache: MISS`). El idioma del
+   404 ahora se resuelve en el navegador. El blog, el sitemap y `llms.txt` se
+   rehacen como mucho una vez por hora, para que un artículo con fecha futura
+   aparezca solo.
+2. **PostHog se descarga con el «sí»**, no con la visita: 69 kB menos para quien
+   no contestó o dijo que no.
+3. **Space Mono ya no se adelanta.** Son etiquetas chicas; iba delante del título.
+4. **El ícono de la pestaña** eran 437 px y 160 kB para pintar 16.
+
+### Producción
+
+Antes de este cambio, con #383 y #384 desplegados, 26/12, tres corridas del
+aplicado desde Sudamérica (`gru1`): `/` **2,28 s** (1,60–2,60), `/es` **2,30 s**
+(2,15–2,38), `/pricing` **2,16 s**. El HTML tardó 0,34–0,41 s en empezar a llegar;
+un archivo del CDN, 0,18 s. Esa diferencia es la que ataca el punto 1, y **su
+efecto en producción todavía no está medido**: se mide después del deploy con
+`node scripts/measure-lcp.mjs --base https://energycurve.app` (banco PERF26).
+
+Los 7,1 s de la auditoría del 26/12 fueron una sola carga con la portada vieja.
+No se reprodujeron.
+
+### Qué queda igual, y qué lo vigila
+
+- El umbral de 7 s no se tocó. El simulado permitiría bajarlo a 5,5 s, pero
+  primero hay que ver qué mide el runner de CI con esta portada.
+- `e2e/static-marketing.spec.ts` falla si una página pública deja de ser estática
+  o si el banner vuelve a ser lo más grande que pinta. **En `/pricing` el margen es
+  chico**: el título mide 26 334 px² y el banner 25 080. Un título más corto o un
+  banner más largo lo dan vuelta, y el test avisa.
+
+---
+
 ## 06/10/2026 (lote 18): medido otra vez, y las tres salidas con número
+
+> **Superado el 26/12/2026.** Con la portada nueva el banner ya no es el elemento
+> LCP, así que no hace falta elegir ninguna de las tres.
 
 **Nada de esto elige una salida.** Elegir es de Robertino (banco SEO5.3,
 `docs/pendientes-robertino.md` fila 16). Lo que faltaba era ponerle número a
