@@ -6,8 +6,9 @@
 
 **Hoy no hay ninguna alerta.** *(Ya no es del todo cierto: desde el 16/12/2026
 hay una, el mail de la ordenación inteligente — ver «Alerta por mail de la
-ordenación inteligente», abajo. El resto de este párrafo sigue valiendo para
-todo lo demás.)* No hay Sentry, no hay log drain configurado, no
+ordenación inteligente», abajo — y desde el 26/12/2026 hay un monitor de caídas,
+que está justo después. El resto de este párrafo sigue valiendo para todo lo
+demás.)* No hay Sentry, no hay log drain configurado, no
 hay nadie ni nada mirando los logs. Todo lo que el app emite va a stdout, lo
 retiene Vercel (un día en Hobby, un mes en Pro) y se lee solo si alguien entra a
 buscarlo después de que algo ya pasó.
@@ -141,6 +142,44 @@ Eventos: `smart_order.alert_sent` (con `reason`, `environment`, `count`,
 `smart_order.fallback_count_unavailable` (no se pudo contar; el mail lo dice en
 vez de inventar un número).
 
+## Monitor de caídas
+
+**26/12/2026.** Lo que faltaba: algo que mire desde afuera. La alerta de arriba
+corre adentro de la app, así que no puede avisar que la app no responde.
+
+| Campo | Valor |
+|---|---|
+| Qué mira | `GET https://energycurve.app/api/health`: la app y una consulta real a la base. 200 es sano; cualquier otra cosa, o 30 s sin respuesta, es un fallo |
+| Cada cuánto | 15 minutos, con GitHub Actions (`.github/workflows/uptime.yml`) |
+| Cuándo es una caída | Dos fallos seguidos, con dos minutos de diferencia. Uno solo no avisa |
+| Qué hace | Un mail por Resend a cada admin y el run en rojo |
+| Tope | Un mail al empezar, otro en el chequeo siguiente y un recordatorio cada 24 chequeos fallidos (unas 6 h). Lo decide leyendo cómo terminaron las corridas anteriores del mismo workflow |
+| Lleva | Qué contestó en cada intento, la hora (UTC), el link a la corrida y al runbook |
+| No lleva | Nada de usuarios. El log del repo es público: no imprime direcciones, ni la key, ni lo que contesta Resend cuando falla |
+| Necesita | Tres secrets del repo: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `BACKSTAGE_ADMIN_EMAILS` (fila 63 de `docs/pendientes-robertino.md`) |
+| Código | `scripts/uptime-check.mjs`, sin dependencias; `tests/uptime-check.test.ts` |
+
+**Sin los secrets igual sirve a medias:** chequea, y si hay caída el run queda
+en rojo con un aviso que nombra el secret que falta. Ahí lo único que llega es
+el mail que GitHub manda por un workflow programado que falla, y sólo a una
+persona: la última que editó el `cron`.
+
+**Para probarlo sin una caída:** Actions → Uptime → Run workflow, con «Mandar un
+mail de prueba» tildado. Manda un mail marcado `[PRUEBA]` y no toca producción.
+
+### Límites, dichos
+
+1. **No es al minuto.** GitHub atrasa y a veces saltea corridas programadas
+   cuando está cargado. Una caída de menos de 15 minutos puede no verse.
+2. **GitHub apaga los workflows programados de un repo público después de 60
+   días sin actividad.** Avisa por mail antes; se vuelve a prender en Actions.
+3. **Si se cae GitHub o Resend, no hay aviso.** Es un solo observador.
+4. **No avisa cuando se recupera.** El run siguiente en verde es la señal.
+5. **Mira una ruta.** Que `/api/health` conteste 200 no dice que se pueda entrar,
+   pagar ni ordenar: eso sigue en el catálogo de abajo.
+6. **No se vio llegar un mail todavía.** Los tests son con mocks; la sesión
+   `UPTIME` del banco es para eso.
+
 ---
 
 ## Dos eventos que faltaban
@@ -254,11 +293,9 @@ Decisión de Robertino en los tres casos.
 3. **Un endpoint propio + cron** que consulte y notifique. Más barato en dinero y
    más caro en todo lo demás; no lo recomiendo para un equipo de una persona.
 
-Mientras tanto, lo único que el repo tiene sobre `/api/health` es
-`.github/workflows/keep-supabase-alive.yml`: lunes y jueves, `curl --max-time 30`,
-y falla si no es 200. Su timeout está bien, pero dos veces por semana no es un
-monitor de uptime: existe para que Supabase no pause el proyecto. Si hay un
-monitor externo, su configuración no está en el repo (revisado el 18/12/2026);
-el timeout que se le ponga tiene que estar por encima de 4 s, porque el endpoint
-tardó hasta **3.57 s** en producción (`docs/qa/performance-baseline-2026-09.md`)
-y por debajo va a reportar caídas que no son.
+`/api/health` lo mira el monitor de caídas (arriba, desde el 26/12/2026).
+`.github/workflows/keep-supabase-alive.yml` sigue, lunes y jueves: existe para
+que Supabase no pause el proyecto y no depende de que el monitor esté prendido.
+El timeout de los dos es de 30 s porque el endpoint tardó hasta **3.57 s** en
+producción (`docs/qa/performance-baseline-2026-09.md`): por debajo de 4 s, un
+monitor reporta caídas que no son.

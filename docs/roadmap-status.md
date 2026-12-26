@@ -202,7 +202,7 @@ What remains operational (not code):
 - PostHog project + `NEXT_PUBLIC_POSTHOG_KEY`
 - Resend account + domain + `RESEND_API_KEY` / `RESEND_FROM_EMAIL`
 - flipping `AUTH_REQUIRE_EMAIL_VERIFICATION=true` after one manual email test
-- external uptime monitor pointed at `/api/health`
+- ~~external uptime monitor pointed at `/api/health`~~ built 26 Dec 2026 as `.github/workflows/uptime.yml` (every 15 min, mails the admins after two failures in a row); it needs three repository secrets to send the mail (pendientes, row 63)
 - collecting user feedback post-launch
 
 ## Post-launch — DJ-familiar tracklist (feature 03)

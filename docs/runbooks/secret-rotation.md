@@ -59,7 +59,7 @@ cuatro de la mañana.
 | `STRIPE_WEBHOOK_SECRET` | Stripe → **Webhooks** → el endpoint | No | El webhook rechaza con 400; Stripe reintenta |
 | `CURVE_SHARE_SECRET` | La generás vos | No aplica | **Todos los links compartidos, para siempre.** Ver §3 |
 | `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com/) → API keys | Múltiples claves activas | El ordenamiento con IA |
-| `RESEND_API_KEY` | Resend → API Keys | Múltiples claves activas | Reset de contraseña, verificación, mails de contacto y de pago |
+| `RESEND_API_KEY` | Resend → API Keys | Múltiples claves activas | Reset de contraseña, verificación, mails de contacto y de pago. El monitor de caídas usa **otra** clave, guardada como secret de GitHub: se rota aparte |
 | `POSTHOG_PERSONAL_API_KEY` | PostHog → Personal API keys | Múltiples claves activas | Las métricas del panel de backstage |
 | `GETSONGBPM_API_KEY` | Cuenta de GetSongBPM | Sin verificar | El botón de lookup por título |
 | `SENTRY_DSN` | Sentry → proyecto → Client Keys | Múltiples claves activas | El reporte de errores |

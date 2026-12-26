@@ -67,7 +67,7 @@ acción del dueño
 | 5.3 | Backups: contenido, retención y PITR confirmados | ❌ |
 | 5.4 | **Restauración probada y cronometrada** | ❌ **nunca** |
 | 5.5 | RTO / RPO definidos | ❌ |
-| 5.6 | Monitor de uptime | ⬜ con timeout > 4 s |
+| 5.6 | Monitor de uptime | ✅ 26/12/2026, timeout de 30 s; los secrets del mail, en la fila 63 de pendientes |
 | 5.7 | Acceso delegado de emergencia | ❌ **bus factor 1** |
 
 ## 6. Negocio

@@ -792,6 +792,26 @@
       ]
     },
     {
+      code: "UPTIME",
+      title: "El monitor de caídas manda el mail",
+      meta: "~10 min · GitHub y Resend · hace falta la fila 63 de pendientes (tres secrets)",
+      why: "Desde el 26/12 un workflow pregunta cada 15 minutos por <code>/api/health</code> y avisa a los admins si falla dos veces seguidas. <code>tests/uptime-check.test.ts</code> cubre cuándo avisa y cuándo no, con respuestas inventadas. Lo que no ve: que GitHub lo corra de verdad y que el mail llegue.",
+      tests: [
+        {
+          code: "UPTIME.1", title: "El mail de prueba llega", sub: "GitHub → Actions → Uptime",
+          steps: ["«Run workflow», tildá «Mandar un mail de prueba a los admins en vez de chequear» y corrélo", "Esperá a que termine y abrí el log", "Mirá la casilla de cada admin, también spam"],
+          expect: "El run termina en verde y el log dice «Mails enviados: N de N», sin mostrar ninguna dirección. Llega un mail con asunto «[PRUEBA] EnergyCurve: así llega el aviso de caída».",
+          ifNot: "Si el log dice «Falta el secret…», falta ése en la fila 63. Si dice «Resend contestó HTTP 401» o «403», la clave no sirve o no puede enviar desde ese dominio."
+        },
+        {
+          code: "UPTIME.2", title: "Corre solo", sub: "GitHub → Actions → Uptime · un par de horas después del merge",
+          steps: ["Mirá la lista de corridas con el evento «Scheduled»"],
+          expect: "Varias corridas por hora, en verde, con «Primer intento: HTTP 200» en el log. Pueden faltar algunas: GitHub atrasa las programadas.",
+          ifNot: "Si no hay ninguna, mirá si el workflow aparece como «disabled». Si hay rojos y el sitio andaba, pasá el link de la corrida."
+        }
+      ]
+    },
+    {
       code: "BORR",
       title: "El borrado de cuenta, visto pasar",
       meta: "~30 min · BORR.1 y BORR.2 en producción, sólo mirar · BORR.3 en local contra dev, con una cuenta descartable",
