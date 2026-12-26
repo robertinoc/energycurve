@@ -104,7 +104,12 @@ export function InstallBanner({
             {copy.bannerCta}
           </button>
         ) : (
-          <Link href={localizedPath("/install", locale)} className={ctaClasses}>
+          <Link
+            href={localizedPath("/install", locale)}
+            // On every phone's first visits, and few follow it.
+            prefetch={false}
+            className={ctaClasses}
+          >
             {copy.bannerCta}
           </Link>
         )}

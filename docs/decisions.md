@@ -653,6 +653,22 @@ states the reason that actually holds. The decision does not rest on it.
 - If the LCP on `/` is ever worth moving, the lever is the hero's own size and
   the shell's render path, not the banner.
 
+## 31. Public pages are static, so nothing they share may read the request
+
+26 Dec 2026. Entry 30 noticed that no route was prerendered and left it there.
+The cause was one line: `app/not-found.tsx` and `app/(en)/not-found.tsx` read the
+locale cookie, and Next compiles those files into every route below them. The
+comment in the first one said it must never happen.
+
+- The 404 renders in English and switches to the remembered language in the
+  browser (`components/layout/visitor-not-found.tsx`). `/c/[token]`, which is
+  dynamic anyway, keeps reading the cookie on the server.
+- `/blog`, the articles, the sitemap and `llms.txt` revalidate hourly, because a
+  future `publishedAt` is how an article gets scheduled.
+- Entry 30's decision stands: the banner stays client-only. Its LCP table is
+  history, since the banner is no longer the LCP element anywhere measured.
+- Guards: `tests/static-marketing.test.ts`, `e2e/static-marketing.spec.ts`.
+
 ## Pending Technical Debt / Follow-ups
 
 - Add automated auth/integration tests once the preferred testing stack is chosen.

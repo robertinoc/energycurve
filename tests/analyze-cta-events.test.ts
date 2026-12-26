@@ -42,17 +42,17 @@ beforeEach(() => {
 })
 
 describe("the click on the way into the analysis", () => {
-  it("is sent when analytics were accepted, with where it came from", () => {
-    applyConsentToAnalytics("granted")
+  it("is sent when analytics were accepted, with where it came from", async () => {
+    await applyConsentToAnalytics("granted")
 
     captureAnalyzeCtaClick(CLICK)
 
     expect(posthog.capture).toHaveBeenCalledTimes(1)
-    expect(posthog.capture).toHaveBeenCalledWith("analyze_cta_click", CLICK)
+    expect(posthog.capture).toHaveBeenCalledWith("analyze_cta_click", CLICK, expect.anything())
   })
 
-  it("is not sent when they were declined", () => {
-    applyConsentToAnalytics("granted")
+  it("is not sent when they were declined", async () => {
+    await applyConsentToAnalytics("granted")
     consentState = "denied"
 
     captureAnalyzeCtaClick(CLICK)
@@ -68,8 +68,8 @@ describe("the click on the way into the analysis", () => {
     expect(posthog.capture).not.toHaveBeenCalled()
   })
 
-  it("carries nothing about the set", () => {
-    applyConsentToAnalytics("granted")
+  it("carries nothing about the set", async () => {
+    await applyConsentToAnalytics("granted")
 
     captureAnalyzeCtaClick(CLICK)
 

@@ -79,24 +79,24 @@ describe("posthog.init", () => {
     __resetAnalyticsForTests()
   })
 
-  it("installs stripClientIp as before_send", () => {
-    applyConsentToAnalytics("granted")
+  it("installs stripClientIp as before_send", async () => {
+    await applyConsentToAnalytics("granted")
 
     expect(posthog.init).toHaveBeenCalledTimes(1)
     expect(posthog.init.mock.calls[0][1].before_send).toBe(stripClientIp)
   })
 
-  it("no longer passes `ip`, the option the SDK ignores", () => {
+  it("no longer passes `ip`, the option the SDK ignores", async () => {
     // Keeping it would leave a line that reads like a guarantee and does
     // nothing — which is exactly how three pieces of privacy copy came to rest
     // on it.
-    applyConsentToAnalytics("granted")
+    await applyConsentToAnalytics("granted")
 
     expect(posthog.init.mock.calls[0][1]).not.toHaveProperty("ip")
   })
 
-  it("keeps autocapture and session recording off", () => {
-    applyConsentToAnalytics("granted")
+  it("keeps autocapture and session recording off", async () => {
+    await applyConsentToAnalytics("granted")
 
     expect(posthog.init.mock.calls[0][1]).toMatchObject({
       autocapture: false,

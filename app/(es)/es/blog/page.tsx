@@ -7,6 +7,12 @@ import { marketingMetadata, serializeStructuredData } from "@/lib/seo"
 
 const LOCALE = "es" as const
 
+/**
+ * Ready-made, and remade at most once an hour: a future `publishedAt` schedules
+ * an article, and a page built once would not notice the day arriving.
+ */
+export const revalidate = 3600
+
 export const metadata: Metadata = marketingMetadata("/blog", LOCALE)
 
 export default function BlogIndexPageEs() {

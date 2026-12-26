@@ -1022,6 +1022,32 @@
       ]
     },
     {
+      code: "PERF26",
+      title: "La portada, rápida en serio",
+      meta: "~10 min · en producción después del deploy · tu teléfono, con datos y sin wifi",
+      why: "En local, con red lenta, la portada pasó de 3,1 s a 1,0 s. En producción falta medirlo: ahora las páginas públicas salen prearmadas del CDN en vez de armarse en Virginia en cada visita. También cambió cuándo se descarga PostHog y cómo elige idioma la página de error.",
+      tests: [
+        {
+          code: "PERF26.1", title: "Abrir la portada con datos", sub: "Teléfono · ventana privada · sin wifi",
+          steps: ["Abrí <code>energycurve.app/es</code> en una ventana privada", "Mirá cuándo aparecen el título y los botones", "Tocá «Probar con el set de ejemplo»"],
+          expect: "Título, texto y botones aparecen juntos y enseguida. El banner llega después, sin mover nada. El ejemplo abre casi al instante.",
+          ifNot: "Grabá la pantalla y decime el teléfono y la red."
+        },
+        {
+          code: "PERF26.2", title: "El número en producción", sub: "PageSpeed Insights · <code>https://energycurve.app/</code>",
+          steps: ["Abrí <code>pagespeed.web.dev</code>, pegá la dirección y corré la prueba en «Móviles»", "Anotá el LCP y qué elemento marca", "Repetí con <code>/es</code>"],
+          expect: "El elemento es el título o la bajada, no el banner. El LCP, abajo de los 3,5 s que daba en octubre.",
+          ifNot: "Pasame el enlace del informe."
+        },
+        {
+          code: "PERF26.3", title: "La página de error en tu idioma", sub: "Producción · con el sitio en español",
+          steps: ["En <code>energycurve.app</code>, cambiá el idioma a ES", "Abrí <code>energycurve.app/esto-no-existe</code>"],
+          expect: "La página de EnergyCurve en español. Puede verse en inglés un instante antes de cambiar.",
+          ifNot: "Si queda en inglés, captura."
+        }
+      ]
+    },
+    {
       code: "KPI2612",
       title: "Los números del backstage, sin dobles lecturas",
       meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar",
@@ -1581,7 +1607,7 @@
         {
           code: "SEO5.3", title: "Los 95 caracteres: la decisión que queda", sub: "Con el número exacto, no con una estimación",
           steps: ["Leé la sección «Qué falta para llegar a 2,5 s» de <code>docs/qa/lighthouse-budgets.md</code>", "Mirá la tabla de líneas: el techo son 744 px de texto, o sea ~95 caracteres", "Tu texto tiene 131", "Decidí entre las tres salidas: recortar ~36 caracteres más, probar la vía de pintar el banner en el primer paint, o dejar el LCP donde está y el umbral en 7 s"],
-          expect: "Una decisión escrita, cualquiera de las tres. La tercera es legítima: 5,6 s con un banner honesto puede valer más que 2 s con uno mutilado.",
+          expect: "<strong>Ya no hace falta elegir (26/12/2026).</strong> Con la portada nueva el banner dejó de ser lo que marca el LCP. Podés tildarla como «no aplica».",
           ifNot: "Lo que <strong>no</strong> hay que hacer está escrito en el mismo documento: partir el párrafo en dos <code>&lt;p&gt;</code>, bajarle la opacidad o retrasarlo. Las tres bajan el número sin cambiar nada de lo que el visitante ve."
         },
         {

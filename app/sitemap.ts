@@ -94,6 +94,12 @@ function alternateLanguages(languages: Record<string, string>) {
 }
 
 /**
+ * Ready-made, and remade at most once an hour: a future `publishedAt` schedules
+ * an article, and a page built once would not notice the day arriving.
+ */
+export const revalidate = 3600
+
+/**
  * Public, indexable routes only — auth and dashboard pages stay out.
  *
  * Both languages of every page are listed, each carrying the `alternates.languages`
