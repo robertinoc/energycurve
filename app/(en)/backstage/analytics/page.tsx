@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import { requireBackstageSession } from "@/lib/backstage/guard"
+
 import { AnalyticsPanel } from "./AnalyticsPanel"
 
 export const metadata: Metadata = {
@@ -18,7 +20,9 @@ function getEmbedUrls(): string[] {
     .filter((url) => url.startsWith("https://"))
 }
 
-export default function BackstageAnalyticsPage() {
+export default async function BackstageAnalyticsPage() {
+  await requireBackstageSession()
+
   return (
     <div className="space-y-8">
       <div className="space-y-1">

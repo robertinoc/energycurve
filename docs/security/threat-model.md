@@ -111,7 +111,7 @@ medido en esta auditoría.
 
 | Amenaza | Vector | Control esperado | Estado |
 |---|---|---|---|
-| Usuario común llega al panel | Adivinar la URL | Guarda del lado del servidor | ✅ `requireBackstageSession` en el layout, con test de paridad del matcher |
+| Usuario común llega al panel | Adivinar la URL | Guarda del lado del servidor | ✅ `requireBackstageSession` en cada página y en el layout (`tests/backstage-page-guards.test.ts`), con test de paridad del matcher |
 | Bypass de `proxy.ts` | Inyección en parámetros de ruta | Framework al día | ✅ **Corregido**: era CVSS 8,1 en Next 16.2.3 (S-01) |
 | Colaborador edita sin turno | Llamar la acción de reorden directo | Chequeo del lock | ⚠️ Correcto hoy, pero autoriza **a dos saltos** de la escritura: `reorderTracksAsLockHolder` no verifica nada por sí misma |
 
