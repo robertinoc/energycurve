@@ -1712,8 +1712,8 @@ export const DASHBOARD_COPY = {
     free: {
       title: { en: "You're on FREE", es: "Estás en FREE" },
       body: {
-        en: "3 playlists, 3 fixes a month, and one AI ordering. Native export is included — and always will be.",
-        es: "3 playlists, 3 arreglos por mes y un ordenamiento con IA. El export nativo está incluido, y va a seguir estándolo.",
+        en: "3 playlists, unlimited applied fixes, and 1 AI ordering a month. Native export is included, and always will be.",
+        es: "3 playlists, arreglos aplicados sin límite y 1 ordenamiento con IA por mes. El export nativo está incluido, y va a seguir estándolo.",
       },
     },
     active: {
