@@ -4,6 +4,8 @@ import { CONTEXT_COPY, DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
 import { DASHBOARD_GREETINGS, pickGreeting } from "@/lib/content/greetings"
 import { supportedLocales } from "@/lib/content/site-copy"
 import { genreTip } from "@/lib/engine/genre-tips"
+import { specFor } from "@/lib/product/capabilities"
+import { PLAN_LIMITS } from "@/lib/product/plans"
 
 function collectLeaves(
   node: unknown,
@@ -120,5 +122,36 @@ describe("genreTip localization", () => {
 
   it("defaults to English", () => {
     expect(genreTip("house", "main")).toContain("usually lives around")
+  })
+})
+
+describe("what the Account page says FREE includes", () => {
+  const { en, es } = DASHBOARD_COPY.billing.free.body
+
+  it("quotes the limits the product applies", () => {
+    const { activePlaylists, aiOrderingsPerMonth } = PLAN_LIMITS.free
+
+    expect(en).toContain(`${activePlaylists} playlists`)
+    expect(es).toContain(`${activePlaylists} playlists`)
+    expect(en).toContain(`${aiOrderingsPerMonth} AI ordering a month`)
+    expect(es).toContain(`${aiOrderingsPerMonth} ordenamiento con IA por mes`)
+  })
+
+  it("puts no cap on applied fixes, here or on any other dashboard label", () => {
+    // It said "3 fixes a month" for four months after the cap was dropped from
+    // /pricing (docs/plan-gating.md), because nothing tied the two together.
+    expect(specFor("applied_fixes").limit).toBeUndefined()
+    expect(en).toContain("unlimited applied fixes")
+    expect(es).toContain("arreglos aplicados sin límite")
+
+    const leaves: Array<{ path: string; label: Record<string, string> }> = []
+    collectLeaves(DASHBOARD_COPY, "DASHBOARD_COPY", leaves)
+    const cap = /fix(es)?\s*(a|per|\/)\s*month|arreglos?\s*(por|al|\/)\s*mes/i
+
+    expect(cap.test("3 fixes a month")).toBe(true)
+    expect(cap.test("3 arreglos por mes")).toBe(true)
+    expect(
+      leaves.filter(({ label }) => Object.values(label).some((text) => cap.test(text)))
+    ).toEqual([])
   })
 })
