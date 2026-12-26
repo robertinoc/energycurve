@@ -27,6 +27,7 @@ import { LayerDiagram } from "@/components/marketing/layer-diagram"
 import { SectionContainer } from "@/components/marketing/section-container"
 import { SectionReveal } from "@/components/marketing/section-reveal"
 import { Testimonials } from "@/components/marketing/testimonials"
+import { capturePublicSiteEvent, planKey } from "@/lib/analytics/public-site-events"
 import { outboundHref, STAGELINK_URL } from "@/lib/attribution/utm"
 import { FOUNDER } from "@/lib/content/founder"
 import { ResolvedSiteCopy } from "@/lib/content/site-copy"
@@ -54,7 +55,10 @@ export function HeroSection({
   signupHref: string
 }) {
   return (
-    <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(20,16,31,0.96),rgba(8,5,15,0.98))] px-4 py-6 shadow-[0_32px_90px_rgba(0,0,0,0.38)] sm:px-8 sm:py-12">
+    <section
+      data-section="hero"
+      className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(20,16,31,0.96),rgba(8,5,15,0.98))] px-4 py-6 shadow-[0_32px_90px_rgba(0,0,0,0.38)] sm:px-8 sm:py-12"
+    >
       <AmbientGlow tone="violet" className="ambient-drift-slow left-[-6rem] top-[-5rem] h-[18rem] w-[18rem] opacity-55" />
       <AmbientGlow tone="cyan" className="ambient-drift-reverse right-[-4rem] top-[4rem] h-[18rem] w-[18rem] opacity-35" />
       <div className="relative flex flex-col items-center gap-5 text-center sm:gap-6">
@@ -70,7 +74,13 @@ export function HeroSection({
         <HeroToolBox copy={copy.hero.tool} locale={copy.locale} />
 
         <div className="flex flex-col items-center gap-3">
-          <CTAButton href={signupHref} variant="secondary">
+          <CTAButton
+            href={signupHref}
+            variant="secondary"
+            onClick={() =>
+              capturePublicSiteEvent("hero_click", { locale: copy.locale, button: "signup" })
+            }
+          >
             <>
               {copy.hero.cta.primary}
               <ArrowRight className="size-4" />
@@ -181,6 +191,7 @@ export function HowItWorksSection({ copy }: { copy: ResolvedSiteCopy }) {
 
         <div
           id="features"
+          data-section="features"
           className="grid scroll-mt-32 gap-7 border-t border-white/8 pt-8 lg:grid-cols-2 lg:items-center lg:gap-10"
         >
           <figure>
@@ -293,6 +304,13 @@ export function PlansSection({ copy }: { copy: ResolvedSiteCopy }) {
             <Link
               key={plan.id}
               href={pricingPath}
+              onClick={() =>
+                capturePublicSiteEvent("plan_click", {
+                  locale: copy.locale,
+                  page: "landing",
+                  plan: planKey(plan.id),
+                })
+              }
               className={cn(
                 "relative rounded-2xl border p-5 transition hover:-translate-y-1",
                 plan.recommended
@@ -359,7 +377,16 @@ export function PlansSection({ copy }: { copy: ResolvedSiteCopy }) {
           </div>
         </div>
 
-        <CTAButton href={pricingPath}>
+        <CTAButton
+          href={pricingPath}
+          onClick={() =>
+            capturePublicSiteEvent("plan_click", {
+              locale: copy.locale,
+              page: "landing",
+              plan: "all",
+            })
+          }
+        >
           <>
             {copy.pricing.teaserCta}
             <ArrowRight className="size-4" />
@@ -450,7 +477,19 @@ export function FaqSection({ copy }: { copy: ResolvedSiteCopy }) {
             collapsed — crawlers and answer engines read it without running JS. */}
         <div className="divide-y divide-white/8 border-t border-white/8">
           {copy.faq.items.map((item) => (
-            <details key={item.question} className="group py-4">
+            <details
+              key={item.id}
+              className="group py-4"
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  capturePublicSiteEvent("faq_open", {
+                    locale: copy.locale,
+                    page: "landing",
+                    question: item.id,
+                  })
+                }
+              }}
+            >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-left">
                 <h3 className="text-base font-heading font-medium text-white/88 transition group-hover:text-white sm:text-lg">
                   {item.question}

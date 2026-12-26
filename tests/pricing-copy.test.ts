@@ -220,7 +220,9 @@ describe("pricing structured data", () => {
         question: entry.name,
         answer: entry.acceptedAnswer.text,
       }))
-    ).toEqual(getSiteCopy(locale).pricing.questions)
+    ).toEqual(
+      getSiteCopy(locale).pricing.questions.map(({ question, answer }) => ({ question, answer }))
+    )
   })
 
   it("exposes the price range as an AggregateOffer", () => {

@@ -20,6 +20,7 @@ import {
 import { InstallBanner } from "@/components/marketing/install-banner"
 import { buildPublicNav } from "@/components/marketing/public-nav"
 import { useScrolled } from "@/components/marketing/use-scrolled"
+import { useSectionViews } from "@/components/marketing/use-section-views"
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
 import { LOCALE_PREFIX } from "@/lib/content/locale-routing"
 import { getSiteCopy, SiteLocale } from "@/lib/content/site-copy"
@@ -45,6 +46,7 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
   const changeLocale = useSiteLocale("/", locale)
   const [activeSection, setActiveSection] = useState<string | null>(null)
   const scrolled = useScrolled()
+  useSectionViews("landing", locale)
 
   useEffect(() => {
     // Installed-app launches should never sit on the marketing page: send

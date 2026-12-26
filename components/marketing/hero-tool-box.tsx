@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { Upload } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { capturePublicSiteEvent } from "@/lib/analytics/public-site-events"
 import { localizedPath } from "@/lib/content/locale-routing"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { EXAMPLE_HASH, handOffFile } from "@/lib/tools/handoff"
@@ -34,11 +35,12 @@ export function HeroToolBox({
   const input = useRef<HTMLInputElement>(null)
   const toolPath = localizedPath("/tools/energy-curve", locale)
 
-  function open(file: File | null | undefined) {
+  function open(file: File | null | undefined, method: "picked" | "dropped") {
     if (!file) {
       return
     }
 
+    capturePublicSiteEvent("hero_tool_used", { locale, method })
     handOffFile(file)
     router.push(toolPath)
   }
@@ -48,7 +50,7 @@ export function HeroToolBox({
   // input, so it is read here once.
   const openRef = useRef(open)
   useEffect(() => {
-    openRef.current(input.current?.files?.[0])
+    openRef.current(input.current?.files?.[0], "picked")
   }, [])
 
   return (
@@ -62,7 +64,7 @@ export function HeroToolBox({
       onDrop={(event) => {
         event.preventDefault()
         setDragging(false)
-        open(event.dataTransfer.files?.[0])
+        open(event.dataTransfer.files?.[0], "dropped")
       }}
       className={cn(
         "mx-auto w-full max-w-2xl rounded-[22px] border border-dashed p-4 transition-colors sm:p-6",
@@ -80,7 +82,10 @@ export function HeroToolBox({
           type="file"
           accept={TOOL_UPLOAD_ACCEPT}
           className="peer sr-only"
-          onChange={(event) => open(event.target.files?.[0])}
+          // Clicking the label clicks the input, and the keyboard lands on the
+          // input directly: here, one press is one event either way.
+          onClick={() => capturePublicSiteEvent("hero_click", { locale, button: "choose_file" })}
+          onChange={(event) => open(event.target.files?.[0], "picked")}
         />
         <label
           htmlFor="hero-tool-file"
@@ -93,6 +98,7 @@ export function HeroToolBox({
         </label>
         <Link
           href={`${toolPath}${EXAMPLE_HASH}`}
+          onClick={() => capturePublicSiteEvent("hero_click", { locale, button: "example" })}
           className={cn(
             buttonVariants({ size: "lg", variant: "secondary" }),
             "text-ec-cyan"

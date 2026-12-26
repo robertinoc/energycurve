@@ -3,6 +3,16 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), medición
+
+- **Qué se hizo:** tercer bloque del sitio público. La portada y `/pricing`
+  mandan seis eventos a PostHog, detrás del consentimiento: botones del hero, uso
+  de la caja, clic por plan, mensual o anual, pregunta abierta y sección vista.
+  La lista está en `docs/analytics/eventos-sitio-publico.md`. Falta marcarlos en
+  PostHog (fila 65).
+- **Asana:** nada tocado.
+- **PRs:** el de `feat/medicion-sitio-publico`, apilado sobre planes (#384).
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), planes
 
 - **Qué se hizo:** segundo bloque del sitio público. `/pricing` tiene el menú de

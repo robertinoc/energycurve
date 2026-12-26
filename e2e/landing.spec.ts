@@ -5,6 +5,12 @@ import { expect, test } from "@playwright/test"
  * first screen shows, and that its main action lands in the free tool.
  */
 
+/**
+ * The page navigates at once; what varies is the answer. The local server gives
+ * it in 2 ms on its own and took 4.9 s while it booted next to six browsers.
+ */
+const NAVIGATION = { timeout: 15_000 }
+
 const PAGES = [
   { path: "/", tool: "/tools/energy-curve" },
   { path: "/es", tool: "/es/herramientas/curva-de-energia" },
@@ -53,7 +59,7 @@ for (const { path, tool } of PAGES) {
       await page.goto(path)
       await page.locator("#hero-tool-file").setInputFiles(EXPORT)
 
-      await expect(page).toHaveURL(new RegExp(`${tool}$`))
+      await expect(page).toHaveURL(new RegExp(`${tool}$`), NAVIGATION)
       await expect(page.getByTestId("tool-result")).toBeVisible()
       expect(uploads.join("\n"), "the tracklist stayed in the browser").not.toContain("Three")
     })
@@ -62,7 +68,7 @@ for (const { path, tool } of PAGES) {
       await page.goto(path)
       await page.getByTestId("hero-tool").getByRole("link").click()
 
-      await expect(page).toHaveURL(new RegExp(`${tool}#example$`))
+      await expect(page).toHaveURL(new RegExp(`${tool}#example$`), NAVIGATION)
       // The same number the picture on the landing shows.
       await expect(page.getByTestId("tool-score")).toHaveText("4.1")
     })
