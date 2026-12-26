@@ -89,51 +89,187 @@ export function operationsSummary(input: {
   ].join(" · ")
 }
 
+/** One problem that needs a person. `key` says which one, so hiding it hides only it. */
+export interface HealthProblem {
+  key: string
+  kind:
+    | "ai_down"
+    | "ai_degraded"
+    | "ai_unknown"
+    | "privacy"
+    | "deletion"
+    | "billing"
+    | "payment"
+    | "posthog_unset"
+    | "posthog_down"
+    | "posthog_cut"
+  section: SectionId
+  /** A real risk: it can only be put off for 24 hours. */
+  snooze: boolean
+  /** Privacy requests only. */
+  daysUntilDue?: number
+  /** Failing payments only. */
+  account?: { id: string; email: string; name: string | null; stripeUrl: string | null }
+}
+
+export interface FailingAccount {
+  id: string
+  email: string
+  name: string | null
+  /** End of the period whose charge failed. */
+  periodEnd: string | null
+  stripeCustomerId: string | null
+}
+
+/** The accounts behind `failingPayments`, with what the line needs about each. */
+export function failingAccounts(
+  report: RevenueReport,
+  users: Array<{ id: string; email: string; name: string | null }>,
+  billing: Array<{
+    id: string
+    plan_current_period_end: string | null
+    stripe_customer_id?: string | null
+  }>
+): FailingAccount[] {
+  const ids = [
+    ...report.paying.filter((row) => row.pastDue),
+    ...report.stopped.filter((row) => row.status === "past_due"),
+  ].map((row) => row.id)
+
+  return users
+    .filter((user) => ids.includes(user.id))
+    .map((user) => {
+      const record = billing.find((row) => row.id === user.id)
+
+      return {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        periodEnd: record?.plan_current_period_end ?? null,
+        stripeCustomerId: record?.stripe_customer_id ?? null,
+      }
+    })
+}
+
+/** A link only: nothing here talks to Stripe. */
+export const stripeCustomerUrl = (customerId: string, testMode: boolean) =>
+  `https://dashboard.stripe.com/${testMode ? "test/" : ""}customers/${encodeURIComponent(customerId)}`
+
+export function healthProblems(input: {
+  health: SmartOrderHealth
+  privacyRequests: Array<{ id: string; daysUntilDue: number }>
+  deletions: Array<{ profileId: string; daysLeft: number }>
+  /** Null when billing could not be read. */
+  failing: FailingAccount[] | null
+  stripeTestMode?: boolean
+  posthog: { configured: boolean; truncated: boolean; failed: boolean }
+}): HealthProblem[] {
+  const problems: HealthProblem[] = []
+  const risk = (problem: Omit<HealthProblem, "snooze">) =>
+    problems.push({ ...problem, snooze: true })
+  const { state } = input.health
+
+  if (state === "down" || state === "degraded" || state === "unknown") {
+    risk({ key: `ai:${state}`, kind: `ai_${state}`, section: "operations" })
+  }
+
+  for (const request of input.privacyRequests) {
+    if (request.daysUntilDue <= PRIVACY_DUE_SOON_DAYS) {
+      risk({
+        key: `privacy:${request.id}`,
+        kind: "privacy",
+        section: "operations",
+        daysUntilDue: request.daysUntilDue,
+      })
+    }
+  }
+
+  for (const deletion of input.deletions) {
+    if (deletion.daysLeft < 0) {
+      risk({ key: `deletion:${deletion.profileId}`, kind: "deletion", section: "operations" })
+    }
+  }
+
+  if (!input.failing) {
+    risk({ key: "billing:unread", kind: "billing", section: "revenue" })
+  } else {
+    for (const account of input.failing) {
+      problems.push({
+        key: `payment:${account.id}:${account.periodEnd?.slice(0, 10) ?? "unknown"}`,
+        kind: "payment",
+        section: "revenue",
+        snooze: false,
+        account: {
+          id: account.id,
+          email: account.email,
+          name: account.name,
+          stripeUrl: account.stripeCustomerId
+            ? stripeCustomerUrl(account.stripeCustomerId, input.stripeTestMode ?? false)
+            : null,
+        },
+      })
+    }
+  }
+
+  const posthog = !input.posthog.configured
+    ? "posthog_unset"
+    : input.posthog.failed
+      ? "posthog_down"
+      : input.posthog.truncated
+        ? "posthog_cut"
+        : null
+
+  if (posthog) {
+    problems.push({ key: posthog, kind: posthog, section: "origin", snooze: false })
+  }
+
+  return problems
+}
+
+/** One entry on the line: the problems of a kind, worded together. */
 export interface HealthNotice {
   section: SectionId
   text: string
+  keys: string[]
+  snooze: boolean
+  /** Set when it is about exactly one account's payment. */
+  account?: HealthProblem["account"]
 }
 
-/** Empty when all is well: then nothing renders above the cards. */
-export function healthNotices(input: {
-  health: SmartOrderHealth
-  privacyRequests: Array<{ daysUntilDue: number }>
-  deletions: Array<{ daysLeft: number }>
-  report: RevenueReport | null
-  posthog: { configured: boolean; truncated: boolean; failed: boolean }
-}): HealthNotice[] {
-  const notices: HealthNotice[] = []
-  const add = (section: SectionId, text: string) => notices.push({ section, text })
+const TEXT: Record<HealthProblem["kind"], (problems: HealthProblem[]) => string> = {
+  ai_down: () => "Smart ordering is down",
+  ai_degraded: () => "Smart ordering is falling back",
+  ai_unknown: () => "Can't tell if smart ordering works",
+  privacy: (problems) => {
+    const soonest = Math.min(...problems.map((problem) => problem.daysUntilDue!))
+    const when =
+      soonest < 0 ? "overdue" : soonest === 0 ? "due today" : `due in ${plural(soonest, "day")}`
 
-  if (input.health.state === "down" || input.health.state === "degraded") {
-    add("operations", `Smart ordering is ${input.health.state === "down" ? "down" : "falling back"}`)
-  } else if (input.health.state === "unknown") {
-    add("operations", "Can't tell if smart ordering works")
-  }
+    return `${plural(problems.length, "privacy request")} ${when}`
+  },
+  deletion: (problems) => `${plural(problems.length, "deletion")} overdue`,
+  billing: () => "Billing could not be read",
+  payment: (problems) =>
+    problems.length === 1
+      ? `Payment failing: ${problems[0]!.account!.email}`
+      : `${problems.length} payments failing`,
+  posthog_unset: () => "PostHog is not set up",
+  posthog_down: () => "PostHog is not answering",
+  posthog_cut: () => "PostHog data is cut off",
+}
 
-  const due = input.privacyRequests.filter((r) => r.daysUntilDue <= PRIVACY_DUE_SOON_DAYS)
+export function toNotices(problems: HealthProblem[]): HealthNotice[] {
+  const kinds = [...new Set(problems.map((problem) => problem.kind))]
 
-  if (due.length > 0) {
-    const soonest = Math.min(...due.map((r) => r.daysUntilDue))
-    add(
-      "operations",
-      `${plural(due.length, "privacy request")} ${soonest < 0 ? "overdue" : soonest === 0 ? "due today" : `due in ${plural(soonest, "day")}`}`
-    )
-  }
+  return kinds.map((kind) => {
+    const group = problems.filter((problem) => problem.kind === kind)
 
-  const late = input.deletions.filter((d) => d.daysLeft < 0).length
-
-  if (late > 0) add("operations", `${plural(late, "deletion")} overdue`)
-
-  if (!input.report) {
-    add("revenue", "Billing could not be read")
-  } else if (failingPayments(input.report) > 0) {
-    add("revenue", `${plural(failingPayments(input.report), "payment")} failing`)
-  }
-
-  if (!input.posthog.configured) add("origin", "PostHog is not set up")
-  else if (input.posthog.failed) add("origin", "PostHog is not answering")
-  else if (input.posthog.truncated) add("origin", "PostHog data is cut off")
-
-  return notices
+    return {
+      section: group[0]!.section,
+      text: TEXT[kind](group),
+      keys: group.map((problem) => problem.key),
+      snooze: group[0]!.snooze,
+      ...(kind === "payment" && group.length === 1 ? { account: group[0]!.account } : {}),
+    }
+  })
 }

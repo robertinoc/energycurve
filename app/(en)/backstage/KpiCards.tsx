@@ -102,11 +102,14 @@ export function KpiCards({
   kpis,
   courtesyWithSubscription,
   internal,
+  beside,
 }: {
   kpis: BackstageUserKpis
   courtesyWithSubscription: number
   /** How many match the internal-account rule. They are still counted. */
   internal?: InternalSummary
+  /** Sits on the line of «How these are counted». */
+  beside?: React.ReactNode
 }) {
   return (
     <div className="space-y-2">
@@ -122,6 +125,7 @@ export function KpiCards({
           </Bento>
         ))}
       </div>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
       <AboutData label="How these are counted">
         <p>
           Active + Used and left + Never used + suspended = Total users. A deleted
@@ -139,6 +143,8 @@ export function KpiCards({
           </p>
         ) : null}
       </AboutData>
+      {beside}
+      </div>
     </div>
   )
 }

@@ -86,7 +86,7 @@ export async function getRevenueData(): Promise<RevenueData | null> {
       supabase
         .from("profiles")
         .select(
-          "id, plan_status, plan_current_period_end, plan_cancel_at, plan_cancellation_feedback, stripe_subscription_id"
+          "id, plan_status, plan_current_period_end, plan_cancel_at, plan_cancellation_feedback, stripe_subscription_id, stripe_customer_id"
         )
         .order("id", { ascending: true })
         .range(from, to)

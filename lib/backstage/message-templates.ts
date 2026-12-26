@@ -48,6 +48,19 @@ Reply to this email with whatever comes to mind, even one line helps.
 Robertino · EnergyCurve`,
   },
   {
+    id: "payment_issue",
+    label: "Payment issue",
+    subject: "Your EnergyCurve payment didn't go through",
+    body: (greeting) =>
+      `${greeting}
+
+The last payment for your EnergyCurve plan didn't go through. It's usually an expired or replaced card.
+
+You can update it from your account page whenever it suits you. If something else is going on, just reply to this email and I'll sort it out.
+
+Robertino · EnergyCurve`,
+  },
+  {
     id: "custom",
     label: "Custom message",
     subject: "",

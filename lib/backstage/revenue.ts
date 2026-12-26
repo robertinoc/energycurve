@@ -18,6 +18,8 @@ export interface BillingProfileRecord {
   plan_cancellation_feedback: string | null
   plan_status: string | null
   stripe_subscription_id: string | null
+  /** Only to link to the customer in Stripe's dashboard. */
+  stripe_customer_id?: string | null
 }
 
 /** One price line of a subscription, as a stored Stripe event carried it. */

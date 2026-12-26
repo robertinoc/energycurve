@@ -20,7 +20,7 @@ A section with nothing to show is left out, never shipped empty.
 
 1. Title, with no subtitle
 2. Health line: **nothing when all is well**, one line with links when something
-   needs a person
+   needs a person (see «Health line» below)
 3. Eight KPI cards: name, number, one line of six words at most. The definition
    sits behind an info icon; how they add up, in a closed «How these are counted»
 4. Table, 10 rows by default
@@ -32,6 +32,19 @@ Outside those, no text runs past one line at 1440 px. The mono face is for
 figures only.
 
 > **StageLink has not applied this order yet.**
+
+### Health line
+
+- A single failing payment names the account and offers «View in Stripe» (only
+  with a customer id) and «Write» (the «Payment issue» template; never sent by
+  itself). Several say how many and link to Revenue.
+- Every problem can be hidden, **that problem and not its kind**: a payment is
+  the account plus the period that failed.
+- Real risks (AI ordering, privacy requests, overdue deletions, unreadable
+  billing) are only put off for 24 hours. The rest stays hidden until it changes.
+- Hidden problems are kept in a backstage cookie, keyed by ids and never by
+  email, and counted beside «How these are counted» with a «Show».
+- **Hiding takes a notice off the line, never the data off its panel.**
 
 ## KPI cards
 

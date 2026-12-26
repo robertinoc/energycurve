@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 
 import { listPendingDeletions } from "@/services/account-deletion-service"
 import { getRecentAdminActions } from "@/services/admin-audit-service"
@@ -14,8 +15,8 @@ import {
 
 import { ActivityFeed } from "./ActivityFeed"
 import { DetailSection } from "./DetailSection"
-import { HealthLine } from "./HealthLine"
 import { KpiCards } from "./KpiCards"
+import { HealthLine, HiddenNotices, NoticesProvider } from "./Notices"
 import { PendingDeletions } from "./PendingDeletions"
 import { PrivacyRequestQueue } from "./PrivacyRequestQueue"
 import { RevenuePanel } from "./RevenuePanel"
@@ -35,8 +36,10 @@ import {
   PERSON_FACTS_ROW_LIMIT,
 } from "@/lib/backstage/posthog-reporting"
 import { buildRevenueReport } from "@/lib/backstage/revenue"
+import { HIDDEN_NOTICES_COOKIE, parseHidden } from "@/lib/backstage/hidden-notices"
 import {
-  healthNotices,
+  failingAccounts,
+  healthProblems,
   operationsSummary,
   revenueSummary,
 } from "@/lib/backstage/section-summaries"
@@ -74,11 +77,16 @@ export default async function BackstageUsersPage({
   const report = revenueData ? buildRevenueReport(users, revenueData) : null
   const health = smartOrderHealth(smartOrderRuns)
   const posthogConfigured = isPostHogReportingConfigured()
-  const notices = healthNotices({
+  const hidden = parseHidden((await cookies()).get(HIDDEN_NOTICES_COOKIE)?.value)
+  // One clock for the server's paint and the browser's.
+  const now = new Date().getTime()
+  const problems = healthProblems({
     health,
     privacyRequests,
     deletions: pendingDeletions,
-    report,
+    failing: report && failingAccounts(report, users, revenueData!.billing),
+    // Which Stripe dashboard the link opens. Only the key's prefix is looked at.
+    stripeTestMode: /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? ""),
     posthog: {
       configured: posthogConfigured,
       failed: wallEvents === null || toolUsage === null,
@@ -87,17 +95,27 @@ export default async function BackstageUsersPage({
   })
 
   return (
+    <NoticesProvider
+      problems={problems}
+      hidden={hidden}
+      now={now}
+      unread={[
+        ...(report ? [] : ["payment:"]),
+        ...(health.state === "unknown" ? ["ai:"] : []),
+      ]}
+    >
     <div className="space-y-6">
       <h1 className="font-heading text-2xl font-bold">Users</h1>
 
       {/* Nothing when all is well. It exists because smart ordering was down for
           weeks and nobody saw it. */}
-      <HealthLine notices={notices} />
+      <HealthLine />
 
       <KpiCards
         kpis={kpis}
         courtesyWithSubscription={courtesyWithSubscription}
         internal={internalAccounts}
+        beside={<HiddenNotices />}
       />
 
       {/* Full width on purpose: with a side column the 8-column table forced
@@ -163,5 +181,6 @@ export default async function BackstageUsersPage({
         </div>
       </section>
     </div>
+    </NoticesProvider>
   )
 }
