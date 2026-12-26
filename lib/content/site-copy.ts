@@ -42,47 +42,29 @@ interface SiteCopySchema {
   hero: {
     title: LocalizedLabel
     subtitle: LocalizedLabel
-    support: LocalizedLabel
-    tryFree: LocalizedLabel
-    audienceLine: LocalizedLabel
-    visual: {
-      energyScore: LocalizedLabel
-      peakIntensity: LocalizedLabel
-      setDuration: LocalizedLabel
-      /** The states the engine reports, in the brand kit's semantic colours. */
-      markers: { label: LocalizedLabel; tone: "peak" | "drop" | "flat" | "close" }[]
-      phases: LocalizedLabel[]
+    /**
+     * The free tool's box, the hero's main action (26/12/2026). It hands the
+     * file to `/tools/energy-curve` through `lib/tools/handoff.ts`: nothing is
+     * parsed here and nothing is uploaded anywhere.
+     */
+    tool: {
+      title: LocalizedLabel
+      body: LocalizedLabel
+      choose: LocalizedLabel
+      example: LocalizedLabel
     }
+    support: LocalizedLabel
+    socialProof: LocalizedLabel
     cta: {
       primary: LocalizedLabel
-      secondary: LocalizedLabel
     }
   }
   features: {
     title: LocalizedLabel
-    intro: LocalizedLabel
-    /**
-     * The section used to be five identical cards describing the product in
-     * prose. This is the product's own output instead: a flagged track, the
-     * move that fixes it, and the score before and after.
-     */
-    panel: {
-      orderLabel: LocalizedLabel
-      issuesBadge: LocalizedLabel
-      tracks: {
-        position: LocalizedLabel
-        title: LocalizedLabel
-        meta: LocalizedLabel
-        energy: number
-        score: LocalizedLabel
-        flagged?: boolean
-      }[]
-      dropChip: LocalizedLabel
-      dropWhere: LocalizedLabel
-      fixText: LocalizedLabel
-      applyLabel: LocalizedLabel
-      scoreBefore: LocalizedLabel
-      scoreAfter: LocalizedLabel
+    /** The real analysis of the example set, captured from the running tool. */
+    capture: {
+      alt: LocalizedLabel
+      caption: LocalizedLabel
     }
     energy: {
       title: LocalizedLabel
@@ -120,14 +102,16 @@ interface SiteCopySchema {
   story: {
     title: LocalizedLabel
     body: LocalizedLabel[]
+    /** Under the founder's name, which lives in `lib/content/founder.ts`. */
+    founderRole: LocalizedLabel
   }
   /**
    * The product's position in one picture: the DJ picks the tracks, EnergyCurve
-   * reads what that selection is doing, the floor hears the result. Used twice —
-   * as the hero strip (compact) and as the differentiation diagram (full).
+   * reads what that selection is doing, the floor hears the result. Drawn once,
+   * in the differentiation section. It also opened the hero until 26/12/2026,
+   * where it pushed the title below the fold on a phone.
    */
   layer: {
-    eyebrow: LocalizedLabel
     toolsHeading: LocalizedLabel
     toolsItems: LocalizedLabel[]
     toolsCaption: LocalizedLabel
@@ -143,8 +127,6 @@ interface SiteCopySchema {
     body: LocalizedLabel
   }
   suite: {
-    eyebrow: LocalizedLabel
-    title: LocalizedLabel
     body: LocalizedLabel
     link: LocalizedLabel
   }
@@ -155,17 +137,9 @@ interface SiteCopySchema {
     items: { q: LocalizedLabel; a: LocalizedLabel }[]
   }
   loop: {
-    navLabel: LocalizedLabel
-    eyebrow: LocalizedLabel
     title: LocalizedLabel
-    intro: LocalizedLabel
-    footNote: LocalizedLabel
-    cta: LocalizedLabel
     stages: {
       title: LocalizedLabel
-      /** What the stage already does on the free tier — every stage has one, so
-       *  the section can't read as "everything here costs money". */
-      freeNote: LocalizedLabel
       items: {
         // Joins lib/product/capabilities.ts — tests assert every item is a
         // shipped capability and the badge matches its real minPlan.
@@ -258,7 +232,6 @@ interface SiteCopySchema {
     title: LocalizedLabel
     subtitle: LocalizedLabel
     primary: LocalizedLabel
-    secondary: LocalizedLabel
   }
   consent: {
     title: LocalizedLabel
@@ -323,14 +296,6 @@ interface SiteCopySchema {
     login: LocalizedLabel
     differentiation: LocalizedLabel
     directContact: LocalizedLabel
-    previewTitle: LocalizedLabel
-    previewDescription: LocalizedLabel
-    earlyAccess: LocalizedLabel
-    trustSignals: {
-      founder: LocalizedLabel
-      workflows: LocalizedLabel
-      access: LocalizedLabel
-    }
   }
 }
 
@@ -356,47 +321,35 @@ const siteCopy: SiteCopySchema = {
       en: "Import from Rekordbox, Traktor, or your own audio files. EnergyCurve scores the set out of 10, draws the energy curve it actually traces, and names the exact move that fixes it — then exports the new order back to your DJ software.",
       es: "Importá desde Rekordbox, Traktor o tus propios archivos de audio. EnergyCurve puntúa el set sobre 10, dibuja la curva de energía que traza de verdad y te dice el movimiento exacto que lo arregla — y después exporta el orden nuevo de vuelta a tu software de DJ.",
     },
+    tool: {
+      title: {
+        en: "See your set’s energy curve",
+        es: "Mirá la curva de energía de tu set",
+      },
+      body: {
+        en: "Drop a Rekordbox, Traktor, M3U8 or CSV export here. It’s read in your browser and never uploaded. No account.",
+        es: "Soltá acá un export de Rekordbox, Traktor, M3U8 o CSV. Se lee en tu navegador y no se sube a ningún lado. Sin cuenta.",
+      },
+      choose: { en: "Choose your export", es: "Elegí tu export" },
+      example: { en: "Try the example set", es: "Probá con el set de ejemplo" },
+    },
     support: {
-      en: "Your audio never leaves your computer: tags and files are read locally in your browser. Free to start — no plugin, no install.",
-      es: "Tu audio nunca sale de tu computadora: los tags y los archivos se leen localmente en tu navegador. Empezás gratis — sin plugin ni instalación.",
+      en: "Your audio never leaves your computer. No plugin, no install.",
+      es: "Tu audio nunca sale de tu computadora. Sin plugin ni instalación.",
     },
-    /** The no-account way in, linked under the two CTAs. */
-    tryFree: {
-      en: "Or see your set's energy curve first — free, no account →",
-      es: "O mirá primero la curva de energía de tu set — gratis, sin cuenta →",
-    },
-    audienceLine: {
-      en: "A set of nine certified bangers can still score 4 out of 10 — nine peaks in a row isn’t a journey. That’s the part no track analyzer looks at.",
-      es: "Un set de nueve bombas puede sacar 4 de 10 — nueve picos seguidos no son un viaje. Eso es lo que ningún analizador de temas mira.",
-    },
-    visual: {
-      energyScore: { en: "Energy score", es: "Nivel de energía" },
-      peakIntensity: { en: "Peak intensity", es: "Intensidad pico" },
-      setDuration: { en: "Set duration", es: "Duración del set" },
-      // Wording mirrors ISSUE_MARKERS in lib/content/analysis-copy.ts, so the
-      // preview shows what the product actually returns.
-      markers: [
-        { label: { en: "▲ Peak at 7 · 9.7", es: "▲ Pico en el 7 · 9.7" }, tone: "peak" },
-        { label: { en: "Flat zone", es: "Zona plana" }, tone: "flat" },
-        { label: { en: "▼ Drop −3", es: "▼ Caída −3" }, tone: "drop" },
-        { label: { en: "Strong close", es: "Cierre fuerte" }, tone: "close" },
-      ],
-      // DJ jargon, kept in English in both locales — same as the app's x-axis.
-      phases: [
-        { en: "Opening", es: "Opening" },
-        { en: "Build-up", es: "Build-up" },
-        { en: "Peak time", es: "Peak time" },
-        { en: "Closing", es: "Closing" },
-      ],
+    /**
+     * Source: 188 registered profiles on the backstage's Users screen, cited in
+     * docs/conversion-plan.md. "More than a hundred" is the rounding Robertino
+     * chose on 26/12/2026. It says accounts created, not active users.
+     */
+    socialProof: {
+      en: "More than a hundred DJs have created their account.",
+      es: "Más de cien DJs ya crearon su cuenta.",
     },
     cta: {
       primary: {
         en: "Create your account",
         es: "Creá tu cuenta",
-      },
-      secondary: {
-        en: "See how it works",
-        es: "Ver cómo funciona",
       },
     },
   },
@@ -405,46 +358,19 @@ const siteCopy: SiteCopySchema = {
       en: "Your set already has a shape. This is what it looks like.",
       es: "Tu set ya tiene una forma. Esto es cómo se ve.",
     },
-    intro: {
-      en: "Every issue comes with one concrete move and what it does to the score. You apply it, undo it, or ignore it — the last word is yours.",
-      es: "Cada problema viene con un movimiento concreto y su impacto en el score. Lo aplicás, lo deshacés o lo ignorás: la última palabra es tuya.",
-    },
-    panel: {
-      orderLabel: { en: "Current order", es: "Orden actual" },
-      issuesBadge: { en: "2 things to look at", es: "2 cosas para revisar" },
-      tracks: [
-        {
-          position: { en: "05", es: "05" },
-          title: { en: "Sara Landry — Pressure", es: "Sara Landry — Pressure" },
-          meta: { en: "146 BPM · 8A", es: "146 BPM · 8A" },
-          energy: 82,
-          score: { en: "8.2", es: "8.2" },
-        },
-        {
-          position: { en: "06", es: "06" },
-          title: { en: "Interlude", es: "Interludio" },
-          meta: { en: "128 BPM · 5A", es: "128 BPM · 5A" },
-          energy: 38,
-          score: { en: "3.8", es: "3.8" },
-          flagged: true,
-        },
-        {
-          position: { en: "07", es: "07" },
-          title: { en: "T78, Van Giessen — Emergency", es: "T78, Van Giessen — Emergency" },
-          meta: { en: "150 BPM · 8A", es: "150 BPM · 8A" },
-          energy: 97,
-          score: { en: "9.7", es: "9.7" },
-        },
-      ],
-      dropChip: { en: "▼ Drop −4.4", es: "▼ Caída −4.4" },
-      dropWhere: { en: "between 5 and 6", es: "entre el 5 y el 6" },
-      fixText: {
-        en: "You're building, and track 6 kills the momentum right before the peak. Move it to position 11, where the breather actually helps.",
-        es: "Venís subiendo y el tema 6 corta el envión justo antes del pico. Mandalo a la posición 11, donde el respiro sí suma.",
+    // The numbers are what `analyzeForTool` returns for the example set;
+    // tests/landing.test.ts recomputes them, so a scoring change that leaves the
+    // capture out of date fails instead of shipping. Regenerate it with
+    // `node scripts/capture-example-analysis.mjs`.
+    capture: {
+      alt: {
+        en: "EnergyCurve’s analysis of a 12-track example set. Score: 4.1 out of 10. The energy curve climbs to its peak at track 4, falls at track 5 and climbs again.",
+        es: "Análisis de EnergyCurve de un set de ejemplo de 12 temas. Score: 4.1 sobre 10. La curva de energía sube hasta el pico en el tema 4, cae en el 5 y vuelve a subir.",
       },
-      applyLabel: { en: "Apply the move", es: "Aplicar el movimiento" },
-      scoreBefore: { en: "7.1", es: "7,1" },
-      scoreAfter: { en: "8.5", es: "8,5" },
+      caption: {
+        en: "The example set, as the free tool reads it: 4.1 out of 10. It peaks at track 4 of 12, drops from 9 to 4, and one transition clashes.",
+        es: "El set de ejemplo, como lo lee la herramienta gratis: 4.1 sobre 10. Hace pico en el tema 4 de 12, cae de 9 a 4, y una transición choca.",
+      },
     },
     energy: {
       title: {
@@ -472,8 +398,8 @@ const siteCopy: SiteCopySchema = {
         es: "El orden corregido vuelve a la cabina",
       },
       desc: {
-        en: "Rekordbox XML, Traktor NML, M3U8, CSV or TXT — with BPM, key and energy. Free on every plan, permanently.",
-        es: "XML de Rekordbox, NML de Traktor, M3U8, CSV o TXT — con BPM, tonalidad y energía. Gratis en todos los planes, para siempre.",
+        en: "Rekordbox XML, Traktor NML, M3U8, CSV or TXT — with BPM, key and energy.",
+        es: "XML de Rekordbox, NML de Traktor, M3U8, CSV o TXT — con BPM, tonalidad y energía.",
       },
     },
     design: {
@@ -525,32 +451,24 @@ const siteCopy: SiteCopySchema = {
     },
     body: [
       {
-        en: "As a DJ and producer, I always had the same problem: sets that were technically fine and still didn’t feel like anything.",
-        es: "Como DJ y productor siempre tuve el mismo problema: sets técnicamente correctos que igual no se sentían como nada.",
+        en: "As a DJ and producer, I always had the same problem: sets that were technically fine and still didn’t feel like anything. The tracks mixed, the keys matched, and somewhere in the middle the room went flat. I’d only notice from the booth, too late to fix it.",
+        es: "Como DJ y productor siempre tuve el mismo problema: sets técnicamente correctos que igual no se sentían como nada. Los temas mezclaban, las tonalidades coincidían y en algún punto del medio la pista se apagaba. Me daba cuenta desde la cabina, tarde para arreglarlo.",
       },
       {
-        en: "The tracks mixed. The keys matched. And somewhere in the middle the room would quietly go flat, and I’d only notice from the booth, too late to fix it.",
-        es: "Los temas mezclaban. Las tonalidades coincidían. Y en algún punto del medio la pista se apagaba sin aviso, y me daba cuenta desde la cabina, tarde para arreglarlo.",
+        en: "Rekordbox and Mixed In Key describe tracks, one at a time. Nothing I owned looked at the set as one thing. So I built the tool I wanted: one that reads the whole arc and tells me which track is breaking it, before the night does.",
+        es: "Rekordbox y Mixed In Key describen temas, de a uno. Nada de lo que tenía miraba el set como una sola cosa. Así que construí la herramienta que quería: una que lee el arco completo y me dice qué tema lo está rompiendo, antes de que lo haga la noche.",
       },
       {
-        en: "Rekordbox and Mixed In Key were no help here, and that isn’t their fault: they describe tracks, one at a time. Nothing I owned looked at the set as one thing.",
-        es: "Rekordbox y Mixed In Key no ayudaban con eso, y no es culpa de ellos: describen temas, de a uno. Nada de lo que tenía miraba el set como una sola cosa.",
-      },
-      {
-        en: "So I built the tool I wanted: something that reads the whole arc and tells me which track is breaking it, before the night does.",
-        es: "Así que construí la herramienta que quería: algo que lea el arco completo y me diga qué tema lo está rompiendo, antes de que lo haga la noche.",
-      },
-      {
-        en: "Now it’s open to DJs of every genre. Your ear still decides — it just gets to decide with the shape of the set in front of it.",
-        es: "Ahora está abierta a DJs de todos los géneros. Tu oído sigue decidiendo — sólo que ahora decide con la forma del set adelante.",
+        en: "Your ear still decides. Now it decides with the shape of the set in front of it.",
+        es: "Tu oído sigue decidiendo. Ahora decide con la forma del set adelante.",
       },
     ],
+    founderRole: {
+      en: "DJ, producer and founder of EnergyCurve",
+      es: "DJ, productor y fundador de EnergyCurve",
+    },
   },
   layer: {
-    eyebrow: {
-      en: "A layer between your selection and the floor",
-      es: "Una capa entre tu selección y la pista",
-    },
     toolsHeading: { en: "What you pick", es: "Lo que vos elegís" },
     toolsItems: [
       { en: "rekordbox · Traktor · Serato", es: "rekordbox · Traktor · Serato" },
@@ -592,17 +510,12 @@ const siteCopy: SiteCopySchema = {
   },
   suite: {
     // "Family", not "suite": a suite implies products sold together. These are
-    // separate tools that share a team. The billing-transparency card that used
-    // to live here moved to where it's actually needed — the footer keeps the
-    // permanent line, /pricing carries the footnote next to the prices.
-    eyebrow: { en: "Part of the StageLink family", es: "Parte de la familia StageLink" },
-    title: {
-      en: "EnergyCurve is part of the StageLink family",
-      es: "EnergyCurve es parte de la familia StageLink",
-    },
+    // separate tools that share a team. One line under the story since
+    // 26/12/2026; the footer keeps the permanent StageLink LLC billing line and
+    // /pricing carries the footnote next to the prices.
     body: {
-      en: "StageLink builds tools for artists. EnergyCurve is the one built for a single craft — the DJ. Same team, same standards, same roadmap: what we learn from performers everywhere comes back into the booth.",
-      es: "StageLink construye herramientas para artistas. EnergyCurve es la que está hecha para un oficio en particular: el del DJ. Mismo equipo, mismos estándares, mismo roadmap: lo que aprendemos de artistas de todo tipo vuelve a la cabina.",
+      en: "EnergyCurve is part of the StageLink family: tools for artists, and this one is for DJs.",
+      es: "EnergyCurve es parte de la familia StageLink: herramientas para artistas, y ésta es para DJs.",
     },
     link: { en: "Visit StageLink", es: "Conocé StageLink" },
   },
@@ -675,8 +588,8 @@ const siteCopy: SiteCopySchema = {
           es: "¿Cuánto cuesta EnergyCurve?",
         },
         a: {
-          en: "There is a free tier, and there always will be. Paid plans — PRO at US$9.99/month and PRO+ at US$19.99/month, with roughly two months free on annual — are available now and unlock real BPM analysis from your audio, unlimited playlists, and unlimited AI ordering. Your card statement will read “StageLink LLC”.",
-          es: "Hay un plan gratuito, y siempre lo va a haber. Los planes pagos — PRO a u$s9,99/mes y PRO+ a u$s19,99/mes, con unos dos meses gratis en el anual — ya están disponibles y habilitan BPM real medido de tu audio, playlists ilimitadas y ordenamiento con IA ilimitado. En el resumen de tu tarjeta va a figurar “StageLink LLC”.",
+          en: "EnergyCurve has a free plan, with no card and no time limit. Paid plans — PRO at US$9.99/month and PRO+ at US$19.99/month, with roughly two months free on annual — are available now and unlock real BPM analysis from your audio, unlimited playlists, and unlimited AI ordering. Your card statement will read “StageLink LLC”.",
+          es: "EnergyCurve tiene un plan gratis, sin tarjeta y sin límite de tiempo. Los planes pagos — PRO a u$s9,99/mes y PRO+ a u$s19,99/mes, con unos dos meses gratis en el anual — ya están disponibles y habilitan BPM real medido de tu audio, playlists ilimitadas y ordenamiento con IA ilimitado. En el resumen de tu tarjeta va a figurar “StageLink LLC”.",
         },
       },
       {
@@ -762,36 +675,21 @@ const siteCopy: SiteCopySchema = {
     ],
   },
   loop: {
-    navLabel: { en: "The loop", es: "El loop" },
-    eyebrow: { en: "The full loop", es: "El loop completo" },
     title: {
-      en: "You build it, analyze it, fix it, play it — and what you learn comes back to the next set",
-      es: "Armás, analizás, arreglás, tocás — y lo que aprendés vuelve al próximo set",
+      en: "What each plan adds, from the first draft to the next set",
+      es: "Qué suma cada plan, del primer borrador al próximo set",
     },
-    intro: {
-      en: "The whole circle works on the free plan. PRO and PRO+ don't unlock it — they deepen it.",
-      es: "El círculo entero funciona con el plan gratis. PRO y PRO+ no lo desbloquean: lo profundizan.",
-    },
-    footNote: {
-      en: "The analysis, the fixes, and native export stay free, permanently.",
-      es: "El análisis, los arreglos y el export nativo siguen gratis, para siempre.",
-    },
-    cta: { en: "See the plans", es: "Ver los planes" },
     stages: [
       {
         title: { en: "Plan", es: "Planificá" },
-        freeNote: {
-          en: "Import from anywhere and get the score, the curve and every issue marked.",
-          es: "Importás de donde sea y ves el score, la curva y los problemas marcados.",
-        },
         items: [
           {
             capability: "slot_aware_planning",
             plan: "pro",
             title: { en: "Your curve, on the real clock", es: "Tu curva, en el reloj real" },
             desc: {
-              en: "Tell it when you play — \"01:00 to 03:00\" — and the curve maps to your slot. If the peak lands too early for your set time, it warns you before you burn the floor.",
-              es: "Decile a qué hora tocás — \"de 01:00 a 03:00\" — y la curva se mapea a tu franja. Si el pico cae demasiado temprano para el slot, te avisa antes de quemar la pista.",
+              en: "Say when you play, \"01:00 to 03:00\", and the curve maps to your slot. If the peak lands too early, you find out at home.",
+              es: "Decile a qué hora tocás, \"de 01:00 a 03:00\", y la curva se mapea a tu horario. Si el pico cae temprano, te enterás en casa.",
             },
           },
           {
@@ -799,26 +697,22 @@ const siteCopy: SiteCopySchema = {
             plan: "pro",
             title: { en: "Named curve shapes", es: "Curvas con nombre" },
             desc: {
-              en: "Warm-up, peak time, after-hours: pick the shape the gig calls for and the engine optimizes toward that shape, not a generic ideal.",
-              es: "Warm-up, peak time, after-hours: elegí la forma que pide la fecha y el motor optimiza hacia esa forma, no hacia un ideal genérico.",
+              en: "Warm-up, peak time, after-hours: the order is judged against the shape the gig calls for.",
+              es: "Warm-up, peak time, after-hours: el orden se mide contra la forma que pide la fecha.",
             },
           },
         ],
       },
       {
         title: { en: "Play", es: "Tocá" },
-        freeNote: {
-          en: "The fixed order goes back to Rekordbox, Traktor or M3U8. Always free.",
-          es: "El orden corregido vuelve a Rekordbox, Traktor o M3U8. Siempre gratis.",
-        },
         items: [
           {
             capability: "gig_mode",
             plan: "pro_plus",
             title: { en: "Gig Mode: the booth, offline", es: "Gig Mode: la cabina, sin internet" },
             desc: {
-              en: "A show view with a big tracklist, the curve, and your per-track notes. Installs as an app and works with no signal — load the set before you leave and play easy.",
-              es: "Vista de show con tracklist grande, curva y notas por tema. Se instala como app y funciona sin señal — cargá el set antes de salir y tocá tranquilo.",
+              en: "Big tracklist, the curve and your notes. Load the set before you leave and it opens with no signal.",
+              es: "Tracklist grande, la curva y tus notas. Cargá el set antes de salir y se abre sin señal.",
             },
           },
           {
@@ -826,8 +720,8 @@ const siteCopy: SiteCopySchema = {
             plan: "pro",
             title: { en: "Printable set sheet", es: "Set sheet imprimible" },
             desc: {
-              en: "The set as a printable PDF sheet, for the booth or your phone: order, BPM, key, and energy at hand.",
-              es: "El set como hoja en PDF, para la cabina o el teléfono: orden, BPM, tonalidad y energía a mano.",
+              en: "Order, BPM, key and energy on a PDF, for the booth or your phone.",
+              es: "Orden, BPM, tonalidad y energía en un PDF, para la cabina o el teléfono.",
             },
           },
           {
@@ -835,26 +729,22 @@ const siteCopy: SiteCopySchema = {
             plan: "pro_plus",
             title: { en: "Residency mode", es: "Modo residencia" },
             desc: {
-              en: "\"Don't repeat what I played at this club the last few dates.\" Give the playlist a venue and the suggested order takes it into account.",
-              es: "\"No me repitas lo que toqué en este club las últimas fechas.\" Cargale el club a la playlist y el orden sugerido lo tiene en cuenta.",
+              en: "Give the set a venue and it flags what you already played there.",
+              es: "Ponele el club al set y te marca lo que ya tocaste ahí.",
             },
           },
         ],
       },
       {
         title: { en: "Learn", es: "Aprendé" },
-        freeNote: {
-          en: "Unlimited applied fixes and automatic reordering, with no quota.",
-          es: "Arreglos ilimitados y reordenamiento automático, sin cuota.",
-        },
         items: [
           {
             capability: "planned_vs_played",
             plan: "pro",
             title: { en: "Planned vs. played", es: "Planificado vs. tocado" },
             desc: {
-              en: "After the gig, mark what you actually played and compare the planned curve against the real one. The next set starts from that data.",
-              es: "Después de la fecha, marcá qué tocaste de verdad y compará la curva planificada contra la real. El próximo set arranca con esa data.",
+              en: "Mark what you really played and see both curves together. The next set starts from that.",
+              es: "Marcá lo que tocaste de verdad y mirá las dos curvas juntas. El próximo set arranca de ahí.",
             },
           },
           {
@@ -862,8 +752,8 @@ const siteCopy: SiteCopySchema = {
             plan: "pro",
             title: { en: "Version history", es: "Historial de versiones" },
             desc: {
-              en: "Original, with fixes applied, AI order: compare curves and scores across versions of the same set.",
-              es: "Original, con arreglos aplicados, orden de la IA: compará curvas y scores entre versiones del mismo set.",
+              en: "Original, fixed, AI order: compare the curves and scores of the same set.",
+              es: "Original, arreglado, orden de la IA: compará curvas y scores del mismo set.",
             },
           },
           {
@@ -874,8 +764,8 @@ const siteCopy: SiteCopySchema = {
               es: "¿No tenés los archivos? Buscalos",
             },
             desc: {
-              en: "For a tracklist you pasted rather than imported: we look each track up by name and fill in the BPM and key we find, so the curve stops being a guess.",
-              es: "Para un tracklist que pegaste en vez de importar: buscamos cada tema por su nombre y completamos el BPM y la tonalidad que encontremos, para que la curva deje de ser una suposición.",
+              en: "Pasted a tracklist? We look up each track by name and fill in the BPM and key we find.",
+              es: "¿Pegaste una lista de temas? Buscamos cada uno por nombre y completamos el BPM y la tonalidad que encontremos.",
             },
           },
           {
@@ -883,8 +773,8 @@ const siteCopy: SiteCopySchema = {
             plan: "pro_plus",
             title: { en: "Your whole library", es: "Tu librería completa" },
             desc: {
-              en: "Every track cross-playlist: what you repeat too much, what you never play, and two sets side by side to compare.",
-              es: "Todos tus temas cross-playlist: qué repetís demasiado, qué no tocás nunca, y dos sets lado a lado para comparar.",
+              en: "Every track across your sets: what you repeat, what you never play, and two sets side by side.",
+              es: "Todos los temas de tus sets: qué repetís, qué no tocás nunca y dos sets lado a lado.",
             },
           },
         ],
@@ -903,12 +793,12 @@ const siteCopy: SiteCopySchema = {
       es: "EnergyCurve es gratis, y el plan gratuito sigue siendo gratis. PRO y PRO+ ya están disponibles — lo que todavía dice “Pronto” está en el roadmap y no está incluido en ningún plan, ni siquiera en los pagos.",
     },
     teaserTitle: {
-      en: "Start free — and the export back to your DJ software is free too",
-      es: "Empezá gratis — y el export de vuelta a tu software de DJ también es gratis",
+      en: "Start free. PRO is for the sets with a date on them.",
+      es: "Empezá gratis. PRO es para los sets que tienen fecha.",
     },
     teaserBody: {
-      en: "The analysis, the energy curve, the fixes, and native export to Rekordbox, Traktor, and M3U8 all live on the free tier, permanently. PRO and PRO+ lift the limits and add real BPM analysis from your audio — both are available now.",
-      es: "El análisis, la curva de energía, los arreglos y el export nativo a Rekordbox, Traktor y M3U8 están todos en el plan gratis, para siempre. PRO y PRO+ suben los límites y agregan BPM real medido de tu audio — los dos ya están disponibles.",
+      en: "The analysis, the energy curve, the fixes and the export to Rekordbox, Traktor and M3U8 are free, and they stay free. PRO plans the set against your real slot, measures the BPM from your audio and compares what you planned with what you played. PRO+ adds the booth, your whole library and sets shared with other DJs.",
+      es: "El análisis, la curva de energía, los arreglos y el export a Rekordbox, Traktor y M3U8 son gratis, y lo van a seguir siendo. PRO planifica el set contra tu horario real, mide el BPM de tu audio y compara lo que planificaste con lo que tocaste. PRO+ suma la cabina, tu librería completa y los sets compartidos con otros DJs.",
     },
     teaserCta: { en: "See all plans", es: "Ver todos los planes" },
     liveBadge: { en: "Available now", es: "Disponible ahora" },
@@ -1446,7 +1336,6 @@ const siteCopy: SiteCopySchema = {
       es: "Gratis, sin tarjeta y sin instalar nada. Importá un set que ya tocaste, mirá la curva que dibujó y leé los movimientos que lo habrían hecho pegar más fuerte. Hecho para DJs, productores y performers.",
     },
     primary: { en: "Create your account", es: "Creá tu cuenta" },
-    secondary: { en: "Contact us", es: "Contactanos" },
   },
   consent: {
     title: {
@@ -1678,29 +1567,6 @@ const siteCopy: SiteCopySchema = {
     login: { en: "Login", es: "Ingresar" },
     differentiation: { en: "Differentiation", es: "Diferenciación" },
     directContact: { en: "Direct contact", es: "Contacto directo" },
-    previewTitle: {
-      en: "EnergyCurve desktop preview",
-      es: "Vista previa de EnergyCurve",
-    },
-    previewDescription: {
-      en: "Preview of the EnergyCurve analysis interface.",
-      es: "Vista previa de la interfaz de análisis de EnergyCurve.",
-    },
-    earlyAccess: { en: "Open access", es: "Acceso abierto" },
-    trustSignals: {
-      founder: {
-        en: "Built by a DJ-producer solving a real set-planning problem.",
-        es: "Creado por un DJ-productor resolviendo un problema real de planificación de sets.",
-      },
-      workflows: {
-        en: "Designed for real set prep, not just library management.",
-        es: "Diseñado para preparar sets de verdad, no sólo para gestionar librerías.",
-      },
-      access: {
-        en: "Now onboarding early users directly into the product.",
-        es: "Ya estamos incorporando early users directamente al producto.",
-      },
-    },
   },
 }
 
@@ -1746,44 +1612,23 @@ export function getSiteCopy(locale: SiteLocale = "en") {
     hero: {
       title: siteCopy.hero.title[locale],
       subtitle: siteCopy.hero.subtitle[locale],
-      support: siteCopy.hero.support[locale],
-      tryFree: siteCopy.hero.tryFree[locale],
-      audienceLine: siteCopy.hero.audienceLine[locale],
-      visual: {
-        energyScore: siteCopy.hero.visual.energyScore[locale],
-        peakIntensity: siteCopy.hero.visual.peakIntensity[locale],
-        setDuration: siteCopy.hero.visual.setDuration[locale],
-        markers: siteCopy.hero.visual.markers.map((marker) => ({
-          label: marker.label[locale],
-          tone: marker.tone,
-        })),
-        phases: siteCopy.hero.visual.phases.map((phase) => phase[locale]),
+      tool: {
+        title: siteCopy.hero.tool.title[locale],
+        body: siteCopy.hero.tool.body[locale],
+        choose: siteCopy.hero.tool.choose[locale],
+        example: siteCopy.hero.tool.example[locale],
       },
+      support: siteCopy.hero.support[locale],
+      socialProof: siteCopy.hero.socialProof[locale],
       cta: {
         primary: siteCopy.hero.cta.primary[locale],
-        secondary: siteCopy.hero.cta.secondary[locale],
       },
     },
     features: {
       title: siteCopy.features.title[locale],
-      intro: siteCopy.features.intro[locale],
-      panel: {
-        orderLabel: siteCopy.features.panel.orderLabel[locale],
-        issuesBadge: siteCopy.features.panel.issuesBadge[locale],
-        tracks: siteCopy.features.panel.tracks.map((track) => ({
-          position: track.position[locale],
-          title: track.title[locale],
-          meta: track.meta[locale],
-          energy: track.energy,
-          score: track.score[locale],
-          flagged: track.flagged ?? false,
-        })),
-        dropChip: siteCopy.features.panel.dropChip[locale],
-        dropWhere: siteCopy.features.panel.dropWhere[locale],
-        fixText: siteCopy.features.panel.fixText[locale],
-        applyLabel: siteCopy.features.panel.applyLabel[locale],
-        scoreBefore: siteCopy.features.panel.scoreBefore[locale],
-        scoreAfter: siteCopy.features.panel.scoreAfter[locale],
+      capture: {
+        alt: siteCopy.features.capture.alt[locale],
+        caption: siteCopy.features.capture.caption[locale],
       },
       cards: [
         {
@@ -1851,9 +1696,9 @@ export function getSiteCopy(locale: SiteLocale = "en") {
     story: {
       title: siteCopy.story.title[locale],
       paragraphs: siteCopy.story.body.map((entry) => entry[locale]),
+      founderRole: siteCopy.story.founderRole[locale],
     },
     layer: {
-      eyebrow: siteCopy.layer.eyebrow[locale],
       toolsHeading: siteCopy.layer.toolsHeading[locale],
       toolsItems: siteCopy.layer.toolsItems.map((item) => item[locale]),
       toolsCaption: siteCopy.layer.toolsCaption[locale],
@@ -1869,8 +1714,6 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       body: siteCopy.diff.body[locale],
     },
     suite: {
-      eyebrow: siteCopy.suite.eyebrow[locale],
-      title: siteCopy.suite.title[locale],
       body: siteCopy.suite.body[locale],
       link: siteCopy.suite.link[locale],
     },
@@ -1884,15 +1727,9 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       })),
     },
     loop: {
-      navLabel: siteCopy.loop.navLabel[locale],
-      eyebrow: siteCopy.loop.eyebrow[locale],
       title: siteCopy.loop.title[locale],
-      intro: siteCopy.loop.intro[locale],
-      footNote: siteCopy.loop.footNote[locale],
-      cta: siteCopy.loop.cta[locale],
       stages: siteCopy.loop.stages.map((stage) => ({
         title: stage.title[locale],
-        freeNote: stage.freeNote[locale],
         items: stage.items.map((item) => ({
           capability: item.capability,
           plan: item.plan,
@@ -1976,7 +1813,6 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       title: siteCopy.cta.title[locale],
       subtitle: siteCopy.cta.subtitle[locale],
       primary: siteCopy.cta.primary[locale],
-      secondary: siteCopy.cta.secondary[locale],
     },
     consent: {
       title: siteCopy.consent.title[locale],
@@ -2040,14 +1876,6 @@ export function getSiteCopy(locale: SiteLocale = "en") {
       login: siteCopy.ui.login[locale],
       differentiation: siteCopy.ui.differentiation[locale],
       directContact: siteCopy.ui.directContact[locale],
-      previewTitle: siteCopy.ui.previewTitle[locale],
-      previewDescription: siteCopy.ui.previewDescription[locale],
-      earlyAccess: siteCopy.ui.earlyAccess[locale],
-      trustSignals: {
-        founder: siteCopy.ui.trustSignals.founder[locale],
-        workflows: siteCopy.ui.trustSignals.workflows[locale],
-        access: siteCopy.ui.trustSignals.access[locale],
-      },
     },
   }
 }

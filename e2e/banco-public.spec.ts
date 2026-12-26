@@ -314,62 +314,59 @@ test.describe("the blog filter before hydration (banco SEO3.1)", () => {
   })
 })
 
-test.describe("the below-the-fold reveal (banco SEO4.2)", () => {
-  /** The animated sections; an eager one carries no transition at all. */
-  const REVEAL = 'main div[class*="transition-[opacity,transform]"]'
+test.describe("sections are legible at rest (banco SEO4.2)", () => {
+  /** SectionReveal's own mark; the hero carries none. */
+  const REVEAL = "main [data-reveal]"
 
-  test("SEO4.2 · the hero is painted at once, the rest waits for the scroll and then appears", async ({
-    page,
-  }) => {
+  /** Every element in a section whose opacity hides its text, itself or above. */
+  const hiddenSections = (page: Page) =>
+    page.locator(REVEAL).evaluateAll((nodes) =>
+      nodes
+        .filter((node) => Number(getComputedStyle(node).opacity) < 1)
+        .map((node) => node.textContent?.slice(0, 40))
+    )
+
+  test("SEO4.2 · nothing waits for the scroll to be readable", async ({ page }) => {
     await page.goto("/")
     await waitForHydration(page, "main h1")
-
-    // Above the fold: born visible, nothing to animate.
-    await expect(page.locator("main h1").first()).toHaveCSS("opacity", "1")
 
     const reveals = page.locator(REVEAL)
     expect(await reveals.count(), "the landing still has sections to reveal").toBeGreaterThan(3)
 
-    // Hydrated and settled, and the far sections are still hidden: they did not
-    // all appear at once on load.
+    // Until 26/12/2026 this asserted the opposite: that a far section was at
+    // opacity 0 until you got there. That is what made Features look empty.
     const last = reveals.last()
-    await expect(last, "a section far down waits for the scroll").toHaveCSS("opacity", "0")
+    await expect(last, "a far section has not made its entrance").toHaveAttribute(
+      "data-reveal",
+      "waiting"
+    )
+    expect(await hiddenSections(page), "and it can be read anyway").toEqual([])
 
-    // Scroll to it; it reveals. Polled on the state, not slept on.
     await last.scrollIntoViewIfNeeded()
-    await expect(last, "reaching it reveals it").toHaveCSS("opacity", "1")
+    await expect(last, "reaching it plays the entrance").toHaveAttribute("data-reveal", "arrived")
   })
 
-  test.describe("with reduced motion", () => {
-    // Found by this test, on 10/10/2026: with reduced motion on, every section
-    // under the hero stayed at opacity 0 for good, scroll or no scroll — a
-    // hydration mismatch in SectionReveal (see the comment there).
-    test("SEO4.2 · with reduced motion nothing waits to be revealed, and nothing stays hidden", async ({ page }) => {
-      // `emulateMedia` rather than `test.use({ reducedMotion })`: the option
-      // did not reach `matchMedia` with the container's Chromium, and a test
-      // of reduced motion that runs without it would pass for the wrong
-      // reason. The check right after makes that impossible to miss.
-      await page.emulateMedia({ reducedMotion: "reduce" })
-      expect(
-        await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches),
-        "the page really sees reduced motion"
-      ).toBe(true)
+  test("SEO4.2 · with reduced motion nothing slides either", async ({ page }) => {
+    // `emulateMedia` rather than `test.use({ reducedMotion })`: the option did
+    // not reach `matchMedia` with the container's Chromium.
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    expect(
+      await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches),
+      "the page really sees reduced motion"
+    ).toBe(true)
 
-      await page.goto("/")
-      await waitForHydration(page, "main h1")
+    await page.goto("/")
+    await waitForHydration(page, "main h1")
+    expect(await hiddenSections(page)).toEqual([])
 
-      const reveals = page.locator(REVEAL)
-      const count = await reveals.count()
-      expect(count).toBeGreaterThan(3)
-
-      // Without scrolling to any of them.
-      for (let i = 0; i < count; i += 1) {
-        await expect(reveals.nth(i), `section ${i + 1} is visible without a scroll`).toHaveCSS(
-          "opacity",
-          "1"
-        )
-      }
-    })
+    const shifted = await page.locator(REVEAL).evaluateAll(
+      (nodes) =>
+        nodes.filter((node) => {
+          const { translate, transform } = getComputedStyle(node)
+          return !["none", "0px"].includes(translate) || transform !== "none"
+        }).length
+    )
+    expect(shifted, "every section sits in its place without a scroll").toBe(0)
   })
 })
 

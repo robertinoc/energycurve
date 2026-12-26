@@ -950,6 +950,38 @@
       ]
     },
     {
+      code: "PORT26",
+      title: "La portada nueva",
+      meta: "~15 min · en producción después del deploy, sin cuenta · computadora y teléfono de verdad",
+      why: "La portada pasó de 12 bloques a 8 y su acción principal es la herramienta gratis. <code>e2e/landing.spec.ts</code> cubre que el título y los botones entren en la primera pantalla de 390 px, que el archivo llegue analizado a la herramienta y que no salga del navegador. Lo que no ve: cómo se siente en un teléfono real, donde están el selector de archivos del sistema, la barra del navegador y los avisos de cookies y de instalar.",
+      tests: [
+        {
+          code: "PORT26.1", title: "La primera pantalla en tu teléfono", sub: "Producción · <code>/es</code> y <code>/</code> · teléfono, en una ventana privada",
+          steps: ["Abrí <code>energycurve.app/es</code> en una ventana privada, sin contestar nada", "Sin hacer scroll, mirá qué se lee", "Contestá el aviso de cookies y volvé a mirar"],
+          expect: "El título se lee entero sin scroll. Con el aviso contestado, se ven «Elegí tu export» y «Probá con el set de ejemplo». Nada se corta a los costados.",
+          ifNot: "Captura de la primera pantalla, con el modelo del teléfono y el navegador."
+        },
+        {
+          code: "PORT26.2", title: "Del teléfono a la curva", sub: "Producción · <code>/es</code> · teléfono",
+          steps: ["Tocá «Probá con el set de ejemplo»", "Volvé atrás", "Tocá «Elegí tu export» y elegí un .xml, .m3u8 o .csv que tengas en el teléfono"],
+          expect: "El ejemplo abre la herramienta ya analizada, con 4.1 de 10. El selector del teléfono te deja elegir el archivo y la herramienta abre con tu set ya cargado.",
+          ifNot: "Si el selector muestra tu archivo en gris, anotá la extensión y el teléfono: es el filtro de tipos."
+        },
+        {
+          code: "PORT26.3", title: "Soltar un archivo en la caja", sub: "Producción · <code>/es</code> · computadora",
+          steps: ["Arrastrá un export de Rekordbox o Traktor desde el escritorio y soltalo sobre la caja punteada"],
+          expect: "La caja se ilumina al pasar por encima y, al soltar, se abre la herramienta con tu set. Si el archivo tiene varias playlists, te pregunta cuál.",
+          ifNot: "Si el navegador abre el archivo en una pestaña, lo soltaste fuera de la caja. Si no, captura."
+        },
+        {
+          code: "PORT26.4", title: "Leer la portada de corrido", sub: "Producción · <code>/es</code> · computadora y teléfono",
+          steps: ["Bajá rápido hasta el final", "Leé la sección «Planes» y la de «Historia»", "Mirá la captura del análisis en las dos pantallas"],
+          expect: "Ningún bloque aparece vacío mientras bajás. Queda claro qué suma PRO y qué suma PRO+. Tu nombre está bien escrito, sin un hueco donde iría la foto. En el teléfono se leen el score y la curva de la captura.",
+          ifNot: "Anotá la frase que no se entiende, o captura del bloque."
+        }
+      ]
+    },
+    {
       code: "KPI2612",
       title: "Los números del backstage, sin dobles lecturas",
       meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar",

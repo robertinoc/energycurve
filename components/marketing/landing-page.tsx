@@ -26,16 +26,12 @@ import {
 import {
   ContactSection,
   DifferentiationSection,
-  LoopSection,
   FaqSection,
-  FeaturesSection,
-  FinalCTASection,
   FooterSection,
   HeroSection,
   HowItWorksSection,
-  PricingTeaserSection,
+  PlansSection,
   StorySection,
-  SuiteSection,
 } from "@/components/marketing/landing-sections"
 import { InstallBanner } from "@/components/marketing/install-banner"
 import { useSiteLocale } from "@/components/marketing/use-site-locale"
@@ -45,11 +41,10 @@ import { getSiteCopy, SiteLocale } from "@/lib/content/site-copy"
 import { isStandaloneDisplayMode } from "@/lib/pwa"
 
 const SECTION_IDS = [
-  "features",
   "how-it-works",
-  "loop",
-  "story",
+  "features",
   "pricing",
+  "story",
   "faq",
   "contact",
 ]
@@ -123,9 +118,9 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
       kind: "group",
       label: copy.footer.product,
       items: [
-        { href: "#features", label: copy.nav.features },
         { href: "#how-it-works", label: copy.nav.how },
-        { href: "#loop", label: copy.loop.navLabel },
+        { href: "#features", label: copy.nav.features },
+        { href: "#pricing", label: copy.pricing.eyebrow },
         { href: "#story", label: copy.nav.story },
       ],
     },
@@ -276,17 +271,14 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
           loginLabel={copy.ui.login}
         />
 
+        {/* Eight blocks, footer included. It was twelve until 26/12/2026. */}
         <HeroSection copy={copy} signupHref={signupHref} />
-        <FeaturesSection copy={copy} />
-        <HowItWorksSection copy={copy} signupHref={signupHref} />
-        <LoopSection copy={copy} />
+        <HowItWorksSection copy={copy} />
         <DifferentiationSection copy={copy} />
+        <PlansSection copy={copy} />
         <StorySection copy={copy} />
-        <SuiteSection copy={copy} />
-        <PricingTeaserSection copy={copy} />
         <FaqSection copy={copy} />
-        <ContactSection copy={copy} />
-        <FinalCTASection copy={copy} signupHref={signupHref} />
+        <ContactSection copy={copy} signupHref={signupHref} />
         <FooterSection copy={copy} />
       </div>
 

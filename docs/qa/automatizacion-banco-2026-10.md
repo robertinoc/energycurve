@@ -269,6 +269,10 @@ obvia, dependen de la velocidad de la máquina. Ahora no:
   llegar con el scroll aparece, y que con movimiento reducido todas se ven sin
   scroll.
 
+> **26/12/2026:** SEO4.2 cambió de signo. Las secciones ya no esperan ocultas:
+> la entrada es sólo un desplazamiento de 16 px, y el test afirma que todas se
+> pueden leer sin scroll, con y sin movimiento reducido.
+
 Los tres tests se vieron en rojo por la razón correcta: SEO3.1 sacándole el
 `<select>` a `useTypedBeforeHydration` («the list is filtered by it» falla), el
 SEO4.2 normal haciendo que todas las secciones nazcan visibles («a section far
