@@ -36,6 +36,12 @@ import { OPERATING_COMPANY, SITE_URL } from "@/lib/seo"
 /** Static: nothing here is per-request, so it is prerendered like the sitemap. */
 export const dynamic = "force-static"
 
+/**
+ * Ready-made, and remade at most once an hour: a future `publishedAt` schedules
+ * an article, and a page built once would not notice the day arriving.
+ */
+export const revalidate = 3600
+
 /** `- [title](url): description` — the shape the convention asks for. */
 function entry(title: string, url: string, description: string): string {
   return `- [${title}](${url}): ${description}`

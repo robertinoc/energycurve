@@ -46,18 +46,19 @@ beforeEach(() => {
 })
 
 describe("the public site's events", () => {
-  it("go out after a yes", () => {
-    applyConsentToAnalytics("granted")
+  it("go out after a yes", async () => {
+    await applyConsentToAnalytics("granted")
 
     expect(capturePublicSiteEvent("hero_tool_used", { locale: "es", method: "dropped" })).toBe(true)
-    expect(posthog.capture).toHaveBeenCalledExactlyOnceWith("hero_tool_used", {
-      locale: "es",
-      method: "dropped",
-    })
+    expect(posthog.capture).toHaveBeenCalledExactlyOnceWith(
+      "hero_tool_used",
+      { locale: "es", method: "dropped" },
+      expect.anything()
+    )
   })
 
-  it.each(["unset", "denied"] as const)("stay home when the answer is %s", (state) => {
-    applyConsentToAnalytics("granted")
+  it.each(["unset", "denied"] as const)("stay home when the answer is %s", async (state) => {
+    await applyConsentToAnalytics("granted")
     consentState = state
 
     expect(capturePublicSiteEvent("hero_click", { locale: "en", button: "signup" })).toBe(false)

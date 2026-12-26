@@ -12,14 +12,20 @@ import { computeFirstRun } from "@/lib/product/first-run"
  * labelled one, that it has nothing to save, and that it ends on the import.
  */
 
-const capture = vi.hoisted(() => vi.fn())
+const capture = vi.hoisted(() => {
+  // Read when the runtime loads, which the imports below already do; without a
+  // key nothing could ever be sent.
+  process.env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test_key"
+
+  return vi.fn()
+})
 const consent = vi.hoisted(() => ({ running: false }))
 
-vi.mock("posthog-js", () => ({ default: { capture } }))
-vi.mock("@/components/analytics/analytics-runtime", () => ({
-  analyticsRunning: () => consent.running,
+vi.mock("posthog-js", () => ({ default: { init: vi.fn(), capture } }))
+vi.mock("@/lib/privacy/consent", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/privacy/consent")>()),
+  readConsent: () => (consent.running ? "granted" : "denied"),
 }))
-vi.mock("@/lib/privacy/consent", () => ({ readConsent: () => null }))
 
 function guide(playlistCount: number, locale: "es" | "en" = "es") {
   return renderToStaticMarkup(
@@ -84,6 +90,12 @@ describe("the example set's events", () => {
 
     captureExampleSetEvent("example_set_import_click", "en")
 
-    expect(capture).toHaveBeenCalledWith("example_set_import_click", { locale: "en" })
+    await vi.waitFor(() =>
+      expect(capture).toHaveBeenCalledWith(
+        "example_set_import_click",
+        { locale: "en" },
+        expect.anything()
+      )
+    )
   })
 })

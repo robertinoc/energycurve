@@ -1,9 +1,6 @@
 "use client"
 
-import posthog from "posthog-js"
-
-import { analyticsRunning } from "@/components/analytics/analytics-runtime"
-import { readConsent } from "@/lib/privacy/consent"
+import { capture } from "@/components/analytics/analytics-runtime"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import type { ImportSource } from "@/lib/playlists/imported-track"
 import type { ConversionDirection } from "@/lib/tools/playlist-converter"
@@ -61,12 +58,5 @@ export function captureToolEvent(
   event: ToolEvent,
   properties: ToolEventProperties
 ): void {
-  // Same gate the pageview capture uses. Without it an event would fire for a
-  // visitor who declined, which is the one thing the consent banner promises
-  // cannot happen.
-  if (!analyticsRunning(readConsent())) {
-    return
-  }
-
-  posthog.capture(event, properties)
+  capture(event, properties)
 }

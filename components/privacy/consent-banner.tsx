@@ -124,6 +124,8 @@ export function ConsentBanner() {
             {copy.body}
           </p>
           <Link
+            // On every first visit, and few follow it: not worth fetching ahead.
+            prefetch={false}
             href={locale === "es" ? "/es/cookie-policy" : "/cookie-policy"}
             className="mt-1 inline-block text-[12px] text-white/50 underline underline-offset-4 transition hover:text-white/75"
           >

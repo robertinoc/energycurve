@@ -1,9 +1,6 @@
 "use client"
 
-import posthog from "posthog-js"
-
-import { analyticsRunning } from "@/components/analytics/analytics-runtime"
-import { readConsent } from "@/lib/privacy/consent"
+import { capture } from "@/components/analytics/analytics-runtime"
 import type { SiteLocale } from "@/lib/content/site-copy"
 
 /**
@@ -34,9 +31,5 @@ export interface AnalyzeCtaProperties {
 }
 
 export function captureAnalyzeCtaClick(properties: AnalyzeCtaProperties): void {
-  if (!analyticsRunning(readConsent())) {
-    return
-  }
-
-  posthog.capture("analyze_cta_click", properties)
+  capture("analyze_cta_click", properties)
 }
