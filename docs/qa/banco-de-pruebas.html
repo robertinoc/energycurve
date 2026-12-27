@@ -904,16 +904,42 @@
       why: "La pestaña «Year 2026» muestra el año mes a mes, con la fuente y el límite de cada número. <code>tests/backstage-year-snapshot.test.ts</code> cubre las cuentas, los meses sin datos, el horario UTC y que no salga ningún mail. Lo que no ve: los datos reales, la consulta a PostHog (no hay clave fuera de producción) y cómo abre el CSV en tu planilla.",
       tests: [
         {
-          code: "FOTO26.1", title: "La tabla del año se entiende y no inventa ceros", sub: "Producción · backstage, pestaña Year 2026 · computadora y celular",
+          code: "FOTO26.1", title: "La tabla del año se entiende y no inventa ceros", sub: "Producción · backstage, Year → 2026 · computadora y celular",
           steps: ["Mirá la fila «Sign-ups»: sumá los meses y comparalos con «Total users» de la pestaña Users", "Mirá «Checkouts started» desde agosto", "Mirá «AI orderings» en septiembre y octubre", "En el celular, deslizá la tabla hacia el costado"],
-          expect: "Los registros suman el total de cuentas (todas son de 2026). «Checkouts started» trae números desde agosto o «no data», con la explicación abajo. Septiembre y octubre de «AI orderings» dicen «no data» y la nota nombra la caída del 12 Sep al 26 Nov. Diciembre dice «partial», y un asterisco marca los meses con datos de una parte. En el celular el nombre de la fila queda fijo mientras se desliza.",
+          expect: "Los registros suman el total de cuentas (todas son de 2026). «Checkouts started» trae números desde agosto o «no data», con la explicación en el ícono de la fila y en «Report». Septiembre y octubre de «AI orderings» dicen «no data» y la nota de «Report» nombra la caída del 12 Sep al 26 Nov. Diciembre dice «partial», y un asterisco marca los meses con datos de una parte. En el celular el nombre de la fila queda fijo mientras se desliza.",
           ifNot: "Si «Checkouts started» dice «PostHog reporting isn't configured here, or it didn't answer», buscá <code>backstage.monthly_checkouts_failed</code> en los logs de Vercel: la consulta no se pudo probar antes contra PostHog de verdad."
         },
         {
           code: "FOTO26.2", title: "El CSV abre bien y no trae a nadie", sub: "Producción · botón «Download CSV» · el 31/12, para guardar las cuentas pagas de diciembre",
           steps: ["Tocá «Download CSV» y abrilo en tu planilla", "Buscá una arroba (@) en todo el archivo", "Compará dos filas con la pantalla"],
-          expect: "Once filas y una columna por mes, con los mismos valores que la pantalla y, al lado, qué cuenta, la fuente, desde cuándo y el límite. Ninguna arroba. «Paying PRO», «Paying PRO+» y «Courtesy» tienen número sólo en diciembre.",
+          expect: "Once filas y una columna por mes, con los mismos valores que la pantalla y, al lado, qué cuenta, la fuente, desde cuándo y el límite. Ninguna arroba. «Paying PRO», «Paying PRO+» y «Gifted» tienen número sólo en diciembre.",
           ifNot: "Si abre todo en una sola columna, la planilla espera punto y coma: importalo eligiendo coma como separador. Si aparece una dirección, no lo compartas y avisá."
+        }
+      ]
+    },
+    {
+      code: "YEAR27",
+      title: "Year por año, y el conteo que se guarda cada mes",
+      meta: "~10 min · producción después del deploy, con tu cuenta de admin · la 2 y la 3 necesitan la migración 0042 (pendientes, fila 67)",
+      why: "Cada año tiene su página, con seis tarjetas y una barra por mes. <code>tests/backstage-year-snapshot.test.ts</code> y <code>tests/monthly-plan-counts.test.ts</code> cubren las cuentas, los años y el cron. Lo que no ven: tus datos, tu teléfono y una corrida real del cron de Vercel.",
+      tests: [
+        {
+          code: "YEAR27.1", title: "El año se entiende de un vistazo", sub: "Producción · backstage, Year · computadora y celular",
+          steps: ["Entrá a «Year» y mirá las seis tarjetas", "Pasá el mouse por una barra; en el celular, tocala", "Tocá el ícono de información de «AI orderings»", "Abrí «Report»", "Entrá a «2027»"],
+          expect: "Se abre 2026. Cada barra dice su mes y su número debajo. Un mes sin datos es una rayita, no una barra en cero. El ícono abre un cuadro con la fuente, desde cuándo y el límite, y se cierra tocando afuera. «Report» trae todo el texto. 2027 dice que empieza el 1 de enero, y desde ese día muestra sus tarjetas.",
+          ifNot: "Si los totales de las tarjetas no coinciden con la columna «On record» de la tabla, anotá cuál."
+        },
+        {
+          code: "YEAR27.2", title: "El conteo del mes se guarda", sub: "Consola de Supabase, producción · un día después de aplicar la 0042",
+          steps: ["En el SQL Editor corré <code>select * from monthly_plan_counts;</code>", "Compará con «Paying» y «Gifted» de Users"],
+          expect: "Una fila por mes, con la fecha del último día que corrió (cerca de las 23 UTC) y los mismos números que Users ese día.",
+          ifNot: "Sin filas: buscá <code>monthly_counts.failed</code> en los logs de Vercel, y que el cron <code>/api/cron/monthly-counts</code> figure en Settings → Cron Jobs."
+        },
+        {
+          code: "YEAR27.3", title: "Enero no borra diciembre", sub: "Producción · desde el 1/1/2027 · Year → 2026",
+          steps: ["Mirá la tarjeta de cuentas que pagan y la fila «Paying PRO»"],
+          expect: "La tarjeta dice «Paying at year end» y diciembre conserva su número. Si la 0042 se aplicó después del 31/12, dice «no data» y la copia es el CSV de la fila 61.",
+          ifNot: "Si diciembre muestra el número de hoy, avisá: es justo lo que no tiene que pasar."
         }
       ]
     },

@@ -49,6 +49,7 @@ que la operación ni siquiera es alcanzable.
 | `/api/billing/checkout`, `/portal` | 401 | ✅ | ✅ |
 | `/api/billing/webhook` | firma Stripe | firma Stripe | firma Stripe |
 | `/api/cron/retention` | `CRON_SECRET` | `CRON_SECRET` | `CRON_SECRET` |
+| `/api/cron/monthly-counts` | `CRON_SECRET` | `CRON_SECRET` | `CRON_SECRET` |
 | `/backstage/**` (páginas) | ↪ `/login` | ↪ `/dashboard` | ✅ |
 | `GET /api/backstage/analytics/summary` | 401 | 401 | ✅ |
 | `PATCH /api/backstage/users/:id` (suspender) | 401 | 401 | ✅ salvo otro admin |

@@ -6,11 +6,18 @@ applies it in its own repository. Change the contract first, then both panels.
 
 The panel's language is **English**.
 
+**It is a dashboard, not a report.** A big number, one line, colour by state, and
+the detail one click away. No paragraphs on screen. It has to work on a phone.
+
 ## Navigation
 
 A side menu, in this order: **Users, Opportunities, Analytics, Feedback, Year**.
 Under it, a **Product** group with what only that product has (EnergyCurve: AI
 usage and Audio spike). On a phone the menu is one row that scrolls sideways.
+
+**Sub-items** hang from their section: always open in the side menu, and on a
+phone only under the section you are in. Year has one per year, the current one
+by default.
 
 A section with nothing to show is left out, never shipped empty.
 **EnergyCurve has no Feedback section today**: there is no feedback survey yet.
@@ -45,6 +52,19 @@ figures only.
 - Hidden problems are kept in a backstage cookie, keyed by ids and never by
   email, and counted beside «How these are counted» with a «Show».
 - **Hiding takes a notice off the line, never the data off its panel.**
+
+## Year screen, top to bottom
+
+1. Title, with «Report» and «Download CSV»
+2. Six cards: Sign-ups, Created something, Analysed, Paid for the first time,
+   Paying today, AI orderings. Each with its total and a bar per month. A month
+   with no data is a dash, never a bar at zero
+3. The table by month. Each row's source, start and limit sit behind its icon
+
+All the text (definitions, limits, notes by month) is in the «Report» view and in
+the CSV. A year that hasn't started says when it does, and reads nothing.
+
+> **StageLink has no Year screen by year yet.**
 
 ## KPI cards
 

@@ -630,7 +630,7 @@ in dev and production the same day, by Robertino.
 
 ## Year 2026 snapshot in the backstage (26 Dec 2026)
 
-**Status:** In a PR, not merged.
+**Status:** Merged on 26 Dec 2026. The page moved: see the next section.
 
 - New tab `/backstage/year-2026` and its CSV: sign-ups, created something,
   analysed, came back, checkouts started, first payments, paying PRO and PRO+,
@@ -643,6 +643,20 @@ in dev and production the same day, by Robertino.
 - Aggregates only: no email, name or id in the page, the CSV or the logs.
 - `lib/backstage/year-snapshot.ts`, `services/year-snapshot-service.ts`; tests in
   `tests/backstage-year-snapshot.test.ts`.
+
+## Backstage Year, one page per year (26 Dec 2026)
+
+**Status:** In a PR, not merged. Migration 0042 not applied anywhere.
+
+- `/backstage/year/<year>`, the current one by default; the old
+  `/backstage/year-2026` redirects. Six cards with a bar per month, then the
+  table. Sources and limits behind an icon per row, in full in `/report` and in
+  the CSV.
+- `monthly_plan_counts` (0042) keeps, per month, how many accounts pay for each
+  plan and how many are gifted. Counts only. `/api/cron/monthly-counts` rewrites
+  the current month's row every day at 23 UTC, because Vercel does not retry a
+  missed run. Before the migration, a month that is over reads "no data".
+- `tests/monthly-plan-counts.test.ts`, `tests/backstage-year-snapshot.test.ts`.
 
 ## Suggested order scored against the set's own target (B22, 18 Dec 2026)
 

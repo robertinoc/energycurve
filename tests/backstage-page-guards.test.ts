@@ -76,6 +76,11 @@ const modules: Record<string, () => Promise<{ default: unknown }>> = {
     import("@/app/(en)/backstage/audio-spike/page"),
   "app/(en)/backstage/cue-spike/page.tsx": () => import("@/app/(en)/backstage/cue-spike/page"),
   "app/(en)/backstage/year-2026/page.tsx": () => import("@/app/(en)/backstage/year-2026/page"),
+  "app/(en)/backstage/year/page.tsx": () => import("@/app/(en)/backstage/year/page"),
+  "app/(en)/backstage/year/[year]/page.tsx": () =>
+    import("@/app/(en)/backstage/year/[year]/page"),
+  "app/(en)/backstage/year/[year]/report/page.tsx": () =>
+    import("@/app/(en)/backstage/year/[year]/report/page"),
 }
 
 beforeEach(() => {
@@ -100,7 +105,12 @@ describe("backstage pages", () => {
     const { default: Page } = await modules[page]!()
     const render = Page as (props: unknown) => Promise<unknown>
 
-    await expect(render({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    await expect(
+      render({
+        searchParams: Promise.resolve({}),
+        params: Promise.resolve({ year: "2026" }),
+      })
+    ).rejects.toThrow(
       "REDIRECT /dashboard"
     )
     expect(read).not.toHaveBeenCalled()

@@ -5,13 +5,17 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { YearSnapshotPanel } from "@/app/(en)/backstage/YearSnapshotPanel"
+import { YearCards } from "@/app/(en)/backstage/YearCards"
+import { YearReport } from "@/app/(en)/backstage/YearReport"
+import { YearTable } from "@/app/(en)/backstage/YearTable"
+import { parseSnapshotYear, snapshotYears } from "@/lib/backstage/snapshot-years"
 import {
   SNAPSHOT_METRICS,
   buildSnapshotCsv,
   buildYearSnapshot,
   cellText,
   groupedNotes,
+  yearCards,
   type SnapshotInput,
   type SnapshotMetricId,
   type SnapshotRead,
@@ -47,6 +51,8 @@ const profile = (id: string, createdAt: string, plan = "free", planStatus: strin
 const did = (profileId: string, at: string) => ({ profileId, at })
 
 const BASE: SnapshotInput = {
+  year: 2026,
+  planCounts: ok([]),
   now: NOW,
   courtesyList: "owner@example.com",
   profiles: ok([
@@ -171,7 +177,7 @@ describe("money", () => {
     })
   })
 
-  it("knows the paying accounts for today only, and keeps courtesy out of PRO+", () => {
+  it("knows the paying accounts of the month in course, and keeps courtesy out of PRO+", () => {
     const data = snapshot()
 
     for (const id of ["paying_pro", "paying_pro_plus", "courtesy"] as const) {
@@ -188,6 +194,32 @@ describe("money", () => {
     expect(texts(data, "paying_pro")).toEqual(Array(12).fill(ND))
     // The rest of the year is complete by then.
     expect(row(data, "signups").cells[11]).toEqual({ kind: "value", value: 0, atLeast: false, partial: false, note: null })
+  })
+
+  it("reads a month that is over from the count kept for it", () => {
+    const data = snapshot({
+      year: 2027,
+      now: new Date("2027-04-10T09:00:00Z"),
+      planCounts: ok([
+        { month: "2026-12", takenAt: "2026-12-31T23:10:00Z", pro: 9, proPlus: 9, courtesy: 9 },
+        { month: "2027-01", takenAt: "2027-01-31T23:10:00Z", pro: 4, proPlus: 2, courtesy: 3 },
+        { month: "2027-02", takenAt: "2027-02-26T23:59:00Z", pro: 5, proPlus: 2, courtesy: 3 },
+      ]),
+    })
+
+    expect(texts(data, "paying_pro").slice(0, 5)).toEqual(["4", "5", ND, "1", ND])
+    expect(texts(data, "courtesy").slice(0, 2)).toEqual(["3", "3"])
+    expect(row(data, "paying_pro").cells[0]).toMatchObject({ partial: false, note: "As of 31 Jan 2027." })
+    // The last runs of February were missed: the count stands, and says its day.
+    expect(row(data, "paying_pro").cells[1]).toMatchObject({ partial: true, note: "As of 26 Feb 2027." })
+    expect(row(data, "paying_pro").cells[2]).toMatchObject({ note: "No count was kept for this month." })
+  })
+
+  it("says the counts can't be read, not that there were none", () => {
+    const data = snapshot({ planCounts: down, now: new Date("2027-01-02T09:00:00Z") })
+
+    expect(data.planCountsReadable).toBe(false)
+    expect(row(data, "courtesy").cells[11]).toMatchObject({ note: "The monthly counts couldn't be read." })
   })
 
   it("tells a month without checkouts from a month PostHog heard nothing", () => {
@@ -266,20 +298,31 @@ describe("missing and partial reads", () => {
 })
 
 describe("the screen and the CSV", () => {
+  const html = (component: typeof YearTable | typeof YearReport, data: YearSnapshot) =>
+    renderToStaticMarkup(createElement(component, { snapshot: data })).replace(/&#x27;/g, "'")
+
   it("say the definition, the source, the start and the limit of every row", () => {
     const data = snapshot()
-    const html = renderToStaticMarkup(createElement(YearSnapshotPanel, { snapshot: data }))
-      .replace(/&#x27;/g, "'")
     const csv = buildSnapshotCsv(data)
+    const table = html(YearTable, data)
+    const report = html(YearReport, data)
 
     for (const metric of SNAPSHOT_METRICS) {
       for (const text of [metric.label, metric.definition, metric.source, metric.since, metric.limit]) {
-        expect(html).toContain(text)
+        expect(table).toContain(text)
+        expect(report).toContain(text)
         expect(csv).toContain(text)
       }
     }
-    expect(html).toContain("Dec is still running")
-    expect(html).toContain("download the CSV before the year ends")
+    expect(report).toContain("Dec is still running")
+  })
+
+  it("keep that text closed on the page: every row's is inside a popover", () => {
+    const table = html(YearTable, snapshot())
+
+    expect(table.match(/popover="auto"/g)).toHaveLength(SNAPSHOT_METRICS.length)
+    const visible = table.replace(/<div id="year-info-[^]*?<\/dl><\/div>/g, "")
+    for (const metric of SNAPSHOT_METRICS) expect(visible).not.toContain(metric.limit)
   })
 
   it("the CSV has a line per metric and the same number of cells in each", () => {
@@ -288,6 +331,55 @@ describe("the screen and the CSV", () => {
     expect(lines).toHaveLength(SNAPSHOT_METRICS.length + 1)
     expect(new Set(lines.map((line) => line.split('","').length))).toEqual(new Set([20]))
     expect(lines[1].startsWith('"Sign-ups","no data","no data","no data","no data","2","0"')).toBe(true)
+  })
+})
+
+describe("the cards", () => {
+  const card = (data: YearSnapshot, id: string) => yearCards(data).find((item) => item.id === id)!
+
+  it("are the year's totals, with their months", () => {
+    const data = snapshot()
+
+    expect(yearCards(data).map((item) => item.label)).toEqual([
+      "Sign-ups",
+      "Created something",
+      "Analysed",
+      "Paid for the first time",
+      "Paying today",
+      "AI orderings",
+    ])
+    expect(card(data, "signups")).toMatchObject({ total: 4, atLeast: false })
+    expect(card(data, "signups").months).toEqual([null, null, null, null, 2, 0, 0, 1, 0, 1, 0, 0])
+    expect(card(data, "paying")).toMatchObject({ total: 2, sub: "1 PRO · 1 PRO+" })
+    expect(card(data, "ai_orderings")).toMatchObject({ total: 3, atLeast: true })
+  })
+
+  it("a year that is over answers with December's count, or says it has none", () => {
+    const now = new Date("2027-01-02T09:00:00Z")
+    const planCounts = ok([
+      { month: "2026-12", takenAt: "2026-12-31T23:10:00Z", pro: 4, proPlus: 2, courtesy: 3 },
+    ])
+
+    expect(card(snapshot({ now, planCounts }), "paying")).toMatchObject({ label: "Paying at year end", total: 6 })
+    expect(card(snapshot({ now }), "paying")).toMatchObject({ total: null, sub: "no count for that month" })
+  })
+
+  it("a year that hasn't started has no data, not zeros", () => {
+    const data = snapshot({ year: 2027 })
+
+    expect(yearCards(data).every((item) => item.total === null)).toBe(true)
+    expect(renderToStaticMarkup(createElement(YearCards, { snapshot: data }))).toContain("no data")
+  })
+})
+
+describe("the years", () => {
+  it("are 2026 and 2027, and one more each January", () => {
+    expect(snapshotYears(NOW)).toEqual([2026, 2027])
+    expect(snapshotYears(new Date("2028-01-01T00:00:00Z"))).toEqual([2026, 2027, 2028])
+  })
+
+  it.each(["2025", "2028", "02026", "2026 ", "x"])("%o has no page", (value) => {
+    expect(parseSnapshotYear(value, NOW)).toBeNull()
   })
 })
 
@@ -328,7 +420,7 @@ describe("the service", () => {
     vi.unstubAllGlobals()
   })
 
-  const read = async () => (await import("@/services/year-snapshot-service")).getYearSnapshot(NOW)
+  const read = async () => (await import("@/services/year-snapshot-service")).getYearSnapshot(2026, NOW)
 
   it("reads past PostgREST's 1,000 rows", async () => {
     const data = await read()
@@ -364,7 +456,9 @@ describe("the service", () => {
     const everything = [
       JSON.stringify(data),
       buildSnapshotCsv(data),
-      renderToStaticMarkup(createElement(YearSnapshotPanel, { snapshot: data })),
+      ...[YearCards, YearTable, YearReport].map((component) =>
+        renderToStaticMarkup(createElement(component, { snapshot: data }))
+      ),
       JSON.stringify([log.logInfo.mock.calls, log.logWarn.mock.calls, log.logError.mock.calls]),
     ].join("\n")
 
@@ -415,9 +509,23 @@ describe("only admins reach it", () => {
     vi.stubEnv("BACKSTAGE_ADMIN_EMAILS", "admin@example.com")
     withAuth.mockResolvedValue({ user })
     fake = createFakeSupabase({})
-    const { default: Page } = await import("@/app/(en)/backstage/year-2026/page")
+    const { default: Page } = await import("@/app/(en)/backstage/year/[year]/page")
 
-    await expect(Page()).rejects.toThrow(where)
+    await expect(Page({ params: Promise.resolve({ year: "2026" }) })).rejects.toThrow(where)
+    expect(fake.log).toEqual([])
+  })
+
+  it("reads nothing for a year that hasn't started", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.stubEnv("BACKSTAGE_ADMIN_EMAILS", "admin@example.com")
+    withAuth.mockResolvedValue({ user: { id: "w1", email: "admin@example.com" } })
+    fake = createFakeSupabase({})
+    const { default: Page } = await import("@/app/(en)/backstage/year/[year]/page")
+
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ year: "2027" }) }))
+    vi.useRealTimers()
+
+    expect(html).toContain("Starts on 1 January 2027")
     expect(fake.log).toEqual([])
   })
 
@@ -437,7 +545,10 @@ describe("only admins reach it", () => {
     walk(join(ROOT, "app"))
     walk(join(ROOT, "components"))
 
-    expect(callers).toEqual(["app/(en)/backstage/year-2026/page.tsx"])
-    expect(readFileSync(join(ROOT, "app/(en)/backstage/BackstageNav.tsx"), "utf8")).toContain("/backstage/year-2026")
+    expect(callers.sort()).toEqual([
+      "app/(en)/backstage/year/[year]/page.tsx",
+      "app/(en)/backstage/year/[year]/report/page.tsx",
+    ])
+    expect(readFileSync(join(ROOT, "app/(en)/backstage/BackstageNav.tsx"), "utf8")).toContain("snapshotYears()")
   })
 })
