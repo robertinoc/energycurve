@@ -910,6 +910,32 @@
       ]
     },
     {
+      code: "LOGIN1",
+      title: "Entrar desde el teléfono",
+      meta: "~20 min · en producción después del deploy · iPhone real",
+      why: "Arreglos de <code>docs/qa/login-movil-2026-12.md</code>. Las pruebas en WebKit no reemplazan la app instalada, la ventana de Google ni el teclado de iOS.",
+      tests: [
+        {
+          code: "LOGIN1.1", title: "La app instalada entra y se queda", sub: "iPhone · sin borrar la app",
+          steps: ["Abrila y entrá si te lo pide", "Cerrala, esperá 10 minutos y abrila", "Abrila en modo avión, sacá el modo avión y abrila otra vez"],
+          expect: "Queda adentro las tres veces, sin volver a pedir la contraseña.",
+          ifNot: "Anotá en qué paso y mirá en Vercel los eventos auth.session_refresh_failed y auth.duplicate_session_cookie."
+        },
+        {
+          code: "LOGIN1.2", title: "Google y contraseña mal", sub: "iPhone · app instalada y Safari",
+          steps: ["Cerrá sesión", "Poné una contraseña mala", "Entrá con Google"],
+          expect: "El mail queda escrito, el botón avisa que está entrando y Google vuelve a la app con sesión.",
+          ifNot: "Anotá si fue en la app instalada o en Safari."
+        },
+        {
+          code: "LOGIN1.3", title: "Registro, verificación, recuperar y backstage", sub: "iPhone · mail de prueba",
+          steps: ["Creá una cuenta y verificá el mail", "Pedí recuperar la contraseña y completalo", "Abrí energycurve.app/backstage desde la app instalada"],
+          expect: "Los tres terminan adentro de la app.",
+          ifNot: "Anotá dónde se corta."
+        }
+      ]
+    },
+    {
       code: "PROD19",
       title: "El orden sugerido se mide contra la forma del set (B22)",
       meta: "~10 min · en local contra dev, con una cuenta PRO descartable",

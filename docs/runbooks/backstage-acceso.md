@@ -95,12 +95,9 @@ Siguiendo el código, sin suponer nada:
 1. En `backstage.energycurve.app` el navegador no manda `wos-session`. El proxy
    ve `hasUser: false` y redirige a `energycurve.app/login?returnTo=/backstage`.
 2. En `energycurve.app` la sesión **sí** existe. El proxy, para `/login` con
-   usuario, redirige a `/dashboard` (`resolveAuthRoute`) y descarta el
-   `returnTo`.
-3. Resultado: **no hay loop**. Terminás en el dashboard, logueado, y el
-   subdominio nunca muestra el panel. Si no estabas logueado en ningún lado, el
-   login te deja en `energycurve.app/backstage`, que funciona. La puerta
-   `/backstage` no depende de esta variable.
+   usuario, respeta el `returnTo` y redirige a `/backstage` (`resolveAuthRoute`).
+3. Resultado: **no hay loop**. Terminás en `energycurve.app/backstage`, que
+   muestra el mismo panel. La puerta `/backstage` no depende de esta variable.
 
 El paso 2 lo fija `tests/backstage-guard.test.ts` («the subdomain without a
 shared cookie»).
@@ -135,7 +132,7 @@ está (previews).
 | Síntoma | Causa más probable | Qué hacer |
 |---|---|---|
 | Te manda al dashboard, sin error | Tu email no está en `BACKSTAGE_ADMIN_EMAILS` (o la variable cae al fallback y no sos ese email) | Revisar la variable en Vercel; mirar en los logs `backstage.non_admin_attempt` |
-| En el subdominio te manda al login y de ahí al dashboard | Falta `WORKOS_COOKIE_DOMAIN` en producción (§3) | Entrar por `energycurve.app/backstage`; setear la variable y redeployar |
+| En el subdominio te manda al login y de ahí a `energycurve.app/backstage` | Falta `WORKOS_COOKIE_DOMAIN` en producción (§3) | Entrar por `energycurve.app/backstage`; setear la variable y redeployar |
 | `404` en el subdominio | El dominio dejó de estar atado al proyecto en Vercel | Entrar por `/backstage`; revisar *Domains* en Vercel |
 | `/login?error=config` | El chequeo de WorkOS falló en el proxy | Ver logs `workos.runtime_error` |
 | En local, el login no queda guardado | `WORKOS_COOKIE_DOMAIN` seteada en `.env.local` | Sacarla |

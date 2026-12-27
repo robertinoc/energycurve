@@ -3,6 +3,12 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { APP_MODE_COOKIE, appModeFromCookie } from "@/lib/auth/app-mode"
 import { resolveAuthRoute } from "@/lib/auth/auth-routing"
+import {
+  expireHostSessionSetCookie,
+  hasDuplicateSessionCookie,
+  TIDY_MARKER_COOKIE,
+  tidySessionSetCookies,
+} from "@/lib/auth/duplicate-session"
 import { failureReason } from "@/lib/auth/failure-reason"
 import {
   backstageEffectivePathname,
@@ -67,14 +73,39 @@ export default async function proxy(request: NextRequest) {
   let session: Awaited<ReturnType<typeof authkit>>["session"]
   let headers: Awaited<ReturnType<typeof authkit>>["headers"]
 
+  // Before AuthKit reads anything: with two session cookies it may read the
+  // stale one, fail to renew it and delete the good one.
+  if (
+    process.env.WORKOS_COOKIE_DOMAIN &&
+    request.method === "GET" &&
+    !request.cookies.has(TIDY_MARKER_COOKIE) &&
+    hasDuplicateSessionCookie(request.headers.get("cookie"))
+  ) {
+    logWarn("auth.duplicate_session_cookie", {
+      app: appModeFromCookie(request.cookies.get(APP_MODE_COOKIE)?.value),
+    })
+
+    const again = NextResponse.redirect(request.url)
+
+    for (const cookie of tidySessionSetCookies(
+      request.nextUrl.protocol === "https:"
+    )) {
+      again.headers.append("Set-Cookie", cookie)
+    }
+
+    return again
+  }
+
   // A renewal that failed for the network keeps the session: say "try again"
   // instead of showing a bare sign-in form.
   let sessionKept = false
+  let sessionOver = false
 
   try {
     const authResult = await authkit(request, {
       onSessionRefreshError: ({ error, isTransient }) => {
         sessionKept = isTransient
+        sessionOver = !isTransient
         logWarn("auth.session_refresh_failed", {
           reason: failureReason(error),
           transient: isTransient,
@@ -107,6 +138,19 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // AuthKit removes the shared cookie. A dead host-only one would otherwise
+  // stay on the device and be tried again on every request.
+  const answer = (response: NextResponse) => {
+    if (sessionOver && process.env.WORKOS_COOKIE_DOMAIN) {
+      response.headers.append(
+        "Set-Cookie",
+        expireHostSessionSetCookie(request.nextUrl.protocol === "https:")
+      )
+    }
+
+    return response
+  }
+
   const routeResolution = resolveAuthRoute({
     pathname: routePathname,
     search,
@@ -125,12 +169,14 @@ export default async function proxy(request: NextRequest) {
       redirectUrl.searchParams.set("error", "session_retry")
     }
 
-    return handleAuthkitHeaders(request, headers, {
-      redirect: redirectUrl.toString(),
-    })
+    return answer(
+      handleAuthkitHeaders(request, headers, {
+        redirect: redirectUrl.toString(),
+      })
+    )
   }
 
-  return handleAuthkitHeaders(request, headers)
+  return answer(handleAuthkitHeaders(request, headers))
 }
 
 export const config = {

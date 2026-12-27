@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 
 import { PasswordAuthPage } from "@/components/auth/password-auth-page"
 import { SetupRequiredState } from "@/components/setup/setup-required-state"
+import { signedInTarget } from "@/lib/auth/auth-routing"
 import { getSafeReturnTo } from "@/lib/auth/return-to"
 import { loginWithPasswordAction } from "@/lib/auth/password-auth"
 import {
@@ -69,7 +70,7 @@ export default async function LoginPage({
   }
 
   if (user) {
-    redirect("/dashboard")
+    redirect(signedInTarget(params.returnTo))
   }
 
   const reset = Array.isArray(params.reset) ? params.reset[0] : params.reset
