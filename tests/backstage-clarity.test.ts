@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 
 import { HealthLine, HiddenNotices, NoticesProvider } from "@/app/(en)/backstage/Notices"
 import { kpiCards } from "@/app/(en)/backstage/KpiCards"
+import { SummaryCards } from "@/app/(en)/backstage/SummaryCards"
 import { channelBreakdown } from "@/lib/backstage/acquisition"
 import {
   SNOOZE_MS,
@@ -16,12 +17,13 @@ import {
 import { BACKSTAGE_MESSAGE_TEMPLATES } from "@/lib/backstage/message-templates"
 import type { RevenueReport } from "@/lib/backstage/revenue"
 import {
-  audienceSummary,
+  audienceCard,
   healthProblems,
   toNotices,
-  operationsSummary,
-  originSummary,
-  revenueSummary,
+  operationsCard,
+  originCard,
+  revenueCard,
+  type SummaryCard,
 } from "@/lib/backstage/section-summaries"
 import type { SmartOrderHealth } from "@/lib/backstage/smart-order-health"
 import type { BackstageUserKpis } from "@/lib/backstage/users"
@@ -101,7 +103,7 @@ describe("the line above the cards", () => {
     const html = paint({ ...fine, ...problem } as Parameters<typeof healthProblems>[0])
 
     expect(html).toContain('role="alert"')
-    expect(html).toContain(`href="#${section}"`)
+    expect(html).toContain(`href="/backstage/${section}"`)
     expect(html).toContain(text)
   })
 })
@@ -215,34 +217,95 @@ describe("hiding a notice", () => {
     expect(prune(entries, [], [], now)).toEqual([])
   })
 
-  it("leaves Revenue's own header as it was", () => {
-    expect(revenueSummary(report)).toContain("1 payment failing")
+  it("leaves Revenue's own card as it was", () => {
+    expect(revenueCard(report).facts).toContainEqual({ label: "failing", count: 1, state: "warn" })
   })
 })
 
-describe("section headers", () => {
-  it("take their numbers from the panels' data", () => {
-    expect(revenueSummary(report)).toBe("$49.96 a month · 4 paying · 1 payment failing · 3 stopped")
-    expect(revenueSummary(null)).toBe("billing could not be read")
+describe("the four cards", () => {
+  const parts = (card: SummaryCard) => card.parts!.map((part) => `${part.label} ${part.count}`)
 
-    const user = (firstTouchSource: string | null) => ({ firstTouchSource }) as never
-    const channels = channelBreakdown([
-      ...Array.from({ length: 16 }, () => user(null)),
-      ...["chatgpt", "perplexity", "chatgpt", "google"].map(user),
-    ])
-    expect(originSummary(channels)).toBe("80% unknown · AI 3 · Google 1")
-
+  it("Revenue: the money big, and amber only for what fails", () => {
+    expect(revenueCard(report)).toMatchObject({
+      figure: "$49.96",
+      line: "A month, at list price",
+      facts: [
+        { label: "paying", count: 4 },
+        { label: "failing", count: 1, state: "warn" },
+        { label: "stopped", count: 3 },
+      ],
+    })
     expect(
-      audienceSummary([
+      revenueCard({ ...report, paying: [], stopped: [] } as RevenueReport).facts![1]
+    ).toMatchObject({ count: 0, state: "ok" })
+    // Unread is not zero.
+    expect(revenueCard(null)).toMatchObject({ figure: "?", state: "warn" })
+  })
+
+  it("Origin: what isn't known, then the two main channels", () => {
+    const user = (firstTouchSource: string | null) => ({ firstTouchSource }) as never
+    const card = originCard(
+      channelBreakdown([
+        ...Array.from({ length: 16 }, () => user(null)),
+        ...["chatgpt", "perplexity", "chatgpt", "google", "google", "instagram"].map(user),
+      ])
+    )
+
+    expect(card).toMatchObject({ figure: "73%", line: "Of unknown origin" })
+    expect(parts(card)).toEqual(["AI 3", "Google 2", "Others 1", "Unknown 16"])
+    expect(originCard(channelBreakdown([user(null), user("google")])).figure).toBe("1 of 2")
+  })
+
+  it("Audience: how many countries, and the two main ones", () => {
+    const card = audienceCard(
+      [
         { key: "US", count: 41 },
         { key: "ES", count: 23 },
         { key: "FR", count: 2 },
-      ])
-    ).toBe("3 countries · United States 41 · Spain 23")
-
-    expect(operationsSummary({ privacyRequests: 0, deletions: 0, health: healthy })).toBe(
-      "0 privacy requests · 0 deletions · smart ordering working"
+      ],
+      70
     )
+
+    expect(card).toMatchObject({ figure: "3", line: "Countries" })
+    expect(parts(card)).toEqual(["United States 41", "Spain 23", "Others 2", "Unknown 4"])
+  })
+
+  it("Operations: green when all is well, amber when it needs a person", () => {
+    expect(operationsCard({ privacyRequests: 0, deletions: 0, health: healthy })).toMatchObject({
+      figure: "Working",
+      state: "ok",
+      facts: [
+        { label: "privacy requests", count: 0, state: "ok" },
+        { label: "deletions", count: 0 },
+      ],
+    })
+    expect(
+      operationsCard({
+        privacyRequests: 1,
+        deletions: 1,
+        health: { state: "unknown", cause: "read_failed" } as SmartOrderHealth,
+      })
+    ).toMatchObject({
+      state: "warn",
+      facts: [{ label: "privacy request", state: "warn" }, { label: "deletion" }],
+    })
+  })
+
+  it("each link to its own page", () => {
+    const html = renderToStaticMarkup(
+      createElement(SummaryCards, {
+        cards: [
+          revenueCard(report),
+          originCard([]),
+          audienceCard([], 0),
+          operationsCard({ privacyRequests: 0, deletions: 0, health: healthy }),
+        ],
+      })
+    )
+
+    for (const id of ["revenue", "origin", "audience", "operations"]) {
+      expect(html).toContain(`href="/backstage/${id}"`)
+    }
   })
 })
 

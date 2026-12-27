@@ -970,6 +970,26 @@
       ]
     },
     {
+      code: "USERS27",
+      title: "Users: resumen arriba, detalle en cuatro páginas",
+      meta: "~8 min · producción después del deploy, con tu cuenta de admin",
+      why: "«Details» pasó de cuatro filas de texto a cuatro tarjetas, y el detalle a sus páginas. <code>tests/backstage-clarity.test.ts</code> cubre los números y colores de las tarjetas; <code>tests/backstage-page-guards.test.ts</code>, que cada página pida admin. Lo que no ven: tus datos y tu teléfono.",
+      tests: [
+        {
+          code: "USERS27.1", title: "Las cuatro tarjetas de un vistazo", sub: "Producción · backstage, Users · computadora y celular",
+          steps: ["Mirá las cuatro tarjetas de arriba de la tabla", "Tocá «More» en cada una", "Compará el número grande con el de su página"],
+          expect: "Los números coinciden. En las barras, las partes suman el total de usuarios. Operations está en verde si la ordenación con IA anda. En el celular nada queda cortado.",
+          ifNot: "Anotá la tarjeta y los dos números."
+        },
+        {
+          code: "USERS27.2", title: "El menú y los avisos llevan al lugar", sub: "Producción · celular",
+          steps: ["Entrá a Revenue, Origin, Audience y Operations desde el menú", "Si hay un aviso arriba de Users, tocalo"],
+          expect: "La página abierta queda marcada y a la vista en la fila del menú. El aviso abre la página de su tema.",
+          ifNot: "Anotá qué aviso y a dónde te llevó."
+        }
+      ]
+    },
+    {
       code: "PROD18",
       title: "El resto de las decisiones de producto del 17/12",
       meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (aplicada el 18/12; era la fila 57)",
@@ -2020,7 +2040,7 @@
           ifNot: "Si aparece cualquier dato de origen para esta cuenta, es el defecto más grave de la tarea: frená y avisá. Es justo lo que la regla de consentimiento prohíbe. Borrá la cuenta descartable al terminar."
         },
         {
-          code: "L20.4", initial: "validar", title: "El tablero de adquisición dice sobre qué cuenta cada número", sub: "Tareas 4, 5 y 8 · backstage → Users, debajo de «Where they are»",
+          code: "L20.4", initial: "validar", title: "El tablero de adquisición dice sobre qué cuenta cada número", sub: "Tareas 4, 5 y 8 · backstage → Origin",
           machine: {"status":"mano","evidence":"Necesita la sesión de admin del backstage y Supabase de producción para comparar. <code>tests/backstage-acquisition.test.ts</code> (Unknown primero y contado, semanas desde el lunes, «X of N», umbral de 20) verde.","date":"16/12/2026"},
           steps: ["Abrí el backstage y bajá a «Where they come from, and what they do next»", "Leé la línea de arriba: desde cuándo se mide y cuántos registros tienen primer contacto", "En la tabla semanal, compará la columna «Signups» de la semana actual con los perfiles creados esa semana en Supabase", "Mirá «Signup → first analysis» y «Time to first analysis»"],
           expect: "«Unknown» es la primera columna y la primera fila, nunca un cero escondido, y abajo dice por qué (antes de la medición, o sin primer contacto). Cada número dice «X of N». Una fuente con menos de 20 registros dice «too few for a rate (needs 20)» en vez de un porcentaje. En «Time to first analysis», los que nunca llegaron se parten en el «Never used» de la tarjeta de arriba (el mismo número), los que importaron y pararon, y los suspendidos.",
@@ -2206,7 +2226,7 @@
       tests: [
         {
           code: "ORIGEN.1", title: "Contestar y que no vuelva", sub: "Una cuenta que ya existía · desde el teléfono",
-          steps: ["Abrí el análisis de un set", "Debajo de la curva, leé la pregunta y tocá una opción", "Recargá y abrí el análisis de otro set", "En el backstage → Users, mirá «What they told us»"],
+          steps: ["Abrí el análisis de un set", "Debajo de la curva, leé la pregunta y tocá una opción", "Recargá y abrí el análisis de otro set", "En el backstage → Origin, mirá «What they told us»"],
           expect: "La pregunta aparece una vez, en el idioma de la pantalla de análisis, y al contestar dice «Gracias, anotado.». No vuelve. En el panel sumás 1 en «Existing accounts» (y en «Paying» si la cuenta paga).",
           ifNot: "Anotá la cuenta, el set y si vino de un import. Si vuelve a aparecer, es un defecto."
         },
@@ -2468,13 +2488,13 @@
         },
         {
           code: "DASH.2", title: "Canales, donut, ventana custom, países y top activos, a ojo", sub: "Lo visual con datos reales, que un fixture no estresa",
-          steps: ["En «Signups by channel», mirá la leyenda: debajo de cada canal tienen que estar las fuentes crudas a la vista («chatgpt 3 · perplexity 1»), sin pasar el mouse — el tooltip por hover se sacó el 28/11 porque no andaba ni en desktop (tu nota de DASH.2)", "Elegí «Custom…» y poné un rango de dos semanas: los DOS dashboards (Where they are + adquisición) tienen que decir la misma cantidad de users joined", "En By country, tocá «Show all N countries» y buscá un país que no estaba en el top 8", "En Most active users, cambiá 30d → All time y mirá si el orden cambia con sentido", "En la tabla, filtrá Joined con las mismas dos fechas y comparás el conteo con los dashboards"],
+          steps: ["Entrá a backstage → <strong>Origin</strong>. En «Signups by channel», mirá la leyenda: debajo de cada canal tienen que estar las fuentes crudas a la vista («chatgpt 3 · perplexity 1»), sin pasar el mouse — el tooltip por hover se sacó el 28/11 porque no andaba ni en desktop (tu nota de DASH.2)", "Elegí «Custom…» y poné un rango de dos semanas. Hacé lo mismo en <strong>Audience</strong>: las dos páginas tienen que decir la misma cantidad de users joined", "En By country, tocá «Show all N countries» y buscá un país que no estaba en el top 8", "En Most active users, cambiá 30d → All time y mirá si el orden cambia con sentido", "En la tabla, filtrá Joined con las mismas dos fechas y comparás el conteo con los dashboards"],
           expect: "El donut agrupa (nada de columnas chatgpt y perplexity separadas), los dos dashboards cuentan la misma cohorte, la lista completa de países scrollea sin romper el layout, el top de activos cambia al abrir la ventana, y la tabla filtrada por Joined da el mismo número que los dashboards con ese rango.",
           ifNot: "Si los dos dashboards dicen cantidades distintas con el mismo rango, es el bug más serio de la sección: anotá los dos números y el rango. Si el donut muestra una fuente cruda, esa fuente no está mapeada a canal (lib/backstage/channels.ts)."
         },
         {
           code: "DASH.3", title: "El Unknown baja con el fallback de PostHog, sin inventar", sub: "Tu nota del 28/11: 97% Unknown y la columna Source vacía",
-          steps: ["Abrí backstage → Users y mirá la columna Source: tiene que haber filas con valor (utm o referrer) para usuarios que aceptaron la analítica", "En «Signups by channel», mirá si Unknown bajó del 97% y qué canales aparecieron", "Leé la línea de arriba del dashboard: tiene que decir que cuando la DB no tiene first touch, vale la primera visita que vio PostHog", "Elegí un usuario con Source y verificá que el canal del donut sea coherente con ese valor"],
+          steps: ["Abrí backstage → Users y mirá la columna Source: tiene que haber filas con valor (utm o referrer) para usuarios que aceptaron la analítica", "En backstage → Origin, «Signups by channel», mirá si Unknown bajó del 97% y qué canales aparecieron", "Leé la línea de arriba del dashboard: tiene que decir que cuando la DB no tiene first touch, vale la primera visita que vio PostHog", "Elegí un usuario con Source y verificá que el canal del donut sea coherente con ese valor"],
           expect: "La columna Source se llena para los que aceptaron analítica (la consulta ahora une los pageviews anónimos de antes del identify con la persona). El Unknown baja pero NO desaparece: los registrados antes del 21/10 que PostHog tampoco vio, y quienes rechazaron la analítica, siguen siendo Unknown porque no hay dato — y «$direct» no se disfraza de Direct. Nada se infiere por fecha de alta.",
           ifNot: "Si la columna sigue toda vacía tras el deploy, mirá en Vercel → Logs si aparece backstage.person_facts_failed: ese error trae el mensaje de PostHog y dice qué cambiar en la consulta (lib/backstage/posthog-reporting.ts). Si un Source contradice su canal, anotá los dos valores."
         }

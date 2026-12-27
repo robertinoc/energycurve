@@ -12,6 +12,10 @@ const free = accountFor("free")
 
 const PAGES: Array<[path: string, heading: string]> = [
   ["/backstage", "How these are counted"],
+  ["/backstage/revenue", "Revenue</h1>"],
+  ["/backstage/origin", "Origin</h1>"],
+  ["/backstage/audience", "Audience</h1>"],
+  ["/backstage/operations", "Operations</h1>"],
   ["/backstage/opportunities", "Opportunities</h1>"],
   ["/backstage/ai-usage", "Smart orderings made by the AI"],
   ["/backstage/analytics", "Product metrics from PostHog"],

@@ -13,23 +13,17 @@ import {
   type BackstageUserRow,
   type CustomRange,
   type PeriodId,
-  countBy,
 } from "@/lib/backstage/users"
-import { audienceSummary, originSummary } from "@/lib/backstage/section-summaries"
 import { cn } from "@/lib/utils"
 
 import { ActivationPanels, OriginPanels, useAcquisition } from "./AcquisitionDashboard"
-import { DetailSection } from "./DetailSection"
 import { MostActiveUsers } from "./MostActiveUsers"
 import { UsersDashboard } from "./UsersDashboard"
 
 /**
- * The «Origin» and «Audience» sections. One period: the two answer
- * the same question from different angles ("who joined in this window, and
- * what happened to them"), so they share a single joined-at window instead of
- * each carrying its own — before this, the cohort dashboard had presets and
- * the acquisition section silently meant "all time", and comparing the two
- * was comparing different people. Custom dates are inclusive on both ends.
+ * The Origin and Audience pages. Both answer about the accounts that joined in
+ * a window, chosen here with the same selector. Custom dates are inclusive on
+ * both ends.
  */
 
 const dateLabel = new Intl.DateTimeFormat("en-GB", {
@@ -39,17 +33,7 @@ const dateLabel = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 })
 
-export function DecisionDashboards({
-  users,
-  acquisition,
-  toolUsage,
-  heardFrom,
-}: {
-  users: BackstageUserRow[]
-  acquisition: BackstageAcquisitionStatus
-  toolUsage: ToolUsage | null
-  heardFrom: HeardFromRow[] | null
-}) {
+function useJoinedWindow() {
   const [period, setPeriod] = useState<PeriodId | "custom">("all")
   const [custom, setCustom] = useState<CustomRange>({})
   // Fixed at mount so nobody crosses a window line between renders.
@@ -74,14 +58,7 @@ export function DecisionDashboards({
     return `${from} → ${to}`
   }, [period, range])
 
-  const acquired = useAcquisition(users, acquisition, range)
-  const countries = useMemo(
-    () => countBy(acquired.cohort, (user) => user.countryCode),
-    [acquired.cohort]
-  )
-
-  // One window for both sections, with its selector inside each.
-  const selector = (section: string) => (
+  const selector = (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-1 text-[10px] font-bold tracking-[0.15em] text-ec-text-dim uppercase">
         Joined
@@ -113,11 +90,11 @@ export function DecisionDashboards({
       </div>
       {period === "custom" ? (
         <div className="flex items-center gap-1.5">
-          <label className="sr-only" htmlFor={`${section}-from`}>
+          <label className="sr-only" htmlFor="joined-window-from">
             From
           </label>
           <input
-            id={`${section}-from`}
+            id="joined-window-from"
             type="date"
             value={custom.from ?? ""}
             onChange={(event) =>
@@ -126,11 +103,11 @@ export function DecisionDashboards({
             className="rounded-lg border border-ec-border bg-ec-sunken px-2 py-1 font-mono text-[12px] text-ec-text [color-scheme:dark]"
           />
           <span className="text-ec-text-dim">→</span>
-          <label className="sr-only" htmlFor={`${section}-to`}>
+          <label className="sr-only" htmlFor="joined-window-to">
             To
           </label>
           <input
-            id={`${section}-to`}
+            id="joined-window-to"
             type="date"
             value={custom.to ?? ""}
             onChange={(event) =>
@@ -143,25 +120,54 @@ export function DecisionDashboards({
     </div>
   )
 
+  return { range, periodLabel, selector }
+}
+
+export function OriginDashboard({
+  users,
+  acquisition,
+  toolUsage,
+  heardFrom,
+}: {
+  users: BackstageUserRow[]
+  acquisition: BackstageAcquisitionStatus
+  toolUsage: ToolUsage | null
+  heardFrom: HeardFromRow[] | null
+}) {
+  const { range, periodLabel, selector } = useJoinedWindow()
+
   return (
     <>
-      <DetailSection id="origin" title="Origin" summary={originSummary(acquired.channels)}>
-        {selector("origin")}
-        <OriginPanels
-          data={acquired}
-          acquisition={acquisition}
-          toolUsage={toolUsage}
-          heardFrom={heardFrom}
-          periodLabel={periodLabel}
-        />
-      </DetailSection>
+      {selector}
+      <OriginPanels
+        data={useAcquisition(users, acquisition, range)}
+        acquisition={acquisition}
+        toolUsage={toolUsage}
+        heardFrom={heardFrom}
+        periodLabel={periodLabel}
+      />
+    </>
+  )
+}
 
-      <DetailSection id="audience" title="Audience" summary={audienceSummary(countries)}>
-        {selector("audience")}
-        <UsersDashboard users={users} range={range} periodLabel={periodLabel} />
-        <ActivationPanels data={acquired} paidLogAvailable={acquisition.paidLogAvailable} />
-        <MostActiveUsers users={users} />
-      </DetailSection>
+export function AudienceDashboard({
+  users,
+  acquisition,
+}: {
+  users: BackstageUserRow[]
+  acquisition: BackstageAcquisitionStatus
+}) {
+  const { range, periodLabel, selector } = useJoinedWindow()
+
+  return (
+    <>
+      {selector}
+      <UsersDashboard users={users} range={range} periodLabel={periodLabel} />
+      <ActivationPanels
+        data={useAcquisition(users, acquisition, range)}
+        paidLogAvailable={acquisition.paidLogAvailable}
+      />
+      <MostActiveUsers users={users} />
     </>
   )
 }

@@ -41,7 +41,18 @@ describe("the side menu", () => {
     const nav = read("app/(en)/backstage/BackstageNav.tsx")
     const labels = [...nav.matchAll(/label: "([^"]+)"/g)].map((match) => match[1])
 
-    expect(labels).toEqual(["Users", "Opportunities", "Analytics", "Year", "AI usage", "Audio spike"])
+    expect(labels).toEqual([
+      "Users",
+      "Revenue",
+      "Origin",
+      "Audience",
+      "Operations",
+      "Opportunities",
+      "Analytics",
+      "Year",
+      "AI usage",
+      "Audio spike",
+    ])
   })
 })
 

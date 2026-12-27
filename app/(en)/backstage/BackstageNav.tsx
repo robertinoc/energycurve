@@ -15,7 +15,16 @@ interface NavEntry {
 
 /** Order and grouping are the common contract's (docs/backstage-contract.md). */
 const SECTIONS: NavEntry[] = [
-  { href: "/backstage", label: "Users" },
+  {
+    href: "/backstage",
+    label: "Users",
+    children: [
+      { href: "/backstage/revenue", label: "Revenue" },
+      { href: "/backstage/origin", label: "Origin" },
+      { href: "/backstage/audience", label: "Audience" },
+      { href: "/backstage/operations", label: "Operations" },
+    ],
+  },
   { href: "/backstage/opportunities", label: "Opportunities" },
   { href: "/backstage/analytics", label: "Analytics" },
   // Feedback goes here once there is a survey to show.
@@ -34,9 +43,13 @@ const PRODUCT: NavEntry[] = [
   { href: "/backstage/audio-spike", label: "Audio spike" },
 ]
 
-/** «/backstage» is every page's prefix, so it only counts as itself. */
-function isIn(pathname: string, href: string): boolean {
-  return pathname === href || (href !== "/backstage" && pathname.startsWith(`${href}/`))
+function isIn(pathname: string, entry: NavEntry): boolean {
+  return (
+    pathname === entry.href ||
+    // «/backstage» is every page's prefix, so it only counts as itself.
+    (entry.href !== "/backstage" && pathname.startsWith(`${entry.href}/`)) ||
+    (entry.children?.some((child) => isIn(pathname, child)) ?? false)
+  )
 }
 
 export function BackstageNav() {
@@ -54,9 +67,9 @@ export function BackstageNav() {
   }, [pathname])
 
   const link = (entry: NavEntry, sub = false) => {
-    const active = isIn(pathname, entry.href)
+    const active = isIn(pathname, entry)
     // With a sub-item open, that one is the current page and not its parent.
-    const current = active && !entry.children?.some((child) => isIn(pathname, child.href))
+    const current = active && !entry.children?.some((child) => isIn(pathname, child))
 
     return (
       <Link
@@ -83,7 +96,7 @@ export function BackstageNav() {
       {link(entry)}
       {entry.children ? (
         // On a phone, only the open section unfolds: the row stays short.
-        <div className={cn(isIn(pathname, entry.href) ? "contents" : "hidden lg:contents")}>
+        <div className={cn(isIn(pathname, entry) ? "contents" : "hidden lg:contents")}>
           {entry.children.map((child) => link(child, true))}
         </div>
       ) : null}

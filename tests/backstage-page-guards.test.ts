@@ -72,6 +72,11 @@ const pages = find(BACKSTAGE, "page.tsx")
 
 const modules: Record<string, () => Promise<{ default: unknown }>> = {
   "app/(en)/backstage/page.tsx": () => import("@/app/(en)/backstage/page"),
+  "app/(en)/backstage/revenue/page.tsx": () => import("@/app/(en)/backstage/revenue/page"),
+  "app/(en)/backstage/origin/page.tsx": () => import("@/app/(en)/backstage/origin/page"),
+  "app/(en)/backstage/audience/page.tsx": () => import("@/app/(en)/backstage/audience/page"),
+  "app/(en)/backstage/operations/page.tsx": () =>
+    import("@/app/(en)/backstage/operations/page"),
   "app/(en)/backstage/opportunities/page.tsx": () =>
     import("@/app/(en)/backstage/opportunities/page"),
   "app/(en)/backstage/ai-usage/page.tsx": () => import("@/app/(en)/backstage/ai-usage/page"),

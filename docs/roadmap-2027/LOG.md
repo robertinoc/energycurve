@@ -3,6 +3,15 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), Users con resumen y subpáginas
+
+- **Qué se hizo:** «Details» pasa de cuatro filas de texto a cuatro tarjetas, y
+  cada una abre su página: Revenue, Origin, Audience y Operations, también en el
+  menú. Los avisos de arriba de Users llevan a esas páginas.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/backstage-users-subpaginas`, sin mergear. Va tercero,
+  después de Year y de Opportunities.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), Opportunities como tablero
 
 - **Qué se hizo:** Opportunities pasa a tarjetas por nivel (actuar, mirar, saber),
