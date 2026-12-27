@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { PasswordAuthPage } from "@/components/auth/password-auth-page"
 import { SetupRequiredState } from "@/components/setup/setup-required-state"
 import { parsePasswordMinLength } from "@/lib/auth/password-policy"
+import { signedInTarget } from "@/lib/auth/auth-routing"
 import { getSafeReturnTo } from "@/lib/auth/return-to"
 import { signupWithPasswordAction } from "@/lib/auth/password-auth"
 import {
@@ -66,7 +67,7 @@ export default async function SignupPage({
   }
 
   if (user) {
-    redirect("/dashboard")
+    redirect(signedInTarget(params.returnTo))
   }
 
   return (

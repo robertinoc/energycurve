@@ -129,10 +129,10 @@ describe("getBackstageApiSession", () => {
 // What an admin sees on the subdomain when WORKOS_COOKIE_DOMAIN is unset: the
 // main-origin cookie never reaches backstage.energycurve.app, the proxy sends
 // them to energycurve.app/login, and there — where they *are* signed in — the
-// login page bounces to /dashboard and the returnTo is dropped. No loop, but
-// never the panel. The doc states this; this test is what makes it true.
+// login page sends them on to /backstage there, which serves the same panel. No
+// loop. The doc states this; this test is what makes it true.
 describe("the subdomain without a shared cookie", () => {
-  it("lands a signed-in admin on /dashboard, not back on the panel", () => {
+  it("lands a signed-in admin on the panel of the main address", () => {
     const onSubdomain = resolveAuthRoute({
       pathname: "/backstage",
       workosConfigured: true,
@@ -149,7 +149,7 @@ describe("the subdomain without a shared cookie", () => {
       workosConfigured: true,
       hasUser: true,
     })
-    expect(onMainLogin).toEqual({ type: "redirect", target: "/dashboard" })
+    expect(onMainLogin).toEqual({ type: "redirect", target: "/backstage" })
   })
 })
 
