@@ -308,16 +308,16 @@ describe("opportunities", () => {
   const find = (users: BackstageUserRow[], id: string) =>
     buildOpportunities(users, computeUserKpis(users, NOW), NOW).find((o) => o.id === id)
 
-  it("names who paid and stopped, as high", () => {
+  it("points at who paid and stopped, as high, without a name", () => {
     const found = find(
       [user({ name: "Ada", paidAt: PAID }), user({ plan: "pro", paidAt: PAID })],
       "paid-and-stopped"
     )
 
-    expect(found).toMatchObject({ severity: "high", title: "1 paid and stopped" })
-    expect(found?.evidence).toContain("Ada")
-    expect(found?.evidence).toContain("1 of 2")
-    expect(found?.action?.href).toBe("/backstage?billing=stopped#users-table")
+    expect(found).toMatchObject({ severity: "high", figure: "1" })
+    expect(JSON.stringify(found)).not.toContain("Ada")
+    expect(found?.detail[0]).toContain("1 of 2")
+    expect(found?.action?.href).toBe("/backstage?list=paid-and-stopped#users-table")
   })
 
   it("says both numbers at the playlist wall", () => {
@@ -330,7 +330,7 @@ describe("opportunities", () => {
       "stuck-at-wall"
     )
 
-    expect(found?.evidence).toContain("2 paid at least once and 1 pay today")
+    expect(found?.detail[0]).toContain("2 paid at least once and 1 pay today")
   })
 
   it("derives the sample a zero needs", () => {
@@ -355,8 +355,8 @@ describe("opportunities", () => {
   it("speaks once the zero is surprising", () => {
     const found = find(world(149), "country-no-paid")
 
-    expect(found?.evidence).toContain("0 of 149")
-    expect(found?.evidence).toContain("2 of 100")
+    expect(found?.figure).toBe("149")
+    expect(found?.detail[0]).toContain("2 of 100")
   })
 })
 

@@ -3,6 +3,18 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), Opportunities como tablero
+
+- **Qué se hizo:** Opportunities pasa a tarjetas por nivel (actuar, mirar, saber),
+  sin nombres ni emails, cada una con el trabajo que ya tiene detrás. Se suman
+  pagos fallando, checkouts sin pagar, registros del mes contra el anterior y
+  origen desconocido. Lo resuelto (#387, #393) va aparte.
+- **Para quien cierre una tarea del roadmap o una fila de pendientes:** si está
+  citada en `lib/backstage/opportunity-work.ts`, un test falla hasta actualizarla.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/backstage-oportunidades-tablero`, sin mergear. Va después
+  del de Year.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code), Year por año
 
 - **Qué se hizo:** el backstage tiene una página por año (2026, 2027 y las que

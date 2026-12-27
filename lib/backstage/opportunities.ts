@@ -1,49 +1,108 @@
-import { percentOf } from "@/lib/backstage/rates"
 import {
   MIN_SAMPLE_FOR_RATE,
+  channelOf,
   conversionBySource,
   firstAnalysisTiming,
   paidConversion,
   type AcquisitionUserInput,
 } from "@/lib/backstage/acquisition"
-import { isPayingCategory } from "@/lib/backstage/plan-category"
-import { hasEverPaid, hasStoppedPaying } from "@/lib/backstage/revenue"
 import { CHANNEL_META, type ChannelId } from "@/lib/backstage/channels"
+import { countryName } from "@/lib/backstage/country"
+import type { HeardFromRow } from "@/lib/backstage/heard-from"
+import { OPPORTUNITY_WORK, type OpportunityWork } from "@/lib/backstage/opportunity-work"
+import { isPayingCategory } from "@/lib/backstage/plan-category"
+import { percentOf } from "@/lib/backstage/rates"
+import {
+  buildRevenueReport,
+  hasEverPaid,
+  hasStoppedPaying,
+  type RevenueData,
+} from "@/lib/backstage/revenue"
+import { failingAccounts } from "@/lib/backstage/section-summaries"
 import {
   countBy,
   type BackstageUserKpis,
   type BackstageUserRow,
 } from "@/lib/backstage/users"
+import {
+  WALL_FUNNEL_DAYS,
+  checkoutsNotPaid,
+  type WallEvents,
+} from "@/lib/backstage/wall-funnel"
 
 /**
- * The decision layer: what the data is saying, next to what to do about it.
+ * The decision layer, as a board: a number, one line, one click.
  *
- * Every opportunity is computed live from the same rows the rest of the panel
- * shows — no stored state, no stale advice — and follows the house rules:
- * the evidence names its numbers and denominators, a rule below its minimum
- * sample says nothing instead of guessing, and a suggestion is only worth
- * showing when there is an action within reach (an email template that already
- * exists, a table filter one click away, a decision with a name).
+ * Every opportunity is computed live from the rows the rest of the panel shows
+ * and follows the house rules: the detail names its numbers and denominators, a
+ * rule below its minimum sample says nothing instead of guessing, and a source
+ * that could not be read is named instead of passing for a zero.
  *
- * These rules exist because the two findings that mattered most this year —
- * StageLink's broken onboarding, EnergyCurve's too-generous free tier — were
- * both sitting in plain sight in data nobody was reading.
+ * No text here carries a name or an address. Who they are is `accounts`, which
+ * the users table opens through `?list=<id>`.
  */
 
 export const OPPORTUNITY_SEVERITIES = ["high", "medium", "info"] as const
 
 export type OpportunitySeverity = (typeof OPPORTUNITY_SEVERITIES)[number]
 
+/** Most important first: money at risk, people leaving, then what to know. */
+export const OPPORTUNITY_IDS = [
+  "payment-failing",
+  "paid-and-stopped",
+  "dormant-power-users",
+  "early-drop",
+  "activation-trend",
+  "checkout-unpaid",
+  "stuck-at-wall",
+  "signups-month",
+  "slow-time-to-value",
+  "unknown-origin",
+  "channel-contrast",
+  "country-no-paid",
+] as const
+
+export type OpportunityId = (typeof OPPORTUNITY_IDS)[number]
+
+/** The name of a list, for the card and for the table it opens. */
+export const OPPORTUNITY_TITLES: Record<OpportunityId, string> = {
+  "payment-failing": "Payments failing",
+  "paid-and-stopped": "Paid and stopped",
+  "dormant-power-users": "Power users gone quiet",
+  "early-drop": "Never analysed",
+  "activation-trend": "New accounts that analysed",
+  "checkout-unpaid": "Checkouts not paid",
+  "stuck-at-wall": "At the playlist limit",
+  "signups-month": "Sign-ups this month",
+  "slow-time-to-value": "Time to first analysis",
+  "unknown-origin": "Unknown origin",
+  "channel-contrast": "Best channel",
+  "country-no-paid": "Country with no payments",
+}
+
 export interface Opportunity {
-  id: string
+  id: OpportunityId
   severity: OpportunitySeverity
   title: string
-  /** The numbers, with denominators. What makes this claim checkable. */
-  evidence: string
-  /** What to do about it, concretely. */
-  suggestion: string
-  /** A click that acts on it, when one exists. */
+  /** The big number. */
+  figure: string
+  /** What it means, in one line. */
+  line: string
+  /** Behind «See more»: the numbers with their denominators, and what to do. */
+  detail: string[]
+  /** Who it is about. Never printed on the board. */
+  accounts: string[]
   action?: { label: string; href: string }
+  work?: OpportunityWork
+  /** Already acted on, and nothing since says it didn't work. */
+  solved: boolean
+}
+
+/** What isn't in the users snapshot. `null` = it could not be read. */
+export interface OpportunitySources {
+  revenue: RevenueData | null
+  wallEvents: WallEvents | null
+  heardFrom: HeardFromRow[] | null
 }
 
 /** Cohort comparisons below this many signups per side say nothing. */
@@ -79,6 +138,12 @@ export function minSampleForZero(rate: number): number {
   )
 }
 
+/** From this share of unknown origins on, the origin is worth a line. */
+export const UNKNOWN_ORIGIN_SHARE = 0.3
+
+/** Median hours to the first analysis over which it is slow. */
+export const SLOW_FIRST_ANALYSIS_HOURS = 48
+
 const DAY_MS = 24 * 60 * 60 * 1000
 const FREE_PLAYLIST_LIMIT = 3
 
@@ -103,24 +168,159 @@ function inBrackets(count: number, of: number): string {
   return rate ? ` (${rate})` : ""
 }
 
-function percent(rate: number): string {
-  return `${Math.round(rate * 100)}%`
-}
+/** «45%», or «4 of 12» under the sample. */
+const share = (count: number, of: number) => percentOf(count, of) ?? `${count} of ${of}`
 
-function channelLabel(id: string): string {
-  return CHANNEL_META[id as ChannelId]?.label ?? id
+const duration = (hours: number) =>
+  hours < 48 ? `${Math.max(1, Math.round(hours))} h` : `${Math.round(hours / 24)} days`
+
+/** This month so far against the same days of the previous one, in UTC. */
+export function signupsThisMonth(users: Array<{ createdAt: string }>, now: Date) {
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+  const previousStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)
+  // A shorter previous month ends before the same day arrives.
+  const previousEnd = Math.min(start, previousStart + (now.getTime() - start))
+  const between = (from: number, to: number) =>
+    users.filter((user) => {
+      const at = Date.parse(user.createdAt)
+
+      return at >= from && at < to
+    }).length
+
+  return {
+    current: between(start, now.getTime() + 1),
+    previous: between(previousStart, previousEnd),
+    previousWhole: between(previousStart, start),
+  }
 }
 
 export function buildOpportunities(
   users: BackstageUserRow[],
   kpis: BackstageUserKpis,
-  now: Date = new Date()
+  now: Date = new Date(),
+  sources: OpportunitySources = { revenue: null, wallEvents: null, heardFrom: null }
 ): Opportunity[] {
   const out: Opportunity[] = []
   const inputs = users.map(toInput)
   const active = users.filter((user) => user.suspendedAt === null)
 
-  // 1 — Activation, this month's cohort against the previous one.
+  function add(
+    id: OpportunityId,
+    severity: OpportunitySeverity,
+    rest: {
+      figure: string
+      line: string
+      detail: string[]
+      title?: string
+      accounts?: BackstageUserRow[] | string[]
+      action?: Opportunity["action"]
+      /** Shipped work only: false when the accounts since then say it didn't work. */
+      solved?: boolean
+    }
+  ) {
+    const work = OPPORTUNITY_WORK[id]
+    const accounts = (rest.accounts ?? []).map((account) =>
+      typeof account === "string" ? account : account.id
+    )
+
+    out.push({
+      id,
+      severity,
+      title: rest.title ?? OPPORTUNITY_TITLES[id],
+      figure: rest.figure,
+      line: rest.line,
+      detail: rest.detail,
+      accounts,
+      action:
+        rest.action ??
+        (accounts.length > 0
+          ? { label: "See them", href: `/backstage?list=${id}#users-table` }
+          : undefined),
+      work,
+      solved: work?.state === "shipped" && rest.solved !== false,
+    })
+  }
+
+  const everPaid = users.filter(hasEverPaid)
+
+  // Money that is not coming in.
+  if (sources.revenue) {
+    const failing = failingAccounts(
+      buildRevenueReport(users, sources.revenue),
+      users,
+      sources.revenue.billing
+    )
+
+    if (failing.length > 0) {
+      add("payment-failing", "high", {
+        figure: String(failing.length),
+        line: "Stripe could not charge them",
+        accounts: failing.map((account) => account.id),
+        detail: [
+          "Their last charge failed. Stripe retries on its own; if every retry fails they lose the plan.",
+          "Write to them before that, from the ⋮ menu in the table.",
+        ],
+      })
+    }
+  }
+
+  const stopped = users.filter(hasStoppedPaying)
+
+  if (stopped.length > 0) {
+    add("paid-and-stopped", "high", {
+      figure: String(stopped.length),
+      line: "Paid once, on no paid plan today",
+      accounts: stopped,
+      detail: [
+        `${stopped.length} of ${everPaid.length} who ever paid. Gifted accounts are left out; deleted ones can't be counted.`,
+        "Ask each one why. Revenue shows when it ended and the reason, if Stripe recorded one.",
+      ],
+    })
+  }
+
+  // Found the value, then left: the cheapest to recover.
+  const dormantPower = active.filter(
+    (user) =>
+      user.analysisCount >= 3 &&
+      now.getTime() - new Date(user.lastSeenAt).getTime() > 30 * DAY_MS
+  )
+
+  if (dormantPower.length > 0) {
+    add("dormant-power-users", "high", {
+      figure: String(dormantPower.length),
+      line: "3+ analyses, no visit in 30 days",
+      accounts: dormantPower,
+      detail: [
+        "They already found the value once.",
+        "The «Check-in» template (⋮ menu on any user) asks how it worked for them. One reply already says why people leave.",
+      ],
+    })
+  }
+
+  // Signed up, waited two weeks, never ran anything.
+  const earlyDrop = active.filter(
+    (user) =>
+      user.analysisCount === 0 &&
+      now.getTime() - new Date(user.createdAt).getTime() > 14 * DAY_MS
+  )
+
+  if (earlyDrop.length > 0) {
+    add(
+      "early-drop",
+      kpis.totalUsers > 0 && earlyDrop.length / kpis.totalUsers >= 0.3 ? "high" : "medium",
+      {
+        figure: String(earlyDrop.length),
+        line: "Signed up over two weeks ago, no analysis",
+        accounts: earlyDrop,
+        detail: [
+          `${earlyDrop.length} of ${kpis.totalUsers} accounts${inBrackets(earlyDrop.length, kpis.totalUsers)}.`,
+          "The «Getting started» template (⋮ menu on any user) asks what stopped them.",
+        ],
+      }
+    )
+  }
+
+  // This month's cohort against the previous one.
   const windowStart = now.getTime() - 28 * DAY_MS
   const previousStart = now.getTime() - 56 * DAY_MS
   const recent = active.filter(
@@ -135,142 +335,181 @@ export function buildOpportunities(
   if (recent.length >= MIN_COHORT_FOR_TREND && previous.length >= MIN_COHORT_FOR_TREND) {
     const activated = (cohort: BackstageUserRow[]) =>
       cohort.filter((user) => user.analysisCount > 0).length
-    const recentRate = activated(recent) / recent.length
-    const previousRate = activated(previous) / previous.length
-    const delta = recentRate - previousRate
-    const direction =
-      delta <= -0.1 ? "falling" : delta >= 0.1 ? "improving" : "flat"
+    const delta =
+      activated(recent) / recent.length - activated(previous) / previous.length
+    const direction = delta <= -0.1 ? "falling" : delta >= 0.1 ? "improving" : "flat"
+    const before = share(activated(previous), previous.length)
 
-    out.push({
-      id: "activation-trend",
-      severity: direction === "falling" ? "high" : "info",
-      title:
+    add("activation-trend", direction === "falling" ? "high" : "info", {
+      figure: share(activated(recent), recent.length),
+      line:
         direction === "falling"
-          ? "Activation of new signups is falling"
+          ? `Falling: ${before} the 4 weeks before`
           : direction === "improving"
-            ? "Activation of new signups is improving"
-            : "Activation of new signups is flat",
-      evidence: `Last 4 weeks: ${activated(recent)} of ${recent.length} ran an analysis${inBrackets(activated(recent), recent.length)}. Previous 4: ${activated(previous)} of ${previous.length}${inBrackets(activated(previous), previous.length)}.`,
-      suggestion:
+            ? `Improving: ${before} the 4 weeks before`
+            : `Flat: ${before} the 4 weeks before`,
+      accounts: recent.filter((user) => user.analysisCount === 0),
+      action:
+        activated(recent) < recent.length
+          ? {
+              label: "See who didn't",
+              href: "/backstage?list=activation-trend#users-table",
+            }
+          : undefined,
+      detail: [
+        `Last 4 weeks: ${activated(recent)} of ${recent.length} ran an analysis. The 4 before: ${activated(previous)} of ${previous.length}, who also had more time to do it.`,
         direction === "falling"
-          ? "Something between signup and the first analysis got worse — check what changed in onboarding in the last month, and lean on the example set, which exists exactly for this."
-          : direction === "improving"
-            ? "Whatever changed in the last month is working — find it before changing anything else."
-            : "Holding steady. The lever that moves it is the first-session experience (example set, import friction).",
+          ? "Look at what changed between sign-up and the first analysis in the last month."
+          : "What moves it is the first session: the example set and how easy the import is.",
+      ],
     })
   }
 
-  // 2 — Signed up, waited two weeks, never ran anything.
-  const earlyDrop = active.filter(
-    (user) =>
-      user.analysisCount === 0 &&
-      now.getTime() - new Date(user.createdAt).getTime() > 14 * DAY_MS
-  )
-
-  if (earlyDrop.length > 0) {
-    out.push({
-      id: "early-drop",
-      severity:
-        kpis.totalUsers > 0 && earlyDrop.length / kpis.totalUsers >= 0.3
-          ? "high"
-          : "medium",
-      title: `${earlyDrop.length} signed up over two weeks ago and never ran an analysis`,
-      evidence: `${earlyDrop.length} of ${kpis.totalUsers} accounts${inBrackets(earlyDrop.length, kpis.totalUsers)}. They created an account for a reason and the product never showed them what it does.`,
-      suggestion:
-        "Reach out while the reason is still warm: the «Getting started» email template (⋮ menu on any user) asks what stopped them, and replies land in your inbox.",
-      action: { label: "See the never-used ones in the table", href: "/backstage?status=never#users-table" },
-    })
-  }
-
-  // 3 — Power users gone quiet: found value, then left. Cheapest to recover.
-  const dormantPower = active
-    .filter(
-      (user) =>
-        user.analysisCount >= 3 &&
-        now.getTime() - new Date(user.lastSeenAt).getTime() > 30 * DAY_MS
+  // Opened Stripe's page and didn't finish.
+  if (sources.revenue && sources.wallEvents) {
+    const unpaid = checkoutsNotPaid(
+      users,
+      sources.wallEvents,
+      sources.revenue.checkouts,
+      now
     )
-    .sort((a, b) => b.analysisCount - a.analysisCount)
 
-  if (dormantPower.length > 0) {
-    const names = dormantPower
-      .slice(0, 3)
-      .map((user) => user.name ?? user.email)
-      .join(", ")
-
-    out.push({
-      id: "dormant-power-users",
-      severity: "high",
-      title: `${dormantPower.length} power ${dormantPower.length === 1 ? "user" : "users"} went quiet`,
-      evidence: `${dormantPower.length} with 3+ analyses and no visit in 30 days — ${names}${dormantPower.length > 3 ? "…" : ""}. They already found the value once.`,
-      suggestion:
-        "The cheapest win-back there is: the «Check-in» template asks how the product worked for them — even one reply tells you why people leave.",
-      action: { label: "See who used it and left", href: "/backstage?status=inactive#users-table" },
-    })
+    if (unpaid.accounts.length > 0) {
+      add("checkout-unpaid", "medium", {
+        figure: String(unpaid.accounts.length),
+        line: `Opened the checkout in ${WALL_FUNNEL_DAYS} days, never paid`,
+        accounts: unpaid.accounts,
+        detail: [
+          `${unpaid.accounts.length} of ${unpaid.started} accounts that opened Stripe's page in the last ${WALL_FUNNEL_DAYS} days have never completed a checkout. Gifted accounts left out.${sources.wallEvents.truncated ? " PostHog cut the read short: at least this many." : ""}`,
+          "They were one step away. Ask what stopped them: price, card or doubt.",
+        ],
+      })
+    }
   }
 
-  // 4 — Free users sitting at the playlist wall: the upgrade shortlist.
+  // Free users sitting at the playlist wall: the upgrade shortlist.
   const atWall = active.filter(
     (user) => user.plan === "free" && user.playlistCount >= FREE_PLAYLIST_LIMIT
   )
-  const paid = paidConversion(inputs)
-  const everPaid = users.filter(hasEverPaid)
-  const payingToday = users.filter((user) => isPayingCategory(user.plan)).length
 
   if (atWall.length > 0) {
-    out.push({
-      id: "stuck-at-wall",
-      severity: "medium",
-      title: `${atWall.length} free ${atWall.length === 1 ? "user is" : "users are"} at the playlist limit`,
-      evidence: `${atWall.length} on free with ${FREE_PLAYLIST_LIMIT}+ playlists — the wall already told them. Of ${paid.signups} signups, ${everPaid.length} paid at least once and ${payingToday} pay today${paid.courtesy > 0 ? ` (${paid.courtesy} gifted left out)` : ""}. «Paid» is a completed checkout or a paid plan today; a 100% promo code completes a checkout too.`,
-      suggestion:
-        "This is the upgrade shortlist. If they hit the wall and still don't convert, the question moves from marketing to pricing: what does PRO offer that these specific users need? (The known finding: free may simply be enough.)",
-      action: { label: "See free users", href: "/backstage?plan=free#users-table" },
+    const paid = paidConversion(inputs)
+    const payingToday = users.filter((user) => isPayingCategory(user.plan)).length
+
+    add("stuck-at-wall", "medium", {
+      figure: String(atWall.length),
+      line: `On FREE with ${FREE_PLAYLIST_LIMIT} playlists or more`,
+      accounts: atWall,
+      detail: [
+        `Of ${paid.signups} sign-ups, ${everPaid.length} paid at least once and ${payingToday} pay today${paid.courtesy > 0 ? ` (${paid.courtesy} gifted left out)` : ""}. «Paid» is a completed checkout or a paid plan today; a 100% promo code completes a checkout too.`,
+        "This is the upgrade shortlist. If they hit the limit and stay, the question is what PRO gives them.",
+      ],
     })
   }
 
-  // 5 — The channel that activates vs the one that doesn't.
-  const conversion = conversionBySource(inputs)
-  const rated = conversion.rows.filter(
-    (row) => row.source !== "unknown" && row.analysed.rate !== null
-  )
+  // Sign-ups, against the same days of last month.
+  const month = signupsThisMonth(users, now)
 
-  if (rated.length >= 1) {
-    const sorted = [...rated].sort(
-      (a, b) => (b.analysed.rate ?? 0) - (a.analysed.rate ?? 0)
-    )
-    const best = sorted[0]!
-    const worst = sorted.length >= 2 ? sorted[sorted.length - 1]! : null
+  if (month.current + month.previous >= MIN_COHORT_FOR_TREND) {
+    const gap = month.current - month.previous
+    // Two standard deviations of a difference between two counts.
+    const real = Math.abs(gap) >= 2 * Math.sqrt(month.current + month.previous)
 
-    out.push({
-      id: "channel-contrast",
-      severity: "info",
-      title: `${channelLabel(best.source)} is the channel that activates best`,
-      evidence:
-        `${channelLabel(best.source)}: ${best.analysed.count} of ${best.analysed.of} signups ran an analysis (${percent(best.analysed.rate!)})` +
-        (worst
-          ? `; ${channelLabel(worst.source)}: ${worst.analysed.count} of ${worst.analysed.of} (${percent(worst.analysed.rate!)}).`
-          : `. No other channel has reached the ${MIN_SAMPLE_FOR_RATE}-signup sample yet.`),
-      suggestion: worst
-        ? `Put the next content/outreach push where it activates: ${channelLabel(best.source)}. For ${channelLabel(worst.source)}, the question is whether the promise upstream matches what the product does.`
-        : `Worth feeding: more of what brings ${channelLabel(best.source)} traffic. The UTM links in docs/marketing/utm-sociales.md make the next channels measurable.`,
+    add("signups-month", real && gap < 0 ? "medium" : "info", {
+      figure: String(month.current),
+      line: `${month.previous} by this day last month`,
+      action: { label: "See the year", href: "/backstage/year" },
+      detail: [
+        real
+          ? `A difference of ${Math.abs(gap)} is more than chance usually explains.`
+          : `A difference of ${Math.abs(gap)} is within what chance explains.`,
+        `The whole of last month: ${month.previousWhole}. Months in UTC. A deleted account leaves its month, so an older month can only go down.`,
+      ],
     })
   }
 
-  // 6 — Time to value.
+  // Time to value.
   const timing = firstAnalysisTiming(users, now)
 
-  if (timing.medianHours !== null && timing.medianHours > 48) {
-    out.push({
-      id: "slow-time-to-value",
-      severity: "medium",
-      title: "The first analysis takes days, not minutes",
-      evidence: `Median time from signup to first analysis: ${Math.round(timing.medianHours / 24)} days, over ${timing.reached.count} users who got there.`,
-      suggestion:
-        "Whoever doesn't analyse in the first session rarely comes back for it. Shorten the path: example set on the empty dashboard, import front and center, nothing else asking for attention.",
+  if (timing.medianHours !== null && timing.medianHours > SLOW_FIRST_ANALYSIS_HOURS) {
+    const since = OPPORTUNITY_WORK["slow-time-to-value"]!.since!
+    const fresh = firstAnalysisTiming(
+      users.filter((user) => user.createdAt >= since),
+      now
+    )
+    const enough =
+      fresh.medianHours !== null && fresh.reached.count >= MIN_COHORT_FOR_TREND
+
+    add("slow-time-to-value", "medium", {
+      figure: duration(timing.medianHours),
+      line: "Median from sign-up to first analysis",
+      solved: !(enough && fresh.medianHours! > SLOW_FIRST_ANALYSIS_HOURS),
+      detail: [
+        `Over ${timing.reached.count} accounts that got there, old ones included.`,
+        enough
+          ? `Accounts created since the change: ${duration(fresh.medianHours!)}, over ${fresh.reached.count}.`
+          : `Accounts created since the change that analysed: ${fresh.reached.count}, too few for a median. It takes ${MIN_COHORT_FOR_TREND}.`,
+      ],
     })
   }
 
-  // 7 — Where users exist but money doesn't, only when the zero is surprising.
+  // Nobody knows where they came from.
+  const isUnknown = (user: BackstageUserRow) => channelOf(toInput(user)) === "unknown"
+  const unknown = users.filter(isUnknown)
+
+  if (
+    users.length >= MIN_SAMPLE_FOR_RATE &&
+    unknown.length / users.length >= UNKNOWN_ORIGIN_SHARE
+  ) {
+    const since = OPPORTUNITY_WORK["unknown-origin"]!.since!
+    const answered = new Set(
+      (sources.heardFrom ?? []).filter((row) => row.heard_from).map((row) => row.id)
+    )
+    const fresh = users.filter((user) => user.createdAt >= since)
+    const stillUnknown = fresh.filter((user) => isUnknown(user) && !answered.has(user.id))
+    const enough = sources.heardFrom !== null && fresh.length >= MIN_SAMPLE_FOR_RATE
+
+    add("unknown-origin", "medium", {
+      figure: share(unknown.length, users.length),
+      line: "Sign-ups with no known origin",
+      action: { label: "See origin", href: "/backstage#origin" },
+      solved: !(enough && stillUnknown.length / fresh.length >= UNKNOWN_ORIGIN_SHARE),
+      detail: [
+        `${unknown.length} of ${users.length} accounts. Those from before the question can't be filled in.`,
+        sources.heardFrom === null
+          ? "The answers could not be read."
+          : `Accounts created since the question: ${fresh.length}, of which ${stillUnknown.length} have neither an origin nor an answer.`,
+      ],
+    })
+  }
+
+  // The channel that activates vs the one that doesn't.
+  const rated = conversionBySource(inputs)
+    .rows.filter((row) => row.source !== "unknown" && row.analysed.rate !== null)
+    .sort((a, b) => b.analysed.rate! - a.analysed.rate!)
+  const best = rated[0]
+  const worst = rated.length >= 2 ? rated[rated.length - 1]! : null
+
+  if (best) {
+    const label = (id: string) => CHANNEL_META[id as ChannelId]?.label ?? id
+    const counts = (row: typeof best) =>
+      `${label(row.source)}: ${row.analysed.count} of ${row.analysed.of} sign-ups ran an analysis (${Math.round(row.analysed.rate! * 100)}%)`
+
+    add("channel-contrast", "info", {
+      title: `Best channel: ${label(best.source)}`,
+      figure: `${Math.round(best.analysed.rate! * 100)}%`,
+      line: "Of its sign-ups ran an analysis",
+      action: { label: "See origin", href: "/backstage#origin" },
+      detail: [
+        worst
+          ? `${counts(best)}. ${counts(worst)}.`
+          : `${counts(best)}. No other channel has ${MIN_SAMPLE_FOR_RATE} sign-ups yet.`,
+        "Put the next push where it activates.",
+      ],
+    })
+  }
+
+  // Where users exist but money doesn't, only when the zero is surprising.
   const sellable = active.filter((user) => user.plan !== "courtesy")
 
   for (const country of countBy(sellable, (user) => user.countryCode)) {
@@ -282,33 +521,33 @@ export function buildOpportunities(
 
     if (inCountry.some(hasEverPaid) || country.count < needed) continue
 
-    out.push({
-      id: "country-no-paid",
-      severity: "info",
-      title: `${country.count} users in ${country.key} and not one payment`,
-      evidence: `0 of ${country.count} in ${country.key} paid; elsewhere ${paidElsewhere} of ${elsewhere.length} did. At that rate a zero is expected below ${needed} accounts.`,
-      suggestion:
-        "Could be price-to-income, could be the payment method. Worth one look before it becomes a pattern across countries.",
+    add("country-no-paid", "info", {
+      title: `${countryName(country.key)}, no payments`,
+      figure: String(country.count),
+      line: "Accounts, and not one payment",
+      accounts: inCountry,
+      detail: [
+        `Elsewhere ${paidElsewhere} of ${elsewhere.length} paid. At that rate a zero is expected below ${needed} accounts.`,
+        "It could be the price or the payment method. Worth one look.",
+      ],
     })
     break
   }
 
-  // 8 — Paid once and no longer does: the ones who can say what was missing.
-  const stopped = users.filter(hasStoppedPaying)
+  const level = (item: Opportunity) => OPPORTUNITY_SEVERITIES.indexOf(item.severity)
+  const rank = (item: Opportunity) => OPPORTUNITY_IDS.indexOf(item.id)
 
-  if (stopped.length > 0) {
-    out.push({
-      id: "paid-and-stopped",
-      severity: "high",
-      title: `${stopped.length} paid and stopped`,
-      evidence: `${stopped.map((user) => user.name ?? user.email).join(", ")}. ${stopped.length} of ${everPaid.length} who ever paid are on no paid plan today (gifted left out; deleted accounts can't be counted).`,
-      suggestion:
-        "Ask each one why. The Revenue panel on Users shows when it ended and the reason, if Stripe recorded one.",
-      action: { label: "See them in the table", href: "/backstage?billing=stopped#users-table" },
-    })
-  }
+  return out.sort((a, b) => level(a) - level(b) || rank(a) - rank(b))
+}
 
-  const order: Record<OpportunitySeverity, number> = { high: 0, medium: 1, info: 2 }
-
-  return out.sort((a, b) => order[a.severity] - order[b.severity])
+/** The rules that could not run, so their silence doesn't read as good news. */
+export function notChecked(sources: OpportunitySources): string[] {
+  return [
+    ...(sources.revenue ? [] : ["failing payments (billing could not be read)"]),
+    ...(sources.revenue && sources.wallEvents
+      ? []
+      : [
+          `unpaid checkouts (${sources.revenue ? "PostHog" : "billing"} could not be read)`,
+        ]),
+  ]
 }

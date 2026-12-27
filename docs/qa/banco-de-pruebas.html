@@ -944,6 +944,32 @@
       ]
     },
     {
+      code: "OPOR26",
+      title: "Opportunities como tablero",
+      meta: "~8 min · producción después del deploy, con tu cuenta de admin",
+      why: "Cada oportunidad es una tarjeta: nivel, número, un renglón, qué hay en curso y una acción. <code>tests/backstage-opportunities.test.ts</code> cubre las reglas, que no aparezcan nombres ni emails y que el trabajo citado siga abierto. Lo que no ve: tus datos de verdad y si el orden te sirve.",
+      tests: [
+        {
+          code: "OPOR26.1", title: "Se entiende sin leer", sub: "Producción · backstage, Opportunities · computadora y celular",
+          steps: ["Mirá las tarjetas diez segundos", "Abrí «See more» en una", "Abrí «Already acted on»"],
+          expect: "Primero las de actuar, en ámbar. Ningún nombre ni email en la pantalla. Las que ya tienen algo hecho o en curso lo dicen. «Time to first analysis» y «Unknown origin», si aparecen, están en «Already acted on».",
+          ifNot: "Anotá qué tarjeta sobra, cuál falta o cuál pondrías antes."
+        },
+        {
+          code: "OPOR26.2", title: "«See them» trae a los que dice", sub: "Producción · la misma pantalla",
+          steps: ["Tocá «See them» en dos tarjetas", "En la tabla, sacá el filtro con la ×"],
+          expect: "La tabla muestra la misma cantidad que la tarjeta, con el nombre de la lista arriba. Al sacarlo, vuelven todos.",
+          ifNot: "Anotá los dos números y la tarjeta."
+        },
+        {
+          code: "OPOR26.3", title: "Los checkouts sin pagar son reales", sub: "Producción · tarjeta «Checkouts not paid» contra Stripe",
+          steps: ["Abrí la lista", "Buscá a uno o dos en Stripe → Customers"],
+          expect: "Ninguno tiene un pago. Pueden estar tus cuentas de prueba: abrir el checkout cuenta aunque sea tuyo.",
+          ifNot: "Si alguno pagó, anotá la fecha: el pago tendría que estar en <code>billing_events</code>."
+        }
+      ]
+    },
+    {
       code: "PROD18",
       title: "El resto de las decisiones de producto del 17/12",
       meta: "~35 min · en local contra dev, con una cuenta PRO descartable · PROD18.3 necesita la 0039 aplicada en dev (aplicada el 18/12; era la fila 57)",

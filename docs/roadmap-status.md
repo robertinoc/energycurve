@@ -658,6 +658,18 @@ in dev and production the same day, by Robertino.
   missed run. Before the migration, a month that is over reads "no data".
 - `tests/monthly-plan-counts.test.ts`, `tests/backstage-year-snapshot.test.ts`.
 
+## Backstage Opportunities as a board (26 Dec 2026)
+
+**Status:** In a PR, not merged. Stacked on the Year one.
+
+- Cards by level with a big number, one line, the work already behind it and one
+  action. No names or emails: the action opens the users table on that list.
+- New: failing payments, checkouts opened in 90 days and never paid, sign-ups
+  this month against the same days of last month, unknown origin.
+- What shipped (#387, #393) sits under «Already acted on» and comes back if the
+  accounts created since say it didn't work.
+- `lib/backstage/opportunities.ts`, `lib/backstage/opportunity-work.ts`.
+
 ## Suggested order scored against the set's own target (B22, 18 Dec 2026)
 
 **Status:** Merged on 18 Dec 2026 (#366, 11:33 UTC). Decided by Robertino on

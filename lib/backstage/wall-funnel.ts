@@ -150,6 +150,35 @@ export function buildWallFunnel(
   }
 }
 
+/**
+ * Accounts that opened Stripe's page inside the window and have no completed
+ * checkout at any time, nor a paid plan today. Gifted accounts are left out.
+ */
+export function checkoutsNotPaid(
+  users: BackstageUserRow[],
+  events: WallEvents,
+  checkouts: Array<{ profile_id: string }>,
+  now: Date = new Date()
+): { started: number; accounts: string[] } {
+  const since = now.getTime() - WALL_FUNNEL_DAYS * 24 * 60 * 60 * 1000
+  const started = new Set(
+    events.rows
+      .filter(
+        (row) => row.event === "checkout_started" && new Date(row.lastAt).getTime() >= since
+      )
+      .map((row) => row.profileId)
+  )
+  const completed = new Set(checkouts.map((checkout) => checkout.profile_id))
+  const counted = users.filter((user) => user.plan !== "courtesy" && started.has(user.id))
+
+  return {
+    started: counted.length,
+    accounts: counted
+      .filter((user) => user.plan === "free" && user.paidAt === null && !completed.has(user.id))
+      .map((user) => user.id),
+  }
+}
+
 export interface WallSeen {
   wall: SalesWall
   /** The strongest thing on record: clicked over hit over shown. */
