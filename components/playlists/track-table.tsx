@@ -15,6 +15,7 @@ import {
   removeTrackAction,
   updateTrackAction,
 } from "@/app/(en)/dashboard/playlists/actions"
+import { EnergyBulkEditor } from "@/components/playlists/energy-bulk-editor"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -63,6 +64,8 @@ interface TrackTableProps {
   onHover: (index: number | null) => void
   /** Called with the new track order after a drag or a column sort. */
   onReorder: (tracks: Track[]) => void
+  /** What each track would get with no value of its own. */
+  estimates: number[]
   locale: SiteLocale
   /**
    * The notation this DJ reads keys in, from their profile. Held as state here
@@ -732,6 +735,7 @@ export function TrackTable({
   energies,
   onHover,
   onReorder,
+  estimates,
   locale,
   keyNotation: initialKeyNotation = DEFAULT_KEY_NOTATION,
 }: TrackTableProps) {
@@ -748,6 +752,29 @@ export function TrackTable({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOptional(parseColumnPrefs(window.localStorage.getItem(COLUMN_PREFS_STORAGE_KEY)))
   }, [])
+
+  const [filling, setFilling] = useState(false)
+
+  // «#energy» opens the mode: the import note links there.
+  useEffect(() => {
+    const open = () => {
+      if (window.location.hash === "#energy") setFilling(true)
+    }
+
+    open()
+    window.addEventListener("hashchange", open)
+
+    return () => window.removeEventListener("hashchange", open)
+  }, [])
+
+  function closeFilling() {
+    setFilling(false)
+
+    if (window.location.hash === "#energy") {
+      // So the same link opens it again.
+      window.history.replaceState(null, "", window.location.pathname + window.location.search)
+    }
+  }
 
   function toggleColumn(col: OptionalColumn, on: boolean) {
     setOptional((prev) => {
@@ -800,7 +827,7 @@ export function TrackTable({
   const colSpan = 7 + optional.length + 1
 
   return (
-    <div className="overflow-hidden rounded-[16px] border border-ec-border bg-[#0C0917]">
+    <div className={`${filling ? "" : "overflow-hidden"} rounded-[16px] border border-ec-border bg-[#0C0917]`}>
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-2.5">
         <span className="text-[10px] uppercase tracking-[0.22em] text-white/42">
           {COPY.tracklist[locale]}
@@ -814,11 +841,32 @@ export function TrackTable({
             />
             <span>{COPY.energyLegendLow[locale]}</span>
           </div>
-          <ColumnsMenu active={optional} onToggle={toggleColumn} locale={locale} />
+          {tracks.length > 0 && !filling ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setFilling(true)}
+              className="text-ec-cyan hover:text-white"
+            >
+              {COPY.bulkOpen[locale]}
+            </Button>
+          ) : null}
+          {filling ? null : (
+            <ColumnsMenu active={optional} onToggle={toggleColumn} locale={locale} />
+          )}
         </div>
       </div>
 
-      {tracks.length === 0 ? (
+      {filling && tracks.length > 0 ? (
+        <EnergyBulkEditor
+          playlistId={playlistId}
+          tracks={tracks}
+          estimates={estimates}
+          onClose={closeFilling}
+          locale={locale}
+        />
+      ) : tracks.length === 0 ? (
         <p className="px-4 py-8 text-center text-sm text-white/48">
           {COPY.emptyState[locale]}
         </p>

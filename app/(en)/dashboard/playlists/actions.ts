@@ -4,6 +4,7 @@ import { isHeardFrom } from "@/lib/product/heard-from"
 import { answerHeardFrom, claimHeardFrom } from "@/services/heard-from-service"
 import { withAuth } from "@workos-inc/authkit-nextjs"
 import { revalidatePath } from "next/cache"
+import { readEnergyEntries } from "@/lib/playlists/energy-bulk"
 import { redirect } from "next/navigation"
 import type { ZodError } from "zod"
 
@@ -61,7 +62,8 @@ import {
   lookupTracks,
 } from "@/services/title-lookup-service"
 import type { Json } from "@/types/database"
-import { applyMeasuredAudio } from "@/services/playlist-service"
+import {
+  setTrackEnergies, applyMeasuredAudio } from "@/services/playlist-service"
 import { chooseMeasuredKey } from "@/lib/playlists/key-source"
 import { getProfileBilling } from "@/services/billing-service"
 import { mayWrite } from "@/lib/playlists/edit-lock"
@@ -604,6 +606,73 @@ export async function updateTrackAction(
 
   revalidatePath(`/dashboard/playlists/${playlistId}`)
   return success(ACTION_COPY.trackUpdated[locale])
+}
+
+/**
+ * The table's «fill in energy» mode. Direct call, like reorderTracksAction.
+ * Everything is checked before the first write.
+ */
+export async function saveEnergiesAction(
+  playlistId: string,
+  entries: Array<{ trackId: string; value: string }>
+): Promise<{ ok: boolean; message: string }> {
+  const profile = await requireProfile()
+  const locale = await getRequestLocale()
+  const copy = DASHBOARD_COPY.trackTable
+
+  const rateLimited = await rateLimitFailure(profile.id, "mutation", locale)
+
+  if (rateLimited) {
+    return { ok: false, message: rateLimited.message ?? "" }
+  }
+
+  try {
+    const playlist = await getOwnedPlaylistWithTracks(profile.id, String(playlistId))
+
+    if (!playlist) {
+      return { ok: false, message: ACTION_COPY.genericError[locale] }
+    }
+
+    const read = readEnergyEntries(
+      entries,
+      playlist.tracks.map((track) => track.id)
+    )
+
+    if (!read.ok) {
+      const names = playlist.tracks.flatMap((track, index) =>
+        read.invalid.includes(track.id) ? [`${index + 1}. ${track.name}`] : []
+      )
+
+      return {
+        ok: false,
+        message: names.length
+          ? formatTemplate(copy.bulkInvalid[locale], { tracks: names.join(", ") })
+          : ACTION_COPY.genericError[locale],
+      }
+    }
+
+    await setTrackEnergies(profile.id, playlist.id, read.changes)
+
+    const emptied = read.changes.filter((change) => change.energy === null).length
+
+    // Counts only, and only with analytics consent. No track names.
+    captureServerEvent(profile.id, "energy_bulk_saved", {
+      filled: read.changes.length - emptied,
+      emptied,
+    })
+  } catch (error) {
+    logError("track.energy_bulk_action_failed", error, {
+      profileId: profile.id,
+      playlistId,
+    })
+    revalidatePath(`/dashboard/playlists/${playlistId}`)
+    return { ok: false, message: copy.bulkFailed[locale] }
+  }
+
+  // Same as editing one track: the set is read again, and the analysis is
+  // computed from it on the next visit.
+  revalidatePath(`/dashboard/playlists/${playlistId}`)
+  return { ok: true, message: copy.bulkSaved[locale] }
 }
 
 export async function removeTrackAction(

@@ -582,6 +582,25 @@ export const DASHBOARD_COPY = {
     removeTrack: { en: "Remove track", es: "Quitar tema" },
     cancelRemove: { en: "Cancel remove", es: "Cancelar quitar" },
     dragToReorder: { en: "Drag to reorder", es: "Arrastrá para reordenar" },
+    /** Typing many energies at once. Free on every plan, like the single edit. */
+    bulkOpen: { en: "Fill in energy", es: "Cargar energía" },
+    bulkIntro: {
+      en: "Type a value from 1 to 10. Enter or Tab goes to the next track. A blank one keeps the estimate.",
+      es: "Escribí un valor de 1 a 10. Con Enter o Tab pasás al siguiente. Si lo dejás vacío, queda la estimación.",
+    },
+    bulkEstimated: { en: "estimated {value}", es: "estimado {value}" },
+    bulkInputLabel: { en: "Energy of {track}", es: "Energía de {track}" },
+    bulkClear: { en: "Empty the energy of {track}", es: "Vaciar la energía de {track}" },
+    bulkSave: { en: "Save all", es: "Guardar todo" },
+    bulkSaved: { en: "Energy saved.", es: "Energía guardada." },
+    bulkInvalid: {
+      en: "Nothing was saved. Use a number from 1 to 10 in: {tracks}.",
+      es: "No se guardó nada. Usá un número de 1 a 10 en: {tracks}.",
+    },
+    bulkFailed: {
+      en: "Saving failed. Some tracks may not be saved: save again.",
+      es: "No se pudo guardar. Puede que algunos temas no hayan quedado: guardá de nuevo.",
+    },
     energySource: {
       en: "energy source: {source}",
       es: "origen de la energía: {source}",

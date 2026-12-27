@@ -58,6 +58,11 @@ export type AnalyticsEvent =
    */
   | "sales_wall_clicked"
   | "payment_failed"
+  /**
+   * Energy typed for many tracks at once: how many were filled and how many
+   * emptied. Never which tracks.
+   */
+  | "energy_bulk_saved"
 
 type AnalyticsProperties = Record<
   string,
@@ -111,6 +116,7 @@ const CONSENT_REQUIRED: ReadonlySet<AnalyticsEvent> = new Set<AnalyticsEvent>([
   "score_improved",
   "sales_wall_shown",
   "sales_wall_clicked",
+  "energy_bulk_saved",
 ])
 
 /** Exported for tests and for anyone reading the analytics inventory. */
