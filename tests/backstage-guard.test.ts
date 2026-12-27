@@ -178,10 +178,10 @@ describe("docs/runbooks/backstage-acceso.md matches the code", () => {
   })
 
   it("describes the shared cookie the way the code scopes it", () => {
-    // Google's PKCE cookie must follow authkit's own scope (see social-auth.ts).
-    expect(read("lib/auth/social-auth.ts")).toContain(
-      "domain: process.env.WORKOS_COOKIE_DOMAIN || undefined"
-    )
+    // Google's PKCE cookie is written by AuthKit itself, so it has AuthKit's
+    // scope: our code must not write a copy of it.
+    expect(read("lib/auth/social-auth.ts")).toContain("await getSignInUrl(")
+    expect(read("app/auth/social/google/route.ts")).not.toContain("cookies.set")
     // Commented out in the example: setting it locally drops the session.
     expect(read(".env.example")).toMatch(/^# WORKOS_COOKIE_DOMAIN=\.energycurve\.app$/m)
     expect(doc).toContain("WORKOS_COOKIE_DOMAIN")

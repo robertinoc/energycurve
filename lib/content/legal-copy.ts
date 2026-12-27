@@ -87,8 +87,8 @@ const SUBPROCESSORS_UPDATED = {
  * would tell readers the privacy policy and the terms changed too.
  */
 const COOKIES_UPDATED = {
-  en: "Last updated: November 2026",
-  es: "Última actualización: noviembre 2026",
+  en: "Last updated: December 2026",
+  es: "Última actualización: diciembre 2026",
 }
 
 const en: Record<LegalDocId, LegalDoc> = {
@@ -303,6 +303,7 @@ const en: Record<LegalDocId, LegalDoc> = {
         heading: "Essential",
         body: [
           "Needed for the app to work — keeping you signed in (session) and remembering your language choice. These can't be turned off.",
+          "ec_app — Set only when you open EnergyCurve as an installed app, so we can tell whether a sign-in problem happened there or in a browser. It holds the same value for everyone, identifies nobody and expires after a year.",
           "ec_analytics_consent — Records that you accepted analytics, so the server honours your choice as well as the browser. It only exists if you accepted: nothing is stored if you declined, if you haven't answered, or if your browser asks not to be tracked. It renews while you use the site and expires on its own after 180 days without activity, or the moment you withdraw consent.",
         ],
       },
@@ -538,6 +539,7 @@ const es: Record<LegalDocId, LegalDoc> = {
         heading: "Esenciales",
         body: [
           "Necesarias para que la app funcione — mantenerte con sesión iniciada y recordar tu idioma. No se pueden desactivar.",
+          "ec_app — Se crea sólo cuando abrís EnergyCurve como app instalada, para saber si un problema de ingreso pasó ahí o en el navegador. Tiene el mismo valor para todos, no identifica a nadie y vence al año.",
           "ec_analytics_consent — Guarda que aceptaste la analítica, para que el servidor respete tu elección además del navegador. Solo existe si aceptaste: no se crea si rechazaste, si todavía no respondiste, o si tu navegador pide no ser rastreado. Se renueva mientras usás el sitio y se borra sola a los 180 días sin actividad, o en el momento en que retirás el consentimiento.",
         ],
       },

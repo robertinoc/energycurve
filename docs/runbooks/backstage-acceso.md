@@ -83,11 +83,10 @@ AuthKit guarda la sesión en la cookie `wos-session` y el verificador PKCE en
 - **Sin setear**: la cookie es *host-only*. El navegador la manda sólo a
   `energycurve.app`.
 
-El login con Google (`lib/auth/social-auth.ts`) escribe su propia
-`wos-auth-verifier` y por eso copia el mismo `domain`: si una fuera de dominio y
-la otra host-only habría dos cookies con el mismo nombre, el callback podría
-leer la vieja («OAuth state mismatch» → `/login?error=auth`) y la limpieza de
-AuthKit nunca borraría la otra. Si se toca una, se toca la otra.
+El verificador tiene un nombre por intento (`wos-auth-verifier-…`). El login con
+Google (`lib/auth/social-auth.ts`) no escribe ninguno: le pide a AuthKit que
+empiece el flujo y redirige a Google con el mismo `state`, así la cookie y su
+alcance los pone siempre la librería.
 
 ### Qué pasa si no está seteada en producción
 

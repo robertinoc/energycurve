@@ -1,18 +1,25 @@
 "use server"
 
-import { sealData } from "iron-session"
-import { getWorkOS } from "@workos-inc/authkit-nextjs"
+import { getSignInUrl, getWorkOS } from "@workos-inc/authkit-nextjs"
 
 import { getSafeReturnTo } from "@/lib/auth/return-to"
-
-const PKCE_COOKIE_NAME = "wos-auth-verifier"
 
 interface GoogleAuthUrlOptions {
   requestUrl: string
   returnTo?: string | null
 }
 
-export async function getGoogleAuthorizationRequest({
+/**
+ * The address that sends someone straight to Google.
+ *
+ * AuthKit starts the flow: it makes the PKCE pair, seals the state and sets the
+ * verifier cookie, one per attempt, with the scope its callback expects. Its
+ * public API has no way to name a provider, so the same flow is addressed to
+ * Google instead of the hosted screen. Nothing of the cookie is copied here.
+ *
+ * Call it from a route handler: it sets a cookie.
+ */
+export async function getGoogleAuthorizationUrl({
   requestUrl,
   returnTo,
 }: GoogleAuthUrlOptions) {
@@ -20,46 +27,17 @@ export async function getGoogleAuthorizationRequest({
     process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI ??
     new URL("/auth/callback", requestUrl).toString()
 
-  const pkce = await getWorkOS().pkce.generate()
-  const safeReturnTo = getSafeReturnTo(returnTo)
-  const sealedState = await sealData(
-    {
-      nonce: crypto.randomUUID(),
-      codeVerifier: pkce.codeVerifier,
-      returnPathname: safeReturnTo,
-    },
-    {
-      password: process.env.WORKOS_COOKIE_PASSWORD ?? "",
-      ttl: 600,
-    }
-  )
+  const started = new URL(
+    await getSignInUrl({ returnTo: getSafeReturnTo(returnTo), redirectUri })
+  ).searchParams
 
-  const authorizationUrl = getWorkOS().userManagement.getAuthorizationUrl({
+  return getWorkOS().userManagement.getAuthorizationUrl({
     provider: "GoogleOAuth",
-    clientId: process.env.WORKOS_CLIENT_ID,
+    clientId: process.env.WORKOS_CLIENT_ID!,
     redirectUri,
-    state: sealedState,
-    codeChallenge: pkce.codeChallenge,
-    codeChallengeMethod: pkce.codeChallengeMethod,
-    providerQueryParams: {
-      prompt: "select_account",
-    },
+    state: started.get("state")!,
+    codeChallenge: started.get("code_challenge")!,
+    codeChallengeMethod: "S256",
+    providerQueryParams: { prompt: "select_account" },
   })
-
-  return {
-    authorizationUrl,
-    pkceCookie: {
-      name: PKCE_COOKIE_NAME,
-      value: sealedState,
-      maxAge: 600,
-      secure: redirectUri.startsWith("https://"),
-      // Must match authkit's own cookie scope: with WORKOS_COOKIE_DOMAIN set
-      // (the backstage subdomain), authkit reads, matches and DELETES this
-      // cookie with Domain=.energycurve.app. A host-only copy here means two
-      // cookies with the same name — the callback can read the stale twin
-      // ("OAuth state mismatch" → error=auth) and its cleanup never removes
-      // this one.
-      domain: process.env.WORKOS_COOKIE_DOMAIN || undefined,
-    },
-  }
 }
