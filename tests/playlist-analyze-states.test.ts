@@ -177,6 +177,7 @@ describe("what the import summary ends in", () => {
         coverage,
         importSource: "rekordbox_xml",
         locale: "en",
+        playlistId: "playlist_1",
         nextStep,
       })
     )
@@ -201,8 +202,9 @@ describe("what the import summary ends in", () => {
   })
 
   it("the documentation link is no longer the only thing to click", () => {
-    expect(summary(nextStep).match(/<a /g)).toHaveLength(2)
-    expect(summary().match(/<a /g)).toHaveLength(1)
+    // Table link and tags guide, then the analysis when there is one to offer.
+    expect(summary(nextStep).match(/<a /g)).toHaveLength(3)
+    expect(summary().match(/<a /g)).toHaveLength(2)
   })
 
   it("already analysed: the summary is what it was, with no step added", () => {

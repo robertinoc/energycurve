@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Lock, Upload } from "lucide-react"
 
 import { CTAButton } from "@/components/marketing/cta-button"
+import { ANALYSIS_UI } from "@/lib/content/analysis-copy"
 import { SetCurve } from "@/components/playlists/set-curve"
 import { TOOL_COPY } from "@/lib/content/tools-copy"
 import { localizedPath } from "@/lib/content/locale-routing"
@@ -410,6 +411,9 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
                     {stage.analysis.score.toFixed(1)}
                   </span>
                   <span className="text-xl text-white/40">/10</span>
+                </p>
+                <p className="mt-1 text-xs text-white/62">
+                  {ANALYSIS_UI.energyNotScore[locale]}
                 </p>
                 <p className="mt-1 text-xs text-white/50">
                   {stage.analysis.genreDetected

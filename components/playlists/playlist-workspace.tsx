@@ -223,15 +223,18 @@ export function PlaylistWorkspace({
         </div>
       ) : null}
 
-      <TrackTable
-        playlistId={playlistId}
-        tracks={order}
-        energies={energies}
-        onHover={setHoveredIndex}
-        onReorder={handleReorder}
-        locale={locale}
-        keyNotation={keyNotation}
-      />
+      {/* Where the «add your energy» link lands. */}
+      <div id="energy" className="scroll-mt-4">
+        <TrackTable
+          playlistId={playlistId}
+          tracks={order}
+          energies={energies}
+          onHover={setHoveredIndex}
+          onReorder={handleReorder}
+          locale={locale}
+          keyNotation={keyNotation}
+        />
+      </div>
 
       {/* Set stats moved to the page header, next to the genre/context badges
           (V3 feedback) — see PlaylistStatsPills in the detail page. */}

@@ -6,13 +6,13 @@ locale: en
 translationOf: tus-temas-no-tienen-bpm-ni-tonalidad
 targetQuery: "tracks with no BPM or key"
 publishedAt: 2026-09-22
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 tags: BPM, key, importing, no library
 ---
 
 BPM can be read reliably from the audio. Key cannot — detecting it from audio is a
 genuinely hard problem and our own hit rate is 21 percent, so we keep it switched off.
-Energy can be estimated from BPM and other audio properties, but an estimate is what
+Energy can be estimated from BPM, but an estimate is what
 it is. That is the honest summary, and the rest of this explains it.
 
 Every guide on harmonic mixing and energy curves starts the same way: "take your
@@ -43,9 +43,8 @@ that: it is switched off until we can measure it properly.
 
 If somebody promises you perfect key detection from audio, be suspicious.
 
-**Energy can be estimated** from BPM and from other properties of the audio — how
-loud it sounds, how much the spectrum moves, how many attacks per second it has. It
-is an estimate, not a measurement.
+**Energy can be estimated** from BPM. It is an estimate, not a measurement. How loud
+a track sounds or how much is going on in it does not feed that estimate today.
 
 ## The order of precedence worth using
 

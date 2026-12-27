@@ -898,6 +898,32 @@
       ]
     },
     {
+      code: "ENERG1",
+      title: "Energía en los tags: el aviso y los textos",
+      meta: "~10 min · en producción después del deploy, con una cuenta de prueba · computadora y celular",
+      why: "Un DJ sin energía en sus tags leía el aviso como un error. <code>tests/import-summary-energy.test.ts</code> y <code>tests/energy-promise-copy.test.ts</code> fijan los textos. Lo que no ven: si se entiende en 10 segundos.",
+      tests: [
+        {
+          code: "ENERG1.1", title: "El aviso se entiende y lleva a la tabla", sub: "Importá un XML o NML sin energía en los tags · EN y ES",
+          steps: ["Importá un set sin energía en los tags", "Leé el aviso y tocá «Cargar tu energía en la tabla»", "Importá un segundo set sin energía"],
+          expect: "Dice que no es un error y cuántos temas usaron BPM y cuántos la posición; los números coinciden con la tabla. El botón baja hasta la tabla de ese set. La segunda vez, el aviso es una sola línea.",
+          ifNot: "Si la segunda vez repite la explicación entera, fijate si algún set anterior traía energía en los tags: en ese caso es lo esperado."
+        },
+        {
+          code: "ENERG1.2", title: "Nada promete energía medida", sub: "Cuenta PRO · «Medir el audio» y el import de archivos",
+          steps: ["Abrí un set con temas sin BPM y leé «Medir el audio»", "Importá archivos de audio y leé el bloque del BPM"],
+          expect: "Hablan sólo de BPM y tonalidad que faltan. Nada dice que la app mide la energía.",
+          ifNot: "Anotá la frase y la pantalla."
+        },
+        {
+          code: "ENERG1.3", title: "La línea junto al puntaje", sub: "Análisis, herramienta gratis y curva compartida · celular",
+          steps: ["Abrí el análisis de un set", "Probá la herramienta gratis", "Abrí el link público de una curva"],
+          expect: "Debajo del puntaje, una línea: más energía no sube el score.",
+          ifNot: "Anotá en cuál falta."
+        }
+      ]
+    },
+    {
       code: "FOTO26",
       title: "La foto de 2026 en el backstage",
       meta: "~10 min · en producción después del deploy, con tu cuenta de admin · sólo mirar y bajar un archivo",

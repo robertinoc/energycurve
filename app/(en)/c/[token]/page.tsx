@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ANALYSIS_UI } from "@/lib/content/analysis-copy"
 import { notFound } from "next/navigation"
 
 import { DocumentLang } from "@/components/layout/document-lang"
@@ -144,6 +145,11 @@ export default async function PublicCurvePage({
           })}
           {score === null ? "" : `  ·  ${copy.scoreLabel[locale]} ${score.toFixed(1)}`}
         </p>
+        {score === null ? null : (
+          <p className="text-xs leading-5 text-white/45">
+            {ANALYSIS_UI.energyNotScore[locale]}
+          </p>
+        )}
       </header>
 
       <Curve values={curve} estimatedIndices={estimatedIndices} />

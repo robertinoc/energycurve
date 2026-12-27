@@ -6,7 +6,7 @@ locale: es
 translationOf: how-much-energy-jump-is-too-much-dj
 targetQuery: "salto de energía entre tracks DJ"
 publishedAt: 2026-08-20
-updatedAt: 2026-10-21
+updatedAt: 2026-12-26
 tags: curva de energía, transiciones, BPM
 ---
 
@@ -101,7 +101,7 @@ la pista lo trata como tal.
 ### ¿Y si mis temas no tienen ningún valor de energía?
 
 Entonces se los ponés vos, y tus propios números son el mejor dato disponible. Si no,
-la energía se puede estimar del BPM y de propiedades del audio, pero es una estimación
+la energía se puede estimar del BPM, pero es una estimación
 — mirá [qué hacer si tus tags están vacíos](/es/blog/tus-temas-no-tienen-bpm-ni-tonalidad)
 para saber qué se recupera y cuánto confiar en cada fuente.
 

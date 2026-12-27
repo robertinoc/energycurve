@@ -6,7 +6,7 @@ locale: en
 translationOf: cuanto-es-mucho-salto-de-energia
 targetQuery: "energy jump between tracks DJ"
 publishedAt: 2026-09-22
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 tags: energy curve, transitions, BPM
 ---
 
@@ -91,7 +91,7 @@ the floor treats it as one.
 ### What if my tracks have no energy value at all?
 
 Then you assign them, and your own numbers are the best input available. Failing
-that, energy can be estimated from BPM and from properties of the audio, but it is an
+that, energy can be estimated from BPM, but it is an
 estimate — see [what to do when your tags are empty](/blog/dj-tracks-with-no-bpm-or-key)
 for what is recoverable and how much to trust each source.
 

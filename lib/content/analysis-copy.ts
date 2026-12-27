@@ -435,6 +435,11 @@ export const ANALYSIS_UI = {
   // "from the audio", not "from AI" or "measured": it says where the number came
   // from without implying more certainty than a measurement carries.
   sourceAudio: { en: "from the audio", es: "desde el audio" },
+  /** Beside every set score: a common misreading is that hotter means better. */
+  energyNotScore: {
+    en: "More energy does not raise the score. It rates how energy rises and falls across the set.",
+    es: "Más energía no sube el score: se califica cómo sube y baja a lo largo del set.",
+  },
   sourceBpm: { en: "from BPM", es: "desde BPM" },
   sourceBpmLoudness: { en: "from BPM + loudness", es: "desde BPM + volumen" },
   sourceEstimated: { en: "estimated", es: "estimado" },

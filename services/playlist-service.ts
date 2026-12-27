@@ -376,6 +376,45 @@ export async function getOwnedPlaylist(
     : null
 }
 
+/**
+ * True when this account imported files before this set and none of their
+ * tracks ever carried energy in a tag: the long explanation was already read.
+ * On any doubt it answers false, which shows the whole note.
+ */
+export async function neverImportedTagEnergy(
+  profileId: string,
+  playlist: { id: string; created_at: string }
+): Promise<boolean> {
+  const supabase = getSupabaseAdminClient()
+
+  const [sets, tagged] = await Promise.all([
+    supabase
+      .from("playlists")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", profileId)
+      .neq("id", playlist.id)
+      // Drops pasted lists and sets typed by hand: neither had tags.
+      .neq("import_source", "text")
+      .lt("created_at", playlist.created_at),
+    supabase
+      .from("tracks")
+      .select("id, playlists!inner(id)", { count: "exact", head: true })
+      .eq("playlists.user_id", profileId)
+      .neq("playlist_id", playlist.id)
+      .not("energy_source", "is", null),
+  ])
+
+  if (sets.error || tagged.error) {
+    logError("playlist.tag_energy_history_failed", sets.error ?? tagged.error, {
+      profileId,
+    })
+
+    return false
+  }
+
+  return (sets.count ?? 0) > 0 && tagged.count === 0
+}
+
 export async function getOwnedPlaylistWithTracks(
   profileId: string,
   playlistId: string

@@ -852,8 +852,8 @@ export const DASHBOARD_COPY = {
       es: "Leer el BPM real del audio",
     },
     analyzeBody: {
-      en: "{count} of these tracks carry no BPM tag, so their energy is being guessed from position alone. Analysing the audio measures it. Takes a couple of seconds per track and happens on your machine — nothing is uploaded.",
-      es: "{count} de estos temas no traen BPM en los tags, así que su energía se está adivinando solo por la posición. Analizar el audio la mide. Tarda un par de segundos por tema y pasa en tu máquina — no se sube nada.",
+      en: "{count} of these tracks carry no BPM tag, so their energy is being estimated from position alone. Reading the audio fills in the BPM, and the energy is then estimated from it. A couple of seconds per track, on your machine. Nothing is uploaded.",
+      es: "{count} de estos temas no traen BPM en los tags, así que su energía se está estimando sólo por la posición. Leer el audio completa el BPM, y con él se estima la energía. Un par de segundos por tema, en tu máquina. No se sube nada.",
     },
     analyzeCta: { en: "Analyse {count} tracks", es: "Analizar {count} temas" },
     /**
@@ -862,8 +862,8 @@ export const DASHBOARD_COPY = {
      * spectral side, so that's what this offers.
      */
     analyzeFeaturesBody: {
-      en: "These tracks all carry a BPM tag, but no tag format carries what the audio sounds like — how loud it is, how fast the spectrum moves, how many attacks per second. Measuring it on {count} tracks takes about a second each, on your machine, and is what the next energy model reads. Nothing is uploaded.",
-      es: "Estos temas ya traen BPM en los tags, pero ningún formato de tags guarda cómo suena el audio — cuán fuerte es, cuánto se mueve el espectro, cuántos ataques por segundo tiene. Medirlo en {count} temas tarda alrededor de un segundo cada uno, en tu máquina, y es lo que lee el próximo modelo de energía. No se sube nada.",
+      en: "These tracks all carry a BPM tag, so there is nothing to fill in. Reading {count} of them only saves sound data for a future model: your curve and score do not change today. Nothing is uploaded.",
+      es: "Estos temas ya traen BPM, así que no hay nada que completar. Leer {count} sólo guarda datos del sonido para un modelo futuro: hoy tu curva y tu score no cambian. No se sube nada.",
     },
     analyzeAllCta: {
       en: "Measure all {count}",
@@ -1089,13 +1089,31 @@ export const DASHBOARD_COPY = {
       en: "Energy read from more than one tag: {fields}.",
       es: "La energía se leyó de más de un tag: {fields}.",
     },
+    /**
+     * Informative, not an alert: no energy in the tags is how most libraries
+     * look, and the set is analysed either way.
+     */
     noEnergyTitle: {
-      en: "No energy values found in your tags",
-      es: "No encontramos valores de energía en tus tags",
+      en: "Your tags carry no energy, and that is not an error",
+      es: "Tus tags no traen energía, y no es un error",
     },
-    noEnergyBody: {
-      en: "We look in a field named ENERGY, then the comment, grouping, lyrics, producer and composer fields. The analysis still works — it estimates from BPM, genre and position — but real values make it sharper.",
-      es: "Buscamos en un campo llamado ENERGY, y después en comentario, grouping, lyrics, producer y composer. El análisis funciona igual — estima por BPM, género y posición — pero con valores reales es más preciso.",
+    noEnergyUsed: {
+      en: "What we used in this set instead:",
+      es: "Qué usamos en este set en su lugar:",
+    },
+    /** Said to someone who has seen the full note before. */
+    noEnergyShort: {
+      en: "No energy in these tags either, and that is fine. Used:",
+      es: "Estos tags tampoco traen energía, y está bien. Usamos:",
+    },
+    usedBpm: { en: "BPM in {count}", es: "BPM en {count}" },
+    usedPosition: {
+      en: "position in the set in {count} (no BPM)",
+      es: "la posición en el set en {count} (sin BPM)",
+    },
+    addEnergyCta: {
+      en: "Add your energy in the table",
+      es: "Cargar tu energía en la tabla",
     },
     energyDocsLink: {
       en: "Where to put your energy values",
@@ -1573,8 +1591,8 @@ export const DASHBOARD_COPY = {
     // tracks (docs/key-accuracy-2026-12-07.md). "One in three" is that number,
     // and it has to change if the number does.
     intro: {
-      en: "Point at the folder with these tracks and we measure the energy of each file. BPM is only filled in where a track has none; a BPM you already had stays as it is. The key, too, is only filled in where a track has none: from the file's own tag, or else our estimate, which agrees with Traktor on about one track in three. Keys you already had stay as they are; only one we estimated before gets redone. The audio never leaves your machine, only the numbers are saved. You review which file goes with which track before anything is written.",
-      es: "Apuntá a la carpeta con estos temas y medimos la energía de cada archivo. El BPM sólo se completa en los temas que no lo tienen; el que ya tenías queda como está. La tonalidad también sólo se completa en los temas que no la tienen: con la etiqueta del archivo o, si no hay, con nuestra estimación, que coincide con Traktor en más o menos uno de cada tres temas. Las tonalidades que ya tenías quedan como están; sólo se rehace una que hayamos estimado nosotros. El audio nunca sale de tu máquina, sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
+      en: "Point at the folder with these tracks and we fill in what is missing: BPM and key. BPM is only filled in where a track has none; a BPM you already had stays as it is. The key, too, is only filled in where a track has none: from the file's own tag, or else our estimate, which agrees with Traktor on about one track in three. Keys you already had stay as they are; only one we estimated before gets redone. The audio never leaves your machine, only the numbers are saved. You review which file goes with which track before anything is written.",
+      es: "Apuntá a la carpeta con estos temas y completamos lo que falta: BPM y tonalidad. El BPM sólo se completa en los temas que no lo tienen; el que ya tenías queda como está. La tonalidad también sólo se completa en los temas que no la tienen: con la etiqueta del archivo o, si no hay, con nuestra estimación, que coincide con Traktor en más o menos uno de cada tres temas. Las tonalidades que ya tenías quedan como están; sólo se rehace una que hayamos estimado nosotros. El audio nunca sale de tu máquina, sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
     },
     pickFolder: { en: "Choose folder", es: "Elegir carpeta" },
     reading: { en: "Reading tags", es: "Leyendo tags" },

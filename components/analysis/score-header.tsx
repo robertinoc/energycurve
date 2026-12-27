@@ -205,6 +205,10 @@ export function ScoreHeader({
         )}
       </div>
 
+      <p className="mt-3 text-[12px] leading-5 text-ec-text-dim">
+        {ANALYSIS_UI.energyNotScore[locale]}
+      </p>
+
       {caveat ? (
         <p className="mt-4 rounded-xl border border-ec-amber/35 bg-ec-amber/[0.06] px-3.5 py-2.5 text-[12.5px] leading-5 text-white/80">
           {caveat}
