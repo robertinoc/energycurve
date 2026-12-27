@@ -829,7 +829,8 @@ export function TrackTable({
   return (
     <div className={`${filling ? "" : "overflow-hidden"} rounded-[16px] border border-ec-border bg-[#0C0917]`}>
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-2.5">
-        <span className="text-[10px] uppercase tracking-[0.22em] text-white/42">
+        {/* `energy`: where the «add your energy» link lands. */}
+        <span id="energy" className="scroll-mt-6 text-[10px] uppercase tracking-[0.22em] text-white/42">
           {COPY.tracklist[locale]}
         </span>
         <div className="flex items-center gap-4">
