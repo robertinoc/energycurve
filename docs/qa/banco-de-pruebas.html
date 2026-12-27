@@ -884,6 +884,32 @@
       ]
     },
     {
+      code: "ENERG2",
+      title: "Cargar la energía de varios temas a la vez",
+      meta: "~10 min · en producción después del deploy, con una cuenta de prueba · computadora y teléfono",
+      why: "La tabla del set tiene «Cargar energía»: un campo por tema y un solo guardado. <code>tests/energy-bulk.test.ts</code> y <code>tests/energy-bulk-action.test.ts</code> fijan la validación y los permisos, y se probó contra dev en un navegador. Lo que falta: un teléfono de verdad, su teclado y el evento en PostHog.",
+      tests: [
+        {
+          code: "ENERG2.1", title: "Se carga de corrido en el teléfono", sub: "Teléfono real · cuenta Free",
+          steps: ["Abrí un set y tocá «Cargar energía»", "Cargá cinco temas pasando con la tecla del teclado", "Guardá"],
+          expect: "El teclado es numérico con decimales, la tecla pasa al campo siguiente, «Guardar todo» queda a mano y nada se sale a los costados. La tabla muestra los valores sin recargar.",
+          ifNot: "Anotá el teléfono, el navegador y si el teclado tapa el campo o el botón."
+        },
+        {
+          code: "ENERG2.2", title: "Vaciar vuelve a la estimación, y un valor malo no guarda nada", sub: "Computadora",
+          steps: ["Vaciá con la × dos valores y guardá", "Poné un 70 en un tema y un 7 en otro, y guardá", "Abrí el análisis"],
+          expect: "Los vaciados vuelven a su estimación. Con el 70 no se guarda ninguno y el mensaje dice qué tema. El análisis usa los valores actuales.",
+          ifNot: "Anotá qué quedó guardado."
+        },
+        {
+          code: "ENERG2.3", title: "El evento llega sin nombres", sub: "PostHog, con la analítica aceptada",
+          steps: ["Guardá una carga", "Buscá <code>energy_bulk_saved</code> en PostHog"],
+          expect: "Trae <code>filled</code> y <code>emptied</code>, y ningún nombre de tema.",
+          ifNot: "Si no aparece, revisá que hayas aceptado la analítica en ese navegador."
+        }
+      ]
+    },
+    {
       code: "PROD19",
       title: "El orden sugerido se mide contra la forma del set (B22)",
       meta: "~10 min · en local contra dev, con una cuenta PRO descartable",

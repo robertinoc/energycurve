@@ -1,3 +1,4 @@
+import type { EnergyChange } from "@/lib/playlists/energy-bulk"
 import "server-only"
 
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
@@ -731,6 +732,39 @@ export async function updateTrack(
 
   logInfo("track.updated", { profileId, playlistId, trackId })
   return data
+}
+
+/**
+ * Sets or empties the energy of many tracks, and nothing else about them. The
+ * caller has checked ownership and that every id belongs to this set; each
+ * write is still scoped by `playlist_id`. One statement per distinct value.
+ */
+export async function setTrackEnergies(
+  profileId: string,
+  playlistId: string,
+  changes: readonly EnergyChange[]
+): Promise<void> {
+  const supabase = getSupabaseAdminClient()
+  const byValue = new Map<number | null, string[]>()
+
+  for (const change of changes) {
+    byValue.set(change.energy, [...(byValue.get(change.energy) ?? []), change.trackId])
+  }
+
+  for (const [energy, ids] of byValue) {
+    const { error } = await supabase
+      .from("tracks")
+      .update({ energy_score: energy })
+      .eq("playlist_id", playlistId)
+      .in("id", ids)
+
+    if (error) {
+      logError("track.energy_bulk_failed", error, { profileId, playlistId })
+      throw new Error("Unable to save the energy values.")
+    }
+  }
+
+  logInfo("track.energy_bulk_saved", { profileId, playlistId, tracks: changes.length })
 }
 
 /** One track's measured audio, as the enrichment flow produces it. */

@@ -70,13 +70,31 @@ export function PlaylistWorkspace({
 
   const dirty = !sameOrder(order, baseline)
 
+  // `order` holds the order only. The values come from the latest props, or an
+  // edit that keeps ids and positions would not show until a reload.
+  const shown = useMemo(() => {
+    const latest = new Map(tracks.map((track) => [track.id, track]))
+
+    return order.map((track) => latest.get(track.id) ?? track)
+  }, [order, tracks])
+
   const energies: TrackEnergyView[] = useMemo(
     () =>
-      resolveTrackEnergies(order, context, genre).map((e) => ({
+      resolveTrackEnergies(shown, context, genre).map((e) => ({
         score: e.score,
         source: e.source,
       })),
-    [order, context, genre]
+    [shown, context, genre]
+  )
+
+  const estimates = useMemo(
+    () =>
+      resolveTrackEnergies(
+        shown.map((track) => ({ ...track, energy_score: null })),
+        context,
+        genre
+      ).map((e) => e.score),
+    [shown, context, genre]
   )
 
   const scores = useMemo(() => energies.map((e) => e.score), [energies])
@@ -187,7 +205,7 @@ export function PlaylistWorkspace({
         </div>
       ) : null}
 
-      <GenreNote genre={genre} context={context} tracks={order} locale={locale} />
+      <GenreNote genre={genre} context={context} tracks={shown} locale={locale} />
 
       {dirty ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#A24DE0]/40 bg-[#A24DE0]/[0.08] px-4 py-2.5">
@@ -225,8 +243,9 @@ export function PlaylistWorkspace({
 
       <TrackTable
         playlistId={playlistId}
-        tracks={order}
+        tracks={shown}
         energies={energies}
+        estimates={estimates}
         onHover={setHoveredIndex}
         onReorder={handleReorder}
         locale={locale}
