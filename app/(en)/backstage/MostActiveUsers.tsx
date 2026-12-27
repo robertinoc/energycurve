@@ -70,9 +70,9 @@ export function MostActiveUsers({ users }: { users: BackstageUserRow[] }) {
           {top.map((user, index) => (
             <li
               key={user.id}
-              className="flex items-center justify-between gap-3 text-[13px]"
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]"
             >
-              <span className="flex min-w-0 items-center gap-2.5">
+              <span className="flex w-full min-w-0 items-center gap-2.5 sm:w-auto sm:flex-1">
                 <span className="w-5 shrink-0 text-right font-mono text-[11px] text-white/40">
                   {index + 1}
                 </span>
@@ -87,7 +87,7 @@ export function MostActiveUsers({ users }: { users: BackstageUserRow[] }) {
                   ) : null}
                 </span>
               </span>
-              <span className="flex shrink-0 items-baseline gap-3 font-mono text-[11.5px] text-white/60">
+              <span className="flex shrink-0 items-baseline gap-3 pl-7.5 font-mono text-[11.5px] text-white/60 sm:pl-0">
                 <span title={`${user.analysisCount} analyses all-time`}>
                   <strong className="text-white">
                     {window === "30d"

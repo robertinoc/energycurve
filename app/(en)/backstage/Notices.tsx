@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState } from "react"
+import Link from "next/link"
 import { AlertTriangle } from "lucide-react"
 
 import {
@@ -105,14 +106,13 @@ export function HealthLine() {
               key={notice.keys.join()}
               className="flex min-w-0 flex-wrap items-center gap-x-2.5 lg:flex-nowrap"
             >
-              {/* A plain anchor on purpose: it fires `hashchange`, which opens the section. */}
-              <a
-                href={`#${notice.section}`}
+              <Link
+                href={`/backstage/${notice.section}`}
                 title={notice.text}
                 className="min-w-0 font-bold break-all text-ec-amber hover:underline lg:truncate"
               >
                 {notice.text}
-              </a>
+              </Link>
               {notice.account?.stripeUrl ? (
                 <a
                   href={notice.account.stripeUrl}

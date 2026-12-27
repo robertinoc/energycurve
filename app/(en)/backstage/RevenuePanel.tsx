@@ -20,7 +20,7 @@ import { AboutData } from "./AboutData"
 import { Bento, BentoLabel } from "./BackstagePrimitives"
 
 /**
- * Revenue on the Users tab: who pays, who stopped and why, and the path from a
+ * The Revenue page: what comes in, who pays, who stopped and why, and the path from a
  * sales wall to a payment. Server component; every number carries its source
  * and its limit next to it, like the rest of the panel.
  */
@@ -295,9 +295,9 @@ export function RevenuePanel({
     <section className="space-y-3" aria-label="Revenue">
       {data && report ? (
         <>
+          <Estimate report={report} />
           <Paying report={report} wallEvents={wallEvents} />
           <Stopped report={report} wallEvents={wallEvents} orphanCheckouts={data.orphanCheckouts} />
-          <Estimate report={report} />
           <Funnel funnel={buildWallFunnel(users, wallEvents, data.checkouts)} />
         </>
       ) : (

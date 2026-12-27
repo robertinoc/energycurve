@@ -670,6 +670,15 @@ in dev and production the same day, by Robertino.
   accounts created since say it didn't work.
 - `lib/backstage/opportunities.ts`, `lib/backstage/opportunity-work.ts`.
 
+## Backstage Users: summary cards and a page per topic (26 Dec 2026)
+
+**Status:** In a PR, not merged. Stacked on the Opportunities one.
+
+- Four cards replace the closed «Details» rows, above the table. Each opens its
+  page: `/backstage/revenue`, `/origin`, `/audience`, `/operations`. Every page
+  checks for an admin itself.
+- Same data and same panels as before; Users reads less (no activity feed).
+
 ## Suggested order scored against the set's own target (B22, 18 Dec 2026)
 
 **Status:** Merged on 18 Dec 2026 (#366, 11:33 UTC). Decided by Robertino on

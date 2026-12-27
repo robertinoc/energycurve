@@ -1,7 +1,7 @@
 /**
- * The numbers each closed «Details» section shows in its header, and the one
- * line above the cards when something needs a person. Built from the same data
- * as the panels inside, so a header can't say something its panel doesn't.
+ * What each page under Users says on its card, and the one line above the cards
+ * when something needs a person. Built from the same data as the panels, so a
+ * card can't say something its page doesn't.
  */
 import type { ChannelSlice } from "@/lib/backstage/acquisition"
 import { CHANNEL_META } from "@/lib/backstage/channels"
@@ -25,68 +25,147 @@ export function failingPayments(report: RevenueReport): number {
   )
 }
 
-export function revenueSummary(report: RevenueReport | null): string {
-  if (!report) return "billing could not be read"
+/** Green when all is well, amber when it needs a person, none when it is just a number. */
+export type SummaryState = "ok" | "warn" | "none"
 
-  const { estimate } = report
-  const money = estimate.available
-    ? `${new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: estimate.currency.toUpperCase(),
-      }).format(estimate.cents / 100)} a month`
-    : "revenue not estimated"
-
-  return [
-    money,
-    `${report.paying.length} paying`,
-    `${plural(failingPayments(report), "payment")} failing`,
-    `${report.stopped.length} stopped`,
-  ].join(" · ")
+export interface SharePart {
+  label: string
+  count: number
+  color: string
 }
 
-export function originSummary(channels: ChannelSlice[]): string {
+/** One card of Users: a big figure, one line and, behind «More», its page. */
+export interface SummaryCard {
+  id: SectionId
+  figure: string
+  line: string
+  state: SummaryState
+  /** Parts of one whole, drawn as a bar. */
+  parts?: SharePart[]
+  facts?: Array<{ label: string; count: number; state: SummaryState }>
+}
+
+export function revenueCard(report: RevenueReport | null): SummaryCard {
+  if (!report) {
+    return { id: "revenue", figure: "?", line: "Billing could not be read", state: "warn" }
+  }
+
+  const { estimate } = report
+  const failing = failingPayments(report)
+
+  return {
+    id: "revenue",
+    figure: estimate.available
+      ? new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: estimate.currency.toUpperCase(),
+        }).format(estimate.cents / 100)
+      : "?",
+    line: estimate.available ? "A month, at list price" : "Could not be estimated",
+    state: "none",
+    facts: [
+      { label: "paying", count: report.paying.length, state: "none" },
+      { label: "failing", count: failing, state: failing > 0 ? "warn" : "ok" },
+      { label: "stopped", count: report.stopped.length, state: "none" },
+    ],
+  }
+}
+
+/** The two biggest, the rest together, and what isn't known. */
+function shareParts(
+  known: SharePart[],
+  unknown: { label: string; count: number }
+): SharePart[] {
+  const sorted = known.filter((part) => part.count > 0).sort((a, b) => b.count - a.count)
+  const rest = sorted.slice(2).reduce((sum, part) => sum + part.count, 0)
+
+  return [
+    ...sorted.slice(0, 2),
+    { label: "Others", count: rest, color: "#9CA3AF" },
+    { ...unknown, color: "#4A4D5C" },
+  ].filter((part) => part.count > 0)
+}
+
+export function originCard(channels: ChannelSlice[]): SummaryCard {
   const total = channels.reduce((sum, slice) => sum + slice.count, 0)
-
-  if (total === 0) return "no signups in this period"
-
   const unknown = channels.find((slice) => slice.channel === "unknown")?.count ?? 0
-  const top = channels
-    .filter((slice) => slice.channel !== "unknown" && slice.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 2)
-    .map((slice) => `${CHANNEL_META[slice.channel].label} ${slice.count}`)
 
-  return [`${percentOf(unknown, total) ?? `${unknown} of ${total}`} unknown`, ...top].join(" · ")
+  return {
+    id: "origin",
+    figure: total === 0 ? "0" : (percentOf(unknown, total) ?? `${unknown} of ${total}`),
+    line: total === 0 ? "No sign-ups yet" : "Of unknown origin",
+    state: "none",
+    parts: shareParts(
+      channels
+        .filter((slice) => slice.channel !== "unknown")
+        .map((slice) => ({
+          label: CHANNEL_META[slice.channel].label,
+          count: slice.count,
+          color: CHANNEL_META[slice.channel].color,
+        })),
+      { label: "Unknown", count: unknown }
+    ),
+  }
 }
 
 /** `countries` comes from `countBy`: most users first. */
-export function audienceSummary(countries: Array<{ key: string; count: number }>): string {
-  if (countries.length === 0) return "no countries recorded"
+export function audienceCard(
+  countries: Array<{ key: string; count: number }>,
+  totalUsers: number
+): SummaryCard {
+  const known = countries.reduce((sum, row) => sum + row.count, 0)
+  const colors = ["#22D3EE", "#A24DE0"]
 
-  return [
-    plural(countries.length, "country", "countries"),
-    ...countries.slice(0, 2).map((row) => `${countryName(row.key)} ${row.count}`),
-  ].join(" · ")
+  return {
+    id: "audience",
+    figure: String(countries.length),
+    line: countries.length === 1 ? "Country" : "Countries",
+    state: "none",
+    parts: shareParts(
+      countries.map((row, index) => ({
+        label: countryName(row.key),
+        count: row.count,
+        color: colors[index] ?? "",
+      })),
+      { label: "Unknown", count: totalUsers - known }
+    ),
+  }
 }
 
-const SMART_ORDER_STATE: Record<SmartOrderHealth["state"], string> = {
-  healthy: "smart ordering working",
-  degraded: "smart ordering falling back",
-  down: "smart ordering down",
-  unknown: "smart ordering unknown",
-  idle: "smart ordering unused",
+const SMART_ORDER_STATE: Record<
+  SmartOrderHealth["state"],
+  { figure: string; state: SummaryState }
+> = {
+  healthy: { figure: "Working", state: "ok" },
+  degraded: { figure: "Falling back", state: "warn" },
+  down: { figure: "Down", state: "warn" },
+  unknown: { figure: "Can't tell", state: "warn" },
+  idle: { figure: "Not used", state: "none" },
 }
 
-export function operationsSummary(input: {
+export function operationsCard(input: {
   privacyRequests: number
   deletions: number
   health: SmartOrderHealth
-}): string {
-  return [
-    plural(input.privacyRequests, "privacy request"),
-    plural(input.deletions, "deletion"),
-    SMART_ORDER_STATE[input.health.state],
-  ].join(" · ")
+}): SummaryCard {
+  return {
+    id: "operations",
+    ...SMART_ORDER_STATE[input.health.state],
+    line: "AI ordering",
+    facts: [
+      {
+        label: input.privacyRequests === 1 ? "privacy request" : "privacy requests",
+        count: input.privacyRequests,
+        state: input.privacyRequests > 0 ? "warn" : "ok",
+      },
+      {
+        // An account waiting out its 30 days needs nobody.
+        label: input.deletions === 1 ? "deletion" : "deletions",
+        count: input.deletions,
+        state: "none",
+      },
+    ],
+  }
 }
 
 /** One problem that needs a person. `key` says which one, so hiding it hides only it. */

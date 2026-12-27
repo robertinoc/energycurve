@@ -4,7 +4,7 @@ import {
   conversionBySource,
   firstAnalysisTiming,
   paidConversion,
-  type AcquisitionUserInput,
+  toAcquisitionInput,
 } from "@/lib/backstage/acquisition"
 import { CHANNEL_META, type ChannelId } from "@/lib/backstage/channels"
 import { countryName } from "@/lib/backstage/country"
@@ -147,21 +147,6 @@ export const SLOW_FIRST_ANALYSIS_HOURS = 48
 const DAY_MS = 24 * 60 * 60 * 1000
 const FREE_PLAYLIST_LIMIT = 3
 
-function toInput(user: BackstageUserRow): AcquisitionUserInput {
-  return {
-    id: user.id,
-    createdAt: user.createdAt,
-    plan: user.plan,
-    firstTouchSource: user.firstTouchSource,
-    firstTouchMedium: user.firstTouchMedium,
-    firstTouchLanding: user.firstTouchLanding,
-    posthogUtmSource: user.utmSource,
-    posthogReferrerDomain: user.referrerDomain,
-    firstAnalysisAt: user.firstAnalysisAt,
-    paidAt: user.paidAt,
-  }
-}
-
 function inBrackets(count: number, of: number): string {
   const rate = percentOf(count, of)
 
@@ -201,7 +186,7 @@ export function buildOpportunities(
   sources: OpportunitySources = { revenue: null, wallEvents: null, heardFrom: null }
 ): Opportunity[] {
   const out: Opportunity[] = []
-  const inputs = users.map(toInput)
+  const inputs = users.map(toAcquisitionInput)
   const active = users.filter((user) => user.suspendedAt === null)
 
   function add(
@@ -454,7 +439,7 @@ export function buildOpportunities(
   }
 
   // Nobody knows where they came from.
-  const isUnknown = (user: BackstageUserRow) => channelOf(toInput(user)) === "unknown"
+  const isUnknown = (user: BackstageUserRow) => channelOf(toAcquisitionInput(user)) === "unknown"
   const unknown = users.filter(isUnknown)
 
   if (
@@ -472,7 +457,7 @@ export function buildOpportunities(
     add("unknown-origin", "medium", {
       figure: share(unknown.length, users.length),
       line: "Sign-ups with no known origin",
-      action: { label: "See origin", href: "/backstage#origin" },
+      action: { label: "See origin", href: "/backstage/origin" },
       solved: !(enough && stillUnknown.length / fresh.length >= UNKNOWN_ORIGIN_SHARE),
       detail: [
         `${unknown.length} of ${users.length} accounts. Those from before the question can't be filled in.`,
@@ -499,7 +484,7 @@ export function buildOpportunities(
       title: `Best channel: ${label(best.source)}`,
       figure: `${Math.round(best.analysed.rate! * 100)}%`,
       line: "Of its sign-ups ran an analysis",
-      action: { label: "See origin", href: "/backstage#origin" },
+      action: { label: "See origin", href: "/backstage/origin" },
       detail: [
         worst
           ? `${counts(best)}. ${counts(worst)}.`

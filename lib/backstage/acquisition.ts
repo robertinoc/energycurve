@@ -95,6 +95,21 @@ export interface AcquisitionUserInput {
   paidAt: string | null
 }
 
+export function toAcquisitionInput(user: BackstageUserRow): AcquisitionUserInput {
+  return {
+    id: user.id,
+    createdAt: user.createdAt,
+    plan: user.plan,
+    firstTouchSource: user.firstTouchSource,
+    firstTouchMedium: user.firstTouchMedium,
+    firstTouchLanding: user.firstTouchLanding,
+    posthogUtmSource: user.utmSource,
+    posthogReferrerDomain: user.referrerDomain,
+    firstAnalysisAt: user.firstAnalysisAt,
+    paidAt: user.paidAt,
+  }
+}
+
 export const TOOLS = [
   "energy_curve",
   "camelot_wheel",

@@ -16,8 +16,8 @@ Under it, a **Product** group with what only that product has (EnergyCurve: AI
 usage and Audio spike). On a phone the menu is one row that scrolls sideways.
 
 **Sub-items** hang from their section: always open in the side menu, and on a
-phone only under the section you are in. Year has one per year, the current one
-by default.
+phone only under the section you are in. Users has Revenue, Origin, Audience and
+Operations. Year has one per year, the current one by default.
 
 A section with nothing to show is left out, never shipped empty.
 **EnergyCurve has no Feedback section today**: there is no feedback survey yet.
@@ -30,9 +30,15 @@ A section with nothing to show is left out, never shipped empty.
    needs a person (see «Health line» below)
 3. Eight KPI cards: name, number, one line of six words at most. The definition
    sits behind an info icon; how they add up, in a closed «How these are counted»
-4. Table, 10 rows by default
-5. «Details», four closed sections whose headers show their key numbers:
-   Revenue, Origin, Audience, Operations. A link to a section opens it
+4. Four cards, each with its «More» to its own page:
+   - Revenue: the monthly income big; how many pay, fail (amber) and stopped
+   - Origin: the share of unknown origin, and a bar with the two main channels
+   - Audience: how many countries, and a bar with the two main ones
+   - Operations: the state of AI ordering in colour, open privacy requests, deletions
+5. Table, 10 rows by default
+
+The detail lives in the four pages, not on this screen. A bar always names its
+parts with their counts, «Unknown» included.
 
 Sources and limits sit in a closed «About this data» at the foot of each panel.
 Outside those, no text runs past one line at 1440 px. The mono face is for

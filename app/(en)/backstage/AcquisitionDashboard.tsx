@@ -15,6 +15,7 @@ import {
   firstAnalysisTiming,
   paidConversion,
   signupsByToolLanding,
+  toAcquisitionInput,
   type BackstageAcquisitionStatus,
   type ChannelSlice,
   type Ratio,
@@ -514,18 +515,7 @@ export function useAcquisition(
 
   return useMemo(() => {
     const cohort = users.filter((user) => joinedInRange(user, range))
-    const inputs = cohort.map((user) => ({
-      id: user.id,
-      createdAt: user.createdAt,
-      plan: user.plan,
-      firstTouchSource: user.firstTouchSource,
-      firstTouchMedium: user.firstTouchMedium,
-      firstTouchLanding: user.firstTouchLanding,
-      posthogUtmSource: user.utmSource,
-      posthogReferrerDomain: user.referrerDomain,
-      firstAnalysisAt: user.firstAnalysisAt,
-      paidAt: user.paidAt,
-    }))
+    const inputs = cohort.map(toAcquisitionInput)
 
     return {
       cohort,

@@ -534,15 +534,14 @@ describe("every new read is behind the backstage's access control", () => {
 
   it("renders inside the backstage layout, which runs the guard before anything else", () => {
     const layout = readFileSync(join(ROOT, "app/(en)/backstage/layout.tsx"), "utf8")
-    const page = readFileSync(join(ROOT, "app/(en)/backstage/page.tsx"), "utf8")
+    const page = readFileSync(join(ROOT, "app/(en)/backstage/origin/page.tsx"), "utf8")
     const dashboards = readFileSync(
       join(ROOT, "app/(en)/backstage/DecisionDashboards.tsx"),
       "utf8"
     )
 
-    // The page mounts DecisionDashboards, which owns the shared period and
-    // renders the acquisition panels inside the same guarded layout.
-    expect(page).toContain("<DecisionDashboards")
+    // The Origin page mounts the panels, inside the same guarded layout.
+    expect(page).toContain("<OriginDashboard")
     expect(dashboards).toContain("<OriginPanels")
     expect(layout).toMatch(/const session = await requireBackstageSession\(\)/)
   })
