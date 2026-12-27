@@ -15,7 +15,8 @@ const PAGES: Array<[path: string, heading: string]> = [
   ["/backstage/opportunities", "What the data says"],
   ["/backstage/ai-usage", "Smart orderings made by the AI"],
   ["/backstage/analytics", "Product metrics from PostHog"],
-  ["/backstage/year-2026", "The year month by month"],
+  ["/backstage/year/2026", "Month by month"],
+  ["/backstage/year/2026/report", "What each number is"],
 ]
 
 for (const [path, text] of PAGES) {

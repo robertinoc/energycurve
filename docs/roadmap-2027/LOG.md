@@ -3,6 +3,17 @@
 Una entrada por sesión, la más nueva arriba: fecha, cuenta, qué se hizo, tareas
 de Asana tocadas y PRs. El circuito está en [`README.md`](README.md).
 
+## 26/12/2026 · cuenta Migbirds (Claude Code), Year por año
+
+- **Qué se hizo:** el backstage tiene una página por año (2026, 2027 y las que
+  vengan), con seis tarjetas y sus barras por mes. El texto largo pasó a un ícono
+  por fila, a la vista «Report» y al CSV. `/backstage/year-2026` redirige.
+- **Migración 0042 escrita y sin aplicar** (pendientes, fila 67): guarda cada mes
+  cuántas cuentas pagan por plan y cuántas son de cortesía. Un cron diario
+  reescribe la fila del mes en curso.
+- **Asana:** nada tocado.
+- **PRs:** el de `claude/backstage-year-por-anio`, sin mergear.
+
 ## 26/12/2026 · cuenta Migbirds (Claude Code)
 
 - **Qué se hizo:** los avisos de arriba de Users en el backstage se pueden

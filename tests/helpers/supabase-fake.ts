@@ -62,7 +62,7 @@ export interface FakeSupabase {
 
 export interface Statement {
   table: string
-  op: "select" | "insert" | "update" | "delete"
+  op: "select" | "insert" | "update" | "delete" | "upsert"
   filters: Array<[string, string, unknown]>
   rowsTouched: number
   /**
@@ -129,6 +129,7 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
   private filters: Filter[] = []
   private op: Statement["op"] = "select"
   private payload: Row | Row[] | null = null
+  private conflictColumn = "id"
   private single_ = false
   private maybe = false
   private wantsReturn = true
@@ -207,6 +208,15 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
   insert(payload: Row | Row[]) {
     this.op = "insert"
     this.payload = payload
+    this.wantsReturn = false
+    return this
+  }
+
+  /** One row, on one conflict column: the only shape modelled. */
+  upsert(payload: Row, options?: { onConflict?: string }) {
+    this.op = "upsert"
+    this.payload = payload
+    this.conflictColumn = options?.onConflict ?? "id"
     this.wantsReturn = false
     return this
   }
@@ -389,6 +399,18 @@ class Builder implements PromiseLike<{ data: unknown; error: unknown }> {
       this.rows.push(...created)
       this.record(created.length)
       return this.shape(created)
+    }
+
+    if (this.op === "upsert") {
+      const incoming = this.payload as Row
+      const existing = this.rows.find(
+        (row) => row[this.conflictColumn] === incoming[this.conflictColumn]
+      )
+      const stored = existing ? Object.assign(existing, incoming) : { ...incoming }
+
+      if (!existing) this.rows.push(stored)
+      this.record(1)
+      return this.shape([stored])
     }
 
     if (this.op === "update") {

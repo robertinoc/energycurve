@@ -71,9 +71,13 @@ red, `/` da 1,04 s.
 Antes de este cambio, con #383 y #384 desplegados, 26/12, tres corridas del
 aplicado desde Sudamérica (`gru1`): `/` **2,28 s** (1,60–2,60), `/es` **2,30 s**
 (2,15–2,38), `/pricing` **2,16 s**. El HTML tardó 0,34–0,41 s en empezar a llegar;
-un archivo del CDN, 0,18 s. Esa diferencia es la que ataca el punto 1, y **su
-efecto en producción todavía no está medido**: se mide después del deploy con
-`node scripts/measure-lcp.mjs --base https://energycurve.app` (banco PERF26).
+un archivo del CDN, 0,18 s. Esa diferencia es la que ataca el punto 1.
+
+Después, con #388 desplegado, mismo día y mismo lugar, cinco corridas
+(`node scripts/measure-lcp.mjs --base https://energycurve.app`): `/` **1,97 s**,
+`/es` **1,94 s**, `/pricing` **1,83 s**. El HTML empieza a llegar en 0,19–0,23 s,
+con `x-vercel-cache: HIT`. La primera visita después de un deploy, sin caché,
+espera entre 0,5 y 1 s. Con datos y en un teléfono de verdad falta (banco PERF26).
 
 Los 7,1 s de la auditoría del 26/12 fueron una sola carga con la portada vieja.
 No se reprodujeron.

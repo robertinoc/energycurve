@@ -43,6 +43,31 @@ export interface Database {
           },
         ]
       }
+      // Migration 0042: counts only, no personal data.
+      monthly_plan_counts: {
+        Row: {
+          month: string
+          taken_at: string
+          paying_pro: number
+          paying_pro_plus: number
+          courtesy: number
+        }
+        Insert: {
+          month: string
+          taken_at?: string
+          paying_pro: number
+          paying_pro_plus: number
+          courtesy: number
+        }
+        Update: {
+          month?: string
+          taken_at?: string
+          paying_pro?: number
+          paying_pro_plus?: number
+          courtesy?: number
+        }
+        Relationships: []
+      }
       smart_order_runs: {
         Row: {
           id: string

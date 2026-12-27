@@ -1,43 +1,76 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { snapshotYears } from "@/lib/backstage/snapshot-years"
 import { cn } from "@/lib/utils"
 
+interface NavEntry {
+  href: string
+  label: string
+  children?: Array<{ href: string; label: string }>
+}
+
 /** Order and grouping are the common contract's (docs/backstage-contract.md). */
-const SECTIONS = [
+const SECTIONS: NavEntry[] = [
   { href: "/backstage", label: "Users" },
   { href: "/backstage/opportunities", label: "Opportunities" },
   { href: "/backstage/analytics", label: "Analytics" },
   // Feedback goes here once there is a survey to show.
-  { href: "/backstage/year-2026", label: "Year" },
-] as const
+  {
+    href: "/backstage/year",
+    label: "Year",
+    children: snapshotYears().map((year) => ({
+      href: `/backstage/year/${year}`,
+      label: String(year),
+    })),
+  },
+]
 
-const PRODUCT = [
+const PRODUCT: NavEntry[] = [
   { href: "/backstage/ai-usage", label: "AI usage" },
   { href: "/backstage/audio-spike", label: "Audio spike" },
-] as const
+]
+
+/** «/backstage» is every page's prefix, so it only counts as itself. */
+function isIn(pathname: string, href: string): boolean {
+  return pathname === href || (href !== "/backstage" && pathname.startsWith(`${href}/`))
+}
 
 export function BackstageNav() {
   const pathname = usePathname()
+  const nav = useRef<HTMLElement>(null)
 
-  const item = (entry: { href: string; label: string }) => {
-    const active =
-      entry.href === "/backstage"
-        ? pathname === "/backstage"
-        : pathname.startsWith(entry.href)
+  // On a phone the row scrolls sideways: bring the current page into sight.
+  useEffect(() => {
+    const row = nav.current
+    const current = row?.querySelector<HTMLElement>("[aria-current]")
+
+    if (row && current) {
+      row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
+    }
+  }, [pathname])
+
+  const link = (entry: NavEntry, sub = false) => {
+    const active = isIn(pathname, entry.href)
+    // With a sub-item open, that one is the current page and not its parent.
+    const current = active && !entry.children?.some((child) => isIn(pathname, child.href))
 
     return (
       <Link
         key={entry.href}
         href={entry.href}
-        aria-current={active ? "page" : undefined}
+        aria-current={current ? "page" : undefined}
         className={cn(
-          "shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold transition-colors",
-          active
+          "shrink-0 whitespace-nowrap rounded-lg px-3 font-bold transition-colors",
+          sub ? "py-2 text-[13px] lg:ml-3 lg:py-1.5" : "py-2 text-sm",
+          current
             ? "bg-ec-raised text-ec-text"
-            : "text-ec-text-dim hover:text-ec-text-muted"
+            : active
+              ? "text-ec-text"
+              : "text-ec-text-dim hover:text-ec-text-muted"
         )}
       >
         {entry.label}
@@ -45,9 +78,25 @@ export function BackstageNav() {
     )
   }
 
+  const item = (entry: NavEntry) => (
+    <div key={entry.href} className="contents">
+      {link(entry)}
+      {entry.children ? (
+        // On a phone, only the open section unfolds: the row stays short.
+        <div className={cn(isIn(pathname, entry.href) ? "contents" : "hidden lg:contents")}>
+          {entry.children.map((child) => link(child, true))}
+        </div>
+      ) : null}
+    </div>
+  )
+
   // One row that scrolls sideways on a phone, a column from `lg` up.
   return (
-    <nav aria-label="Backstage" className="flex items-center gap-1 overflow-x-auto lg:flex-col lg:items-stretch">
+    <nav
+      ref={nav}
+      aria-label="Backstage"
+      className="relative flex items-center gap-1 overflow-x-auto lg:flex-col lg:items-stretch"
+    >
       {SECTIONS.map(item)}
       <p className="shrink-0 pl-3 font-mono text-[10.5px] uppercase tracking-wider text-ec-text-dim lg:pt-5 lg:pb-1">
         Product

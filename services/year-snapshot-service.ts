@@ -2,7 +2,6 @@ import "server-only"
 
 import { fetchMonthlyCheckouts } from "@/lib/backstage/posthog-reporting"
 import {
-  SNAPSHOT_YEAR,
   buildYearSnapshot,
   type SnapshotRead,
   type YearSnapshot,
@@ -10,9 +9,10 @@ import {
 import { logError, logWarn } from "@/lib/observability/logger"
 import { fetchAllRows, type PaginatedResult } from "@/lib/supabase/paginate"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { readMonthlyPlanCounts } from "@/services/monthly-plan-counts-service"
 
 /**
- * The reads behind the backstage "Year 2026" tab.
+ * The reads behind the backstage Year pages.
  *
  * Each one fails on its own: a missing table or a silent PostHog costs its rows,
  * which then read "no data", and not the page. Every table read pages past
@@ -44,10 +44,13 @@ function toRead<TIn, TOut>(
   return { available: true, truncated: result.truncated, rows: result.rows.map(map) }
 }
 
-export async function getYearSnapshot(now: Date = new Date()): Promise<YearSnapshot> {
+export async function getYearSnapshot(
+  year: number,
+  now: Date = new Date()
+): Promise<YearSnapshot> {
   const supabase = getSupabaseAdminClient()
 
-  const [profiles, playlists, analyses, payments, firstBillingRow, allowance, runs, checkouts] =
+  const [profiles, playlists, analyses, payments, firstBillingRow, allowance, runs, checkouts, planCounts] =
     await Promise.all([
       fetchAllRows<{ id: string; email: string; created_at: string; plan: string; plan_status: string | null }>(
         (from, to) =>
@@ -100,7 +103,8 @@ export async function getYearSnapshot(now: Date = new Date()): Promise<YearSnaps
           .order("id", { ascending: true })
           .range(from, to)
       ),
-      fetchMonthlyCheckouts(SNAPSHOT_YEAR),
+      fetchMonthlyCheckouts(year),
+      readMonthlyPlanCounts(),
     ])
 
   const activity = (row: { user_id: string; created_at: string }) => ({
@@ -116,6 +120,7 @@ export async function getYearSnapshot(now: Date = new Date()): Promise<YearSnaps
   }
 
   return buildYearSnapshot({
+    year,
     now,
     courtesyList: process.env.COMP_PRO_PLUS_EMAILS,
     profiles: toRead("profiles", profiles, (row) => ({
@@ -144,5 +149,6 @@ export async function getYearSnapshot(now: Date = new Date()): Promise<YearSnaps
       source: row.source === "claude" ? ("claude" as const) : ("fallback" as const),
     })),
     checkouts,
+    planCounts,
   })
 }

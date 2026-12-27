@@ -1,8 +1,8 @@
 import { planCategory } from "@/lib/backstage/plan-category"
 
 /**
- * The 2026 year-end snapshot: seven questions, month by month, each with where
- * the number comes from and what it can't say.
+ * One year of the product, month by month, each number with where it comes from
+ * and what it can't say.
  *
  * Three rules hold it together:
  *
@@ -18,8 +18,6 @@ import { planCategory } from "@/lib/backstage/plan-category"
  * Months are UTC, whatever the machine's time zone. Pure: the reads live in
  * `services/year-snapshot-service.ts`.
  */
-
-export const SNAPSHOT_YEAR = 2026
 
 /**
  * The AI was out of credit: the first sighting and the day it came back
@@ -64,6 +62,16 @@ export interface SnapshotRun {
   source: "claude" | "fallback"
 }
 
+/** The counts kept for a month that is over (migration 0042). */
+export interface SnapshotPlanCounts {
+  /** `YYYY-MM`, UTC. */
+  month: string
+  takenAt: string
+  pro: number
+  proPlus: number
+  courtesy: number
+}
+
 /** One month of PostHog's server events. */
 export interface SnapshotCheckoutMonth {
   /** `YYYY-MM`, UTC. */
@@ -75,6 +83,7 @@ export interface SnapshotCheckoutMonth {
 }
 
 export interface SnapshotInput {
+  year: number
   profiles: SnapshotRead<SnapshotProfile>
   playlists: SnapshotRead<SnapshotActivity>
   analyses: SnapshotRead<SnapshotActivity>
@@ -86,6 +95,7 @@ export interface SnapshotInput {
   runs: SnapshotRead<SnapshotRun>
   /** Null when PostHog reporting isn't configured or the query failed. */
   checkouts: SnapshotCheckoutMonth[] | null
+  planCounts: SnapshotRead<SnapshotPlanCounts>
   /** Raw `COMP_PRO_PLUS_EMAILS`: compared here, never in the report. */
   courtesyList?: string
   now?: Date
@@ -126,6 +136,11 @@ export interface SnapshotMetric {
   since: string
   limit: string
 }
+
+const PLAN_COUNTS_SOURCE =
+  "Supabase: profiles.plan and plan_status for the current month, monthly_plan_counts for the ones that are over"
+const PLAN_COUNTS_SINCE =
+  "The first monthly count kept (migration 0042). Before it, only the current month is known"
 
 const DELETIONS =
   "Deleting an account or a set deletes its rows, so a past month can only go down."
@@ -192,31 +207,33 @@ export const SNAPSHOT_METRICS: readonly SnapshotMetric[] = [
   {
     id: "paying_pro",
     label: "Paying PRO",
-    definition: "Accounts entitled to PRO through Stripe, as of today.",
-    source: "Supabase, profiles.plan and plan_status, mirrored from Stripe",
-    since: "12 Aug 2026, migration 0012",
+    definition:
+      "Accounts entitled to PRO through Stripe: today for the current month, on the day of the last count for one that is over.",
+    source: PLAN_COUNTS_SOURCE,
+    since: PLAN_COUNTS_SINCE,
     limit:
-      "Only today's plan is stored, so earlier months can't be rebuilt. Includes a failed payment Stripe is still retrying.",
+      "A month without a count can't be rebuilt. Includes a failed payment Stripe is still retrying.",
   },
   {
     id: "paying_pro_plus",
     label: "Paying PRO+",
     definition:
-      "Accounts entitled to PRO+ through Stripe, as of today. Gifted accounts left out.",
-    source: "Supabase, profiles.plan and plan_status, mirrored from Stripe",
-    since: "12 Aug 2026, migration 0012",
+      "Accounts entitled to PRO+ through Stripe: today for the current month, on the day of the last count for one that is over. Gifted accounts left out.",
+    source: PLAN_COUNTS_SOURCE,
+    since: PLAN_COUNTS_SINCE,
     limit:
-      "Only today's plan is stored, so earlier months can't be rebuilt. Includes a failed payment Stripe is still retrying.",
+      "A month without a count can't be rebuilt. Includes a failed payment Stripe is still retrying.",
   },
   {
     id: "courtesy",
     label: "Gifted",
     definition:
-      "Accounts with PRO+ without paying, as of today. They are in the activity rows above, never in the paying ones.",
-    source: "The courtesy list in the environment, matched against the accounts",
-    since: "Read live; no history",
+      "Accounts with PRO+ without paying: today for the current month, on the day of the last count for one that is over. They are in the activity rows above, never in the paying ones.",
+    source:
+      "The courtesy list in the environment, matched against the accounts; monthly_plan_counts for the months that are over",
+    since: PLAN_COUNTS_SINCE,
     limit:
-      "The list has no dates. A listed account that also pays counts here, because that is how the app resolves its plan.",
+      "The list has no dates, so a month without a count can't be rebuilt. A listed account that also pays counts here, because that is how the app resolves its plan.",
   },
   {
     id: "ai_orderings",
@@ -246,7 +263,7 @@ export interface SnapshotRow extends SnapshotMetric {
   /**
    * The whole year on record. Accounts are counted once, so for the rows that
    * count accounts it is not the sum of the months. Null where a yearly figure
-   * would mean nothing (the "as of today" rows).
+   * would mean nothing (how many paid at a given moment).
    */
   onRecord: number | null
   /** First record the source holds, `YYYY-MM-DD`; null when it has none. */
@@ -255,6 +272,8 @@ export interface SnapshotRow extends SnapshotMetric {
 
 export interface YearSnapshot {
   year: number
+  /** False when the monthly counts can't be read, so months are being lost. */
+  planCountsReadable: boolean
   /** `YYYY-MM`, January first. */
   months: string[]
   /** `YYYY-MM-DD` UTC, the day this was read. */
@@ -273,6 +292,13 @@ function utcDay(iso: string): string | null {
   const date = new Date(iso)
 
   return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10)
+}
+
+/** "2027-02" → "2027-02-28". */
+function lastDayOf(month: string): string {
+  return new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0))
+    .toISOString()
+    .slice(0, 10)
 }
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -316,9 +342,9 @@ const READ_FAILED = "The read failed, so this is unknown, not zero."
 export function buildYearSnapshot(input: SnapshotInput): YearSnapshot {
   const now = input.now ?? new Date()
   const asOf = now.toISOString().slice(0, 10)
-  const months = snapshotMonths(SNAPSHOT_YEAR)
+  const months = snapshotMonths(input.year)
   const thisMonth = asOf.slice(0, 7)
-  const inYear = (day: string) => day.startsWith(`${SNAPSHOT_YEAR}-`)
+  const inYear = (day: string) => day.startsWith(`${input.year}-`)
   const inProgress = `Month in progress: up to ${dayLabel(asOf)}.`
 
   const join = (...notes: Array<string | null | false>) =>
@@ -565,24 +591,53 @@ export function buildYearSnapshot(input: SnapshotInput): YearSnapshot {
     }
   })
 
-  /** Today's plan belongs to the month today is in, and to no other. */
-  function today(kind: "pro" | "pro_plus" | "courtesy"): SnapshotCell[] {
+  const kept = new Map(
+    (input.planCounts.available ? input.planCounts.rows : []).map((row) => [row.month, row])
+  )
+
+  /** Live for the month today is in; the kept count for one that is over. */
+  function plans(kind: "pro" | "pro_plus" | "courtesy"): SnapshotCell[] {
     return months.map((month) => {
       if (month > thisMonth) return { kind: "no_data", note: "The month hasn't started." }
-      if (!input.profiles.available) return { kind: "no_data", note: READ_FAILED }
-      if (month !== thisMonth) {
-        return { kind: "no_data", note: "Only today's plan is stored: there is no history." }
+
+      if (month === thisMonth) {
+        return input.profiles.available
+          ? {
+              kind: "value",
+              value: [...category.values()].filter((value) => value === kind).length,
+              atLeast: input.profiles.truncated,
+              partial: false,
+              note: `As of ${dayLabel(asOf)}.`,
+            }
+          : { kind: "no_data", note: READ_FAILED }
+      }
+
+      const count = kept.get(month)
+      const takenOn = count ? utcDay(count.takenAt) : null
+
+      if (!count || !takenOn) {
+        return {
+          kind: "no_data",
+          note: input.planCounts.available
+            ? "No count was kept for this month."
+            : "The monthly counts couldn't be read.",
+        }
       }
 
       return {
         kind: "value",
-        value: [...category.values()].filter((value) => value === kind).length,
-        atLeast: input.profiles.truncated,
-        partial: false,
-        note: `As of ${dayLabel(asOf)}.`,
+        value: { pro: count.pro, pro_plus: count.proPlus, courtesy: count.courtesy }[kind],
+        atLeast: false,
+        // The daily run missed the end of the month: say from which day it is.
+        partial: takenOn < lastDayOf(month),
+        note: `As of ${dayLabel(takenOn)}.`,
       }
     })
   }
+
+  const planCountsSince = earliest(
+    [...kept.values()].flatMap((row) => utcDay(row.takenAt) ?? [])
+  )
 
   const paymentsRead = {
     available: input.payments.available && input.profiles.available,
@@ -642,9 +697,9 @@ export function buildYearSnapshot(input: SnapshotInput): YearSnapshot {
       onRecord: payments.total,
       firstRecord: billingSince,
     },
-    paying_pro: { cells: today("pro"), onRecord: null, firstRecord: null },
-    paying_pro_plus: { cells: today("pro_plus"), onRecord: null, firstRecord: null },
-    courtesy: { cells: today("courtesy"), onRecord: null, firstRecord: null },
+    paying_pro: { cells: plans("pro"), onRecord: null, firstRecord: planCountsSince },
+    paying_pro_plus: { cells: plans("pro_plus"), onRecord: null, firstRecord: planCountsSince },
+    courtesy: { cells: plans("courtesy"), onRecord: null, firstRecord: planCountsSince },
     ai_orderings: {
       cells: aiCells,
       onRecord: aiCells.reduce((sum, cell) => sum + (cell.kind === "value" ? cell.value : 0), 0),
@@ -664,7 +719,8 @@ export function buildYearSnapshot(input: SnapshotInput): YearSnapshot {
   }
 
   return {
-    year: SNAPSHOT_YEAR,
+    year: input.year,
+    planCountsReadable: input.planCounts.available,
     months,
     asOf,
     currentMonth: months.includes(thisMonth) ? thisMonth : null,
@@ -681,6 +737,73 @@ export function buildYearSnapshot(input: SnapshotInput): YearSnapshot {
       }
     }),
   }
+}
+
+export type YearCardId =
+  | "signups"
+  | "created"
+  | "analysed"
+  | "first_payments"
+  | "paying"
+  | "ai_orderings"
+
+/** One total of the year and its months: what the cards on top show. */
+export interface YearCard {
+  id: YearCardId
+  label: string
+  /** Null = no data, never zero. */
+  total: number | null
+  atLeast: boolean
+  /** One line under the number. */
+  sub: string
+  /** January first; null where there is no data. */
+  months: Array<number | null>
+}
+
+export function yearCards(snapshot: YearSnapshot): YearCard[] {
+  const row = (id: SnapshotMetricId) => snapshot.rows.find((item) => item.id === id)!
+  const valueOf = (cell: SnapshotCell) => (cell.kind === "value" ? cell.value : null)
+
+  const ofYear = (id: Exclude<YearCardId, "paying">, sub: string): YearCard => {
+    const { label, cells, onRecord } = row(id)
+
+    return {
+      id,
+      label,
+      total: onRecord,
+      atLeast: cells.some((cell) => cell.kind === "value" && cell.atLeast),
+      sub,
+      months: cells.map(valueOf),
+    }
+  }
+
+  const [pro, proPlus] = [row("paying_pro").cells, row("paying_pro_plus").cells]
+  const paying = pro.map((cell, index) => {
+    const other = proPlus[index]!
+    return cell.kind === "value" && other.kind === "value" ? cell.value + other.value : null
+  })
+  const over = snapshot.currentMonth === null && snapshot.asOf.slice(0, 4) > String(snapshot.year)
+  // The month that answers «how many pay»: this one, or the last of a year that is over.
+  const at = snapshot.currentMonth ? snapshot.months.indexOf(snapshot.currentMonth) : 11
+
+  return [
+    ofYear("signups", "accounts created"),
+    ofYear("created", "accounts with a new set"),
+    ofYear("analysed", "accounts with an analysis"),
+    ofYear("first_payments", "accounts, gifts left out"),
+    {
+      id: "paying",
+      label: over ? "Paying at year end" : "Paying today",
+      total: paying[at] ?? null,
+      atLeast: false,
+      sub:
+        paying[at] === null
+          ? "no count for that month"
+          : `${valueOf(pro[at]!)} PRO · ${valueOf(proPlus[at]!)} PRO+`,
+      months: paying,
+    },
+    ofYear("ai_orderings", "orders made by the AI"),
+  ]
 }
 
 /** What a cell reads, on screen and in the CSV. */
