@@ -53,6 +53,23 @@ figures only.
   email, and counted beside «How these are counted» with a «Show».
 - **Hiding takes a notice off the line, never the data off its panel.**
 
+## Opportunities screen
+
+1. How many cards per level: act, look, know
+2. The cards, most important first: level (high «Act» amber, medium «Look» cyan,
+   info «Know» grey), a big number, one line, the work behind it, **one** action.
+   Numbers with denominators and what to do sit behind «See more»
+3. «Already acted on», closed: what has a fix shipped. It comes back to the board
+   by itself when enough accounts created since say the fix didn't work
+
+- **No name and no email on this screen.** «See them» opens the Users table on
+  exactly those accounts (`?list=<id>`; the ids never travel in the URL).
+- The work state is kept by hand (EnergyCurve: `lib/backstage/opportunity-work.ts`)
+  and each entry names its source. A test fails when the source is gone or done.
+- A rule that couldn't read its data says «Not checked», it is not left out.
+
+> **StageLink has not applied this screen yet.**
+
 ## Year screen, top to bottom
 
 1. Title, with «Report» and «Download CSV»

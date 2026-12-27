@@ -215,6 +215,14 @@ export interface UsersTableInitialFilters {
   plan?: string
   q?: string
   billing?: string
+  /** An opportunity's id: the table opens on exactly its accounts. */
+  list?: string
+}
+
+/** The accounts an opportunity is about, resolved on the server. */
+export interface UsersList {
+  title: string
+  ids: string[]
 }
 
 function pick<T extends string>(
@@ -229,10 +237,12 @@ function pick<T extends string>(
 export function UsersTable({
   users,
   initialFilters = {},
+  list = null,
 }: {
   users: BackstageUserRow[]
   /** From the page URL, so an Opportunities action can land pre-filtered. */
   initialFilters?: UsersTableInitialFilters
+  list?: UsersList | null
 }) {
   const router = useRouter()
   const [query, setQuery] = useState(initialFilters.q ?? "")
@@ -245,6 +255,11 @@ export function UsersTable({
   const [billingFilter, setBillingFilter] = useState<
     (typeof BILLING_FILTERS)[number]
   >(pick(BILLING_FILTERS, initialFilters.billing) ?? "all")
+  const [listOn, setListOn] = useState(list !== null)
+  const listIds = useMemo(
+    () => (list && listOn ? new Set(list.ids) : null),
+    [list, listOn]
+  )
   const [joined, setJoined] = useState<CustomRange>({})
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0])
@@ -281,6 +296,7 @@ export function UsersTable({
     planFilter,
     statusFilter,
     billingFilter,
+    listOn,
     joined,
     sort,
     pageSize,
@@ -292,6 +308,10 @@ export function UsersTable({
     const joinedRange = resolveRange("custom", joined, now)
 
     const filtered = users.filter((user) => {
+      if (listIds && !listIds.has(user.id)) {
+        return false
+      }
+
       if (!joinedInRange(user, joinedRange)) {
         return false
       }
@@ -327,7 +347,7 @@ export function UsersTable({
     })
 
     return sortUsers(filtered, sort)
-  }, [users, query, planFilter, statusFilter, billingFilter, joined, sort, now])
+  }, [users, query, planFilter, statusFilter, billingFilter, listIds, joined, sort, now])
 
   const paged = paginate(sortedUsers, page, pageSize)
 
@@ -393,7 +413,7 @@ export function UsersTable({
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle>
-          {query || planFilter !== "all" || statusFilter !== "all" || billingFilter !== "all" || joined.from || joined.to
+          {query || planFilter !== "all" || statusFilter !== "all" || billingFilter !== "all" || listIds || joined.from || joined.to
             ? `${sortedUsers.length} of ${users.length} users`
             : `${users.length} users`}
         </CardTitle>
@@ -410,6 +430,17 @@ export function UsersTable({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {list && listOn ? (
+          <button
+            type="button"
+            onClick={() => setListOn(false)}
+            className="inline-flex items-center gap-2 rounded-full border border-ec-cyan/40 px-3 py-1 text-[13px] font-bold text-ec-cyan hover:bg-ec-cyan/10"
+          >
+            {list.title}
+            <span aria-hidden>×</span>
+            <span className="sr-only">Show everyone</span>
+          </button>
+        ) : null}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <FilterGroup
             label="Plan"

@@ -40,11 +40,15 @@ vi.mock("@/services/smart-order-run-service", () => ({
 vi.mock("@/services/ai-usage-service", () => ({
   getAiUsageReport: () => read("ai-usage"),
 }))
+vi.mock("@/services/backstage-revenue-service", () => ({
+  getRevenueData: () => read("revenue"),
+}))
 vi.mock("@/services/year-snapshot-service", () => ({
   getYearSnapshot: () => read("year"),
 }))
 vi.mock("@/lib/backstage/posthog-reporting", () => ({
   fetchToolUsage: () => read("tools"),
+  fetchWallEvents: () => read("walls"),
   isPostHogReportingConfigured: () => false,
 }))
 

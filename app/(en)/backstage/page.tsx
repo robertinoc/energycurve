@@ -23,7 +23,7 @@ import { RevenuePanel } from "./RevenuePanel"
 import { SmartOrderHealthPanel } from "./SmartOrderHealthPanel"
 
 import { DecisionDashboards } from "./DecisionDashboards"
-import { UsersTable } from "./UsersTable"
+import { UsersTable, type UsersTableInitialFilters } from "./UsersTable"
 
 export const metadata: Metadata = {
   title: "Users",
@@ -35,6 +35,7 @@ import {
   isPostHogReportingConfigured,
   PERSON_FACTS_ROW_LIMIT,
 } from "@/lib/backstage/posthog-reporting"
+import { buildOpportunities } from "@/lib/backstage/opportunities"
 import { buildRevenueReport } from "@/lib/backstage/revenue"
 import { HIDDEN_NOTICES_COOKIE, parseHidden } from "@/lib/backstage/hidden-notices"
 import {
@@ -47,7 +48,7 @@ import {
 export default async function BackstageUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; plan?: string; q?: string; billing?: string }>
+  searchParams: Promise<UsersTableInitialFilters>
 }) {
   await requireBackstageSession()
 
@@ -74,6 +75,14 @@ export default async function BackstageUsersPage({
     fetchWallEvents(),
   ])
 
+  // The list an opportunity links to, worked out again here: no ids in the URL.
+  const linked = initialFilters.list
+    ? buildOpportunities(users, kpis, new Date(), {
+        revenue: revenueData,
+        wallEvents,
+        heardFrom,
+      }).find((item) => item.id === initialFilters.list)
+    : undefined
   const report = revenueData ? buildRevenueReport(users, revenueData) : null
   const health = smartOrderHealth(smartOrderRuns)
   const posthogConfigured = isPostHogReportingConfigured()
@@ -127,6 +136,7 @@ export default async function BackstageUsersPage({
           key={JSON.stringify(initialFilters)}
           users={users}
           initialFilters={initialFilters}
+          list={linked ? { title: linked.title, ids: linked.accounts } : null}
         />
       </div>
 
