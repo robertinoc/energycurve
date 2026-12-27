@@ -216,6 +216,16 @@ export const AUTH_ALERT_COPY = {
       es: "No se pudo completar esta solicitud. Revisá la configuración del servidor.",
     },
   },
+  sessionRetry: {
+    title: {
+      en: "We couldn't reach the sign-in service",
+      es: "No pudimos conectar con el acceso",
+    },
+    description: {
+      en: "You are still signed in. Check your connection and open the app again.",
+      es: "Tu sesión sigue guardada. Revisá la conexión y volvé a abrir la app.",
+    },
+  },
   socialConfig: {
     title: {
       en: "Google sign-in is not ready yet",
@@ -268,6 +278,7 @@ const ERROR_CODE_TO_ALERT: Record<string, AlertKey> = {
   signup_failed: "signupFailed",
   config: "config",
   social_config: "socialConfig",
+  session_retry: "sessionRetry",
   reset_invalid: "resetInvalid",
   reset_failed: "resetFailed",
 }

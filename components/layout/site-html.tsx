@@ -1,3 +1,4 @@
+import { AppModeMarker } from "@/components/pwa/app-mode-marker"
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker"
 import { FirstTouchCapture } from "@/components/analytics/first-touch"
 import { ConsentRecordReport } from "@/components/privacy/consent-record"
@@ -64,6 +65,7 @@ export function SiteHtml({
         <ConsentRecordReport />
         {/* Escape for the glossary-term tooltips (WCAG 1.4.13, H-19). */}
         <TermTooltipDismiss />
+        <AppModeMarker />
       </body>
     </html>
   )

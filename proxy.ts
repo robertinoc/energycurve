@@ -1,7 +1,9 @@
 import { authkit, handleAuthkitHeaders } from "@workos-inc/authkit-nextjs"
 import { NextResponse, type NextRequest } from "next/server"
 
+import { APP_MODE_COOKIE, appModeFromCookie } from "@/lib/auth/app-mode"
 import { resolveAuthRoute } from "@/lib/auth/auth-routing"
+import { failureReason } from "@/lib/auth/failure-reason"
 import {
   backstageEffectivePathname,
   isBackstageHostname,
@@ -9,6 +11,7 @@ import {
 } from "@/lib/backstage/hosts"
 import { isWorkOSConfigured } from "@/lib/config/infrastructure-status"
 import { logWorkOSRuntimeError } from "@/lib/auth/workos-runtime"
+import { logWarn } from "@/lib/observability/logger"
 
 /**
  * Redirect targets are app-relative paths. While on the backstage
@@ -64,8 +67,21 @@ export default async function proxy(request: NextRequest) {
   let session: Awaited<ReturnType<typeof authkit>>["session"]
   let headers: Awaited<ReturnType<typeof authkit>>["headers"]
 
+  // A renewal that failed for the network keeps the session: say "try again"
+  // instead of showing a bare sign-in form.
+  let sessionKept = false
+
   try {
-    const authResult = await authkit(request)
+    const authResult = await authkit(request, {
+      onSessionRefreshError: ({ error, isTransient }) => {
+        sessionKept = isTransient
+        logWarn("auth.session_refresh_failed", {
+          reason: failureReason(error),
+          transient: isTransient,
+          app: appModeFromCookie(request.cookies.get(APP_MODE_COOKIE)?.value),
+        })
+      },
+    })
     session = authResult.session
     headers = authResult.headers
   } catch (error) {
@@ -99,12 +115,18 @@ export default async function proxy(request: NextRequest) {
   })
 
   if (routeResolution.type === "redirect") {
+    const redirectUrl = buildRedirectUrl(
+      routeResolution.target,
+      request,
+      onBackstageHost
+    )
+
+    if (sessionKept && redirectUrl.pathname === "/login") {
+      redirectUrl.searchParams.set("error", "session_retry")
+    }
+
     return handleAuthkitHeaders(request, headers, {
-      redirect: buildRedirectUrl(
-        routeResolution.target,
-        request,
-        onBackstageHost
-      ).toString(),
+      redirect: redirectUrl.toString(),
     })
   }
 

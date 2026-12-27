@@ -28,6 +28,10 @@ export default defineConfig({
     // The two runners have to be told about each other exactly once, here.
     exclude: [...defaultExclude, "**/.claude/**", "**/.next/**", "e2e/**"],
 
+    // AuthKit is transformed like our own code so a test can stand in for
+    // `next/headers` inside it and drive the real library.
+    server: { deps: { inline: ["@workos-inc/authkit-nextjs"] } },
+
     coverage: {
       provider: "v8",
       reporter: ["text-summary", "json-summary", "html", "lcov"],

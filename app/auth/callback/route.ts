@@ -3,6 +3,8 @@ import { unsealData } from "iron-session"
 import { NextResponse, type NextRequest } from "next/server"
 
 import { captureServerEvent } from "@/lib/analytics/posthog-server"
+import { APP_MODE_COOKIE, appModeFromCookie } from "@/lib/auth/app-mode"
+import { failureReason } from "@/lib/auth/failure-reason"
 import { DEFAULT_RETURN_TO, getSafeReturnTo } from "@/lib/auth/return-to"
 import { signupMethodFromWorkOS } from "@/lib/auth/signup-method"
 import { isWorkOSConfigured } from "@/lib/config/infrastructure-status"
@@ -85,6 +87,10 @@ const authHandler = handleAuth({
   onError: async ({ request, error }) => {
     logError("auth.callback_failed", error, {
       pathname: new URL(request.url).pathname,
+      reason: failureReason(error),
+      app: appModeFromCookie(
+        (request as NextRequest).cookies?.get(APP_MODE_COOKIE)?.value
+      ),
     })
 
     return loginErrorRedirect(request, "auth")
