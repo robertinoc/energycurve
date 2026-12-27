@@ -23,6 +23,7 @@ import {
   formatTemplate,
 } from "@/lib/content/analysis-copy"
 import { buildReturnToHref } from "@/lib/auth/return-to"
+import { neverImportedTagEnergy } from "@/services/playlist-service"
 import { importCoverage } from "@/lib/playlists/import-coverage"
 import { parseSourceHeader } from "@/lib/playlists/source-entry"
 import { neverAsked } from "@/lib/product/heard-from"
@@ -110,6 +111,13 @@ export default async function PlaylistAnalysisPage({
   }
 
   const { playlist, energies, analysis, recommendations } = result
+
+  const neverHadTagEnergy =
+    auto &&
+    playlist.import_source !== "text" &&
+    playlist.tracks.every((track) => track.energy_score === null)
+      ? await neverImportedTagEnergy(profile.id, playlist)
+      : false
 
   // The venue check, on the screen that reorders the set. Gated inside the service,
   // so this runs unconditionally and a reader without residency mode gets an empty
@@ -228,6 +236,8 @@ export default async function PlaylistAnalysisPage({
             )}
             importSource={playlist.import_source}
             locale={locale}
+            playlistId={playlist.id}
+            neverHadTagEnergy={neverHadTagEnergy}
             nextStep={
               <Link
                 href={backHref}

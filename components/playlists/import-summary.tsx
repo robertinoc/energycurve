@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { Check, Info, Minus, TriangleAlert, X } from "lucide-react"
+import { Check, Info, Minus, X } from "lucide-react"
 
 import { formatTemplate } from "@/lib/content/analysis-copy"
 import { DASHBOARD_COPY } from "@/lib/content/dashboard-copy"
@@ -48,11 +48,17 @@ export function ImportSummary({
   coverage,
   importSource,
   locale,
+  playlistId,
+  neverHadTagEnergy = false,
   nextStep,
 }: {
   coverage: ImportCoverage
   importSource: string | null
   locale: SiteLocale
+  /** Where the energy gets typed: this set's table. */
+  playlistId: string
+  /** Earlier imports never carried energy in their tags either: one line is enough. */
+  neverHadTagEnergy?: boolean
   /** Rendered last, inside the card. Omitted when there is no step to offer. */
   nextStep?: ReactNode
 }) {
@@ -63,8 +69,19 @@ export function ImportSummary({
   }
 
   const noEnergy = coverage.counts.energy === 0
-  const energyUnsupported =
-    coverageStatus(coverage, "energy", importSource) === "unsupported"
+  // What the engine falls back to with no energy value: tempo, else position.
+  const used = [
+    coverage.counts.bpm > 0
+      ? formatTemplate(COPY.usedBpm[locale], { count: coverage.counts.bpm })
+      : null,
+    coverage.tracks > coverage.counts.bpm
+      ? formatTemplate(COPY.usedPosition[locale], {
+          count: coverage.tracks - coverage.counts.bpm,
+        })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
 
   return (
     <section
@@ -126,25 +143,38 @@ export function ImportSummary({
         </p>
       ) : null}
 
-      {noEnergy && !energyUnsupported ? (
-        <div className="mt-3 border-t border-white/[0.07] pt-3">
-          <p className="flex items-start gap-1.5 text-[11.5px] font-medium leading-5 text-[#F5C15E]">
-            <TriangleAlert aria-hidden className="mt-0.5 size-3 shrink-0" />
-            {COPY.noEnergyTitle[locale]}
-          </p>
-          <p className="mt-1 text-[11.5px] leading-5 text-white/56">
-            {COPY.noEnergyBody[locale]}
-          </p>
-        </div>
-      ) : null}
-
       {noEnergy ? (
-        <Link
-          href={localizedPath("/energy-tags", locale)}
-          className="mt-2 inline-block text-[11.5px] font-medium text-[#C79BF0] underline decoration-white/20 underline-offset-2 transition hover:text-white"
-        >
-          {COPY.energyDocsLink[locale]} →
-        </Link>
+        <div data-testid="no-energy" className="mt-3 border-t border-white/[0.07] pt-3">
+          {neverHadTagEnergy ? (
+            <p className="text-[11.5px] leading-5 text-white/70">
+              {COPY.noEnergyShort[locale]} {used}.
+            </p>
+          ) : (
+            <>
+              <p className="text-[12px] font-medium leading-5 text-white/85">
+                {COPY.noEnergyTitle[locale]}
+              </p>
+              <p className="mt-0.5 text-[11.5px] leading-5 text-white/62">
+                {COPY.noEnergyUsed[locale]} {used}.
+              </p>
+            </>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+            {/* A plain anchor: the hash change is what the table listens to. */}
+            <a
+              href={`/dashboard/playlists/${playlistId}#energy`}
+              className="rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-3 py-1 text-[12px] font-semibold text-ec-cyan transition hover:bg-[#22D3EE]/16"
+            >
+              {COPY.addEnergyCta[locale]}
+            </a>
+            <Link
+              href={localizedPath("/energy-tags", locale)}
+              className="text-[11.5px] text-white/56 underline decoration-white/20 underline-offset-2 transition hover:text-white"
+            >
+              {COPY.energyDocsLink[locale]}
+            </Link>
+          </div>
+        </div>
       ) : null}
 
       {nextStep}

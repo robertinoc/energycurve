@@ -6,7 +6,7 @@ locale: es
 translationOf: order-a-dj-set-from-a-text-list
 targetQuery: "ordenar set de DJ sin Rekordbox"
 publishedAt: 2026-08-20
-updatedAt: 2026-10-21
+updatedAt: 2026-12-26
 tags: orden del set, importar, sin librería
 ---
 
@@ -44,7 +44,7 @@ el nombre del archivo.
 |---|---|---|---|
 | Lista de texto pegada | estimado por género | no | estimada por posición |
 | Export de Rekordbox / Traktor / M3U8 | del tag | del tag si está | del tag o del BPM |
-| Tus archivos de audio | medido del audio | en validación | del BPM + del audio |
+| Tus archivos de audio | medido del audio | en validación | del tag o del BPM |
 
 Nada de esto es todo o nada. Podés empezar pegando la lista, ver si el análisis te
 dice algo útil, y recién después decidir si vale la pena exportar de tu software.

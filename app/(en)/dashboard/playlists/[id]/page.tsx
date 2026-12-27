@@ -69,7 +69,9 @@ import {
 } from "@/services/collaboration-service"
 import { listCurveTemplates } from "@/services/curve-template-service"
 import { listVersions } from "@/services/version-service"
-import { getOwnedPlaylistWithTracks } from "@/services/playlist-service"
+import {
+  neverImportedTagEnergy,
+  getOwnedPlaylistWithTracks } from "@/services/playlist-service"
 import { ImportArriving } from "@/components/playlists/import-arriving"
 import { importStillArriving } from "@/lib/playlists/import-arrival"
 import {
@@ -184,6 +186,10 @@ export default async function PlaylistDetailPage({
   // have read. When it shows, the next step is how it ends; when it does not,
   // the same note stands on its own.
   const showImportSummary = justImported && playlist.import_source !== "text"
+  const neverHadTagEnergy =
+    showImportSummary && playlist.tracks.every((track) => track.energy_score === null)
+      ? await neverImportedTagEnergy(profile.id, playlist)
+      : false
   const canPrintSetSheet = can(
     billing.plan,
     billing.status,
@@ -468,6 +474,8 @@ export default async function PlaylistDetailPage({
             )}
             importSource={playlist.import_source}
             locale={locale}
+            playlistId={playlist.id}
+            neverHadTagEnergy={neverHadTagEnergy}
             nextStep={
               showNextStep ? (
                 <AnalyzeNextStep playlistId={playlist.id} locale={locale} embedded />

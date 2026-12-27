@@ -6,13 +6,13 @@ locale: es
 translationOf: dj-tracks-with-no-bpm-or-key
 targetQuery: "temas sin BPM ni tonalidad"
 publishedAt: 2026-08-20
-updatedAt: 2026-10-21
+updatedAt: 2026-12-26
 tags: BPM, tonalidad, importar, sin librería
 ---
 
 El BPM se puede leer del audio con confianza. La tonalidad no — detectarla del audio
 es un problema genuinamente difícil y nuestro acierto es del 21%, así que la tenemos
-apagada. La energía se puede estimar del BPM y de otras propiedades del audio, pero
+apagada. La energía se puede estimar del BPM, pero
 una estimación es lo que es. Ése es el resumen honesto, y el resto lo explica.
 
 Todas las guías sobre mezcla armónica y curvas de energía empiezan igual: "tomá tu
@@ -43,9 +43,8 @@ vendemos como más de lo que es: está apagado hasta que lo podamos medir bien.
 
 Si alguien te promete detección de tonalidad perfecta desde el audio, desconfiá.
 
-**La energía se puede estimar** a partir del BPM y de otras características del
-audio — cuán fuerte suena, cuánto cambia el espectro, cuántos ataques por segundo
-tiene. Es una estimación, no una medición.
+**La energía se puede estimar** a partir del BPM. Es una estimación, no una medición.
+Cuán fuerte suena un tema o cuánto pasa adentro hoy no entra en esa estimación.
 
 ## El orden de precedencia que conviene
 

@@ -6,7 +6,7 @@ locale: en
 translationOf: ordenar-un-set-desde-una-lista-de-texto
 targetQuery: "order DJ set without Rekordbox"
 publishedAt: 2026-09-22
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 tags: set order, importing, no library
 ---
 
@@ -46,7 +46,7 @@ filename, and no amount of parsing invents it.
 |---|---|---|---|
 | Pasted text list | estimated by genre | no | estimated by position |
 | Rekordbox / Traktor / M3U8 export | from the tag | from the tag if present | from the tag or the BPM |
-| Your own audio files | measured from the audio | in validation | from BPM + from the audio |
+| Your own audio files | measured from the audio | in validation | from the tag or the BPM |
 
 None of this is all or nothing. You can start by pasting the list, see whether the
 analysis tells you anything useful, and only then decide whether exporting from your
