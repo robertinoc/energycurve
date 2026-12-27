@@ -9,7 +9,10 @@ export function getSafeReturnTo(
     return DEFAULT_RETURN_TO
   }
 
-  if (!value.startsWith("/") || value.startsWith("//")) {
+  // Judged the way a browser resolves it, not by how it starts.
+  const base = "https://app.invalid"
+
+  if (!value.startsWith("/") || new URL(value, base).origin !== base) {
     return DEFAULT_RETURN_TO
   }
 
