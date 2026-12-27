@@ -1,11 +1,12 @@
 import Link from "next/link"
-import { ArrowRight, LockKeyhole } from "lucide-react"
+import { LockKeyhole } from "lucide-react"
 
+import { AuthEmailField } from "@/components/auth/auth-email-field"
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button"
 import { EnergyCurveLogo } from "@/components/brand/energycurve-logo"
 import { PasswordPolicyField } from "@/components/auth/password-policy-field"
 import { DocumentLang } from "@/components/layout/document-lang"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
@@ -135,14 +136,11 @@ export function PasswordAuthPage({
               <Label htmlFor={`${mode}-email`} className="text-white/82">
                 {copy.emailLabel[locale]}
               </Label>
-              <Input
+              <AuthEmailField
                 id={`${mode}-email`}
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className="h-11 px-3.5"
-                placeholder="you@example.com"
+                // «username» is what pairs the field with a saved password.
+                autoComplete={isSignup ? "email" : "username"}
+                restore={Boolean(errorCode)}
               />
             </div>
 
@@ -197,14 +195,10 @@ export function PasswordAuthPage({
               </div>
             ) : null}
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full justify-between ec-gradient-bg text-white shadow-[0_8px_24px_rgba(120,60,220,0.35)]"
-            >
-              {modeCopy.submit[locale]}
-              <ArrowRight className="size-4" />
-            </Button>
+            <AuthSubmitButton
+              label={modeCopy.submit[locale]}
+              pendingLabel={modeCopy.submitting[locale]}
+            />
 
             <div className="text-sm text-white/58">
               {modeCopy.footer[locale]}{" "}
