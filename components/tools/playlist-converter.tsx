@@ -6,11 +6,11 @@ import { ArrowRight, Download, FileCheck2, Upload } from "lucide-react"
 import { CONVERTER_COPY } from "@/lib/content/playlist-converter-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { decodeUploadedText } from "@/lib/playlists/decode-upload"
+import { saveTextFile } from "@/lib/playlists/save-file"
 import {
   ConversionError,
   convertPlaylistFile,
   type ConversionResult,
-  type ConvertedFile,
 } from "@/lib/tools/playlist-converter"
 import { captureToolEvent } from "@/lib/tools/tool-events"
 
@@ -34,23 +34,6 @@ type Stage =
   | { kind: "result"; sourceName: string; result: ConversionResult }
 
 const ACCEPT = ".nml,.m3u8,.m3u"
-
-function saveFile(file: ConvertedFile) {
-  const blob = new Blob([file.contents], { type: file.mimeType })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement("a")
-
-  anchor.href = url
-  anchor.download = file.filename
-  anchor.rel = "noopener"
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-
-  // Revoked on the next tick, not synchronously: Safari has been seen to drop
-  // a download whose URL was revoked before the click had finished dispatching.
-  setTimeout(() => URL.revokeObjectURL(url), 0)
-}
 
 export function PlaylistConverter({ locale }: { locale: SiteLocale }) {
   const copy = CONVERTER_COPY.ui
@@ -245,7 +228,9 @@ export function PlaylistConverter({ locale }: { locale: SiteLocale }) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => saveFile(file)}
+                    onClick={() =>
+                      void saveTextFile(file.filename, file.mimeType, file.contents)
+                    }
                     className="inline-flex items-center gap-2 rounded-full bg-ec-cyan px-4 py-2 text-sm font-semibold text-[#08050F] transition hover:brightness-110"
                     data-testid="converter-download"
                   >
