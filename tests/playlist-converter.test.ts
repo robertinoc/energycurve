@@ -6,7 +6,6 @@ import {
   convertM3u8ToNml,
   convertNmlToM3u8,
   convertPlaylistFile,
-  directionForFilename,
   parseM3u8,
   pathToTraktorParts,
   traktorKeyToPath,
@@ -736,21 +735,6 @@ describe("NML → M3U8 → NML", () => {
 
 // --- The file, either way (what the Flask endpoint used to decide) --------------
 
-describe("directionForFilename", () => {
-  it("sends .nml to M3U8 and .m3u8 or .m3u to NML, in any case", () => {
-    expect(directionForFilename("set.nml")).toBe("nml_to_m3u8")
-    expect(directionForFilename("SET.NML")).toBe("nml_to_m3u8")
-    expect(directionForFilename("set.m3u8")).toBe("m3u8_to_nml")
-    expect(directionForFilename("set.m3u")).toBe("m3u8_to_nml")
-  })
-
-  it("has no direction for anything else", () => {
-    expect(directionForFilename("playlist.txt")).toBeNull()
-    expect(directionForFilename("track.mp3")).toBeNull()
-    expect(directionForFilename("collection.xml")).toBeNull()
-  })
-})
-
 describe("convertPlaylistFile", () => {
   function failure(filename: string, contents: string) {
     try {
@@ -763,12 +747,12 @@ describe("convertPlaylistFile", () => {
 
   it("rejects an extension it does not convert", () => {
     expect(failure("playlist.txt", "dummy content").code).toBe(
-      "unsupported_extension"
+      "unsupported_file"
     )
   })
 
   it("rejects an audio file", () => {
-    expect(failure("track.mp3", "ID3\u0000").code).toBe("unsupported_extension")
+    expect(failure("track.mp3", "ID3\u0000").code).toBe("unsupported_file")
   })
 
   it("turns a single-playlist NML into one .m3u8 named after the playlist", () => {

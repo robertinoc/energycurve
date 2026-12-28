@@ -212,8 +212,8 @@ export const DASHBOARD_COPY = {
     },
     importTitle: { en: "Bring your music in", es: "Traé tu música" },
     importBody: {
-      en: "Drop a Rekordbox or Traktor export, a folder of audio files, or paste a tracklist. Your audio never leaves your machine.",
-      es: "Soltá un export de Rekordbox o Traktor, una carpeta de archivos, o pegá un tracklist. Tu audio nunca sale de tu máquina.",
+      en: "Add a Rekordbox or Traktor export, your audio files, or paste a tracklist. Your audio never leaves your machine.",
+      es: "Sumá un export de Rekordbox o Traktor, tus archivos de audio, o pegá un tracklist. Tu audio nunca sale de tu máquina.",
     },
     analyzeTitle: { en: "See the shape of it", es: "Mirá qué forma tiene" },
     analyzeBody: {
@@ -616,8 +616,8 @@ export const DASHBOARD_COPY = {
   importUpload: {
     eyebrow: { en: "Upload your playlist", es: "Cargá tu playlist" },
     title: {
-      en: "Drop your set. See its energy.",
-      es: "Soltá tu set. Mirá su energía.",
+      en: "Load your set. See its energy.",
+      es: "Cargá tu set. Mirá su energía.",
     },
     // Per-method subtitles — the card hosts three entry ways (tabs).
     subtitle: {
@@ -636,6 +636,8 @@ export const DASHBOARD_COPY = {
       en: "Drag your playlist here, or",
       es: "Arrastrá tu playlist acá, o",
     },
+    /** Where there is nothing to drag, the same sentence without dragging. */
+    tapMain: { en: "Tap to", es: "Tocá y" },
     browse: { en: "browse files", es: "elegí el archivo" },
     dropzoneHint: {
       en: "One file, straight from your DJ software",
@@ -664,8 +666,8 @@ export const DASHBOARD_COPY = {
       es: "Este archivo no tiene temas. Volvé a exportar la playlist desde tu software de DJ y fijate que no esté vacía.",
     },
     fileUnrecognised: {
-      en: "This doesn't look like a playlist export. We read Rekordbox XML, TXT and M3U8, Traktor NML, and CSV with a title column.",
-      es: "Esto no parece un export de playlist. Leemos XML, TXT y M3U8 de Rekordbox, NML de Traktor, y CSV con una columna de título.",
+      en: "This doesn't look like a playlist export. We read Rekordbox XML, TXT and M3U8, Traktor NML, M3U, and CSV with a title column.",
+      es: "Esto no parece un export de playlist. Leemos XML, TXT y M3U8 de Rekordbox, NML de Traktor, M3U, y CSV con una columna de título.",
     },
     fileBroken: {
       en: "We couldn't read this file — it looks cut off or damaged. Export it again from your DJ software.",
@@ -907,6 +909,7 @@ export const DASHBOARD_COPY = {
       en: "Drag your tracks here, or",
       es: "Arrastrá tus temas acá, o",
     },
+    tapMain: { en: "Tap to", es: "Tocá y" },
     browse: { en: "choose files", es: "elegí los archivos" },
     chooseFolder: { en: "Choose a folder", es: "Elegir una carpeta" },
     dropzoneHint: {
@@ -930,8 +933,8 @@ export const DASHBOARD_COPY = {
       es: "{count} archivo(s) no se pudieron leer — usamos sus nombres",
     },
     zeroReadable: {
-      en: "No audio files found in that selection.",
-      es: "No encontramos archivos de audio en esa selección.",
+      en: "No audio files found in that selection. We read MP3, M4A, AAC, FLAC, WAV, AIFF, OGG and Opus.",
+      es: "No encontramos archivos de audio en esa selección. Leemos MP3, M4A, AAC, FLAC, WAV, AIFF, OGG y Opus.",
     },
     missingTagsNote: {
       en: "{noBpm} of {total} tracks missing BPM · {noKey} missing key — analysis quality depends on your tags",
@@ -1614,6 +1617,7 @@ export const DASHBOARD_COPY = {
       es: "Apuntá a la carpeta con estos temas y completamos lo que falta: BPM y tonalidad. El BPM sólo se completa en los temas que no lo tienen; el que ya tenías queda como está. La tonalidad también sólo se completa en los temas que no la tienen: con la etiqueta del archivo o, si no hay, con nuestra estimación, que coincide con Traktor en más o menos uno de cada tres temas. Las tonalidades que ya tenías quedan como están; sólo se rehace una que hayamos estimado nosotros. El audio nunca sale de tu máquina, sólo se guardan los números. Vos revisás qué archivo va con cada tema antes de que se escriba nada.",
     },
     pickFolder: { en: "Choose folder", es: "Elegir carpeta" },
+    pickFiles: { en: "Choose files", es: "Elegir archivos" },
     reading: { en: "Reading tags", es: "Leyendo tags" },
     measuring: { en: "Measuring", es: "Midiendo" },
     keepTabOpen: {
@@ -1646,8 +1650,8 @@ export const DASHBOARD_COPY = {
       es: "· tonalidad agregada en {keys}",
     },
     noAudioFiles: {
-      en: "That folder has no audio files we can read.",
-      es: "Esa carpeta no tiene archivos de audio que podamos leer.",
+      en: "No audio files we can read there. We read MP3, M4A, AAC, FLAC, WAV, AIFF, OGG and Opus.",
+      es: "Ahí no hay archivos de audio que podamos leer. Leemos MP3, M4A, AAC, FLAC, WAV, AIFF, OGG y Opus.",
     },
     nothingMeasured: {
       en: "Nothing could be measured from those files.",

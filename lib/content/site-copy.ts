@@ -340,8 +340,8 @@ const siteCopy: SiteCopySchema = {
         es: "Mirá la curva de energía de tu set",
       },
       body: {
-        en: "Drop a Rekordbox, Traktor, M3U8 or CSV export here. It’s read in your browser and never uploaded. No account.",
-        es: "Soltá acá un export de Rekordbox, Traktor, M3U8 o CSV. Se lee en tu navegador y no se sube a ningún lado. Sin cuenta.",
+        en: "Pick a Rekordbox, Traktor, M3U8 or CSV export. It’s read in your browser and never uploaded. No account.",
+        es: "Elegí un export de Rekordbox, Traktor, M3U8 o CSV. Se lee en tu navegador y no se sube a ningún lado. Sin cuenta.",
       },
       choose: { en: "Choose your export", es: "Elegí tu export" },
       example: { en: "Try the example set", es: "Probá con el set de ejemplo" },
@@ -574,7 +574,7 @@ const siteCopy: SiteCopySchema = {
           es: "¿Con qué software de DJ funciona EnergyCurve?",
         },
         a: {
-          en: "Import and export both work with Rekordbox (XML), Traktor (NML), M3U8 playlists, Rekordbox text exports, and CSV. You can also drop in your audio files directly, or paste a plain tracklist. Serato support is on the roadmap.",
+          en: "Import and export both work with Rekordbox (XML), Traktor (NML), M3U8 playlists, Rekordbox text exports, and CSV. You can also add your audio files directly, or paste a plain tracklist. Serato support is on the roadmap.",
           es: "El import y el export funcionan con Rekordbox (XML), Traktor (NML), playlists M3U8, exports de texto de Rekordbox y CSV. También podés soltar directamente tus archivos de audio o pegar una tracklist en texto. El soporte de Serato está en el roadmap.",
         },
       },

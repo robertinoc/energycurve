@@ -4,6 +4,9 @@ import {
   parseDurationSeconds,
   type ImportedTrack,
 } from "@/lib/playlists/imported-track"
+import { AUDIO_FILE_EXTENSIONS } from "@/lib/tools/upload-accept"
+
+export { AUDIO_FILE_EXTENSIONS }
 
 /**
  * Pure mapping from audio-file tags to ImportedTrack — the "from your music
@@ -12,19 +15,6 @@ import {
  * this module only maps the parsed result, so it stays dependency-free and
  * unit-testable with synthetic objects.
  */
-
-/** File extensions we treat as audio when filtering folder picks / drops. */
-export const AUDIO_FILE_EXTENSIONS = [
-  "mp3",
-  "m4a",
-  "aac",
-  "flac",
-  "wav",
-  "aiff",
-  "aif",
-  "ogg",
-  "opus",
-] as const
 
 /**
  * Files an operating system leaves inside a folder that the person who picked it
@@ -105,6 +95,11 @@ export interface AudioTagSource {
   native?: Record<string, Array<{ id?: string; value?: unknown }>>
 }
 
+const COPY_NUMBER = new RegExp(
+  `(?<=\\.(${AUDIO_FILE_EXTENSIONS.join("|")})) \\d+$`,
+  "i"
+)
+
 /**
  * Derives artist/title from a filename stem: strips the extension and a
  * leading "01." / "01 -" track number, then splits on " - ". Files named
@@ -115,7 +110,11 @@ export function splitFilenameToArtistTitle(fileName: string): {
   name: string
 } {
   const base = fileName.split(/[/\\]/).pop() ?? fileName
-  let stem = base.replace(/\.[a-z0-9]{1,5}$/i, "").trim()
+  // The first pass drops the number a copy gets after its extension.
+  let stem = base
+    .replace(COPY_NUMBER, "")
+    .replace(/\.[a-z0-9]{1,5}$/i, "")
+    .trim()
 
   // Leading track numbering: "01. ", "01 - ", "1)" …
   stem = stem.replace(/^\d{1,3}\s*[.)]\s*/, "").trim()
