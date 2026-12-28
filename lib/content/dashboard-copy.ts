@@ -582,6 +582,8 @@ export const DASHBOARD_COPY = {
     removeTrack: { en: "Remove track", es: "Quitar tema" },
     cancelRemove: { en: "Cancel remove", es: "Cancelar quitar" },
     dragToReorder: { en: "Drag to reorder", es: "Arrastrá para reordenar" },
+    moveUp: { en: "Move up", es: "Subir" },
+    moveDown: { en: "Move down", es: "Bajar" },
     /** Typing many energies at once. Free on every plan, like the single edit. */
     bulkOpen: { en: "Fill in energy", es: "Cargar energía" },
     bulkIntro: {

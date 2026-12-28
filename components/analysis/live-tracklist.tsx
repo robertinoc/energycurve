@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { GripVertical, Sparkles } from "lucide-react"
 
+import { MoveButtons } from "@/components/playlists/move-buttons"
+
 import { AiOrderingWall } from "@/components/plans/ai-ordering-wall"
 import { ANALYSIS_UI, formatTemplate } from "@/lib/content/analysis-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
@@ -194,7 +196,8 @@ export function LiveTracklist({
             ) : null}
           </p>
           <p className="mt-0.5 text-[11.5px] text-ec-text-dim">
-            {ANALYSIS_UI.dragToReorder[locale]}
+            <span className="pointer-coarse:hidden">{ANALYSIS_UI.dragToReorder[locale]}</span>
+            <span className="hidden pointer-coarse:inline">{ANALYSIS_UI.tapToReorder[locale]}</span>
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2.5">
@@ -291,7 +294,7 @@ export function LiveTracklist({
             >
               <GripVertical
                 aria-hidden
-                className="size-3.5 shrink-0 text-ec-text-dim/70"
+                className="size-3.5 shrink-0 text-ec-text-dim/70 pointer-coarse:hidden"
               />
               <span className="w-6 shrink-0 text-right font-mono text-xs text-ec-text-dim">
                 {position}
@@ -310,7 +313,7 @@ export function LiveTracklist({
                 </span>
               ) : null}
               <span
-                className="h-[5px] w-14 shrink-0 overflow-hidden rounded-full bg-ec-raised"
+                className="h-[5px] w-14 shrink-0 overflow-hidden rounded-full bg-ec-raised max-sm:hidden"
                 aria-hidden
               >
                 <span
@@ -325,6 +328,7 @@ export function LiveTracklist({
               <span className="w-7 shrink-0 text-right font-mono text-xs text-ec-text-muted">
                 {row.score.toFixed(1)}
               </span>
+              <MoveButtons index={index} total={rows.length} onMove={onMove} locale={locale} />
             </li>
           )
         })}
