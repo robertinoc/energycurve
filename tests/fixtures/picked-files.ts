@@ -4,7 +4,21 @@ import { asCsv, asM3u8, asRekordboxXml, asTraktorNml, syntheticPlaylist } from "
  * One sample per format a picker offers, built here so there is no binary to
  * keep. Every one of them is also offered under a name a phone might give it.
  */
-const tracks = syntheticPlaylist({ length: 6 })
+// Invented artists and titles: these files are also handed to a person to try on
+// a phone (docs/qa/muestras-telefono/).
+const NAMES = [
+  ["Vera Lumen", "Puerto Norte"],
+  ["Kilo Arbor", "Marea Baja"],
+  ["Sal Ondine", "Faro Sur"],
+  ["Nube Vector", "Doce Grados"],
+  ["Aldo Prisma", "Ruta Lenta"],
+  ["Mira Cobalto", "Último Tren"],
+]
+const tracks = syntheticPlaylist({ length: 6 }).map((track, i) => ({
+  ...track,
+  artist: NAMES[i][0],
+  name: NAMES[i][1],
+}))
 
 const utf8 = (text: string) => Buffer.from(text, "utf8")
 const utf16le = (text: string) =>
@@ -12,10 +26,10 @@ const utf16le = (text: string) =>
 
 const rekordboxTxt = [
   "#\tTrack Title\tArtist\tBPM\tKey",
-  ...tracks.map((_, i) => `${i + 1}\tTrack ${i + 1}\tArtist\t${124 + i}.00\t8A`),
+  ...tracks.map((t, i) => `${i + 1}\t${t.name}\t${t.artist}\t${124 + i}.00\t8A`),
 ].join("\r\n")
 
-const plainM3u = tracks.map((_, i) => `/Music/Artist - Track ${i + 1}.mp3`).join("\n")
+const plainM3u = tracks.map((_, i) => `/Music/${tracks[i].artist} - ${tracks[i].name}.mp3`).join("\n")
 
 export const PLAYLIST_SAMPLES = {
   rekordboxXml: utf8(asRekordboxXml(tracks)),
@@ -24,21 +38,33 @@ export const PLAYLIST_SAMPLES = {
   m3u8: utf8(asM3u8(tracks)),
   m3u: utf8(asM3u8(tracks)),
   csv: utf8(asCsv(tracks)),
-  txt: utf8(asCsv(tracks, { delimiter: "\t" })),
+  // Unquoted, as a tab-separated export writes it.
+  txt: utf8(asCsv(tracks, { delimiter: "\t" }).replace(/"/g, "")),
 } as const
 
-export const PLAYLIST_FILES: { name: string; buffer: Buffer }[] = [
-  { name: "set.xml", buffer: PLAYLIST_SAMPLES.rekordboxXml },
-  { name: "set.txt", buffer: PLAYLIST_SAMPLES.rekordboxTxtUtf16 },
-  { name: "set.nml", buffer: PLAYLIST_SAMPLES.traktorNml },
-  { name: "set.m3u8", buffer: PLAYLIST_SAMPLES.m3u8 },
-  { name: "set.m3u", buffer: PLAYLIST_SAMPLES.m3u },
-  { name: "set.csv", buffer: PLAYLIST_SAMPLES.csv },
-  { name: "tracks.txt", buffer: PLAYLIST_SAMPLES.txt },
-  { name: "set.nml 4", buffer: PLAYLIST_SAMPLES.traktorNml },
-  { name: "SET (1).XML", buffer: PLAYLIST_SAMPLES.rekordboxXml },
-  { name: "export", buffer: PLAYLIST_SAMPLES.traktorNml },
-]
+/** What every picker must read, in this order, on any device. */
+const IN_ORDER = tracks.map((t) => `${t.artist} - ${t.name}`)
+// The CSV fixture puts its delimiter inside a quoted title, on purpose.
+const IN_ORDER_CSV = IN_ORDER.map((line) => `${line}; extended`)
+
+export const PLAYLIST_FILES: { name: string; buffer: Buffer; expected: string[] }[] = (
+  [
+    ["set.xml", "rekordboxXml", IN_ORDER],
+    ["set.txt", "rekordboxTxtUtf16", IN_ORDER],
+    ["set.nml", "traktorNml", IN_ORDER],
+    ["set.m3u8", "m3u8", IN_ORDER],
+    ["set.m3u", "m3u", IN_ORDER],
+    ["set.csv", "csv", IN_ORDER_CSV],
+    ["tracks.txt", "txt", IN_ORDER_CSV],
+    ["set.nml 4", "traktorNml", IN_ORDER],
+    ["SET (1).XML", "rekordboxXml", IN_ORDER],
+    ["export", "traktorNml", IN_ORDER],
+  ] as const
+).map(([name, sample, expected]) => ({
+  name,
+  buffer: PLAYLIST_SAMPLES[sample],
+  expected: [...expected],
+}))
 
 export const CONVERTER_FILES: { name: string; buffer: Buffer }[] = [
   { name: "set.nml", buffer: PLAYLIST_SAMPLES.traktorNml },

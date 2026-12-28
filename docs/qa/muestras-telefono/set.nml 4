@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<NML VERSION="19">
+  <HEAD COMPANY="www.native-instruments.com" PROGRAM="Traktor"/>
+  <COLLECTION ENTRIES="6">
+  <ENTRY MODIFIED_DATE="2026/8/1" TITLE="Puerto Norte" ARTIST="Vera Lumen">
+    <LOCATION DIR="/:Users/:dj/:Music/:" FILE="Puerto Norte.aiff" VOLUME="Macintosh HD" VOLUMEID="abc123"/>
+    <ALBUM TRACK="1" TITLE="Synthetic Album 1"/>
+    <INFO BITRATE="1411000" GENRE="Techno" LABEL="Test Label" PLAYCOUNT="0" PLAYTIME="372" IMPORT_DATE="2026/7/14" FLAGS="14" FILESIZE="42000" COMMENT="Energy 4"/>
+    <TEMPO BPM="124" BPM_QUALITY="100"/>
+    <LOUDNESS PEAK_DB="0.4" PERCEIVED_DB="-0.4" ANALYZED_DB="-8.2"/>
+    <MUSICAL_KEY VALUE="0"/>
+    <AUDIO_ID AUTHENTIC="true">fingerprint-0</AUDIO_ID>
+    <CUE_V2 NAME="Intro" DISPL_ORDER="0" TYPE="0" START="0" LEN="0" REPEATS="-1" HOTCUE="0"/>
+    <CUE_V2 NAME="Drop" DISPL_ORDER="0" TYPE="0" START="64000" LEN="0" REPEATS="-1" HOTCUE="1"/>
+    <CUE_V2 NAME="Loop 8" DISPL_ORDER="0" TYPE="4" START="128000" LEN="16000" REPEATS="-1" HOTCUE="2"/>
+    <!-- location referenced: /:Users/:dj/:Music/:Puerto Norte.aiff -->
+  </ENTRY>
+  <ENTRY MODIFIED_DATE="2026/8/1" TITLE="Marea Baja" ARTIST="Kilo Arbor">
+    <LOCATION DIR="/:Users/:dj/:Music/:" FILE="Marea Baja.aiff" VOLUME="Macintosh HD" VOLUMEID="abc123"/>
+    <ALBUM TRACK="2" TITLE="Synthetic Album 2"/>
+    <INFO BITRATE="1411000" GENRE="Techno" LABEL="Test Label" PLAYCOUNT="1" PLAYTIME="401" IMPORT_DATE="2026/7/14" FLAGS="14" FILESIZE="42000" COMMENT="Energy 5"/>
+    <TEMPO BPM="126" BPM_QUALITY="100"/>
+    <LOUDNESS PEAK_DB="0.4" PERCEIVED_DB="-0.4" ANALYZED_DB="-8.2"/>
+    <MUSICAL_KEY VALUE="1"/>
+    <AUDIO_ID AUTHENTIC="true">fingerprint-1</AUDIO_ID>
+    <CUE_V2 NAME="Intro" DISPL_ORDER="0" TYPE="0" START="0" LEN="0" REPEATS="-1" HOTCUE="0"/>
+    <CUE_V2 NAME="Drop" DISPL_ORDER="0" TYPE="0" START="64000" LEN="0" REPEATS="-1" HOTCUE="1"/>
+    <CUE_V2 NAME="Loop 8" DISPL_ORDER="0" TYPE="4" START="128000" LEN="16000" REPEATS="-1" HOTCUE="2"/>
+    <!-- location referenced: /:Users/:dj/:Music/:Marea Baja.aiff -->
+  </ENTRY>
+  <ENTRY MODIFIED_DATE="2026/8/1" TITLE="Faro Sur" ARTIST="Sal Ondine">
+    <LOCATION DIR="/:Users/:dj/:Music/:" FILE="Faro Sur.aiff" VOLUME="Macintosh HD" VOLUMEID="abc123"/>
+    <ALBUM TRACK="3" TITLE="Synthetic Album 3"/>
+    <INFO BITRATE="1411000" GENRE="Techno" LABEL="Test Label" PLAYCOUNT="2" PLAYTIME="355" IMPORT_DATE="2026/7/14" FLAGS="14" FILESIZE="42000" COMMENT="Energy 6"/>
+    <TEMPO BPM="130" BPM_QUALITY="100"/>
+    <LOUDNESS PEAK_DB="0.4" PERCEIVED_DB="-0.4" ANALYZED_DB="-8.2"/>
+    <MUSICAL_KEY VALUE="2"/>
+    <AUDIO_ID AUTHENTIC="true">fingerprint-2</AUDIO_ID>
+    <CUE_V2 NAME="Intro" DISPL_ORDER="0" TYPE="0" START="0" LEN="0" REPEATS="-1" HOTCUE="0"/>
+    <CUE_V2 NAME="Drop" DISPL_ORDER="0" TYPE="0" START="64000" LEN="0" REPEATS="-1" HOTCUE="1"/>
+    <CUE_V2 NAME="Loop 8" DISPL_ORDER="0" TYPE="4" START="128000" LEN="16000" REPEATS="-1" HOTCUE="2"/>
+    <!-- location referenced: /:Users/:dj/:Music/:Faro Sur.aiff -->
+  </ENTRY>
+  <ENTRY MODIFIED_DATE="2026/8/1" TITLE="Doce Grados" ARTIST="Nube Vector">
+    <LOCATION DIR="/:Users/:dj/:Music/:" FILE="Doce Grados.aiff" VOLUME="Macintosh HD" VOLUMEID="abc123"/>
+    <ALBUM TRACK="4" TITLE="Synthetic Album 4"/>
+    <INFO BITRATE="1411000" GENRE="Techno" LABEL="Test Label" PLAYCOUNT="3" PLAYTIME="318" IMPORT_DATE="2026/7/14" FLAGS="14" FILESIZE="42000" COMMENT="Energy 7"/>
+    <TEMPO BPM="134" BPM_QUALITY="100"/>
+    <LOUDNESS PEAK_DB="0.4" PERCEIVED_DB="-0.4" ANALYZED_DB="-8.2"/>
+    <MUSICAL_KEY VALUE="3"/>
+    <AUDIO_ID AUTHENTIC="true">fingerprint-3</AUDIO_ID>
+    <CUE_V2 NAME="Intro" DISPL_ORDER="0" TYPE="0" START="0" LEN="0" REPEATS="-1" HOTCUE="0"/>
+    <CUE_V2 NAME="Drop" DISPL_ORDER="0" TYPE="0" START="64000" LEN="0" REPEATS="-1" HOTCUE="1"/>
+    <CUE_V2 NAME="Loop 8" DISPL_ORDER="0" TYPE="4" START="128000" LEN="16000" REPEATS="-1" HOTCUE="2"/>
+    <!-- location referenced: /:Users/:dj/:Music/:Doce Grados.aiff -->
+  </ENTRY>
+  <ENTRY MODIFIED_DATE="2026/8/1" TITLE="Ruta Lenta" ARTIST="Aldo Prisma">
+    <LOCATION DIR="/:Users/:dj/:Music/:" FILE="Ruta Lenta.aiff" VOLUME="Macintosh HD" VOLUMEID="abc123"/>
+    <ALBUM TRACK="5" TITLE="Synthetic Album 5"/>
+    <INFO BITRATE="1411000" GENRE="Techno" LABEL="Test Label" PLAYCOUNT="4" PLAYTIME="444" IMPORT_DATE="2026/7/14" FLAGS="14" FILESIZE="42000" COMMENT="Energy 5"/>
+    <TEMPO BPM="128" BPM_QUALITY="100"/>
+    <LOUDNESS PEAK_DB="0.4" PERCEIVED_DB="-0.4" ANALYZED_DB="-8.2"/>
+    <MUSICAL_KEY VALUE="4"/>
+    <AUDIO_ID AUTHENTIC="true">fingerprint-4</AUDIO_ID>
+    <CUE_V2 NAME="Intro" DISPL_ORDER="0" TYPE="0" START="0" LEN="0" REPEATS="-1" HOTCUE="0"/>
+    <CUE_V2 NAME="Drop" DISPL_ORDER="0" TYPE="0" START="64000" LEN="0" REPEATS="-1" HOTCUE="1"/>
+    <CUE_V2 NAME="Loop 8" DISPL_ORDER="0" TYPE="4" START="128000" LEN="16000" REPEATS="-1" HOTCUE="2"/>
+    <!-- location referenced: /:Users/:dj/:Music/:Ruta Lenta.aiff -->
+  </ENTRY>
+  <ENTRY MODIFIED_DATE="2026/8/1" TITLE="Último Tren" ARTIST="Mira Cobalto">
+    <LOCATION DIR="/:Users/:dj/:Music/:" FILE="Último Tren.aiff" VOLUME="Macintosh HD" VOLUMEID="abc123"/>
+    <ALBUM TRACK="6" TITLE="Synthetic Album 6"/>
+    <INFO BITRATE="1411000" GENRE="Techno" LABEL="Test Label" PLAYCOUNT="5" PLAYTIME="340" IMPORT_DATE="2026/7/14" FLAGS="14" FILESIZE="42000" COMMENT="Energy 8"/>
+    <TEMPO BPM="138" BPM_QUALITY="100"/>
+    <LOUDNESS PEAK_DB="0.4" PERCEIVED_DB="-0.4" ANALYZED_DB="-8.2"/>
+    <MUSICAL_KEY VALUE="5"/>
+    <AUDIO_ID AUTHENTIC="true">fingerprint-5</AUDIO_ID>
+    <CUE_V2 NAME="Intro" DISPL_ORDER="0" TYPE="0" START="0" LEN="0" REPEATS="-1" HOTCUE="0"/>
+    <CUE_V2 NAME="Drop" DISPL_ORDER="0" TYPE="0" START="64000" LEN="0" REPEATS="-1" HOTCUE="1"/>
+    <CUE_V2 NAME="Loop 8" DISPL_ORDER="0" TYPE="4" START="128000" LEN="16000" REPEATS="-1" HOTCUE="2"/>
+    <!-- location referenced: /:Users/:dj/:Music/:Último Tren.aiff -->
+  </ENTRY>
+  </COLLECTION>
+  <PLAYLISTS>
+    <NODE TYPE="FOLDER" NAME="$ROOT">
+      <SUBNODES COUNT="1">
+        <NODE TYPE="PLAYLIST" NAME="Synthetic Set">
+          <PLAYLIST ENTRIES="6" TYPE="LIST" UUID="synthetic">
+        <ENTRY><PRIMARYKEY TYPE="TRACK" KEY="Macintosh HD/:Users/:dj/:Music/:Puerto Norte.aiff"/></ENTRY>
+        <ENTRY><PRIMARYKEY TYPE="TRACK" KEY="Macintosh HD/:Users/:dj/:Music/:Marea Baja.aiff"/></ENTRY>
+        <ENTRY><PRIMARYKEY TYPE="TRACK" KEY="Macintosh HD/:Users/:dj/:Music/:Faro Sur.aiff"/></ENTRY>
+        <ENTRY><PRIMARYKEY TYPE="TRACK" KEY="Macintosh HD/:Users/:dj/:Music/:Doce Grados.aiff"/></ENTRY>
+        <ENTRY><PRIMARYKEY TYPE="TRACK" KEY="Macintosh HD/:Users/:dj/:Music/:Ruta Lenta.aiff"/></ENTRY>
+        <ENTRY><PRIMARYKEY TYPE="TRACK" KEY="Macintosh HD/:Users/:dj/:Music/:Último Tren.aiff"/></ENTRY>
+          </PLAYLIST>
+        </NODE>
+      </SUBNODES>
+    </NODE>
+  </PLAYLISTS>
+</NML>
