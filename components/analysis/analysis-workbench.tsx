@@ -24,6 +24,7 @@ import {
   ANALYSIS_UI,
   CONTEXT_DISPLAY_NAMES,
   FIX_COPY,
+  shownDelta,
   fixActionTemplate,
   formatTemplate,
 } from "@/lib/content/analysis-copy"
@@ -1067,7 +1068,7 @@ export function AnalysisWorkbench({
         selectedFix.issueType === "context_high_peak"
           ? (selectedFix.operations[0]?.toIndex ?? 0) + 1
           : (selectedFix.tracks[1]?.position ?? ""),
-      delta: Math.abs(selectedFix.delta ?? 0),
+      delta: shownDelta(Math.abs(selectedFix.delta ?? 0)),
       count: selectedFix.tracks.length,
     }
 
