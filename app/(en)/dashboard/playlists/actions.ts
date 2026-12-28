@@ -1,5 +1,6 @@
 "use server"
 
+import { IMPORT_MAX_FILE_BYTES } from "@/lib/tools/upload-accept"
 import { isHeardFrom } from "@/lib/product/heard-from"
 import { answerHeardFrom, claimHeardFrom } from "@/services/heard-from-service"
 import { withAuth } from "@workos-inc/authkit-nextjs"
@@ -757,7 +758,6 @@ const IMPORT_SOURCE_LABELS: Partial<Record<ImportSource, string>> = {
   text: "text",
 }
 
-const IMPORT_MAX_FILE_BYTES = 12 * 1024 * 1024 // 12 MB — full collections can be large
 
 export async function importPlaylistAction(
   _prevState: PlaylistActionState,

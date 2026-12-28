@@ -93,8 +93,8 @@ export const TOOL_COPY = {
     es: "Curva de energía de tu set de DJ: analizala gratis",
   },
   lede: {
-    en: "Drop in a playlist export or paste a tracklist. You get the energy curve, a score from 1 to 10, and how many problems the set has — before you play it, and without an account.",
-    es: "Soltá un export de tu playlist o pegá una lista de temas. Te devuelve la curva de energía, un score de 1 a 10 y cuántos problemas tiene el set — antes de tocarlo y sin crear una cuenta.",
+    en: "Load a playlist export or paste a tracklist. You get the energy curve, a score from 1 to 10, and how many problems the set has — before you play it, and without an account.",
+    es: "Cargá un export de tu playlist o pegá una lista de temas. Te devuelve la curva de energía, un score de 1 a 10 y cuántos problemas tiene el set — antes de tocarlo y sin crear una cuenta.",
   },
 
   // --- The tool's own interface -------------------------------------------
@@ -102,6 +102,10 @@ export const TOOL_COPY = {
     dropTitle: {
       en: "Drop a playlist export here",
       es: "Soltá acá el export de tu playlist",
+    },
+    pickTitle: {
+      en: "Choose a playlist export",
+      es: "Elegí el export de tu playlist",
     },
     dropBody: {
       en: "Rekordbox XML or TXT, Traktor NML, M3U8, or a CSV. Read in your browser — the file is never uploaded.",

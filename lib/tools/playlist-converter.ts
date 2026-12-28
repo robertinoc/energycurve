@@ -1,5 +1,7 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser"
 
+import { isAudioFileName } from "@/lib/playlists/parse-audio-tags"
+import { isM3u8 } from "@/lib/playlists/parse-m3u8"
 import { inspectXmlDocument } from "@/lib/playlists/xml-guard"
 
 /**
@@ -63,7 +65,7 @@ export interface ConversionResult {
  * translates; the message on the error itself is for logs and tests.
  */
 export type ConversionErrorCode =
-  | "unsupported_extension"
+  | "unsupported_file"
   | "unreadable"
   | "no_playlists"
   | "no_tracks"
@@ -508,21 +510,38 @@ ${refs.join("\n")}
 
 // --- The file, either way ---------------------------------------------------
 
-/** Which way a file goes, from its extension alone — or `null` if neither. */
-export function directionForFilename(
-  filename: string
+/**
+ * Which way a file goes, from what is in it — or `null` if neither.
+ *
+ * Never from the name: a phone hands over "set.nml 4", "SET (1).NML" or a file
+ * with no extension at all, and all of them are the same export.
+ */
+export function directionForContents(
+  contents: string
 ): ConversionDirection | null {
-  const lower = filename.toLowerCase()
-
-  if (lower.endsWith(".nml")) {
-    return "nml_to_m3u8"
+  // An XML document is an NML or it is nothing this page converts.
+  if (contents.trimStart().startsWith("<")) {
+    return /<NML[\s>]/.test(contents) ? "nml_to_m3u8" : null
   }
 
-  if (lower.endsWith(".m3u8") || lower.endsWith(".m3u")) {
+  if (isM3u8(contents) || isPathList(contents)) {
     return "m3u8_to_nml"
   }
 
   return null
+}
+
+/** A `.m3u` with no header: nothing but paths to audio files. */
+function isPathList(contents: string): boolean {
+  const lines = contents
+    .split(/\r?\n|\r/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+
+  return (
+    lines.length > 0 &&
+    lines.every((line) => isAudioFileName(line) && !line.includes("\t"))
+  )
 }
 
 /** A playlist name as a filename: slashes would be read as directories. */
@@ -530,15 +549,18 @@ function safeFilename(name: string): string {
   return name.replace(/[/\\]/g, "-")
 }
 
+/** "set.m3u8 4" names a playlist called "set". */
 function filenameStemOf(filename: string): string {
-  const dot = filename.lastIndexOf(".")
+  const stem = filename
+    .replace(/(?<=\.(nml|m3u8?)) \d+$/i, "")
+    .replace(/\.[^.]*$/, "")
 
-  return dot > 0 ? filename.slice(0, dot) : filename
+  return stem.trim() || filename
 }
 
 /**
  * What the page does with a dropped file: picks the direction from the
- * extension, converts, and names the outputs.
+ * contents, converts, and names the outputs.
  *
  * The original served a ZIP when an NML held several playlists. Here every
  * playlist is its own download instead — a ZIP would have cost a dependency
@@ -550,12 +572,12 @@ export function convertPlaylistFile(
   contents: string,
   options: NmlOptions = {}
 ): ConversionResult {
-  const direction = directionForFilename(filename)
+  const direction = directionForContents(contents)
 
   if (direction === null) {
     throw new ConversionError(
-      "unsupported_extension",
-      `Expected a .nml, .m3u8 or .m3u file, got "${filename}".`
+      "unsupported_file",
+      `Expected a Traktor NML or an M3U8 playlist, got "${filename}".`
     )
   }
 

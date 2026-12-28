@@ -13,11 +13,13 @@ import {
   type ConvertedFile,
 } from "@/lib/tools/playlist-converter"
 import { captureToolEvent } from "@/lib/tools/tool-events"
+import { CONVERTER_ACCEPT, TOOL_MAX_FILE_BYTES } from "@/lib/tools/upload-accept"
+import { usePickerAccept } from "@/lib/tools/use-picker-accept"
 
 /**
  * The converter's interface: a drop zone, then a list of files to download.
  *
- * The direction is read from the extension rather than asked for. TraktorBox
+ * The direction is read from the file rather than asked for. TraktorBox
  * asked first and uploaded second, which was two steps to arrive at a fact the
  * filename already states — and a wrong answer on step one produced an error
  * on step two. Here the two directions are shown as what they are: a
@@ -32,8 +34,6 @@ import { captureToolEvent } from "@/lib/tools/tool-events"
 type Stage =
   | { kind: "idle" }
   | { kind: "result"; sourceName: string; result: ConversionResult }
-
-const ACCEPT = ".nml,.m3u8,.m3u"
 
 function saveFile(file: ConvertedFile) {
   const blob = new Blob([file.contents], { type: file.mimeType })
@@ -58,11 +58,12 @@ export function PlaylistConverter({ locale }: { locale: SiteLocale }) {
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const accept = usePickerAccept(CONVERTER_ACCEPT)
 
   function messageFor(caught: unknown): string {
     if (caught instanceof ConversionError) {
       switch (caught.code) {
-        case "unsupported_extension":
+        case "unsupported_file":
           return copy.errorUnsupported[locale]
         case "no_playlists":
           return copy.errorNoPlaylists[locale]
@@ -78,6 +79,12 @@ export function PlaylistConverter({ locale }: { locale: SiteLocale }) {
 
   async function acceptFile(file: File | undefined) {
     if (!file) {
+      return
+    }
+
+    if (file.size > TOOL_MAX_FILE_BYTES) {
+      setStage({ kind: "idle" })
+      setError(copy.errorUnsupported[locale])
       return
     }
 
@@ -144,7 +151,8 @@ export function PlaylistConverter({ locale }: { locale: SiteLocale }) {
             >
               <Upload className="size-7 text-ec-cyan/70" aria-hidden />
               <h2 className="font-heading text-lg font-semibold text-white">
-                {copy.dropTitle[locale]}
+                <span className="pointer-coarse:hidden">{copy.dropTitle[locale]}</span>
+                <span className="hidden pointer-coarse:inline">{copy.pickTitle[locale]}</span>
               </h2>
               <p className="max-w-md text-sm leading-6 text-white/60">
                 {copy.dropBody[locale]}
@@ -153,7 +161,7 @@ export function PlaylistConverter({ locale }: { locale: SiteLocale }) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept={ACCEPT}
+                accept={accept}
                 className="sr-only"
                 // Visually hidden and opened by the button beside it, so there
                 // is no visible label to point an htmlFor at — but a screen

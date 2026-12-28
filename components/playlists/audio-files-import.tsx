@@ -1,5 +1,9 @@
 "use client"
 
+import { canPickFolder } from "@/lib/tools/file-device"
+import { AUDIO_ACCEPT } from "@/lib/tools/upload-accept"
+import { usePickerAccept } from "@/lib/tools/use-picker-accept"
+import { isAudioFile } from "@/lib/playlists/audio-sniff"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -23,7 +27,6 @@ import type { ImportedTrack } from "@/lib/playlists/imported-track"
 import {
   AUDIO_IMPORT_MAX_FILES,
   audioTagsToImportedTrack,
-  isAudioFileName,
   isSystemJunkFile,
   type AudioTagSource,
 } from "@/lib/playlists/parse-audio-tags"
@@ -105,14 +108,15 @@ export function AudioFilesImport({
   const [context, setContext] = useState("main")
   const [genre, setGenre] = useState("")
 
-  // Folder picking (webkitdirectory) isn't supported everywhere (iOS Safari).
+  // Folder picking isn't real everywhere (iOS before 18.4).
   // Detected after mount to avoid an SSR/hydration mismatch.
   const [supportsFolder, setSupportsFolder] = useState(false)
 
   useEffect(() => {
     const probe = document.createElement("input")
-    setSupportsFolder("webkitdirectory" in probe)
+    setSupportsFolder(canPickFolder(navigator, "webkitdirectory" in probe))
   }, [])
+  const accept = usePickerAccept(AUDIO_ACCEPT)
 
   const [analysis, setAnalysis] = useState<{
     running: boolean
@@ -236,7 +240,8 @@ export function AudioFilesImport({
     // also contains .DS_Store, and saying "1 file ignored" about it reads as though
     // something the DJ chose was mishandled.
     const picked = all.filter((file) => !isSystemJunkFile(file.name))
-    const audio = picked.filter((file) => isAudioFileName(file.name))
+    const isAudio = await Promise.all(picked.map(isAudioFile))
+    const audio = picked.filter((_, index) => isAudio[index])
 
     if (audio.length === 0) {
       setError(COPY.zeroReadable[locale])
@@ -409,7 +414,8 @@ export function AudioFilesImport({
               <>
                 <Music4 className="mx-auto size-5 text-white/48" />
                 <span className="mt-3 block text-sm text-white/72">
-                  {COPY.dropzoneMain[locale]}{" "}
+                  <span className="pointer-coarse:hidden">{COPY.dropzoneMain[locale]}</span>
+                  <span className="hidden pointer-coarse:inline">{COPY.tapMain[locale]}</span>{" "}
                   <span className="font-semibold text-[#CDA2F1] underline decoration-[#A24DE0]/50 underline-offset-4">
                     {COPY.browse[locale]}
                   </span>
@@ -425,7 +431,7 @@ export function AudioFilesImport({
             id="audio-import-files"
             type="file"
             multiple
-            accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.aiff,.aif,.ogg,.opus"
+            accept={accept}
             className="sr-only"
             disabled={phase === "reading"}
             onChange={(event) => {

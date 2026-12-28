@@ -1,5 +1,10 @@
 "use client"
 
+import { canPickFolder } from "@/lib/tools/file-device"
+import { AUDIO_ACCEPT } from "@/lib/tools/upload-accept"
+import { usePickerAccept } from "@/lib/tools/use-picker-accept"
+import { isAudioFile } from "@/lib/playlists/audio-sniff"
+import { useIsClient } from "@/lib/use-is-client"
 import { useRef, useState } from "react"
 import { AudioLines, Check, Loader2, TriangleAlert } from "lucide-react"
 
@@ -18,7 +23,6 @@ import {
 import {
   AUDIO_IMPORT_MAX_FILES,
   audioTagsToImportedTrack,
-  isAudioFileName,
   isSystemJunkFile,
   type AudioTagSource,
 } from "@/lib/playlists/parse-audio-tags"
@@ -75,6 +79,12 @@ export function AudioEnrich({
   locale: SiteLocale
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const filesRef = useRef<HTMLInputElement>(null)
+  const accept = usePickerAccept(AUDIO_ACCEPT)
+  // Only after mount: the server cannot know what the picker can do.
+  const supportsFolder =
+    useIsClient() &&
+    canPickFolder(navigator, "webkitdirectory" in HTMLInputElement.prototype)
   const [phase, setPhase] = useState<Phase>("idle")
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [pairs, setPairs] = useState<Pair[]>([])
@@ -91,8 +101,10 @@ export function AudioEnrich({
 
     setError(null)
 
-    const kept = Array.from(files)
-      .filter((file) => !isSystemJunkFile(file.name) && isAudioFileName(file.name))
+    const picked = Array.from(files).filter((file) => !isSystemJunkFile(file.name))
+    const isAudio = await Promise.all(picked.map(isAudioFile))
+    const kept = picked
+      .filter((_, index) => isAudio[index])
       .slice(0, AUDIO_IMPORT_MAX_FILES)
 
     if (kept.length === 0) {
@@ -289,11 +301,32 @@ export function AudioEnrich({
         className="hidden"
         onChange={(event) => pick(event.target.files)}
       />
+      {/* The same job without a folder: several files at once. */}
+      <input
+        ref={filesRef}
+        type="file"
+        multiple
+        accept={accept}
+        className="hidden"
+        data-testid="audio-enrich-files"
+        onChange={(event) => pick(event.target.files)}
+      />
 
       {phase === "idle" || phase === "done" ? (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button size="sm" onClick={() => inputRef.current?.click()}>
-            {COPY.pickFolder[locale]}
+          {supportsFolder ? (
+            <Button size="sm" onClick={() => inputRef.current?.click()}>
+              {COPY.pickFolder[locale]}
+            </Button>
+          ) : null}
+          <Button
+            size="sm"
+            variant={supportsFolder ? "outline" : "default"}
+            onClick={() => filesRef.current?.click()}
+            // A desktop with folder picking keeps the one button it had.
+            className={supportsFolder ? "hidden pointer-coarse:inline-flex" : undefined}
+          >
+            {COPY.pickFiles[locale]}
           </Button>
           {phase === "done" ? (
             <span className="inline-flex items-center gap-1.5 text-[13px] text-ec-cyan">

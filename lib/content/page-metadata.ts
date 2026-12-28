@@ -254,15 +254,15 @@ export function pageMetadata(path: LocalizedPath, locale: SiteLocale) {
  * the four legal pages are one copy file and one edit.
  */
 export const PAGE_LAST_MODIFIED: Record<LocalizedPath, string> = {
-  "/": "2026-12-26",
+  "/": "2026-12-28",
   "/pricing": "2026-12-26",
   // The hub lists a fourth tool since 30/09; the three older tools gained a
   // cross-link to it the same day.
   "/tools": "2026-09-30",
-  "/tools/energy-curve": "2026-11-10",
+  "/tools/energy-curve": "2026-12-28",
   "/tools/camelot-wheel": "2026-09-30",
   "/tools/key-bpm-compatibility": "2026-09-30",
-  "/tools/traktor-rekordbox-converter": "2026-09-30",
+  "/tools/traktor-rekordbox-converter": "2026-12-28",
   "/blog": "2026-12-16",
   // The phrasing entry gained its how-to article on 16/12/2026; entries take
   // their lastmod from here.

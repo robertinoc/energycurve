@@ -128,6 +128,15 @@ export default defineConfig({
       use: { ...devices["iPhone 15"] },
       testIgnore: PUBLIC_IGNORES,
     },
+    /**
+     * Chrome on Android, for what differs there: the file pickers. Only those
+     * specs, not the whole public suite a second time on the same engine.
+     */
+    {
+      name: "mobile-chrome",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /file-picking\.spec\.ts/,
+    },
 
     /**
      * Signs in once per plan and caches the session. A setup *project* rather
@@ -157,6 +166,22 @@ export default defineConfig({
      * file that was never written makes Playwright throw while building the
      * context, which would report a missing credential as a broken browser.
      */
+    // The signed-in pickers on a phone, with the PRO account. CI's signed-in
+    // shard has no WebKit, so the iPhone one runs locally.
+    ...(
+      [
+        ["phone-iphone", "iPhone 15"],
+        ["phone-android", "Pixel 7"],
+      ] as const
+    ).map(([name, device]) => ({
+      name,
+      testMatch: /file-picking\.auth\.spec\.ts/,
+      dependencies: ["setup"],
+      use: {
+        ...devices[device],
+        storageState: accountFor("pro") ? storageStatePath("pro") : undefined,
+      },
+    })),
     ...AUTH_PLANS.map((plan) => ({
       name: `auth-${plan}`,
       testMatch: /\.auth\.spec\.ts/,
