@@ -11,7 +11,7 @@ import { ENERGY_COLORS } from "@/lib/charts/energy-colors"
 import {
   ANALYSIS_UI,
   MARKER_LABELS,
-  formatTemplate,
+  formatTemplate, shownDelta,
 } from "@/lib/content/analysis-copy"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import type { SetFix } from "@/lib/engine/fixes"
@@ -73,7 +73,7 @@ function markerRadius(fix: SetFix): number {
   return 7
 }
 
-function markerLabel(fix: SetFix, locale: SiteLocale): string {
+export function markerLabel(fix: SetFix, locale: SiteLocale): string {
   const template = MARKER_LABELS[fix.issueType]
 
   if (!template) {
@@ -82,7 +82,7 @@ function markerLabel(fix: SetFix, locale: SiteLocale): string {
 
   return formatTemplate(template[locale], {
     n: fix.markerPosition,
-    delta: fix.delta ?? "",
+    delta: fix.delta === null ? "" : shownDelta(fix.delta),
   })
 }
 

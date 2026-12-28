@@ -977,6 +977,11 @@ export function fixActionTemplate(
   return (count === 1 && copy.actionOne ? copy.actionOne : copy.action)[locale]
 }
 
+/** An energy step as a person reads it: 3.999999999999999 is shown as 4. */
+export function shownDelta(delta: number): number {
+  return Math.round(delta * 10) / 10
+}
+
 export const FIX_COPY: Record<string, FixActionCopy> = {
   abrupt_drop: {
     action: {
