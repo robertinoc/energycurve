@@ -60,6 +60,31 @@ test("the energy tool reads every format", async ({ page }, testInfo) => {
   await expect(page.getByText(/Rekordbox.*Traktor/i).first()).toBeVisible()
 })
 
+test("the same file gives the same tracks, in the same order", async ({ page }) => {
+  // Every project is held to one list, so a phone and a computer cannot differ.
+  for (const sample of PLAYLIST_FILES) {
+    await page.goto("/tools/energy-curve")
+    await page.waitForLoadState("networkidle")
+    await page.locator('[data-testid="tool-file-input"]').setInputFiles(file(sample))
+    await expect(page.getByTestId("tool-result"), sample.name).toBeVisible()
+
+    // The tool shows a curve, not the list. The list is what it keeps for after
+    // signup, so ask for that and stay on the page.
+    await page.evaluate(() =>
+      document.addEventListener("click", (event) => event.preventDefault(), true)
+    )
+    await page.getByTestId("tool-result").locator('a[href="/signup"]').click()
+
+    const read = await page.evaluate(() => {
+      const kept = JSON.parse(localStorage.getItem("energycurve:tool-stash") ?? "null")
+      return kept?.tracks.map(
+        (track: { artist: string; name: string }) => `${track.artist} - ${track.name}`
+      )
+    })
+    expect(read, sample.name).toEqual(sample.expected)
+  }
+})
+
 test("the landing hands a copy-numbered NML to the tool", async ({ page }, testInfo) => {
   await page.goto("/")
   await page.waitForLoadState("networkidle")

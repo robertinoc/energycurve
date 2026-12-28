@@ -150,13 +150,13 @@ corre adentro de la app, así que no puede avisar que la app no responde.
 | Campo | Valor |
 |---|---|
 | Qué mira | `GET https://energycurve.app/api/health`: la app y una consulta real a la base. 200 es sano; cualquier otra cosa, o 30 s sin respuesta, es un fallo |
-| Cada cuánto | 15 minutos, con GitHub Actions (`.github/workflows/uptime.yml`) |
+| Cada cuánto | Programado cada 15 minutos con GitHub Actions (`.github/workflows/uptime.yml`); **visto el 28/12/2026: corre cada 3 a 8 horas** |
 | Cuándo es una caída | Dos fallos seguidos, con dos minutos de diferencia. Uno solo no avisa |
 | Qué hace | Un mail por Resend a cada admin y el run en rojo |
 | Tope | Un mail al empezar, otro en el chequeo siguiente y un recordatorio cada 24 chequeos fallidos (unas 6 h). Lo decide leyendo cómo terminaron las corridas anteriores del mismo workflow |
 | Lleva | Qué contestó en cada intento, la hora (UTC), el link a la corrida y al runbook |
 | No lleva | Nada de usuarios. El log del repo es público: no imprime direcciones, ni la key, ni lo que contesta Resend cuando falla |
-| Necesita | Tres secrets del repo: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `BACKSTAGE_ADMIN_EMAILS` (fila 63 de `docs/pendientes-robertino.md`) |
+| Necesita | Tres secrets del repo: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `BACKSTAGE_ADMIN_EMAILS` (cargados; confirmado el 28/12/2026) |
 | Código | `scripts/uptime-check.mjs`, sin dependencias; `tests/uptime-check.test.ts` |
 
 **Sin los secrets igual sirve a medias:** chequea, y si hay caída el run queda
@@ -170,15 +170,15 @@ mail de prueba» tildado. Manda un mail marcado `[PRUEBA]` y no toca producción
 ### Límites, dichos
 
 1. **No es al minuto.** GitHub atrasa y a veces saltea corridas programadas
-   cuando está cargado. Una caída de menos de 15 minutos puede no verse.
+   cuando está cargado. Con lo visto (3 a 8 horas entre corridas), una caída puede tardar horas en avisar o no verse.
 2. **GitHub apaga los workflows programados de un repo público después de 60
    días sin actividad.** Avisa por mail antes; se vuelve a prender en Actions.
 3. **Si se cae GitHub o Resend, no hay aviso.** Es un solo observador.
 4. **No avisa cuando se recupera.** El run siguiente en verde es la señal.
 5. **Mira una ruta.** Que `/api/health` conteste 200 no dice que se pueda entrar,
    pagar ni ordenar: eso sigue en el catálogo de abajo.
-6. **No se vio llegar un mail todavía.** Los tests son con mocks; la sesión
-   `UPTIME` del banco es para eso.
+6. **El mail de prueba llegó** (28/12/2026). Uno por una caída real todavía no
+   se vio.
 
 ---
 

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DJ_PLAYLISTS Version="1.0.0">
+  <PRODUCT Name="rekordbox" Version="6.7.7" Company="AlphaTheta"/>
+  <COLLECTION Entries="6">
+    <TRACK TrackID="1" Name="Puerto Norte" Artist="Vera Lumen" AverageBpm="124.00" Tonality="8A" TotalTime="372" Rating="204" Colour="0xFF007F" PlayCount="0" Location="file://localhost/Users/dj/Music/Puerto%20Norte.aiff">
+      <POSITION_MARK Name="Intro" Type="0" Start="0.000" Num="0"/>
+      <POSITION_MARK Name="Drop" Type="0" Start="64.000" Num="1"/>
+    </TRACK>
+    <TRACK TrackID="2" Name="Marea Baja" Artist="Kilo Arbor" AverageBpm="126.00" Tonality="8A" TotalTime="401" Rating="204" Colour="0xFF007F" PlayCount="1" Location="file://localhost/Users/dj/Music/Marea%20Baja.aiff">
+      <POSITION_MARK Name="Intro" Type="0" Start="0.000" Num="0"/>
+      <POSITION_MARK Name="Drop" Type="0" Start="64.000" Num="1"/>
+    </TRACK>
+    <TRACK TrackID="3" Name="Faro Sur" Artist="Sal Ondine" AverageBpm="130.00" Tonality="9A" TotalTime="355" Rating="204" Colour="0xFF007F" PlayCount="2" Location="file://localhost/Users/dj/Music/Faro%20Sur.aiff">
+      <POSITION_MARK Name="Intro" Type="0" Start="0.000" Num="0"/>
+      <POSITION_MARK Name="Drop" Type="0" Start="64.000" Num="1"/>
+    </TRACK>
+    <TRACK TrackID="4" Name="Doce Grados" Artist="Nube Vector" AverageBpm="134.00" Tonality="9A" TotalTime="318" Rating="204" Colour="0xFF007F" PlayCount="3" Location="file://localhost/Users/dj/Music/Doce%20Grados.aiff">
+      <POSITION_MARK Name="Intro" Type="0" Start="0.000" Num="0"/>
+      <POSITION_MARK Name="Drop" Type="0" Start="64.000" Num="1"/>
+    </TRACK>
+    <TRACK TrackID="5" Name="Ruta Lenta" Artist="Aldo Prisma" AverageBpm="128.00" Tonality="4A" TotalTime="444" Rating="204" Colour="0xFF007F" PlayCount="4" Location="file://localhost/Users/dj/Music/Ruta%20Lenta.aiff">
+      <POSITION_MARK Name="Intro" Type="0" Start="0.000" Num="0"/>
+      <POSITION_MARK Name="Drop" Type="0" Start="64.000" Num="1"/>
+    </TRACK>
+    <TRACK TrackID="6" Name="Último Tren" Artist="Mira Cobalto" AverageBpm="138.00" Tonality="10A" TotalTime="340" Rating="204" Colour="0xFF007F" PlayCount="5" Location="file://localhost/Users/dj/Music/%C3%9Altimo%20Tren.aiff">
+      <POSITION_MARK Name="Intro" Type="0" Start="0.000" Num="0"/>
+      <POSITION_MARK Name="Drop" Type="0" Start="64.000" Num="1"/>
+    </TRACK>
+  </COLLECTION>
+  <PLAYLISTS>
+    <NODE Type="0" Name="ROOT" Count="1">
+      <NODE Name="Synthetic Set" Type="1" KeyType="0" Entries="6">
+        <TRACK Key="1"/>
+        <TRACK Key="2"/>
+        <TRACK Key="3"/>
+        <TRACK Key="4"/>
+        <TRACK Key="5"/>
+        <TRACK Key="6"/>
+      </NODE>
+    </NODE>
+  </PLAYLISTS>
+</DJ_PLAYLISTS>

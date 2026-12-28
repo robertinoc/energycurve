@@ -936,6 +936,68 @@
       ]
     },
     {
+      code: "TEL1",
+      title: "Elegir y guardar archivos en un iPhone",
+      meta: "~20 min · iPhone real · después del deploy · bajá antes las <a href=\"https://github.com/robertinoc/energycurve/raw/main/docs/qa/muestras-telefono.zip\">muestras</a> y descomprimilas en Archivos",
+      why: "iOS deja en gris lo que no reconoce. Las pruebas automáticas no abren el selector del sistema ni la hoja de compartir. Detalle: <code>docs/qa/telefono-archivos-2026-12.md</code>.",
+      tests: [
+        {
+          code: "TEL1.1", title: ".xml de Rekordbox", sub: "iPhone · Safari · <code>set.xml</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.xml</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.2", title: ".txt de Rekordbox, en UTF-16", sub: "iPhone · Safari · <code>set.txt</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.txt</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva. Los nombres se leen bien, sin símbolos raros.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.3", title: ".m3u8", sub: "iPhone · Safari · <code>set.m3u8</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.m3u8</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.4", title: ".m3u", sub: "iPhone · Safari · <code>set.m3u</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.m3u</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.5", title: ".nml de Traktor", sub: "iPhone · Safari · <code>set.nml</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.nml</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.6", title: ".csv", sub: "iPhone · Safari · <code>set.csv</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.csv</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.7", title: "Audio", sub: "iPhone · Safari · cuenta PRO · los .wav, .m4a, .flac y .aiff «Vera Lumen»",
+          steps: ["En Playlists, abrí la pestaña de audio", "Elegí los cuatro archivos a la vez"],
+          expect: "Los cuatro se pueden elegir y aparecen en la lista para importar. No hace falta importarlos.",
+          ifNot: "Anotá cuál salió en gris o no apareció."
+        },
+        {
+          code: "TEL1.8", title: "Un nombre raro: «set.nml 4»", sub: "iPhone · Safari · <code>set.nml 4</code>",
+          steps: ["Abrí energycurve.app/tools/energy-curve", "Tocá elegir archivo → «Seleccionar archivo» y elegí <code>set.nml 4</code>"],
+          expect: "Se puede elegir (no sale en gris) y el análisis muestra un puntaje y la curva.",
+          ifNot: "Anotá si salió en gris o qué mensaje apareció, y el modelo y la versión de iOS."
+        },
+        {
+          code: "TEL1.9", title: "Guardar y exportar desde la app instalada", sub: "iPhone · app en la pantalla de inicio · un set importado",
+          steps: ["Abrí un set en la app instalada", "Exportá en .nml y elegí «Guardar en Archivos»", "Exportá en .csv y compartilo", "Volvé a la app"],
+          expect: "Se abre la hoja de compartir las dos veces, el archivo aparece en Archivos con su nombre y la app sigue donde estaba.",
+          ifNot: "Anotá si se abrió una pantalla de texto, si no se pudo volver o si no apareció el archivo."
+        }
+      ]
+    },
+    {
       code: "PROD19",
       title: "El orden sugerido se mide contra la forma del set (B22)",
       meta: "~10 min · en local contra dev, con una cuenta PRO descartable",

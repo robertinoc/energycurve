@@ -41,11 +41,11 @@ producción» quiere decir que la variable que lo prende está en esa lista.
 | **WorkOS** | Sí | Mail, contraseña (nunca pasa por nuestra base), nombre y apellido si se dieron o si vienen de Google, el user agent en cada login (`lib/auth/password-auth.ts`). Con Google, el navegador pasa por WorkOS antes de volver a la app: ve la IP. Manda los mails de código de verificación | EE.UU. según la empresa; **ubicación de los datos no releída** | DPA propio | **Sin verificar** |
 | **Stripe** | Sí | Mail (`customer_email` en el checkout si todavía no hay cliente), `profile_id` en `metadata` y `client_reference_id` (`app/api/billing/checkout/route.ts`). Nombre, dirección y tarjeta los carga la persona en el checkout de Stripe: no pasan por nuestros servidores | EE.UU. según la empresa; no releído | DPA propio con SCC | **Sin verificar** |
 | **PostHog** | Sí, sólo con consentimiento | `profileId` (`identify`), eventos de producto, vistas de página con la query redactada, eventos del servidor (`signup` con el método, muros de venta), y **la IP de la conexión**, porque el navegador le habla directo; PostHog la descarta desde el **17/12/2026** («Discard client IP data», proyecto 398680). Hasta ese día el ajuste estaba apagado y pudo guardarla (H-17) | **EE.UU. — `us.i.posthog.com`.** Leído en el código, en el request real del SDK (`e2e/posthog-payload.spec.ts`) y, **el 17/12, en el bundle JS de producción**: `init(…, {api_host: "https://us.i.posthog.com"})`. Ubicación física del US Cloud: no releída | DPA propio | **Sin verificar** |
-| **Resend** | Sí | Dirección y contenido de cada mail: restablecer contraseña, compra, pago fallido, borrado de cuenta, pedidos de privacidad, alerta de ordenación (al admin), formulario de contacto y avisos de pedidos de privacidad (a nuestra casilla, ver la fila de Gmail) y, cuando se prenda el flag, bienvenida y recordatorio. Los códigos de verificación los manda **WorkOS**, no Resend (`sendVerificationEmail`, `lib/auth/email-verification.ts`) | **Región del dominio: São Paulo (`sa-east-1`), deducido del DNS público el 17/12:** el MX de `send.energycurve.app` es `feedback-smtp.sa-east-1.amazonses.com`, y Resend da ese registro según la región elegida al dar de alta el dominio. **Falta mirarlo en Resend → Domains** (1 min): el DNS dice dónde rebota, la consola dice la región | DPA propio | **Sin verificar** |
+| **Resend** | Sí | Dirección y contenido de cada mail: restablecer contraseña, compra, pago fallido, borrado de cuenta, pedidos de privacidad, alerta de ordenación (al admin), formulario de contacto y avisos de pedidos de privacidad (a nuestra casilla, ver la fila de Gmail) y, cuando se prenda el flag, bienvenida y recordatorio. Los códigos de verificación los manda **WorkOS**, no Resend (`sendVerificationEmail`, `lib/auth/email-verification.ts`) | **Región del dominio: São Paulo (`sa-east-1`), confirmado en la consola de Resend el 28/12/2026.** Coincide con el DNS público del 17/12 (MX de `send.energycurve.app`: `feedback-smtp.sa-east-1.amazonses.com`) | DPA propio | **Sin verificar** |
 | **Anthropic** | Sí (`ANTHROPIC_API_KEY` en Production) | Por tema: título, artista, BPM, tonalidad y la energía calculada, numerados por posición; del set: género, contexto y curva objetivo. Ningún id ni dato de la cuenta (`tests/anthropic-payload-shape.test.ts`; detalle en `auditoria-flujos-anthropic-sentry-2026-12.md` §1) | EE.UU. según la empresa; no releído | DPA incorporado por referencia en los Commercial Terms (vigentes desde el 17/06/2025), con SCC módulos 2 y 3 «deemed executed»; sin mención al DPF. Leído el 16/12/2026 | **Leído; falta confirmar** en la consola que la cuenta está bajo esos términos |
 | **Sentry** | **No.** `SENTRY_DSN` no está en Vercel Production (17/12), y sin DSN el reportero no manda nada (`lib/observability/sentry.ts`) | **Hoy, nada.** Si se activara: nombre y mensaje del error con los mails tapados, y `profileId` (seudónimo). Detalle: `auditoria-flujos-anthropic-sentry-2026-12.md` §2 | No aplica mientras no haya DSN. Si se activa, el host del DSN dice la región (`us` o `de`) | DPA por aceptar si se activa (no es automático). DPF con SCC de respaldo, leído el 16/12 | No aplica hoy |
 | **GetSongBPM** | **No.** `GETSONGBPM_API_KEY` no está en Vercel Production (17/12), y sin ella la búsqueda por título no se ofrece (`services/title-lookup-service.ts`) | Si se activara: artista y título, sólo en los sets donde se prende | EE.UU. según la empresa | **Ninguno disponible** | Confirmado: no hay |
-| **ImprovMX** — *fuera del código; no estaba en este mapa* | Sí, por DNS | **Todo mail que llega a `@energycurve.app`**, incluido `hello@energycurve.app`, la dirección que la política publica para contacto y **pedidos de privacidad**: remitente, contenido y adjuntos. El MX de `energycurve.app` es `mx1/mx2.improvmx.com` (DNS público, 17/12). A dónde reenvía, y quién es el destino final, no se ve desde acá | **Sin confirmar** | **Sin confirmar** | **Sin verificar** |
+| **ImprovMX** — *fuera del código; no estaba en este mapa* | Sí, por DNS | **Todo mail que llega a `@energycurve.app`**, incluido `hello@energycurve.app`, la dirección que la política publica para contacto y **pedidos de privacidad**: remitente, contenido y adjuntos. El MX de `energycurve.app` es `mx1/mx2.improvmx.com` (DNS público, 17/12). **Confirmado en consola el 28/12/2026:** `hello@` reenvía a la casilla de Gmail del proyecto; el resto, a una casilla personal de Gmail | **Sin confirmar** | **Sin confirmar** | **Sin verificar** |
 
 | **Google (Gmail)** — *fuera de la lista pública; no estaba en este mapa* | Sí: `CONTACT_INBOX_EMAIL` no está en Production, así que rige el valor por defecto del código, una casilla de Gmail | **El formulario de contacto** (nombre, mail y mensaje de quien escribe) y **los avisos de pedidos de privacidad**, mandados por Resend a esa casilla (`services/contact-service.ts`, `services/privacy-request-email-service.ts`). Posiblemente también lo que reenvíe ImprovMX | **Sin confirmar** | **Sin confirmar**: depende de si la casilla es de Gmail personal o de Workspace | **Sin verificar** |
 
@@ -110,9 +110,10 @@ asesoramiento legal.
   Gmail por el default de `CONTACT_INBOX_EMAIL`. No estaban en el RoPA, ni en `/subprocessors`, ni en este mapa
   hasta hoy (agregados al RoPA como «sin confirmar»), porque no salen del
   código: uno está en el DNS y el otro es un valor por defecto. Decidir si se
-  declara es de Robertino (fila 55); antes hay que saber a qué casilla
-  reenvía ImprovMX, y si la de Gmail es personal o de Workspace.
-- **Resend manda desde São Paulo**, según el DNS. La página pública dice
+  declara es de Robertino (fila 55); el 28/12/2026 se confirmó
+  el destino: `hello@` a la casilla de Gmail del proyecto, el resto a una casilla
+  personal de Gmail.
+- **Resend manda desde São Paulo** (consola, 28/12/2026). La página pública dice
   «Resend (United States)», que es dónde está la empresa, y le atribuye sólo
   «restablecer contraseña y códigos de verificación», cuando hoy también manda
   los mails de compra, pago fallido, borrado y pedidos de privacidad.
@@ -166,16 +167,16 @@ contratos. El orden es por lo que desbloquean.
 
 1. ~~**Confirmar la región de Supabase.**~~ **Hecho el 20/09 (A2.6): `us-east-2`,
    Ohio.** La frase «región UE» ya se había sacado de la política y no vuelve.
-   Quedan para confirmar en consola: la región del dominio de **Resend** (el DNS
-   dice São Paulo, 17/12), la región de la base de **dev**, e **ImprovMX**. El
+   Confirmados el 28/12/2026: la región del dominio de **Resend** (São Paulo) y
+   el reenvío de **ImprovMX**. Queda la región de la base de **dev**. El
    `SENTRY_DSN` ya está contestado: no está en Production (17/12).
 
    **Lista corta para Robertino, del 17/12** (qué mirar, dónde, cuánto lleva):
 
    | Qué | Dónde | Tiempo |
    |---|---|---|
-   | Región del dominio de envío | Resend → Domains → `energycurve.app` → Region. Esperado: São Paulo, por el DNS | 1 min |
-   | A dónde reenvía `hello@` y los demás alias | ImprovMX → dominio `energycurve.app` → Aliases. Anotar el destino (otro proveedor de mail, que también sería un destino) | 3 min |
+   | ~~Región del dominio de envío~~ | **Confirmada el 28/12/2026:** São Paulo (`sa-east-1`) | — |
+   | ~~A dónde reenvía `hello@` y los demás alias~~ | **Confirmado el 28/12/2026:** `hello@` a la casilla de Gmail del proyecto; el resto, a una personal de Gmail | — |
    | Dónde guarda ImprovMX los mails y si tiene DPA | Su página legal o su panel de cuenta | 10 min |
    | Región de la base de dev | Supabase → proyecto `djoutoutkukpjrdgjqkb` → Project Settings → General | 1 min |
    | ~~Que «Discard client IP data» está prendido~~ | **Prendido el 17/12/2026** por Robertino (estaba apagado) | — |
