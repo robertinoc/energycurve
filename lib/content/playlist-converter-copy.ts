@@ -20,8 +20,8 @@ export const CONVERTER_COPY = {
     es: "Convertí playlists de Traktor a Rekordbox, y al revés",
   },
   lede: {
-    en: "Drop a Traktor .nml and get a .m3u8 Rekordbox imports, or drop a .m3u8 and get an .nml Traktor opens. Track order and file paths carried across, in your browser, with nothing uploaded.",
-    es: "Soltá un .nml de Traktor y llevate un .m3u8 que Rekordbox importa, o soltá un .m3u8 y llevate un .nml que Traktor abre. El orden y las rutas de los archivos viajan enteros, en tu navegador y sin subir nada.",
+    en: "Load a Traktor .nml and get a .m3u8 Rekordbox imports, or load a .m3u8 and get an .nml Traktor opens. Track order and file paths carried across, in your browser, with nothing uploaded.",
+    es: "Cargá un .nml de Traktor y llevate un .m3u8 que Rekordbox importa, o cargá un .m3u8 y llevate un .nml que Traktor abre. El orden y las rutas de los archivos viajan enteros, en tu navegador y sin subir nada.",
   },
 
   // --- The tool's own interface -------------------------------------------
@@ -34,6 +34,7 @@ export const CONVERTER_COPY = {
       en: "A Traktor .nml, or a Rekordbox .m3u8 or .m3u. The direction is read from the file. Nothing leaves your browser.",
       es: "Un .nml de Traktor, o un .m3u8 o .m3u de Rekordbox. La dirección se lee del archivo. Nada sale de tu navegador.",
     },
+    pickTitle: { en: "Choose a playlist file", es: "Elegí el archivo de la playlist" },
     browse: { en: "Choose a file", es: "Elegir un archivo" },
 
     directionsTitle: { en: "Both directions", es: "Las dos direcciones" },
@@ -42,16 +43,16 @@ export const CONVERTER_COPY = {
       es: "Traktor → Rekordbox",
     },
     nmlToM3u8Body: {
-      en: "You drop a .nml, you get one .m3u8 per playlist inside it.",
-      es: "Soltás un .nml, te llevás un .m3u8 por cada playlist que tenga adentro.",
+      en: "You load a .nml, you get one .m3u8 per playlist inside it.",
+      es: "Cargás un .nml, te llevás un .m3u8 por cada playlist que tenga adentro.",
     },
     m3u8ToNml: {
       en: "Rekordbox → Traktor",
       es: "Rekordbox → Traktor",
     },
     m3u8ToNmlBody: {
-      en: "You drop a .m3u8, you get a .nml with the playlist and its tracks.",
-      es: "Soltás un .m3u8, te llevás un .nml con la playlist y sus temas.",
+      en: "You load a .m3u8, you get a .nml with the playlist and its tracks.",
+      es: "Cargás un .m3u8, te llevás un .nml con la playlist y sus temas.",
     },
 
     resultTitle: { en: "Ready to download", es: "Listo para descargar" },
@@ -82,8 +83,8 @@ export const CONVERTER_COPY = {
     },
 
     errorUnsupported: {
-      en: "That is not a file we convert. Drop a Traktor .nml, or a Rekordbox .m3u8 or .m3u.",
-      es: "Ese archivo no lo convertimos. Soltá un .nml de Traktor, o un .m3u8 o .m3u de Rekordbox.",
+      en: "That is not a file we convert. We take a Traktor .nml, or a Rekordbox .m3u8 or .m3u.",
+      es: "Ese archivo no lo convertimos. Recibimos un .nml de Traktor, o un .m3u8 o .m3u de Rekordbox.",
     },
     errorUnreadable: {
       en: "We couldn't read that file. Export the playlist again from Traktor or Rekordbox and try the new file.",
@@ -124,8 +125,8 @@ export const CONVERTER_COPY = {
       },
       paragraphs: [
         {
-          en: "In Traktor, right-click the playlist in the browser tree and choose Export Playlist. You get a folder with the audio and a .nml beside it. Drop the .nml here. If the .nml holds several playlists — a whole folder exported at once, or a collection backup — you get one .m3u8 per playlist and you pick the ones you want.",
-          es: "En Traktor, clic derecho sobre la playlist en el árbol del browser y elegí Export Playlist. Te queda una carpeta con el audio y un .nml al lado. Soltá el .nml acá. Si el .nml tiene varias playlists — una carpeta entera exportada de una, o un backup de la colección — te llevás un .m3u8 por playlist y elegís los que te sirven.",
+          en: "In Traktor, right-click the playlist in the browser tree and choose Export Playlist. You get a folder with the audio and a .nml beside it. Load the .nml here. If the .nml holds several playlists — a whole folder exported at once, or a collection backup — you get one .m3u8 per playlist and you pick the ones you want.",
+          es: "En Traktor, clic derecho sobre la playlist en el árbol del browser y elegí Export Playlist. Te queda una carpeta con el audio y un .nml al lado. Cargá el .nml acá. Si el .nml tiene varias playlists — una carpeta entera exportada de una, o un backup de la colección — te llevás un .m3u8 por playlist y elegís los que te sirven.",
         },
         {
           en: "In Rekordbox, File → Import → Import playlist, and choose the .m3u8. Rekordbox follows each path to the audio file, so the tracks have to be where Traktor said they were — on the same disk, under the same name. A track it cannot find is skipped, not invented.",
@@ -140,8 +141,8 @@ export const CONVERTER_COPY = {
       },
       paragraphs: [
         {
-          en: "Rekordbox exports a playlist as .m3u8 from the playlist's right-click menu. Drop that here and you get a .nml named after the file, with a collection entry per track and one playlist referencing them. In Traktor, right-click Playlists in the browser tree, choose Import Playlist, and pick the .nml. Traktor reads the paths and analyses the tracks itself.",
-          es: "Rekordbox exporta una playlist como .m3u8 desde el menú del clic derecho de la playlist. Soltá eso acá y te llevás un .nml con el nombre del archivo, una entrada de colección por tema y una playlist que las referencia. En Traktor, clic derecho en Playlists en el árbol del browser, elegí Import Playlist, y buscá el .nml. Traktor lee las rutas y analiza los temas por su cuenta.",
+          en: "Rekordbox exports a playlist as .m3u8 from the playlist's right-click menu. Load it here and you get a .nml named after the file, with a collection entry per track and one playlist referencing them. In Traktor, right-click Playlists in the browser tree, choose Import Playlist, and pick the .nml. Traktor reads the paths and analyses the tracks itself.",
+          es: "Rekordbox exporta una playlist como .m3u8 desde el menú del clic derecho de la playlist. Cargá eso acá y te llevás un .nml con el nombre del archivo, una entrada de colección por tema y una playlist que las referencia. En Traktor, clic derecho en Playlists en el árbol del browser, elegí Import Playlist, y buscá el .nml. Traktor lee las rutas y analiza los temas por su cuenta.",
         },
       ],
     },

@@ -10,6 +10,8 @@ import {
   X,
 } from "lucide-react"
 
+import { MoveButtons } from "@/components/playlists/move-buttons"
+
 import {
   addTrackAction,
   removeTrackAction,
@@ -302,8 +304,8 @@ function EditTrackRow({
   }, [state.ok, onClose])
 
   return (
-    <tr>
-      <td colSpan={colSpan} className="px-3 py-3">
+    <tr className="max-sm:block">
+      <td colSpan={colSpan} className="px-3 py-3 max-sm:block">
         <form action={formAction} className="space-y-3">
           <input type="hidden" name="playlistId" value={playlistId} />
           <input type="hidden" name="trackId" value={track.id} />
@@ -348,6 +350,8 @@ function TrackRow({
   onDragOver,
   onDrop,
   onDragEnd,
+  total,
+  onMove,
   locale,
   keyNotation,
 }: {
@@ -364,6 +368,8 @@ function TrackRow({
   onDragOver: (index: number) => void
   onDrop: (index: number) => void
   onDragEnd: () => void
+  total: number
+  onMove: (fromIndex: number, toIndex: number) => void
   locale: SiteLocale
 }) {
   const [editing, setEditing] = useState(false)
@@ -402,19 +408,19 @@ function TrackRow({
       onDragEnd={onDragEnd}
       onMouseEnter={() => onHover(index)}
       onMouseLeave={() => onHover(null)}
-      className={`border-b border-white/[0.05] last:border-0 hover:bg-white/[0.045] ${isDragOver ? "shadow-[inset_0_2px_0_#A24DE0]" : ""}`}
+      className={`border-b border-white/[0.05] last:border-0 hover:bg-white/[0.045] max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:py-1.5 ${isDragOver ? "shadow-[inset_0_2px_0_#A24DE0]" : ""}`}
     >
       <td
-        className="w-6 cursor-grab px-1 text-center text-white/28 active:cursor-grabbing"
+        className="w-6 cursor-grab px-1 text-center text-white/28 active:cursor-grabbing pointer-coarse:hidden max-sm:hidden"
         title={COPY.dragToReorder[locale]}
       >
         <GripVertical className="mx-auto size-3.5" />
       </td>
-      <td className="w-7 px-2 py-1.5 text-right font-mono text-xs text-white/28">
+      <td className="w-7 px-2 py-1.5 text-right font-mono text-xs text-white/28 max-sm:order-1 max-sm:w-10">
         {index + 1}
       </td>
-      <td className="px-3 py-1.5">
-        <div className="flex w-[132px] items-center gap-2.5">
+      <td className="px-3 py-1.5 max-sm:order-4 max-sm:pl-10">
+        <div className="flex w-[132px] max-sm:w-[104px] items-center gap-2.5">
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
             <span
               className="block h-full rounded-full"
@@ -435,16 +441,16 @@ function TrackRow({
           </span>
         </div>
       </td>
-      <td className="max-w-[180px] truncate px-3 py-1.5 text-white/62">
+      <td className="max-w-[180px] truncate px-3 py-1.5 text-white/62 max-sm:order-3 max-sm:w-full max-sm:max-w-none max-sm:py-0 max-sm:pl-10">
         {track.artist}
       </td>
-      <td className="max-w-[280px] truncate px-3 py-1.5 font-medium text-white">
+      <td className="max-w-[280px] truncate px-3 py-1.5 font-medium text-white max-sm:order-2 max-sm:w-[calc(100%-2.5rem)] max-sm:max-w-none max-sm:py-0 max-sm:pl-0">
         {track.name}
       </td>
-      <td className="w-16 px-3 py-1.5 text-right font-mono tabular-nums text-white">
+      <td className="w-16 px-3 py-1.5 text-right font-mono tabular-nums text-white max-sm:order-5 max-sm:px-1">
         {track.bpm !== null ? track.bpm.toFixed(2) : "—"}
       </td>
-      <td className="px-3 py-1.5 text-center">
+      <td className="px-3 py-1.5 text-center max-sm:order-6 max-sm:px-1">
         {renderedKey ? (
           <span
             // The DJ's own string stays reachable on hover, so a converted
@@ -465,28 +471,29 @@ function TrackRow({
         )}
       </td>
       {optional.includes("genre") ? (
-        <td className="max-w-[150px] truncate px-3 py-1.5 text-white/62">
+        <td className="max-w-[150px] truncate px-3 py-1.5 text-white/62 max-sm:order-7 max-sm:pl-10">
           {track.genre || <span className="text-white/28">—</span>}
         </td>
       ) : null}
       {optional.includes("duration") ? (
-        <td className="w-16 px-3 py-1.5 text-right font-mono tabular-nums text-white/62">
+        <td className="w-16 px-3 py-1.5 text-right font-mono tabular-nums text-white/62 max-sm:order-7">
           {formatDuration(track.duration_seconds)}
         </td>
       ) : null}
       {optional.includes("comment") ? (
-        <td className="max-w-[170px] truncate px-3 py-1.5 text-white/62">
+        <td className="max-w-[170px] truncate px-3 py-1.5 text-white/62 max-sm:order-7">
           {track.comment || <span className="text-white/28">—</span>}
         </td>
       ) : null}
-      <td className="px-3 py-1.5">
+      <td className="px-3 py-1.5 max-sm:order-8 max-sm:flex max-sm:w-full max-sm:justify-end max-sm:py-0">
         <div className="flex items-center justify-end gap-0.5">
+          <MoveButtons index={index} total={total} onMove={onMove} locale={locale} />
           <Button
             type="button"
             variant="ghost"
             size="icon-xs"
             aria-label={COPY.editTrack[locale]}
-            className="text-white/40 hover:text-white"
+            className="text-white/40 hover:text-white pointer-coarse:size-9"
             onClick={() => setEditing(true)}
           >
             <Pencil />
@@ -515,7 +522,7 @@ function TrackRow({
               variant="ghost"
               size="icon-xs"
               aria-label={COPY.removeTrack[locale]}
-              className="text-white/40 hover:text-ec-error"
+              className="text-white/40 hover:text-ec-error pointer-coarse:size-9"
               onClick={() => setConfirmingRemove(true)}
             >
               <Trash2 />
@@ -808,19 +815,20 @@ export function TrackTable({
     onReorder(sortTracks(tracks, energies, key, dir))
   }
 
-  function handleDrop(dropIndex: number) {
-    if (dragIndex === null || dragIndex === dropIndex) {
-      setDragIndex(null)
-      setDragOverIndex(null)
-      return
-    }
+  function moveTrack(fromIndex: number, toIndex: number) {
     const next = tracks.slice()
-    const [moved] = next.splice(dragIndex, 1)
-    next.splice(dropIndex, 0, moved)
-    setSort(null) // a manual drag defines a custom order, not a column sort
+    const [moved] = next.splice(fromIndex, 1)
+    next.splice(toIndex, 0, moved)
+    setSort(null) // a manual move defines a custom order, not a column sort
+    onReorder(next)
+  }
+
+  function handleDrop(dropIndex: number) {
+    if (dragIndex !== null && dragIndex !== dropIndex) {
+      moveTrack(dragIndex, dropIndex)
+    }
     setDragIndex(null)
     setDragOverIndex(null)
-    onReorder(next)
   }
 
   // base columns: handle, #, energy, artist, title, bpm, key = 7
@@ -873,11 +881,11 @@ export function TrackTable({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[12.5px]">
-            <thead>
-              <tr className="border-b border-white/12 text-left text-[10px] uppercase tracking-[0.13em] text-white/40">
-                <th className="w-6" />
-                <th className="px-2 py-2 text-right">#</th>
+          <table className="w-full border-collapse text-[12.5px] max-sm:block">
+            <thead className="max-sm:block">
+              <tr className="border-b border-white/12 text-left text-[10px] uppercase tracking-[0.13em] text-white/40 max-sm:flex max-sm:flex-wrap max-sm:items-center">
+                <th className="w-6 max-sm:hidden" />
+                <th className="px-2 py-2 text-right max-sm:hidden">#</th>
                 <SortHeader label={COPY.headerEnergy[locale]} sortKey="energy" active={sort?.key === "energy"} dir={sort?.dir ?? 1} onSort={handleSort} className="px-3 py-2" />
                 <SortHeader label={COPY.headerArtist[locale]} sortKey="artist" active={sort?.key === "artist"} dir={sort?.dir ?? 1} onSort={handleSort} className="px-3 py-2" />
                 <SortHeader label={COPY.headerTitle[locale]} sortKey="title" active={sort?.key === "title"} dir={sort?.dir ?? 1} onSort={handleSort} className="px-3 py-2" />
@@ -901,10 +909,10 @@ export function TrackTable({
                 {optional.includes("comment") ? (
                   <th className="px-3 py-2">{COPY.headerComment[locale]}</th>
                 ) : null}
-                <th className="px-3 py-2" />
+                <th className="px-3 py-2 max-sm:hidden" />
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {tracks.map((track, index) => (
                 <TrackRow
                   key={track.id}
@@ -920,6 +928,8 @@ export function TrackTable({
                   onDragOver={setDragOverIndex}
                   onDrop={handleDrop}
                   keyNotation={keyNotation}
+                  total={tracks.length}
+                  onMove={moveTrack}
                   onDragEnd={() => {
                     setDragIndex(null)
                     setDragOverIndex(null)

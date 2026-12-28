@@ -208,7 +208,7 @@ jobs:
           # auth projects are Chromium-only (playwright.config.ts).
           - shard: chromium
             browser: chromium
-            projects: --project chromium
+            projects: --project chromium --project mobile-chrome
           - shard: firefox
             browser: firefox
             projects: --project firefox
@@ -220,7 +220,7 @@ jobs:
             projects: --project mobile-safari
           - shard: auth
             browser: chromium
-            projects: --project auth-free --project auth-pro --project auth-proPlus
+            projects: --project auth-free --project auth-pro --project auth-proPlus --project phone-android
     env:
       # Placeholders only: routes are force-dynamic, so nothing connects to
       # these services at build time. They exist so config readers that

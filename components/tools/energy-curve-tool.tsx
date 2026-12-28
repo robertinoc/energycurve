@@ -33,7 +33,8 @@ import {
 import { EXAMPLE_HASH, takeHandedOffFile } from "@/lib/tools/handoff"
 import { stashSet } from "@/lib/tools/stash"
 import { captureToolEvent } from "@/lib/tools/tool-events"
-import { TOOL_UPLOAD_ACCEPT } from "@/lib/tools/upload-accept"
+import { TOOL_MAX_FILE_BYTES, TOOL_UPLOAD_ACCEPT } from "@/lib/tools/upload-accept"
+import { usePickerAccept } from "@/lib/tools/use-picker-accept"
 import { useTypedBeforeHydration } from "@/lib/tools/use-typed-before-hydration"
 
 /**
@@ -120,6 +121,7 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const accept = usePickerAccept(TOOL_UPLOAD_ACCEPT)
 
   // A tracklist pasted before hydration is in the textarea and not in state,
   // which leaves "Analyze this list" disabled over text the visitor can see.
@@ -189,6 +191,11 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
 
   async function acceptFile(file: File | undefined) {
     if (!file) {
+      return
+    }
+
+    if (file.size > TOOL_MAX_FILE_BYTES) {
+      setError(copy.errorUnsupported[locale])
       return
     }
 
@@ -297,7 +304,8 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
             >
               <Upload className="size-7 text-ec-cyan/70" aria-hidden />
               <h2 className="font-heading text-lg font-semibold text-white">
-                {copy.dropTitle[locale]}
+                <span className="pointer-coarse:hidden">{copy.dropTitle[locale]}</span>
+                <span className="hidden pointer-coarse:inline">{copy.pickTitle[locale]}</span>
               </h2>
               <p className="max-w-md text-sm leading-6 text-white/60">
                 {copy.dropBody[locale]}
@@ -306,7 +314,7 @@ export function EnergyCurveTool({ locale }: { locale: SiteLocale }) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept={TOOL_UPLOAD_ACCEPT}
+                accept={accept}
                 className="sr-only"
                 // Visually hidden and opened by the button beside it, so there
                 // is no visible label to point an htmlFor at — but a screen

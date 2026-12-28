@@ -37,11 +37,11 @@ import { join } from "node:path"
 
 /** Shard name → the Playwright projects it runs. Order is by expected length. */
 export const SHARDS = {
-  auth: ["auth-free", "auth-pro", "auth-proPlus"],
+  auth: ["auth-free", "auth-pro", "auth-proPlus", "phone-iphone", "phone-android"],
   firefox: ["firefox"],
   webkit: ["webkit"],
   "mobile-safari": ["mobile-safari"],
-  chromium: ["chromium"],
+  chromium: ["chromium", "mobile-chrome"],
 }
 
 const BASE_PORT = 3010

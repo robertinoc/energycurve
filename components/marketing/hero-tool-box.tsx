@@ -11,6 +11,7 @@ import { localizedPath } from "@/lib/content/locale-routing"
 import type { SiteLocale } from "@/lib/content/site-copy"
 import { EXAMPLE_HASH, handOffFile } from "@/lib/tools/handoff"
 import { TOOL_UPLOAD_ACCEPT } from "@/lib/tools/upload-accept"
+import { usePickerAccept } from "@/lib/tools/use-picker-accept"
 import { cn } from "@/lib/utils"
 
 /**
@@ -33,6 +34,7 @@ export function HeroToolBox({
   const router = useRouter()
   const [dragging, setDragging] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const accept = usePickerAccept(TOOL_UPLOAD_ACCEPT)
   const toolPath = localizedPath("/tools/energy-curve", locale)
 
   function open(file: File | null | undefined, method: "picked" | "dropped") {
@@ -80,7 +82,7 @@ export function HeroToolBox({
           ref={input}
           id="hero-tool-file"
           type="file"
-          accept={TOOL_UPLOAD_ACCEPT}
+          accept={accept}
           className="peer sr-only"
           // Clicking the label clicks the input, and the keyboard lands on the
           // input directly: here, one press is one event either way.

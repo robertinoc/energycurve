@@ -645,6 +645,10 @@ export const ANALYSIS_UI = {
     en: "Drag a track to move it",
     es: "Arrastrá un tema para moverlo",
   },
+  tapToReorder: {
+    en: "Use the arrows to move a track",
+    es: "Usá las flechas para mover un tema",
+  },
   movedByHand: {
     en: "{count} moved by hand",
     es: "{count} movidos a mano",

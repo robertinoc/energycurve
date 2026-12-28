@@ -29,6 +29,8 @@ import {
   readStashedSet,
   stashedSetAsText,
 } from "@/lib/tools/stash"
+import { DJ_IMPORT_ACCEPT, IMPORT_MAX_FILE_BYTES } from "@/lib/tools/upload-accept"
+import { usePickerAccept } from "@/lib/tools/use-picker-accept"
 import { useIsClient } from "@/lib/use-is-client"
 import { cn } from "@/lib/utils"
 import {
@@ -129,6 +131,7 @@ export function PlaylistImportUpload({
   const [readiness, setReadiness] = useState<ImportReadiness | "checking" | null>(null)
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const accept = usePickerAccept(DJ_IMPORT_ACCEPT)
 
   async function inspect(file: File | null | undefined) {
     if (!file) {
@@ -138,6 +141,12 @@ export function PlaylistImportUpload({
     }
 
     setFileName(file.name)
+
+    if (file.size > IMPORT_MAX_FILE_BYTES) {
+      setReadiness({ kind: "unrecognised" })
+      return
+    }
+
     setReadiness("checking")
 
     try {
@@ -350,7 +359,8 @@ export function PlaylistImportUpload({
             ) : (
               <>
                 <span className="block font-heading text-[16.5px] font-semibold text-white">
-                  {COPY.dropzoneMain[locale]}{" "}
+                  <span className="pointer-coarse:hidden">{COPY.dropzoneMain[locale]}</span>
+                  <span className="hidden pointer-coarse:inline">{COPY.tapMain[locale]}</span>{" "}
                   <span className="ec-gradient-text underline decoration-[#22D3EE]/50 underline-offset-3">
                     {COPY.browse[locale]}
                   </span>
@@ -381,7 +391,7 @@ export function PlaylistImportUpload({
             id="import-file"
             name="file"
             type="file"
-            accept=".xml,.nml,.txt,.csv,.m3u8,.m3u,text/xml,application/xml,text/plain,text/csv,audio/x-mpegurl"
+            accept={accept}
             required
             className="sr-only"
             onChange={(event) =>
